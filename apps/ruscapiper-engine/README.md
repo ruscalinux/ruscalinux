@@ -20,9 +20,9 @@ Motore di sintesi vocale di RuscaLLisse: **Piper** (piper1-gpl), software estern
 | `/usr/lib/ruscapiper-engine/ruscapiper-stream` | Carica una voce una volta sola e la tiene aperta; riceve le frasi dallo standard input e scrive l’audio sullo standard output |
 | `/usr/lib/ruscapiper-engine/libpiper.so` | La libreria C di Piper, con espeak-ng dentro |
 | `/usr/lib/ruscapiper-engine/espeak-ng-data/` | I dati di espeak-ng (regole di pronuncia delle lingue) |
-| `/usr/share/ruscapiper/voices/` | Cartella vuota per le voci installate dall’amministratore |
+| `/usr/share/ruscapiper/voices/` | Cartella vuota delle versioni precedenti, ancora letta; le voci per tutti ora vanno in `/usr/share/ruscalinux/models/piper/` |
 
-Le voci non fanno parte del pacchetto: ogni voce è la coppia `nome.onnx` e `nome.onnx.json`, che l’utente importa da RuscaLLisse (finisce in `~/.local/share/ruscapiper/voices/`). Ogni voce ha la propria licenza.
+Le voci non fanno parte del pacchetto: ogni voce è la coppia `nome.onnx` e `nome.onnx.json`, che l’utente importa con RuscaModels (finisce in `~/.local/share/ruscalinux/models/piper/`). Ogni voce ha la propria licenza.
 
 ## Il protocollo di ruscapiper-stream
 

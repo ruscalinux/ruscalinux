@@ -50,7 +50,6 @@
   "state_stopped": "A motor ki van kapcsolva",
   "no_model": "Nem található modell",
   "banner_no_engine": "A ruscallama-engine nincs telepítve: telepítse a RuscaTranslator használatához.",
-  "banner_no_model": "Nem található modell: válasszon egyet a Beállításokban.",
   "banner_starting": "{model} betöltése…",
   "banner_restart": "A beállítások megváltoztak: indítsa újra a motort az alkalmazásukhoz.",
   "engine_died": "A motor váratlanul leállt.",
@@ -70,10 +69,7 @@
   "stopped": "Leállítva: {done} / {n} rész lefordítva.",
   "group_model": "Modell",
   "model": "Modell",
-  "choose_file": "Fájl kiválasztása…",
   "model_hint": "Gemma 4 MoE modell ajánlott",
-  "choose_model_title": "Modell kiválasztása",
-  "gguf_files": "GGUF-modellek",
   "group_engine": "Motor",
   "engine_desc": "A változtatások a motor újraindításakor lépnek életbe.",
   "gpu": "Videokártya (Vulkan)",
@@ -97,5 +93,9 @@
   "font_size_sub": "A Ctrl++ és a Ctrl+− módosítja, a Ctrl+0 visszaállítja a rendszer méretére",
   "zoom_in": "Nagyobb szöveg",
   "zoom_out": "Kisebb szöveg",
-  "zoom_reset": "Alapértelmezett szövegméret"
+  "zoom_reset": "Alapértelmezett szövegméret",
+  "manage_models": "Modellek kezelése…",
+  "manage_models_sub": "Importálja és távolítsa el őket a RuscaModels segítségével",
+  "no_model_import": "Nincs modell: importáljon egyet a RuscaModels segítségével.",
+  "err_no_manager": "A RuscaModels nincs telepítve: telepítse a ruscamodels csomagot."
 }

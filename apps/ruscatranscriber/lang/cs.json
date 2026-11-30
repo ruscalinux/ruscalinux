@@ -22,7 +22,6 @@
   "save_md": "Uložit jako Markdown…",
   "save_srt": "Uložit titulky (SRT)…",
   "preferences": "Předvolby…",
-  "open_models_folder": "Otevřít složku modelů",
   "engine_log": "Protokol enginu",
   "log_empty": "Engine zatím nic nezapsal.",
   "empty_title": "Přepište video nebo zvukový soubor",
@@ -50,7 +49,6 @@
   "discard_body": "Přepis nebyl uložen: pokud budete pokračovat, ztratí se.",
   "discard": "Zahodit",
   "banner_no_engine": "ruscawhisper-engine není nainstalován: nainstalujte jej, abyste mohli používat RuscaTranscriber.",
-  "banner_no_model": "Nenalezen žádný model: zkopírujte jej do složky s modely.",
   "no_model": "Nenalezen žádný model",
   "err_no_engine": "ruscawhisper-engine není nainstalován",
   "err_no_model": "Soubor modelu nenalezen",
@@ -77,5 +75,9 @@
   "font_size_sub": "Ctrl++ a Ctrl+− ji mění, Ctrl+0 vrací systémovou velikost",
   "zoom_in": "Větší text",
   "zoom_out": "Menší text",
-  "zoom_reset": "Výchozí velikost textu"
+  "zoom_reset": "Výchozí velikost textu",
+  "manage_models": "Spravovat modely…",
+  "manage_models_sub": "Importujte a odebírejte je v RuscaModels",
+  "no_model_import": "Žádný model: importujte nějaký v RuscaModels.",
+  "err_no_manager": "RuscaModels není nainstalován: nainstalujte balíček ruscamodels."
 }

@@ -28,6 +28,12 @@ profile ruscallama-engine /usr/lib/ruscallama-engine/llama-server {
   owner @{HOME}/.local/share/ruscallama/models/** r,
   /usr/share/ruscallama/models/ r,
   /usr/share/ruscallama/models/** r,
+  # cartella unica dei modelli (RuscaModels; le cartelle di prima sono
+  # collegamenti a questa, e AppArmor guarda il percorso vero)
+  owner @{HOME}/.local/share/ruscalinux/models/llm/ r,
+  owner @{HOME}/.local/share/ruscalinux/models/llm/** r,
+  /usr/share/ruscalinux/models/llm/ r,
+  /usr/share/ruscalinux/models/llm/** r,
 
   # Chiave di accesso al server, scritta dal programma in XDG_RUNTIME_DIR
   # (permessi 0600) e letta una volta all'avvio.

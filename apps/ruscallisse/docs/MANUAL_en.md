@@ -6,11 +6,13 @@ The engines to listen (ruscavosk-engine: Vosk), think (ruscallama-engine: llama.
 
 ## First time
 
-Three things are needed, and RuscaLLisse does not download them (main menu → "Which Files to Download?"):
+Three things are needed, and RuscaLLisse does not download them. They are imported with **RuscaModels**, the single model panel of RuscaLinux: on the welcome page each piece has its own **Import…** button, which opens the right page; otherwise main menu → "Manage Models…". In RuscaModels, "Which Files to Download?" tells you where to get them.
 
-1. **A model to listen (Vosk):** unzipped into `~/.local/share/ruscavosk/models/`.
-2. **A model to think (GGUF):** the same as RuscaLLama, in `~/.local/share/ruscallama/models/`.
-3. **A voice (Piper):** the two files `name.onnx` and `name.onnx.json`; main menu → "Import a Voice…".
+1. **A model to listen (Vosk):** import the zip as it is (*Live Listening* page).
+2. **A model to think (GGUF):** the same as RuscaLLama (*Language Models* page).
+3. **A voice (Piper):** the two files `name.onnx` and `name.onnx.json` (*Voices* page).
+
+A piece you have just imported appears on its own. In Preferences you choose which one to use and on which graphics card.
 
 Then, from the main menu, "Edit Personality…": write Ellittica's **quid**, the core trait of her character.
 

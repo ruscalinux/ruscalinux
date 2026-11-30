@@ -26,13 +26,17 @@ HOMEPAGE="https://www.ruscalinux.org/"
 # predefiniti di menu e metainfo).
 LANGS="en $(cd lang && ls -1 -- *.json | sed 's/\.json$//' | grep -vx en | sort | tr '\n' ' ')"
 SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-$(date +%s)}"
-FILES="ruscanarrator.py rusca_tts.py rusca_markdown.py markdown_it_mark.py"
+FILES="rusca_models.py ruscanarrator.py rusca_tts.py rusca_markdown.py markdown_it_mark.py"
 
 die() { echo "ERRORE: $*" >&2; exit 1; }
 for l in en it; do [ -f "lang/$l.json" ] || die "manca lang/$l.json"; done
 for f in $FILES style.css "$PKG.svg" "$PKG-symbolic.svg" docs/MANUAL_it.md docs/MANUAL_en.md; do
     [ -e "$f" ] || die "manca $f"
 done
+# rusca_models.py (dove stanno i modelli) è identico in tutte le app: si
+# cambia in RuscaModels e si copia.
+[ ! -f ../ruscamodels/rusca_models.py ] || cmp -s rusca_models.py ../ruscamodels/rusca_models.py \
+    || { echo "ERRORE: rusca_models.py non è identico a ../ruscamodels/rusca_models.py (copialo da lì)." >&2; exit 1; }
 grep -q "^APP_VERSION = \"$VER\"" "$PKG.py" || die "APP_VERSION in $PKG.py diversa da $VER"
 command -v dpkg-deb >/dev/null || die "serve dpkg-deb (pacchetto dpkg)"
 python3 -m py_compile $(for f in $FILES; do case $f in *.py) echo "$f";; esac; done) \
@@ -166,7 +170,7 @@ $PKG \\- read documents and subtitles aloud
 .B $PKG
 [\\fIFILE\\fR]
 .SH DESCRIPTION
-RuscaNarrator is a GNOME application that reads a Markdown document aloud, or SRT subtitles following their timing, with a speech synthesis model in GGUF that runs on this computer through llama-tts from ruscallama-engine (llama.cpp). The audio is put together and converted with ffmpeg and saved as WAV, FLAC, Opus or MP3. If FILE is given, it is opened at start. No network is used, not even on this computer. Models (a GGUF file with its mmproj) are searched in /usr/share/ruscanarrator/models and ~/.local/share/ruscanarrator/models.
+RuscaNarrator is a GNOME application that reads a Markdown document aloud, or SRT subtitles following their timing, with a speech synthesis model in GGUF that runs on this computer through llama-tts from ruscallama-engine (llama.cpp). The audio is put together and converted with ffmpeg and saved as WAV, FLAC, Opus or MP3. If FILE is given, it is opened at start. No network is used, not even on this computer. Models (a GGUF file with its mmproj) are imported with RuscaModels and searched in /usr/share/ruscalinux/models/tts and ~/.local/share/ruscalinux/models/tts.
 .SH SEE ALSO
 /usr/share/doc/$PKG/MANUAL_en.md.gz
 .SH AUTHOR
@@ -253,7 +257,7 @@ Section: sound
 Priority: optional
 Architecture: $ARCH
 Depends: python3 (>= 3.10), python3-gi, gir1.2-gtk-4.0 (>= 4.18), gir1.2-adw-1 (>= 1.7), python3-markdown-it (>= 3.0), python3-mdit-py-plugins (>= 0.4), python3-linkify-it (>= 2.0), ruscallama-engine (>= $VER), ffmpeg
-Recommends: libgtk-4-media-gstreamer
+Recommends: libgtk-4-media-gstreamer, ruscamodels
 Replaces: ruscaspeaking
 Conflicts: ruscaspeaking
 Maintainer: $MAINT

@@ -87,6 +87,10 @@ try:
 except ImportError:                     # file mancanti: niente voce
     voice = None
     speech_lexicon = None
+try:
+    import rusca_models as models       # dove stanno i modelli (RuscaModels)
+except ImportError:
+    models = None
 HAS_FILEDIALOG = hasattr(Gtk, "FileDialog")
 # ----------------------------------------------------------------------------
 # i18n integrato (ex i18n.py): le lingue delle RuscaLinux OS Apps (specifiche,
@@ -263,8 +267,6 @@ _BUILTIN_STRINGS = {
         'pref_whisper_desc': 'Writes each sentence after a pause, with punctuation. Much faster on the graphics card.',
         'pref_model': 'Model',
         'model_auto': 'Automatic choice',
-        'no_models': 'No model found: copy one into the models folder',
-        'pref_models_folder': 'Models folder',
         'pref_processor': 'Run on',
         'proc_cpu': 'Processor (CPU)',
         'proc_vulkan': 'Graphics card (Vulkan)',
@@ -273,27 +275,25 @@ _BUILTIN_STRINGS = {
         'pref_group_reading': 'Read aloud',
         'pref_reading_desc': 'Piper reads the selection, or the document from the cursor onwards (Ctrl+Shift+R). It runs on the processor.',
         'pref_tts_voice': 'Voice',
-        'no_voices': 'No voice found: copy one into the voices folder',
         'pref_tts_licence': 'Voice licence',
         'licence_unknown': 'Licence not stated',
         'pref_tts_speed': 'Speed',
         'pref_tts_code': 'Read code blocks too',
-        'pref_voices_folder': 'Voices folder',
         'err_voice_missing': 'The voice modules of RuscaMark are missing: reinstall the package.',
         'err_voice_internal': 'The voice stopped because of an unexpected error.',
         'err_no_mic': "PipeWire's recorder (pw-record) is missing: install pipewire-bin.",
         'err_mic': 'The microphone does not answer: check it in Settings → Sound.',
         'err_no_vosk': 'ruscavosk-engine is not installed: install it to dictate with Vosk.',
-        'err_no_vosk_model': 'No Vosk model: copy one into the folder shown in Preferences → Voice.',
+        'err_no_vosk_model': 'No Vosk model: import one with RuscaModels.',
         'err_vosk_model': 'The Vosk model cannot be opened: it may be incomplete.',
         'err_no_whisper': 'ruscawhisper-engine is not installed: install it to use Whisper.',
-        'err_no_whisper_model': 'No Whisper model: copy one into the folder shown in Preferences → Voice.',
+        'err_no_whisper_model': 'No Whisper model: import one with RuscaModels.',
         'err_whisper_start': 'Whisper did not start',
         'err_whisper': 'Speech recognition stopped with an error. If it happens on the graphics card, try the processor.',
         'err_no_ffmpeg': 'FFmpeg is not installed: it is needed to read audio and video files.',
         'err_audio': 'The audio of the file cannot be read',
         'err_no_piper': 'ruscapiper-engine is not installed: install it to read aloud.',
-        'err_no_voice': 'No Piper voice: copy one (.onnx and .onnx.json) into the folder shown in Preferences → Voice.',
+        'err_no_voice': 'No voice: import one with RuscaModels.',
         'err_voice_load': 'The voice cannot be loaded',
         'err_play': 'Audio playback does not work (pw-play)',
         'err_voice': 'The voice could not say a sentence',
@@ -390,6 +390,11 @@ _BUILTIN_STRINGS = {
         'sc_group_view': 'View',
         'app_summary': 'Write Markdown with live formatting',
         'desktop_keywords': 'Markdown;editor;text;writing;notes;',
+        'manage_models': 'Manage Models…',
+        'manage_models_sub': 'Import and remove them with RuscaModels',
+        'err_no_manager': 'RuscaModels is not installed: install the ruscamodels package.',
+        'no_model_import': 'No model: import one with RuscaModels.',
+        'no_voice_import': 'No voice: import one with RuscaModels.',
     },
     'it': {
         '__lang__': 'it',
@@ -509,8 +514,6 @@ _BUILTIN_STRINGS = {
         'pref_whisper_desc': 'Scrive ogni frase dopo una pausa, con la punteggiatura. Molto più veloce sulla scheda grafica.',
         'pref_model': 'Modello',
         'model_auto': 'Scelta automatica',
-        'no_models': 'Nessun modello: copiane uno nella cartella dei modelli',
-        'pref_models_folder': 'Cartella dei modelli',
         'pref_processor': 'Esegui su',
         'proc_cpu': 'Processore (CPU)',
         'proc_vulkan': 'Scheda grafica (Vulkan)',
@@ -519,27 +522,25 @@ _BUILTIN_STRINGS = {
         'pref_group_reading': 'Lettura ad alta voce',
         'pref_reading_desc': 'Piper legge la selezione, o il documento dal cursore in poi (Ctrl+Maiusc+R). Lavora sul processore.',
         'pref_tts_voice': 'Voce',
-        'no_voices': 'Nessuna voce: copiane una nella cartella delle voci',
         'pref_tts_licence': 'Licenza della voce',
         'licence_unknown': 'Licenza non indicata',
         'pref_tts_speed': 'Velocità',
         'pref_tts_code': 'Leggi anche i blocchi di codice',
-        'pref_voices_folder': 'Cartella delle voci',
         'err_voice_missing': 'Mancano i moduli della voce di RuscaMark: reinstalla il pacchetto.',
         'err_voice_internal': 'La voce si è fermata per un errore imprevisto.',
         'err_no_mic': 'Manca il registratore di PipeWire (pw-record): installa pipewire-bin.',
         'err_mic': 'Il microfono non risponde: controllalo in Impostazioni → Audio.',
         'err_no_vosk': 'ruscavosk-engine non è installato: installalo per dettare con Vosk.',
-        'err_no_vosk_model': 'Nessun modello Vosk: copiane uno nella cartella indicata in Preferenze → Voce.',
+        'err_no_vosk_model': 'Nessun modello Vosk: importane uno con RuscaModels.',
         'err_vosk_model': 'Il modello Vosk non si apre: potrebbe essere incompleto.',
         'err_no_whisper': 'ruscawhisper-engine non è installato: installalo per usare Whisper.',
-        'err_no_whisper_model': 'Nessun modello Whisper: copiane uno nella cartella indicata in Preferenze → Voce.',
+        'err_no_whisper_model': 'Nessun modello Whisper: importane uno con RuscaModels.',
         'err_whisper_start': 'Whisper non è partito',
         'err_whisper': 'Il riconoscimento vocale si è fermato con un errore. Se succede con la scheda grafica, prova il processore.',
         'err_no_ffmpeg': 'FFmpeg non è installato: serve per leggere i file audio e video.',
         'err_audio': 'Impossibile leggere l’audio del file',
         'err_no_piper': 'ruscapiper-engine non è installato: installalo per leggere ad alta voce.',
-        'err_no_voice': 'Nessuna voce Piper: copiane una (.onnx e .onnx.json) nella cartella indicata in Preferenze → Voce.',
+        'err_no_voice': 'Nessuna voce: importane una con RuscaModels.',
         'err_voice_load': 'La voce non si carica',
         'err_play': 'La riproduzione dell’audio non funziona (pw-play)',
         'err_voice': 'La voce non è riuscita a dire una frase',
@@ -636,6 +637,11 @@ _BUILTIN_STRINGS = {
         'sc_group_view': 'Visualizza',
         'app_summary': 'Scrivi in Markdown con la formattazione dal vivo',
         'desktop_keywords': 'Markdown;editor;testo;scrittura;note;',
+        'manage_models': 'Gestisci i modelli…',
+        'manage_models_sub': 'Importali e toglili con RuscaModels',
+        'err_no_manager': 'RuscaModels non è installato: installa il pacchetto ruscamodels.',
+        'no_model_import': 'Nessun modello: importane uno con RuscaModels.',
+        'no_voice_import': 'Nessuna voce: importane una con RuscaModels.',
     },
 }
 
@@ -888,6 +894,9 @@ def load_config():
     # cambiato nelle Preferenze passa a Literata.
     if not cfg.get("font_chosen") and cfg.get("font") == "Sans":
         cfg["font"] = TEXT_FONT
+    if models is not None:
+        for key in ("vosk_model", "whisper_model", "tts_voice"):
+            cfg[key] = models.updated_path(cfg.get(key, ""))
     return cfg
 
 def save_config(cfg):
@@ -5566,20 +5575,16 @@ class RuscaWindow(Adw.ApplicationWindow):
         def save():
             save_config(self.cfg)
 
-        def folder_row(title, path):
-            row = Adw.ActionRow(title=title, subtitle=GLib.markup_escape_text(
-                path.replace(os.path.expanduser("~"), "~", 1)))
-            btn = Gtk.Button(label=t("btn_open_folder"), valign=Gtk.Align.CENTER)
+        def manage_row(kind):
+            """I modelli si importano in RuscaModels (specifiche, sezione 1.10)."""
+            row = Adw.ActionRow(title=t("manage_models"), subtitle=t("manage_models_sub"),
+                                activatable=True)
+            row.add_suffix(Gtk.Image(icon_name="adw-external-link-symbolic"))
 
-            def open_folder(_b):
-                try:
-                    os.makedirs(path, exist_ok=True)
-                    Gtk.FileLauncher.new(Gio.File.new_for_path(path)).launch(self, None, None)
-                except Exception as e:
-                    self._message(str(e))
-            btn.connect("clicked", open_folder)
-            row.add_suffix(btn)
-            row.set_activatable_widget(btn)
+            def open_manager(_r):
+                if models is None or not models.open_manager(kind):
+                    self._message(t("err_no_manager"))
+            row.connect("activated", open_manager)
             return row
 
         def missing_row(key):
@@ -5591,7 +5596,7 @@ class RuscaWindow(Adw.ApplicationWindow):
             labels = [t("model_auto")] + [voice.model_label(m) for m in models]
             row = Adw.ComboRow(title=title, model=Gtk.StringList.new(labels))
             if not models:
-                row.set_subtitle(t("no_models"))
+                row.set_subtitle(t("no_model_import"))
                 row.set_sensitive(False)
             saved = self.cfg.get(key, "")
             row.set_selected(models.index(saved) + 1 if saved in models else 0)
@@ -5666,7 +5671,7 @@ class RuscaWindow(Adw.ApplicationWindow):
         if not found["vosk"]:
             vosk_group.add(missing_row("err_no_vosk"))
         vosk_group.add(model_row(t("pref_model"), found["vosk_models"], "vosk_model"))
-        vosk_group.add(folder_row(t("pref_models_folder"), voice.vosk.USER_MODEL_DIR))
+        vosk_group.add(manage_row("vosk"))
         page.add(vosk_group)
 
         # Whisper
@@ -5726,7 +5731,7 @@ class RuscaWindow(Adw.ApplicationWindow):
             GLib.idle_add(done)
         fill_devices()
         threading.Thread(target=load_devices, daemon=True).start()
-        whisper_group.add(folder_row(t("pref_models_folder"), voice.whisper.USER_MODEL_DIR))
+        whisper_group.add(manage_row("whisper"))
         page.add(whisper_group)
 
         # Lettura ad alta voce
@@ -5738,7 +5743,7 @@ class RuscaWindow(Adw.ApplicationWindow):
         voice_labels = [t("model_auto")] + [voice.model_label(v)[:-5] for v in voices]
         voice_row = Adw.ComboRow(title=t("pref_tts_voice"), model=Gtk.StringList.new(voice_labels))
         if not voices:
-            voice_row.set_subtitle(t("no_voices"))
+            voice_row.set_subtitle(t("no_voice_import"))
             voice_row.set_sensitive(False)
         saved_voice = self.cfg.get("tts_voice", "")
         voice_row.set_selected(voices.index(saved_voice) + 1 if saved_voice in voices else 0)
@@ -5777,7 +5782,7 @@ class RuscaWindow(Adw.ApplicationWindow):
             save()
         code_row.connect("notify::active", on_code)
         reading.add(code_row)
-        reading.add(folder_row(t("pref_voices_folder"), voice.piper.USER_VOICE_DIR))
+        reading.add(manage_row("piper"))
         page.add(reading)
         return page
 
@@ -6454,6 +6459,8 @@ class RuscaApplication(Adw.Application):
         Adw.Application.do_startup(self)
         if not theme_has_icon():
             ensure_icon()
+        if models is not None:
+            models.migrate()             # cartelle dei modelli di prima → cartella unica
         # Stile chiaro/scuro scelto nelle preferenze (predefinito: sistema).
         style = load_config().get("style", "system")
         manager = Adw.StyleManager.get_default()

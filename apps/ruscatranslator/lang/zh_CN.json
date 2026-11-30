@@ -50,7 +50,6 @@
   "state_stopped": "引擎已关闭",
   "no_model": "未找到模型",
   "banner_no_engine": "未安装 ruscallama-engine：请安装后再使用 RuscaTranslator。",
-  "banner_no_model": "未找到模型：请在首选项中选择一个。",
   "banner_starting": "正在加载 {model}…",
   "banner_restart": "设置已更改：重启引擎以应用。",
   "engine_died": "引擎意外停止。",
@@ -70,10 +69,7 @@
   "stopped": "已停止：{n} 部分中翻译了 {done} 部分。",
   "group_model": "模型",
   "model": "模型",
-  "choose_file": "选择文件…",
   "model_hint": "推荐使用 Gemma 4 MoE 模型",
-  "choose_model_title": "选择模型",
-  "gguf_files": "GGUF 模型",
   "group_engine": "引擎",
   "engine_desc": "更改将在引擎重启后生效。",
   "gpu": "显卡 (Vulkan)",
@@ -97,5 +93,9 @@
   "font_size_sub": "Ctrl++ 和 Ctrl+− 可调整，Ctrl+0 恢复系统大小",
   "zoom_in": "放大文字",
   "zoom_out": "缩小文字",
-  "zoom_reset": "默认文字大小"
+  "zoom_reset": "默认文字大小",
+  "manage_models": "管理模型…",
+  "manage_models_sub": "使用 RuscaModels 导入和移除模型",
+  "no_model_import": "没有模型：请用 RuscaModels 导入一个。",
+  "err_no_manager": "未安装 RuscaModels：请安装 ruscamodels 软件包。"
 }

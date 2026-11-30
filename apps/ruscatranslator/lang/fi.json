@@ -50,7 +50,6 @@
   "state_stopped": "Moottori pois päältä",
   "no_model": "Mallia ei löytynyt",
   "banner_no_engine": "ruscallama-engine ei ole asennettuna: asenna se käyttääksesi RuscaTranslatoria.",
-  "banner_no_model": "Mallia ei löytynyt: valitse malli asetuksista.",
   "banner_starting": "Ladataan {model}…",
   "banner_restart": "Asetukset muuttuivat: käynnistä moottori uudelleen ottaaksesi ne käyttöön.",
   "engine_died": "Moottori pysähtyi odottamatta.",
@@ -70,10 +69,7 @@
   "stopped": "Pysäytetty: {done}/{n} osaa käännetty.",
   "group_model": "Malli",
   "model": "Malli",
-  "choose_file": "Valitse tiedosto…",
   "model_hint": "Gemma 4 MoE -mallia suositellaan",
-  "choose_model_title": "Valitse malli",
-  "gguf_files": "GGUF-mallit",
   "group_engine": "Moottori",
   "engine_desc": "Muutokset tulevat voimaan, kun moottori käynnistetään uudelleen.",
   "gpu": "Näytönohjain (Vulkan)",
@@ -97,5 +93,9 @@
   "font_size_sub": "Ctrl++ ja Ctrl+− muuttavat sitä, Ctrl+0 palauttaa järjestelmän koon",
   "zoom_in": "Suurempi teksti",
   "zoom_out": "Pienempi teksti",
-  "zoom_reset": "Oletustekstikoko"
+  "zoom_reset": "Oletustekstikoko",
+  "manage_models": "Hallitse malleja…",
+  "manage_models_sub": "Tuo ja poista ne RuscaModelsilla",
+  "no_model_import": "Ei mallia: tuo sellainen RuscaModelsilla.",
+  "err_no_manager": "RuscaModels ei ole asennettu: asenna ruscamodels-paketti."
 }

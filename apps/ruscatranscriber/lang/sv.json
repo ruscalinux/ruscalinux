@@ -22,7 +22,6 @@
   "save_md": "Spara som Markdown…",
   "save_srt": "Spara undertexterna (SRT)…",
   "preferences": "Inställningar…",
-  "open_models_folder": "Öppna modellmappen",
   "engine_log": "Motorns logg",
   "log_empty": "Motorn har inte skrivit något ännu.",
   "empty_title": "Transkribera en video- eller ljudfil",
@@ -50,7 +49,6 @@
   "discard_body": "Transkriberingen har inte sparats: om du fortsätter går den förlorad.",
   "discard": "Kasta",
   "banner_no_engine": "ruscawhisper-engine är inte installerad: installera den för att använda RuscaTranscriber.",
-  "banner_no_model": "Ingen modell hittades: kopiera en till modellmappen.",
   "no_model": "Ingen modell hittades",
   "err_no_engine": "ruscawhisper-engine är inte installerad",
   "err_no_model": "Modellfilen hittades inte",
@@ -77,5 +75,9 @@
   "font_size_sub": "Ctrl++ och Ctrl+− ändrar den, Ctrl+0 återställer systemstorleken",
   "zoom_in": "Större text",
   "zoom_out": "Mindre text",
-  "zoom_reset": "Standardstorlek på text"
+  "zoom_reset": "Standardstorlek på text",
+  "manage_models": "Hantera modeller…",
+  "manage_models_sub": "Importera och ta bort dem med RuscaModels",
+  "no_model_import": "Ingen modell: importera en med RuscaModels.",
+  "err_no_manager": "RuscaModels är inte installerat: installera paketet ruscamodels."
 }

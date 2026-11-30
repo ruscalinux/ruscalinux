@@ -27,6 +27,12 @@ profile ruscapiper-engine /usr/lib/ruscapiper-engine/ruscapiper-stream {
   owner @{HOME}/.local/share/ruscapiper/voices/** r,
   /usr/share/ruscapiper/voices/ r,
   /usr/share/ruscapiper/voices/** r,
+  # cartella unica dei modelli (RuscaModels; le cartelle di prima sono
+  # collegamenti a questa, e AppArmor guarda il percorso vero)
+  owner @{HOME}/.local/share/ruscalinux/models/piper/ r,
+  owner @{HOME}/.local/share/ruscalinux/models/piper/** r,
+  /usr/share/ruscalinux/models/piper/ r,
+  /usr/share/ruscalinux/models/piper/** r,
 
   # I propri binari, la libreria e i dati di espeak-ng.
   /usr/lib/ruscapiper-engine/ruscapiper-stream mr,

@@ -108,12 +108,10 @@
   "theme_light": "हल्की",
   "theme_dark": "गहरी",
   "group_models": "मॉडल",
-  "models_hint": "RuscaDubbing, RuscaTranscriber, RuscaTranslator और RuscaNarrator के मॉडल इस्तेमाल करता है: उन्हें उनके फ़ोल्डरों में कॉपी करें।",
   "whisper_model": "वाक् पहचान (Whisper)",
   "llm_model": "अनुवाद (भाषा मॉडल)",
   "voice_model": "आवाज़ (वाक् संश्लेषण)",
   "no_model": "कोई मॉडल नहीं मिला",
-  "open_models_folder": "मॉडल फ़ोल्डर खोलें",
   "group_voice": "आवाज़",
   "voice_hint": "संदर्भ आवाज़ होने पर हर पंक्ति एक ही आवाज़ में होती है। आप RuscaNarrator में “आवाज़ बनाएँ” से एक बना सकते हैं।",
   "speaker_file": "संदर्भ आवाज़",
@@ -242,5 +240,8 @@
   "burn": "चित्र में उपशीर्षक",
   "burn_sub": "अनुवादित उपशीर्षक वीडियो में जड़ दिए जाते हैं: उन साइटों के लिए जो उपशीर्षक ट्रैक नहीं पढ़तीं। चित्र फिर से एन्कोड होता है: धीमा",
   "remaining": "लगभग {time} बाकी",
-  "stage_burn": "उपशीर्षक चित्र में जड़े जा रहे हैं…"
+  "stage_burn": "उपशीर्षक चित्र में जड़े जा रहे हैं…",
+  "manage_models": "मॉडल प्रबंधित करें…",
+  "err_no_manager": "RuscaModels स्थापित नहीं है: ruscamodels पैकेज स्थापित करें।",
+  "models_hint_shared": "मॉडल RuscaModels से आयात किए जाते हैं: यहाँ आप हर चरण के लिए चुनते हैं कि कौन सा उपयोग करना है।"
 }

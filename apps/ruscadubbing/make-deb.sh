@@ -28,13 +28,17 @@ HOMEPAGE="https://www.ruscalinux.org/"
 # predefiniti di menu e metainfo).
 LANGS="en $(cd lang && ls -1 -- *.json | sed 's/\.json$//' | grep -vx en | sort | tr '\n' ' ')"
 SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-$(date +%s)}"
-FILES="ruscadubbing.py rusca_dubbing.py rusca_voicematch.py rusca_speech.py rusca_whisper.py rusca_tts.py rusca_engine.py rusca_markdown.py markdown_it_mark.py"
+FILES="rusca_models.py ruscadubbing.py rusca_dubbing.py rusca_voicematch.py rusca_speech.py rusca_whisper.py rusca_tts.py rusca_engine.py rusca_markdown.py markdown_it_mark.py"
 
 die() { echo "ERRORE: $*" >&2; exit 1; }
 for l in en it; do [ -f "lang/$l.json" ] || die "manca lang/$l.json"; done
 for f in $FILES style.css "$PKG.svg" "$PKG-symbolic.svg" docs/MANUAL_it.md docs/MANUAL_en.md; do
     [ -e "$f" ] || die "manca $f"
 done
+# rusca_models.py (dove stanno i modelli) è identico in tutte le app: si
+# cambia in RuscaModels e si copia.
+[ ! -f ../ruscamodels/rusca_models.py ] || cmp -s rusca_models.py ../ruscamodels/rusca_models.py \
+    || { echo "ERRORE: rusca_models.py non è identico a ../ruscamodels/rusca_models.py (copialo da lì)." >&2; exit 1; }
 grep -q "^APP_VERSION = \"$VER\"" "$PKG.py" || die "APP_VERSION in $PKG.py diversa da $VER"
 command -v dpkg-deb >/dev/null || die "serve dpkg-deb (pacchetto dpkg)"
 python3 -m py_compile $(for f in $FILES; do case $f in *.py) echo "$f";; esac; done) \
@@ -167,7 +171,7 @@ $PKG \\- dub videos into another language
 .B $PKG
 [\\fIVIDEO\\fR]
 .SH DESCRIPTION
-RuscaDubbing is a GNOME application that dubs a video into another language. It transcribes the speech with whisper-cli from ruscawhisper-engine (whisper.cpp), translates the subtitles with llama-server from ruscallama-engine (llama.cpp, reached only on 127.0.0.1 with a random key), speaks each translated line at its time with llama-tts, and mixes and writes the result with ffmpeg: subtitles in both languages (SRT), the dubbed audio (Opus) and an MKV or MP4 video with the original picture, both audio tracks and both subtitle tracks. If VIDEO is given, it is opened at start. It uses the models of RuscaTranscriber (~/.local/share/ruscawhisper/models), RuscaTranslator (~/.local/share/ruscallama/models) and RuscaNarrator (~/.local/share/ruscanarrator/models) and the voices made with RuscaNarrator.
+RuscaDubbing is a GNOME application that dubs a video into another language. It transcribes the speech with whisper-cli from ruscawhisper-engine (whisper.cpp), translates the subtitles with llama-server from ruscallama-engine (llama.cpp, reached only on 127.0.0.1 with a random key), speaks each translated line at its time with llama-tts, and mixes and writes the result with ffmpeg: subtitles in both languages (SRT), the dubbed audio (Opus) and an MKV or MP4 video with the original picture, both audio tracks and both subtitle tracks. If VIDEO is given, it is opened at start. It uses the Whisper, language and speech synthesis models imported with RuscaModels (~/.local/share/ruscalinux/models/whisper, llm and tts) and the voices made with RuscaNarrator.
 .SH SEE ALSO
 /usr/share/doc/$PKG/MANUAL_en.md.gz
 .SH AUTHOR
@@ -253,7 +257,7 @@ Section: video
 Priority: optional
 Architecture: $ARCH
 Depends: python3 (>= 3.10), python3-gi, gir1.2-gtk-4.0 (>= 4.18), gir1.2-adw-1 (>= 1.7), python3-markdown-it (>= 3.0), python3-mdit-py-plugins (>= 0.4), python3-linkify-it (>= 2.0), ruscallama-engine (>= $VER), ruscawhisper-engine (>= $VER), ffmpeg
-Recommends: python3-num2words
+Recommends: python3-num2words, ruscamodels
 Maintainer: $MAINT
 Homepage: $HOMEPAGE
 Installed-Size: $(du -sk "$ROOT/usr" | cut -f1)

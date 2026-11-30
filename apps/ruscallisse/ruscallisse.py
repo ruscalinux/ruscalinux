@@ -34,6 +34,7 @@ import conversation as conv_mod  # noqa: E402
 import entity  # noqa: E402
 import face as face_mod  # noqa: E402
 import rusca_engine as eng  # noqa: E402
+import rusca_models as models  # noqa: E402
 import rusca_piper as piper  # noqa: E402
 import rusca_vosk as vosk  # noqa: E402
 import speech_text as st  # noqa: E402
@@ -59,11 +60,6 @@ COMPONENTS = (
     ("llama.cpp (llama-server)", "MIT — The ggml authors", "https://github.com/ggml-org/llama.cpp"),
     ("markdown-it-mark", "MIT — Vitaly Puzrin, Alex Kocharin; ExecutableBookProject",
      "https://github.com/markdown-it/markdown-it-mark"),
-)
-GUIDE = (
-    ("guide_vosk", "https://alphacephei.com/vosk/models"),
-    ("guide_voice", "https://huggingface.co/rhasspy/piper-voices/tree/main/it/it_IT"),
-    ("guide_model", "https://huggingface.co/models?library=gguf"),
 )
 DEFAULTS = {
     "entity": "ellittica.md", "vosk_model": "", "model": "", "voice": "", "speed": 0.0,
@@ -152,6 +148,8 @@ def load_settings():
     except (OSError, ValueError, AttributeError, TypeError):
         pass
     cfg["max_words"] = max(20, min(300, cfg["max_words"]))
+    for key in ("vosk_model", "model", "voice"):
+        cfg[key] = models.updated_path(cfg[key])
     return cfg
 
 
@@ -247,15 +245,6 @@ def show_about_dialog(parent, tr, app_id, app_name, version, description, has_ic
     Adw.Dialog(title=app_name, content_width=420, child=nav).present(parent)
 
 
-def open_folder(parent, path):
-    os.makedirs(path, exist_ok=True)
-    Gtk.FileLauncher.new(Gio.File.new_for_path(path)).launch(parent, None, None)
-
-
-def open_uri(parent, uri):
-    Gtk.UriLauncher.new(uri).launch(parent, None, None)
-
-
 class LisseWindow(Adw.ApplicationWindow):
     def __init__(self, app):
         super().__init__(application=app, title=APP_NAME)
@@ -292,10 +281,7 @@ class LisseWindow(Adw.ApplicationWindow):
         menu.append_section(None, sec)
         sec = Gio.Menu()
         sec.append(_("edit_personality"), "win.edit-personality")
-        sec.append(_("import_voice"), "win.import-voice")
-        sec.append(_("open_vosk_folder"), "win.open-vosk")
-        sec.append(_("open_voice_folder"), "win.open-voices")
-        sec.append(_("guide"), "win.guide")
+        sec.append(_("manage_models"), "win.manage-models")
         menu.append_section(None, sec)
         sec = Gio.Menu()
         sec.append(_("preferences"), "win.preferences")
@@ -322,11 +308,8 @@ class LisseWindow(Adw.ApplicationWindow):
 
         for name, cb in (("restart", self.restart), ("stop", self.stop_speaking),
                          ("edit-personality", self.edit_personality),
-                         ("import-voice", self.import_voice),
-                         ("open-vosk", lambda: open_folder(self, vosk.USER_MODEL_DIR)),
-                         ("open-voices", lambda: open_folder(self, piper.USER_VOICE_DIR)),
-                         ("open-models", lambda: open_folder(self, eng.MODEL_DIRS[1])),
-                         ("guide", self.show_guide), ("preferences", self.show_preferences),
+                         ("manage-models", lambda: self.manage_models()),
+                         ("preferences", self.show_preferences),
                          ("shortcuts", self.show_shortcuts), ("about", self.show_about)):
             a = Gio.SimpleAction.new(name, None)
             a.connect("activate", lambda _a, _p, f=cb: f())
@@ -414,8 +397,8 @@ class LisseWindow(Adw.ApplicationWindow):
 
     def _pieces(self):
         """Percorsi scelti (o None) di modello Vosk, modello linguistico, voce."""
-        models = vosk.find_models()
-        vm = self.cfg["vosk_model"] if self.cfg["vosk_model"] in models else (models[0] if models else None)
+        voskm = vosk.find_models()
+        vm = self.cfg["vosk_model"] if self.cfg["vosk_model"] in voskm else (voskm[0] if voskm else None)
         ggufs = eng.find_models()
         gm = self.cfg["model"] if self.cfg["model"] in ggufs else (ggufs[0] if ggufs else None)
         voices = piper.find_voices()
@@ -431,28 +414,25 @@ class LisseWindow(Adw.ApplicationWindow):
 
     def _build_welcome(self):
         page = Adw.StatusPage(icon_name=APP_ID if theme_has_icon() else "audio-input-microphone-symbolic",
-                              title=_("welcome_title"), description=_("welcome_desc"))
+                              title=_("welcome_title"), description=_("welcome_desc_models"))
         group = Adw.PreferencesGroup()
         self.row_vosk = Adw.ActionRow(title=_("piece_listen"))
         self.row_model = Adw.ActionRow(title=_("piece_think"))
         self.row_voice = Adw.ActionRow(title=_("piece_speak"))
-        for row, action, label in ((self.row_vosk, "win.open-vosk", _("open_folder")),
-                                   (self.row_model, "win.open-models", _("open_folder")),
-                                   (self.row_voice, "win.import-voice", _("import_voice"))):
-            row.add_suffix(Gtk.Button(label=label, action_name=action, valign=Gtk.Align.CENTER))
+        # Ogni pezzo si importa in RuscaModels, sulla pagina del suo tipo.
+        for row, kind in ((self.row_vosk, "vosk"), (self.row_model, "llm"), (self.row_voice, "piper")):
+            btn = Gtk.Button(label=_("import_short"), valign=Gtk.Align.CENTER)
+            btn.connect("clicked", lambda _b, k=kind: self.manage_models(k))
+            row.add_suffix(btn)
             group.add(row)
-        guide = Gtk.Button(label=_("guide"), action_name="win.guide",
-                           halign=Gtk.Align.CENTER, margin_top=12)
-        guide.add_css_class("pill")
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         box.append(group)
-        box.append(guide)
         page.set_child(Adw.Clamp(maximum_size=560, child=box))
         self.welcome_page = page
         return Gtk.ScrolledWindow(child=page)
 
     def _watch_folders(self):
-        for d in (vosk.USER_MODEL_DIR, piper.USER_VOICE_DIR, eng.MODEL_DIRS[1], entity.USER_DIR):
+        for d in (vosk.USER_MODEL_DIR, piper.USER_VOICE_DIR, models.user_dir("llm"), entity.USER_DIR):
             try:
                 os.makedirs(d, exist_ok=True)
                 mon = Gio.File.new_for_path(d).monitor_directory(Gio.FileMonitorFlags.NONE, None)
@@ -621,48 +601,11 @@ class LisseWindow(Adw.ApplicationWindow):
             entity.ensure_default()
         Gtk.FileLauncher.new(Gio.File.new_for_path(path)).launch(self, None, None)
 
-    def import_voice(self):
-        dialog = Gtk.FileDialog(title=_("import_voice"))
-        filt = Gtk.FileFilter()
-        filt.set_name(_("voice_files"))
-        filt.add_pattern("*.onnx")
-        store = Gio.ListStore.new(Gtk.FileFilter)
-        store.append(filt)
-        dialog.set_filters(store)
-
-        def done(dlg, result):
-            try:
-                f = dlg.open_finish(result)
-            except GLib.Error:
-                return
-            try:
-                dest = piper.import_voice(f.get_path())
-            except FileNotFoundError:
-                self.toasts.add_toast(Adw.Toast(
-                    title=_("err_voice_json", name=os.path.basename(f.get_path()) + ".json"), timeout=6))
-                return
-            except OSError as e:
-                self.toasts.add_toast(Adw.Toast(title=str(e), timeout=6))
-                return
-            self.cfg["voice"] = dest
-            save_settings(self.cfg)
-            self.toasts.add_toast(Adw.Toast(title=_("voice_imported"), timeout=3))
-            self.refresh()
-        dialog.open(self, None, done)
-
-    def show_guide(self):
-        group = Adw.PreferencesGroup(description=_("guide_desc"))
-        for key, uri in GUIDE:
-            row = Adw.ActionRow(title=_(key), subtitle=_(key + "_sub"), activatable=True,
-                                subtitle_lines=0)
-            row.add_suffix(Gtk.Image(icon_name="adw-external-link-symbolic"))
-            row.connect("activated", lambda _r, u=uri: open_uri(self, u))
-            group.add(row)
-        page = Adw.PreferencesPage()
-        page.add(group)
-        view = Adw.ToolbarView(content=page)
-        view.add_top_bar(Adw.HeaderBar())
-        Adw.Dialog(title=_("guide"), content_width=480, child=view).present(self)
+    def manage_models(self, kind=None):
+        """I modelli e le voci si importano in RuscaModels (specifiche,
+        sezione 1.10): qui si sceglie solo quale usare."""
+        if not models.open_manager(kind):
+            self.toasts.add_toast(Adw.Toast(title=_("err_no_manager"), timeout=6))
 
     def show_preferences(self):
         cfg = self.cfg
@@ -730,6 +673,11 @@ class LisseWindow(Adw.ApplicationWindow):
 
         g = Adw.PreferencesGroup(title=_("pref_model"))
         g.add(combo(_("piece_think"), eng.find_models(), gm, "model"))
+        manage = Adw.ActionRow(title=_("manage_models"), subtitle=_("manage_models_sub"),
+                               activatable=True)
+        manage.add_suffix(Gtk.Image(icon_name="adw-external-link-symbolic"))
+        manage.connect("activated", lambda _r: self.manage_models())
+        g.add(manage)
         gpu = Adw.SwitchRow(title=_("pref_gpu"), active=cfg["gpu"])
 
         def set_gpu(r, _p):
@@ -809,6 +757,7 @@ class LisseApp(Adw.Application):
             Gtk.Widget.set_default_direction(Gtk.TextDirection.RTL)
         if not theme_has_icon():
             ensure_icon()
+        models.migrate()                 # cartelle dei modelli di prima → cartella unica
         if os.path.isfile(STYLE_SRC):
             provider = Gtk.CssProvider()
             provider.load_from_path(STYLE_SRC)

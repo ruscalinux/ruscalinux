@@ -50,7 +50,6 @@
   "state_stopped": "Engine uit",
   "no_model": "Geen model gevonden",
   "banner_no_engine": "ruscallama-engine is niet geïnstalleerd: installeer het om RuscaTranslator te gebruiken.",
-  "banner_no_model": "Geen model gevonden: kies er een in Voorkeuren.",
   "banner_starting": "{model} laden…",
   "banner_restart": "Instellingen gewijzigd: herstart de engine om ze toe te passen.",
   "engine_died": "De engine is onverwacht gestopt.",
@@ -70,10 +69,7 @@
   "stopped": "Gestopt: {done} van {n} delen vertaald.",
   "group_model": "Model",
   "model": "Model",
-  "choose_file": "Een bestand kiezen…",
   "model_hint": "Een Gemma 4 MoE-model wordt aanbevolen",
-  "choose_model_title": "Een model kiezen",
-  "gguf_files": "GGUF-modellen",
   "group_engine": "Engine",
   "engine_desc": "Wijzigingen gelden zodra de engine herstart.",
   "gpu": "Grafische kaart (Vulkan)",
@@ -97,5 +93,9 @@
   "font_size_sub": "Ctrl++ en Ctrl+− wijzigen haar, Ctrl+0 zet haar terug op de systeemgrootte",
   "zoom_in": "Grotere tekst",
   "zoom_out": "Kleinere tekst",
-  "zoom_reset": "Standaard tekstgrootte"
+  "zoom_reset": "Standaard tekstgrootte",
+  "manage_models": "Modellen beheren…",
+  "manage_models_sub": "Importeer en verwijder ze met RuscaModels",
+  "no_model_import": "Geen model: importeer er een met RuscaModels.",
+  "err_no_manager": "RuscaModels is niet geïnstalleerd: installeer het pakket ruscamodels."
 }

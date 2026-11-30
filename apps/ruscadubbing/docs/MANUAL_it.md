@@ -23,15 +23,15 @@ Una scheda grafica con Vulkan rende tutto molto più veloce. Su un portatile sen
 
 ## 2. I modelli
 
-RuscaDubbing **non ha modelli propri**: usa quelli che hai già copiato per le altre app.
+RuscaDubbing **non ha modelli propri**: usa quelli importati con **RuscaModels**, il pannello unico dei modelli di RuscaLinux, gli stessi delle altre app.
 
-| Passo | Modello | Cartella | Lo usa anche |
+| Passo | Modello | Pagina di RuscaModels | Lo usa anche |
 |---|---|---|---|
-| Trascrizione | Whisper (`ggml-….bin`) | `~/.local/share/ruscawhisper/models/` | RuscaTranscriber |
-| Traduzione | modello linguistico GGUF | `~/.local/share/ruscallama/models/` | RuscaTranslator, RuscaLLama |
-| Voce | Qwen3-TTS GGUF + mmproj | `~/.local/share/ruscanarrator/models/` | RuscaNarrator |
+| Trascrizione | Whisper (`ggml-….bin`) | Trascrizione (Whisper) | RuscaTranscriber |
+| Traduzione | modello linguistico GGUF | Modelli linguistici | RuscaTranslator, RuscaLLama |
+| Voce | Qwen3-TTS GGUF + mmproj | Sintesi vocale | RuscaNarrator |
 
-Alla prima apertura RuscaDubbing usa i modelli che hai scelto nelle altre app. Nelle **Preferenze** scegli quale usare per ogni passo; per la voce conviene il modello **1.7B**: lo 0.6B sbaglia più spesso gli accenti dell’italiano; il pulsante con la cartella apre la cartella giusta. Se ne manca uno, una striscia in alto lo dice.
+Alla prima apertura RuscaDubbing usa i modelli che hai scelto nelle altre app. Nelle **Preferenze** scegli quale usare per ogni passo; per la voce conviene il modello **1.7B**: lo 0.6B sbaglia più spesso gli accenti dell’italiano; il pulsante accanto apre RuscaModels sulla pagina giusta. Se ne manca uno, una striscia in alto lo dice, con **Gestisci i modelli…**.
 
 **La voce.** Senza voce di riferimento il modello inventa una voce per ogni battuta. Per un doppiaggio serve **una voce sola**: crea una voce con **Crea una voce** di RuscaNarrator e sceglila nelle Preferenze → **Voce di riferimento**. Alla prima apertura RuscaDubbing sceglie la prima voce che trova.
 

@@ -6,11 +6,13 @@ I motori per ascoltare (ruscavosk-engine: Vosk), pensare (ruscallama-engine: lla
 
 ## Prima volta
 
-Servono tre cose, che RuscaLLisse non scarica (menu principale → “Quali file scaricare?”):
+Servono tre cose, che RuscaLLisse non scarica. Si importano con **RuscaModels**, il pannello unico dei modelli di RuscaLinux: nella pagina di benvenuto ogni pezzo ha il suo pulsante **Importa…**, che apre la pagina giusta; altrimenti menu principale → “Gestisci i modelli…”. In RuscaModels, “Quali file scaricare?” dice da dove prenderli.
 
-1. **Un modello per ascoltare (Vosk):** per esempio `vosk-model-it-0.22` o `vosk-model-small-it-0.22`, scompattato in `~/.local/share/ruscavosk/models/`.
-2. **Un modello per pensare (GGUF):** lo stesso di RuscaLLama, in `~/.local/share/ruscallama/models/`.
-3. **Una voce (Piper):** i due file `nome.onnx` e `nome.onnx.json`; menu principale → “Importa una voce…”.
+1. **Un modello per ascoltare (Vosk):** per esempio `vosk-model-it-0.22` o `vosk-model-small-it-0.22`; si importa lo zip così com’è (pagina *Ascolto dal vivo*).
+2. **Un modello per pensare (GGUF):** lo stesso di RuscaLLama (pagina *Modelli linguistici*).
+3. **Una voce (Piper):** i due file `nome.onnx` e `nome.onnx.json` (pagina *Voci*).
+
+Un pezzo appena importato compare da solo. Nelle Preferenze si sceglie quale usare e su quale scheda grafica.
 
 Poi, dal menu principale, “Modifica la personalità…”: scrivi il **quid** di Ellittica, il tratto centrale del suo carattere.
 

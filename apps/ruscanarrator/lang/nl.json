@@ -16,7 +16,6 @@
   "open": "Openen…",
   "save": "Opslaan",
   "preferences": "Voorkeuren…",
-  "open_models_folder": "De modellenmap openen",
   "engine_log": "Logboek van de engine",
   "log_empty": "De engine heeft nog niets geschreven.",
   "all_files": "Alle bestanden",
@@ -25,7 +24,6 @@
   "open_error": "Kon het bestand niet openen",
   "save_error": "Kon het bestand niet opslaan",
   "discard": "Verwerpen",
-  "banner_no_model": "Geen model gevonden: kopieer er een naar de modellenmap.",
   "no_model": "Geen model gevonden",
   "err_no_model": "Modelbestand niet gevonden",
   "err_start": "De engine kon niet starten",
@@ -113,5 +111,9 @@
   "normalize": "Volume aanpassen",
   "normalize_sub": "Gelijkmatig volume, zoals bij podcasts (EBU R128)",
   "seed": "Seed",
-  "seed_sub": "Dezelfde seed geeft dezelfde lezing; wijzig hem voor een andere vertolking"
+  "seed_sub": "Dezelfde seed geeft dezelfde lezing; wijzig hem voor een andere vertolking",
+  "manage_models": "Modellen beheren…",
+  "manage_models_sub": "Importeer en verwijder ze met RuscaModels",
+  "no_model_import": "Geen model: importeer er een met RuscaModels.",
+  "err_no_manager": "RuscaModels is niet geïnstalleerd: installeer het pakket ruscamodels."
 }

@@ -108,12 +108,10 @@
   "theme_light": "ライト",
   "theme_dark": "ダーク",
   "group_models": "モデル",
-  "models_hint": "RuscaDubbing は RuscaTranscriber、RuscaTranslator、RuscaNarrator のモデルを使います。それぞれのフォルダーにコピーしてください。",
   "whisper_model": "音声認識（Whisper）",
   "llm_model": "翻訳（言語モデル）",
   "voice_model": "声（音声合成）",
   "no_model": "モデルが見つかりません",
-  "open_models_folder": "モデルのフォルダーを開く",
   "group_voice": "声",
   "voice_hint": "参照用の声があれば、すべてのセリフが同じ声になります。RuscaNarrator の「声を作る」で作れます。",
   "speaker_file": "参照用の声",
@@ -242,5 +240,8 @@
   "burn": "映像に字幕を焼き込む",
   "burn_sub": "翻訳した字幕を動画に焼き込みます。字幕トラックを読めないサイト向けです。映像を再エンコードするので遅くなります",
   "remaining": "残り約 {time}",
-  "stage_burn": "字幕を映像に焼き込んでいます…"
+  "stage_burn": "字幕を映像に焼き込んでいます…",
+  "manage_models": "モデルを管理…",
+  "err_no_manager": "RuscaModels がインストールされていません: ruscamodels パッケージをインストールしてください。",
+  "models_hint_shared": "モデルは RuscaModels でインポートします。ここでは各ステップで使うモデルを選びます。"
 }

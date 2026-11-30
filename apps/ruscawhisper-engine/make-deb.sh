@@ -450,7 +450,7 @@ modifiche al codice.
 | Rete | nessuna: niente server, niente libcurl, nessun socket nei binari |
 | Percorso | /$LIBDIR |
 | Programmi | $KEEP_BINARIES |
-| Modelli | ~/.local/share/ruscawhisper/models/ e /usr/share/ruscawhisper/models/ |
+| Modelli | ~/.local/share/ruscalinux/models/whisper/ e /usr/share/ruscalinux/models/whisper/, importati con RuscaModels |
 
 I modelli non fanno parte del pacchetto: sono file ggml (.bin) come
 ggml-large-v3-turbo.bin, da copiare in una delle due cartelle. Ogni modello

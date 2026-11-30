@@ -22,7 +22,6 @@
   "save_md": "Lưu dạng Markdown…",
   "save_srt": "Lưu phụ đề (SRT)…",
   "preferences": "Tùy thích…",
-  "open_models_folder": "Mở thư mục mô hình",
   "engine_log": "Nhật ký bộ máy",
   "log_empty": "Bộ máy chưa ghi gì.",
   "empty_title": "Chép lời một video hoặc tập tin âm thanh",
@@ -50,7 +49,6 @@
   "discard_body": "Bản chép lời chưa được lưu: nếu bạn tiếp tục, nó sẽ bị mất.",
   "discard": "Bỏ",
   "banner_no_engine": "ruscawhisper-engine chưa được cài đặt: hãy cài đặt nó để dùng RuscaTranscriber.",
-  "banner_no_model": "Không tìm thấy mô hình: hãy sao chép một mô hình vào thư mục mô hình.",
   "no_model": "Không tìm thấy mô hình",
   "err_no_engine": "ruscawhisper-engine chưa được cài đặt",
   "err_no_model": "Không tìm thấy tập tin mô hình",
@@ -77,5 +75,9 @@
   "font_size_sub": "Ctrl++ và Ctrl+− để thay đổi, Ctrl+0 để trở về cỡ chữ của hệ thống",
   "zoom_in": "Chữ lớn hơn",
   "zoom_out": "Chữ nhỏ hơn",
-  "zoom_reset": "Cỡ chữ mặc định"
+  "zoom_reset": "Cỡ chữ mặc định",
+  "manage_models": "Quản lý mô hình…",
+  "manage_models_sub": "Nhập và gỡ chúng bằng RuscaModels",
+  "no_model_import": "Chưa có mô hình: hãy nhập một mô hình bằng RuscaModels.",
+  "err_no_manager": "RuscaModels chưa được cài: hãy cài gói ruscamodels."
 }

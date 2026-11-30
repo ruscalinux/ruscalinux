@@ -50,7 +50,6 @@
   "state_stopped": "エンジン停止中",
   "no_model": "モデルが見つかりません",
   "banner_no_engine": "ruscallama-engine がインストールされていません。RuscaTranslator を使うにはインストールしてください。",
-  "banner_no_model": "モデルが見つかりません。設定で選択してください。",
   "banner_starting": "{model} を読み込み中…",
   "banner_restart": "設定が変更されました。適用するにはエンジンを再起動してください。",
   "engine_died": "エンジンが予期せず停止しました。",
@@ -70,10 +69,7 @@
   "stopped": "停止しました：{n} 中 {done} 部分を翻訳。",
   "group_model": "モデル",
   "model": "モデル",
-  "choose_file": "ファイルを選択…",
   "model_hint": "Gemma 4 MoE モデルを推奨します",
-  "choose_model_title": "モデルを選択",
-  "gguf_files": "GGUF モデル",
   "group_engine": "エンジン",
   "engine_desc": "変更はエンジンの再起動後に反映されます。",
   "gpu": "グラフィックカード (Vulkan)",
@@ -97,5 +93,9 @@
   "font_size_sub": "Ctrl++ と Ctrl+− で変更、Ctrl+0 でシステムのサイズに戻ります",
   "zoom_in": "文字を大きく",
   "zoom_out": "文字を小さく",
-  "zoom_reset": "既定の文字サイズ"
+  "zoom_reset": "既定の文字サイズ",
+  "manage_models": "モデルを管理…",
+  "manage_models_sub": "RuscaModels でインポートと削除を行います",
+  "no_model_import": "モデルがありません: RuscaModels でインポートしてください。",
+  "err_no_manager": "RuscaModels がインストールされていません: ruscamodels パッケージをインストールしてください。"
 }

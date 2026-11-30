@@ -349,7 +349,7 @@ Choose the engine in Preferences → Voice → *Engine*:
 | Punctuation and capitals | You say them (see below) | It writes them itself |
 | Accuracy | Good | Very good |
 | Where it runs | Always on the processor | On the processor or on the graphics card (Vulkan) |
-| Models | Folders in `~/.local/share/ruscavosk/models/`, for example `vosk-model-en-us-0.22` or `vosk-model-small-en-us-0.15` | `.bin` files in `~/.local/share/ruscawhisper/models/`, for example `ggml-large-v3-turbo.bin` |
+| Models (imported with RuscaModels) | For example `vosk-model-en-us-0.22` or `vosk-model-small-en-us-0.15`, *Live Listening* page | `.bin` files, for example `ggml-large-v3-turbo.bin`, *Transcription (Whisper)* page |
 
 With Whisper each sentence starts the engine, which reloads the model: on the graphics card a large model answers in a couple of seconds; for dictating on the processor a small model such as `ggml-small.bin` is better. Whisper also receives the last words already written, so it keeps the same style and punctuation.
 
@@ -392,7 +392,7 @@ Main menu → **Import from Audio…** (**Ctrl+Shift+O**): choose an audio or vi
 
 Main menu → **Read Aloud** (**Ctrl+Shift+R**) reads the selection, or the document from the cursor's paragraph to the end. The same command, or **Stop**, interrupts it. The text is read as in the preview: no markers, the text of links and not the address, formulas as symbols; code blocks and footnotes are skipped (code blocks can be read, from Preferences).
 
-- Piper voices are pairs `name.onnx` and `name.onnx.json` in `~/.local/share/ruscapiper/voices/` (the same as RuscaLLisse). With *Automatic choice* RuscaMark uses the voice of the document's language. Speed goes from 0.7 to 1.3.
+- Piper voices are pairs `name.onnx` and `name.onnx.json`, imported with RuscaModels (*Voices* page; the same as RuscaLLisse). With *Automatic choice* RuscaMark uses the voice of the document's language. Speed goes from 0.7 to 1.3.
 - Preferences show the voice licence, if its MODEL_CARD file states it. Many Piper voices derive from the English "lessac" voice, distributed for non-commercial research only: for public or commercial use choose a voice with a verified free licence.
 - The stress corrections of RuscaLLisse's pronunciation lexicon (`~/.local/share/ruscallisse/pronunce.tsv`) apply here too.
 
@@ -414,8 +414,8 @@ Main menu → **Preferences…** (Ctrl+,). Every change applies immediately. Pre
 | Export | Personal themes | *Open Folder* opens `~/.local/share/ruscamark/themes/`, where your own `.css` themes go. |
 | Export | Embed images in HTML export | See section 11. |
 | Voice → Dictation | Engine, Spoken language, Voice commands, Check sentences before inserting | See section 12. |
-| Voice → Vosk | Model, Models folder | *Automatic choice* uses the largest model for the spoken language. |
-| Voice → Whisper | Model, Run on, Card to use, Models folder | Processor or graphics card (Vulkan) and which card: see section 12. |
+| Voice → Vosk | Model, Manage Models… | *Automatic choice* uses the largest model for the spoken language. |
+| Voice → Whisper | Model, Run on, Card to use, Manage Models… | Processor or graphics card (Vulkan) and which card: see section 12. |
 | Voice → Read aloud | Voice, Voice licence, Speed, Read code blocks too, Voices folder | See section 12. |
 
 Side margins adapt to the window: in narrow windows they are at least 4% of the width (16 to 48 pixels); in wide windows the free space is split evenly between both sides.
@@ -436,9 +436,9 @@ Translations are JSON files in `/usr/share/ruscamark/lang/`. To fix or customise
 | `~/.local/share/gtksourceview-5/styles/` | Pink and plum editor colour schemes |
 | `~/.config/enchant/<language>.dic` | Personal dictionary (including elision fragments) |
 | `~/.config/enchant/<language>.dic.ruscamark-added` | List of the fragments added by RuscaMark, so your own words are never touched |
-| `~/.local/share/ruscavosk/models/` | Vosk models (one folder per model; also `/usr/share/ruscavosk/models/`) |
-| `~/.local/share/ruscawhisper/models/` | Whisper models, `.bin` files (also `/usr/share/ruscawhisper/models/`) |
-| `~/.local/share/ruscapiper/voices/` | Piper voices, `.onnx` and `.onnx.json` (also `/usr/share/ruscapiper/voices/`) |
+| `~/.local/share/ruscalinux/models/vosk/` | Vosk models, one folder per model (also `/usr/share/ruscalinux/models/vosk/`); imported with RuscaModels |
+| `~/.local/share/ruscalinux/models/whisper/` | Whisper models, `.bin` files (also `/usr/share/ruscalinux/models/whisper/`) |
+| `~/.local/share/ruscalinux/models/piper/` | Piper voices, `.onnx` and `.onnx.json` (also `/usr/share/ruscalinux/models/piper/`) |
 | `~/.cache/ruscamark/trascrizione/` | Working files of a Whisper transcription, deleted at the end and at every start |
 | `$XDG_RUNTIME_DIR/ruscamark/` | A sentence dictated with Whisper, in memory, deleted as soon as it is read |
 

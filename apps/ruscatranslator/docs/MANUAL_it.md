@@ -14,7 +14,7 @@ Lingue: inglese, cinese semplificato, cinese tradizionale, spagnolo, hindi, arab
 
 - RuscaLinux o Debian Stable, GNOME;
 - Python ≥ 3.10, GTK ≥ 4.18, libadwaita ≥ 1.7, GtkSourceView 5;
-- il pacchetto `ruscallama-engine` e un modello **GGUF** in `~/.local/share/ruscallama/models/` o in `/usr/share/ruscallama/models/`. È consigliato un modello **Gemma 4 MoE**, che RuscaTranslator sceglie da solo se lo trova.
+- il pacchetto `ruscallama-engine` e un modello **GGUF**, importato con **RuscaModels** (Preferenze → **Gestisci i modelli…**). È consigliato un modello **Gemma 4 MoE**, che RuscaTranslator sceglie da solo se lo trova.
 
 ## 2. Tradurre un documento
 
@@ -90,7 +90,7 @@ La traduzione è automatica: per testi legali, medici o da pubblicare serve una 
 | Problema | Cosa fare |
 |---|---|
 | «ruscallama-engine non è installato» | `sudo apt install ruscallama-engine` |
-| «Nessun modello trovato» | Copia un GGUF in `~/.local/share/ruscallama/models/` o sceglilo nelle Preferenze |
+| «Nessun modello: importane uno con RuscaModels» | Importa un GGUF con **Gestisci i modelli…** e sceglilo nelle Preferenze |
 | Il motore si ferma subito | **Registro del motore** dal menu: spesso manca memoria |
 | Traduzione lenta | Prova la **Scheda grafica (Vulkan)** |
 | Con la scheda grafica il modello non si carica, senza sì | In **Scheda da usare** scegli la scheda dedicata: su un portatile con due schede il motore può usare quella sbagliata |

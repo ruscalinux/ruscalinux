@@ -50,7 +50,6 @@
   "state_stopped": "Motor kapalı",
   "no_model": "Model bulunamadı",
   "banner_no_engine": "ruscallama-engine kurulu değil: RuscaTranslator'ı kullanmak için kurun.",
-  "banner_no_model": "Model bulunamadı: Tercihler'den birini seçin.",
   "banner_starting": "{model} yükleniyor…",
   "banner_restart": "Ayarlar değişti: uygulamak için motoru yeniden başlatın.",
   "engine_died": "Motor beklenmedik biçimde durdu.",
@@ -70,10 +69,7 @@
   "stopped": "Durduruldu: {n} bölümden {done} tanesi çevrildi.",
   "group_model": "Model",
   "model": "Model",
-  "choose_file": "Dosya Seç…",
   "model_hint": "Gemma 4 MoE modeli önerilir",
-  "choose_model_title": "Model Seç",
-  "gguf_files": "GGUF modelleri",
   "group_engine": "Motor",
   "engine_desc": "Değişiklikler motor yeniden başlatıldığında uygulanır.",
   "gpu": "Ekran Kartı (Vulkan)",
@@ -97,5 +93,9 @@
   "font_size_sub": "Ctrl++ ve Ctrl+− değiştirir, Ctrl+0 sistem boyutuna döndürür",
   "zoom_in": "Daha Büyük Metin",
   "zoom_out": "Daha Küçük Metin",
-  "zoom_reset": "Varsayılan Metin Boyutu"
+  "zoom_reset": "Varsayılan Metin Boyutu",
+  "manage_models": "Modelleri Yönet…",
+  "manage_models_sub": "Onları RuscaModels ile içe aktarın ve kaldırın",
+  "no_model_import": "Model yok: RuscaModels ile bir tane içe aktarın.",
+  "err_no_manager": "RuscaModels kurulu değil: ruscamodels paketini kurun."
 }

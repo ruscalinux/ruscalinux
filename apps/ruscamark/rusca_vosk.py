@@ -15,11 +15,17 @@ import re
 
 from gi.repository import GLib
 
+try:
+    from . import rusca_models as models
+except ImportError:
+    import rusca_models as models
+
 # RUSCAVOSK_ENGINE_DIR: per provare una libreria compilata a mano.
 LIB_DIRS = tuple(filter(None, (os.environ.get("RUSCAVOSK_ENGINE_DIR"),
                                "/usr/lib/ruscavosk-engine")))
-USER_MODEL_DIR = os.path.join(GLib.get_user_data_dir(), "ruscavosk", "models")
-MODEL_DIRS = ("/usr/share/ruscavosk/models", USER_MODEL_DIR)
+# Modelli Vosk: cartella unica, importati con RuscaModels.
+USER_MODEL_DIR = models.user_dir("vosk")
+MODEL_DIRS = models.dirs("vosk")
 
 # Le funzioni dell'API usate da RuscaLLisse (la build del motore controlla
 # che la libreria le esporti).

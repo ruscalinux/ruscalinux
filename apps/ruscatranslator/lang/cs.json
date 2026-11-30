@@ -50,7 +50,6 @@
   "state_stopped": "Engine vypnut",
   "no_model": "Nenalezen žádný model",
   "banner_no_engine": "ruscallama-engine není nainstalován: nainstalujte jej, abyste mohli používat RuscaTranslator.",
-  "banner_no_model": "Nenalezen žádný model: vyberte jej v Předvolbách.",
   "banner_starting": "Načítání {model}…",
   "banner_restart": "Nastavení se změnilo: restartujte engine, aby se projevilo.",
   "engine_died": "Engine se nečekaně zastavil.",
@@ -70,10 +69,7 @@
   "stopped": "Zastaveno: přeloženo {done} z {n} částí.",
   "group_model": "Model",
   "model": "Model",
-  "choose_file": "Vybrat soubor…",
   "model_hint": "Doporučuje se model Gemma 4 MoE",
-  "choose_model_title": "Vybrat model",
-  "gguf_files": "Modely GGUF",
   "group_engine": "Engine",
   "engine_desc": "Změny se projeví po restartu enginu.",
   "gpu": "Grafická karta (Vulkan)",
@@ -97,5 +93,9 @@
   "font_size_sub": "Ctrl++ a Ctrl+− ji mění, Ctrl+0 vrací systémovou velikost",
   "zoom_in": "Větší text",
   "zoom_out": "Menší text",
-  "zoom_reset": "Výchozí velikost textu"
+  "zoom_reset": "Výchozí velikost textu",
+  "manage_models": "Spravovat modely…",
+  "manage_models_sub": "Importujte a odebírejte je v RuscaModels",
+  "no_model_import": "Žádný model: importujte nějaký v RuscaModels.",
+  "err_no_manager": "RuscaModels není nainstalován: nainstalujte balíček ruscamodels."
 }

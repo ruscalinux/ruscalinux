@@ -50,7 +50,6 @@
   "state_stopped": "Motor oprit",
   "no_model": "Nu s-a găsit niciun model",
   "banner_no_engine": "ruscallama-engine nu este instalat: instalați-l pentru a folosi RuscaTranslator.",
-  "banner_no_model": "Nu s-a găsit niciun model: alegeți unul în Preferințe.",
   "banner_starting": "Se încarcă {model}…",
   "banner_restart": "Setările s-au schimbat: reporniți motorul pentru a le aplica.",
   "engine_died": "Motorul s-a oprit neașteptat.",
@@ -70,10 +69,7 @@
   "stopped": "Oprit: {done} din {n} părți traduse.",
   "group_model": "Model",
   "model": "Model",
-  "choose_file": "Alegeți un fișier…",
   "model_hint": "Se recomandă un model Gemma 4 MoE",
-  "choose_model_title": "Alegeți un model",
-  "gguf_files": "Modele GGUF",
   "group_engine": "Motor",
   "engine_desc": "Modificările se aplică la repornirea motorului.",
   "gpu": "Placă video (Vulkan)",
@@ -97,5 +93,9 @@
   "font_size_sub": "Ctrl++ și Ctrl+− o modifică, Ctrl+0 revine la mărimea sistemului",
   "zoom_in": "Text mai mare",
   "zoom_out": "Text mai mic",
-  "zoom_reset": "Mărimea implicită a textului"
+  "zoom_reset": "Mărimea implicită a textului",
+  "manage_models": "Gestionează modelele…",
+  "manage_models_sub": "Importă-le și elimină-le cu RuscaModels",
+  "no_model_import": "Niciun model: importă unul cu RuscaModels.",
+  "err_no_manager": "RuscaModels nu este instalat: instalează pachetul ruscamodels."
 }

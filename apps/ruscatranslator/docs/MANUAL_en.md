@@ -14,7 +14,7 @@ Languages: English, Simplified Chinese, Traditional Chinese, Spanish, Hindi, Ara
 
 - RuscaLinux or Debian Stable, GNOME;
 - Python ≥ 3.10, GTK ≥ 4.18, libadwaita ≥ 1.7, GtkSourceView 5;
-- the `ruscallama-engine` package and a **GGUF** model in `~/.local/share/ruscallama/models/` or `/usr/share/ruscallama/models/`. A **Gemma 4 MoE** model is recommended; RuscaTranslator picks it on its own when it finds one.
+- the `ruscallama-engine` package and a **GGUF** model, imported with **RuscaModels** (Preferences → **Manage Models…**). A **Gemma 4 MoE** model is recommended; RuscaTranslator picks it on its own when it finds one.
 
 ## 2. Translating a document
 
@@ -90,7 +90,7 @@ Translation is automatic: legal, medical or published texts need human review.
 | Problem | What to do |
 |---|---|
 | "ruscallama-engine is not installed" | `sudo apt install ruscallama-engine` |
-| "No model found" | Copy a GGUF into `~/.local/share/ruscallama/models/` or choose it in Preferences |
+| "No model: import one with RuscaModels" | Import a GGUF with **Manage Models…** and choose it in Preferences |
 | The engine stops at once | **Engine Log** from the menu: memory is often the cause |
 | Slow translation | Try **Graphics Card (Vulkan)** |
 | The model loads without the graphics card but not with it | In **Graphics Card to Use** choose the dedicated card: on a laptop with two cards the engine may use the wrong one |

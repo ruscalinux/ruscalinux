@@ -108,12 +108,10 @@
   "theme_light": "Açık",
   "theme_dark": "Koyu",
   "group_models": "Modeller",
-  "models_hint": "RuscaDubbing; RuscaTranscriber, RuscaTranslator ve RuscaNarrator'ın modellerini kullanır: modelleri onların klasörlerine kopyalayın.",
   "whisper_model": "Konuşma Tanıma (Whisper)",
   "llm_model": "Çeviri (Dil Modeli)",
   "voice_model": "Ses (Konuşma Sentezi)",
   "no_model": "Model bulunamadı",
-  "open_models_folder": "Modeller Klasörünü Aç",
   "group_voice": "Ses",
   "voice_hint": "Bir referans sesle her replik aynı sesle söylenir. RuscaNarrator'da “Ses Oluştur” ile bir tane yapabilirsiniz.",
   "speaker_file": "Referans Ses",
@@ -242,5 +240,8 @@
   "burn": "Görüntüde Altyazı",
   "burn_sub": "Çevrilmiş altyazılar videoya gömülür: altyazı parçalarını okumayan siteler için. Görüntü yeniden kodlanır: daha yavaş",
   "remaining": "yaklaşık {time} kaldı",
-  "stage_burn": "Altyazılar görüntüye gömülüyor…"
+  "stage_burn": "Altyazılar görüntüye gömülüyor…",
+  "manage_models": "Modelleri Yönet…",
+  "err_no_manager": "RuscaModels kurulu değil: ruscamodels paketini kurun.",
+  "models_hint_shared": "Modeller RuscaModels ile içe aktarılır: burada her adımda hangisinin kullanılacağını seçersiniz."
 }

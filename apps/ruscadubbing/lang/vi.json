@@ -108,12 +108,10 @@
   "theme_light": "Sáng",
   "theme_dark": "Tối",
   "group_models": "Mô hình",
-  "models_hint": "RuscaDubbing dùng các mô hình của RuscaTranscriber, RuscaTranslator và RuscaNarrator: hãy chép chúng vào thư mục tương ứng.",
   "whisper_model": "Nhận dạng giọng nói (Whisper)",
   "llm_model": "Dịch (mô hình ngôn ngữ)",
   "voice_model": "Giọng nói (tổng hợp giọng nói)",
   "no_model": "Không tìm thấy mô hình",
-  "open_models_folder": "Mở thư mục mô hình",
   "group_voice": "Giọng nói",
   "voice_hint": "Với một giọng tham chiếu, mọi câu thoại đều cùng một giọng. Bạn có thể tạo bằng “Tạo giọng nói” trong RuscaNarrator.",
   "speaker_file": "Giọng tham chiếu",
@@ -242,5 +240,8 @@
   "burn": "Phụ đề trong hình",
   "burn_sub": "Phụ đề đã dịch được in vào video: cho những trang không đọc rãnh phụ đề. Hình ảnh được mã hóa lại: chậm hơn",
   "remaining": "còn khoảng {time}",
-  "stage_burn": "Đang in phụ đề vào hình…"
+  "stage_burn": "Đang in phụ đề vào hình…",
+  "manage_models": "Quản lý mô hình…",
+  "err_no_manager": "RuscaModels chưa được cài: hãy cài gói ruscamodels.",
+  "models_hint_shared": "Mô hình được nhập bằng RuscaModels: ở đây bạn chọn mô hình dùng cho từng bước."
 }

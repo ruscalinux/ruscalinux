@@ -34,6 +34,7 @@ except (ValueError, ImportError):
 BASE_DIR = os.path.dirname(os.path.realpath(__file__))
 sys.path.insert(0, BASE_DIR)
 import rusca_engine as engine  # noqa: E402
+import rusca_models as models  # noqa: E402
 import rusca_markdown as md  # noqa: E402
 try:
     import raglin
@@ -258,6 +259,7 @@ def load_settings():
         cfg["tgt"] = "en"
     if cfg["domain"] not in DOMAINS:
         cfg["domain"] = "generale"
+    cfg["model"] = models.updated_path(cfg["model"])
     return cfg
 
 
@@ -872,8 +874,8 @@ class TranslatorWindow(FontSizeMixin, Adw.ApplicationWindow):
             b.set_button_label(None)
             b.set_revealed(True)
         elif not self.cfg["model"]:
-            b.set_title(_("banner_no_model"))
-            b.set_button_label(_("preferences"))
+            b.set_title(_("no_model_import"))
+            b.set_button_label(_("manage_models"))
             b.set_revealed(True)
         elif state == "starting":
             b.set_title(_("banner_starting", model=model))
@@ -889,7 +891,7 @@ class TranslatorWindow(FontSizeMixin, Adw.ApplicationWindow):
 
     def _on_banner(self):
         if not self.cfg["model"]:
-            self.show_preferences()
+            self.manage_models()
         elif self.needs_restart:
             self.restart_engine()
 
@@ -1052,7 +1054,7 @@ class TranslatorWindow(FontSizeMixin, Adw.ApplicationWindow):
         look.add(theme_row)
         look.add(self.font_size_row())
         page.add(look)
-        group = Adw.PreferencesGroup(title=_("group_model"))
+        group = Adw.PreferencesGroup(title=_("group_model"), description=_("model_hint"))
         self.models = engine.find_models()
         if self.cfg["model"] and self.cfg["model"] not in self.models:
             self.models.insert(0, self.cfg["model"])
@@ -1064,9 +1066,11 @@ class TranslatorWindow(FontSizeMixin, Adw.ApplicationWindow):
         model_row.connect("notify::selected", lambda r, _p: self.models and
                           self._set_engine("model", self.models[r.get_selected()]))
         group.add(model_row)
-        choose = Adw.ActionRow(title=_("choose_file"), subtitle=_("model_hint"), activatable=True)
-        choose.add_suffix(Gtk.Image(icon_name="document-open-symbolic"))
-        group.add(choose)
+        manage = Adw.ActionRow(title=_("manage_models"), subtitle=_("manage_models_sub"),
+                               activatable=True)
+        manage.add_suffix(Gtk.Image(icon_name="adw-external-link-symbolic"))
+        manage.connect("activated", lambda _r: self.manage_models())
+        group.add(manage)
         page.add(group)
 
         eng = Adw.PreferencesGroup(title=_("group_engine"), description=_("engine_desc"))
@@ -1103,25 +1107,6 @@ class TranslatorWindow(FontSizeMixin, Adw.ApplicationWindow):
         dialog = Adw.PreferencesDialog(title=_("preferences").rstrip("…"))
         dialog.add(page)
 
-        def choose_file(_row):
-            fd = Gtk.FileDialog(title=_("choose_model_title"))
-            filt = Gtk.FileFilter()
-            filt.set_name(_("gguf_files"))
-            filt.add_pattern("*.gguf")
-            store = Gio.ListStore.new(Gtk.FileFilter)
-            store.append(filt)
-            fd.set_filters(store)
-
-            def done(d, result):
-                try:
-                    path = d.open_finish(result).get_path()
-                except GLib.Error:
-                    return
-                self._set_engine("model", path)
-                dialog.close()
-                self.show_preferences()
-            fd.open(self, None, done)
-        choose.connect("activated", choose_file)
         dialog.present(self)
 
     def _on_theme(self, row, _pspec):
@@ -1224,6 +1209,12 @@ class TranslatorWindow(FontSizeMixin, Adw.ApplicationWindow):
         show_about_dialog(self, _, APP_ID, APP_NAME, APP_VERSION, _("app_description"),
                           theme_has_icon(), COMPONENTS)
 
+    def manage_models(self):
+        """I modelli si importano in RuscaModels (specifiche, sezione 1.10):
+        qui si sceglie solo quale usare."""
+        if not models.open_manager("llm"):
+            self._show_error(_("err_no_manager"))
+
     def _show_error(self, heading, detail=""):
         dialog = Adw.AlertDialog(heading=heading, body=detail)
         dialog.add_response("close", _("close"))
@@ -1249,6 +1240,7 @@ class TranslatorApp(Adw.Application):
             Gtk.Widget.set_default_direction(Gtk.TextDirection.RTL)
         if not theme_has_icon():
             ensure_icon()
+        models.migrate()                 # cartelle dei modelli di prima → cartella unica
         if os.path.isfile(STYLE_SRC):
             provider = Gtk.CssProvider()
             provider.load_from_path(STYLE_SRC)

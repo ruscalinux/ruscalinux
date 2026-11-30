@@ -25,13 +25,17 @@ HOMEPAGE="https://www.ruscalinux.org/"
 # predefiniti di menu e metainfo).
 LANGS="en $(cd lang && ls -1 -- *.json | sed 's/\.json$//' | grep -vx en | sort | tr '\n' ' ')"
 SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-$(date +%s)}"
-FILES="ruscatranscriber.py rusca_whisper.py"
+FILES="rusca_models.py ruscatranscriber.py rusca_whisper.py"
 
 die() { echo "ERRORE: $*" >&2; exit 1; }
 for l in en it; do [ -f "lang/$l.json" ] || die "manca lang/$l.json"; done
 for f in $FILES style.css "$PKG.svg" "$PKG-symbolic.svg" docs/MANUAL_it.md docs/MANUAL_en.md; do
     [ -e "$f" ] || die "manca $f"
 done
+# rusca_models.py (dove stanno i modelli) è identico in tutte le app: si
+# cambia in RuscaModels e si copia.
+[ ! -f ../ruscamodels/rusca_models.py ] || cmp -s rusca_models.py ../ruscamodels/rusca_models.py \
+    || { echo "ERRORE: rusca_models.py non è identico a ../ruscamodels/rusca_models.py (copialo da lì)." >&2; exit 1; }
 grep -q "^APP_VERSION = \"$VER\"" "$PKG.py" || die "APP_VERSION in $PKG.py diversa da $VER"
 command -v dpkg-deb >/dev/null || die "serve dpkg-deb (pacchetto dpkg)"
 python3 -m py_compile $(for f in $FILES; do case $f in *.py) echo "$f";; esac; done) \
@@ -162,7 +166,7 @@ $PKG \\- turn video and audio into text and subtitles
 .B $PKG
 [\\fIFILE\\fR]
 .SH DESCRIPTION
-RuscaTranscriber is a GNOME application that transcribes a video or audio file with a Whisper speech recognition model that runs on this computer through ruscawhisper-engine (whisper.cpp), and saves the text as Markdown and the subtitles as SRT. The audio is extracted with ffmpeg. If FILE is given, it is opened at start. No network is used, not even on this computer. Models (ggml .bin files) are searched in /usr/share/ruscawhisper/models and ~/.local/share/ruscawhisper/models.
+RuscaTranscriber is a GNOME application that transcribes a video or audio file with a Whisper speech recognition model that runs on this computer through ruscawhisper-engine (whisper.cpp), and saves the text as Markdown and the subtitles as SRT. The audio is extracted with ffmpeg. If FILE is given, it is opened at start. No network is used, not even on this computer. Models (ggml .bin files) are imported with RuscaModels and searched in /usr/share/ruscalinux/models/whisper and ~/.local/share/ruscalinux/models/whisper.
 .SH SEE ALSO
 /usr/share/doc/$PKG/MANUAL_en.md.gz
 .SH AUTHOR
@@ -221,6 +225,7 @@ Section: sound
 Priority: optional
 Architecture: $ARCH
 Depends: python3 (>= 3.10), python3-gi, gir1.2-gtk-4.0 (>= 4.18), gir1.2-adw-1 (>= 1.7), ruscawhisper-engine (>= $VER), ffmpeg
+Recommends: ruscamodels
 Maintainer: $MAINT
 Homepage: $HOMEPAGE
 Installed-Size: $(du -sk "$ROOT/usr" | cut -f1)

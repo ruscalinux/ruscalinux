@@ -108,12 +108,10 @@
   "theme_light": "Terang",
   "theme_dark": "Gelap",
   "group_models": "Model",
-  "models_hint": "RuscaDubbing memakai model RuscaTranscriber, RuscaTranslator, dan RuscaNarrator: salin model ke folder masing-masing.",
   "whisper_model": "Pengenalan Ucapan (Whisper)",
   "llm_model": "Terjemahan (Model Bahasa)",
   "voice_model": "Suara (Sintesis Ucapan)",
   "no_model": "Tidak ada model yang ditemukan",
-  "open_models_folder": "Buka Folder Model",
   "group_voice": "Suara",
   "voice_hint": "Dengan suara acuan, semua baris memakai suara yang sama. Anda bisa membuatnya dengan “Buat Suara” di RuscaNarrator.",
   "speaker_file": "Suara Acuan",
@@ -242,5 +240,8 @@
   "burn": "Subtitle di Gambar",
   "burn_sub": "Subtitle terjemahan ditanam di video: untuk situs yang tidak membaca trek subtitle. Gambar dienkode ulang: lebih lambat",
   "remaining": "sekitar {time} lagi",
-  "stage_burn": "Menanam subtitle di gambar…"
+  "stage_burn": "Menanam subtitle di gambar…",
+  "manage_models": "Kelola Model…",
+  "err_no_manager": "RuscaModels belum terpasang: pasang paket ruscamodels.",
+  "models_hint_shared": "Model diimpor dengan RuscaModels: di sini Anda memilih model yang dipakai di setiap langkah."
 }

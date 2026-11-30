@@ -19,12 +19,13 @@ Memory needs depend on the model: as a rule of thumb, a little more than the siz
 
 ## 2. Where to put models
 
-RuscaLLama looks for `.gguf` files in:
+Models are imported with **RuscaModels**, the single model panel of RuscaLinux (from the settings: **Manage Models…**, *Language Models* page). RuscaLLama looks for `.gguf` files in:
 
-- `~/.local/share/ruscallama/models/` — your models (from the settings: **Open the Models Folder**);
-- `/usr/share/ruscallama/models/` — models installed for all users.
+- `~/.local/share/ruscalinux/models/llm/` — your models;
+- `/usr/share/ruscalinux/models/llm/` — models installed for all users;
+- the folders linked in RuscaModels (**Link a Folder…**), for models that stay where they are, for example on another disk.
 
-You can also pick a file in any folder with **Choose a File…**. Next to the model there can be:
+A model you have just imported appears on its own. Next to the model there can be:
 
 - an `mmproj-….gguf` file: enables **Vision** (reading images);
 - a small `…mtp….gguf` draft: enables **Speculative Decoding**.
@@ -76,9 +77,9 @@ The **Images** view (at the top, next to **Chat**; Alt+2) creates pictures from 
 
 ### The model
 
-The first time, the Images view shows what is needed: a model is made of **three files** (the model, the text encoder and the VAE) to put together in a folder. **Which Files to Download?** lists the files of the recommended models with the pages to download them from, and **Create the Folder and Open It** prepares the folder with the right name: copy the three files there and the model appears on its own. If a file is missing, or you copied a file into the chat models folder, a notice at the top says so.
+The first time, the Images view shows what is needed: a model is made of **three files** (the model, the text encoder and the VAE). They are imported with **RuscaModels** (**Manage Models…** button, *Images and Video* page): **Which Files to Download?** lists the files of the recommended models with the pages to download them from, and **Import the Files of This Model…** puts them together in the folder with the right name. The model appears on its own. If a file is missing, or an image file ended up among the language models, a notice at the top says so.
 
-Copy it into `~/.local/share/ruscadiffusion/models/` (side panel → **Open the Models Folder**), or leave it where it is and choose **Add a Folder…**: RuscaLLama remembers the folder without copying the files. A model can be:
+Models are kept in `~/.local/share/ruscalinux/models/diffusion/`; the ones you want to leave where they are can be used with **Link a Folder…** in RuscaModels, without copying the files. A model can be:
 
 - **a single** `.safetensors`, `.gguf` or `.ckpt` **file** with everything inside: Stable Diffusion 1.5, SDXL, SD-Turbo, SDXL-Turbo;
 - **a folder** with the model and its parts: for FLUX the model, `ae.safetensors`, `clip_l` and `t5xxl`; for Z-Image the model, `ae.safetensors` and the Qwen language model; for Stable Diffusion 3.5 also `clip_g`.
@@ -104,7 +105,7 @@ With the Images view open, the side panel (F9) shows these settings.
 | Group | Option | Effect |
 |---|---|---|
 | Image Model | Model | Choice among the models found; below the name, whether it is a single file or a folder |
-| Image Model | Add a Folder…, Remove the Folder from the List | Use or forget a folder of models; the files are not moved |
+| Image Model | Manage Models… | Opens RuscaModels, where models are imported and folders linked |
 | Image | Quality | Fast, Normal, Detailed: more steps, more detail, more time. It does not apply to distilled models (Turbo, schnell, klein…), which have a fixed number of steps |
 | Image | Images per Run | From 1 to 4, with the same description |
 | Image | Things to avoid | What you do not want in the image (negative prompt); FLUX and Turbo models pay little attention to it |
@@ -120,7 +121,7 @@ The **Videos** view (at the top, next to **Images**; Alt+3) creates short videos
 
 ### The video model
 
-As for images, a video model is made of **three files**: the model, the text encoder (UMT5-XXL for Wan) and the VAE. They go in the same folder as the image models, `~/.local/share/ruscadiffusion/models/`, each in its own subfolder: RuscaLLama recognises video models by itself and shows them only in the Videos view. **Which Files to Download?** recommends:
+As for images, a video model is made of **three files**: the model, the text encoder (UMT5-XXL for Wan) and the VAE. They are imported with RuscaModels on the same page as the image models (*Images and Video*), each in its own folder: RuscaLLama recognises video models by itself and shows them only in the Videos view. **Which Files to Download?** recommends:
 
 - **Wan2.2-TI2V-5B** (Apache 2.0 license): the best quality for a home graphics card, from a description or from an image, 24 frames per second. The VAE is `wan2.2_vae.safetensors`, not the Wan 2.1 one;
 - **Wan2.1-T2V-1.3B** (Apache 2.0 license): lighter and faster, from a description only, 16 frames per second.

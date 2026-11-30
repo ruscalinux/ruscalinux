@@ -50,7 +50,6 @@
   "state_stopped": "المحرك متوقف",
   "no_model": "لم يُعثر على نموذج",
   "banner_no_engine": "المحرك ruscallama-engine غير مثبت: ثبّته لاستخدام RuscaTranslator.",
-  "banner_no_model": "لم يُعثر على نموذج: اختر واحدًا من التفضيلات.",
   "banner_starting": "جارٍ تحميل {model}…",
   "banner_restart": "تغيّرت الإعدادات: أعد تشغيل المحرك لتطبيقها.",
   "engine_died": "توقف المحرك بشكل غير متوقع.",
@@ -70,10 +69,7 @@
   "stopped": "توقفت: تُرجم {done} من {n} أجزاء.",
   "group_model": "النموذج",
   "model": "النموذج",
-  "choose_file": "اختر ملفًا…",
   "model_hint": "يُنصح بنموذج Gemma 4 MoE",
-  "choose_model_title": "اختر نموذجًا",
-  "gguf_files": "نماذج GGUF",
   "group_engine": "المحرك",
   "engine_desc": "تُطبَّق التغييرات عند إعادة تشغيل المحرك.",
   "gpu": "بطاقة الرسوميات (Vulkan)",
@@ -97,5 +93,9 @@
   "font_size_sub": "يغيّره Ctrl++ و Ctrl+−، ويعيده Ctrl+0 إلى حجم النظام",
   "zoom_in": "نص أكبر",
   "zoom_out": "نص أصغر",
-  "zoom_reset": "حجم النص الافتراضي"
+  "zoom_reset": "حجم النص الافتراضي",
+  "manage_models": "إدارة النماذج…",
+  "manage_models_sub": "استوردها وأزلها باستخدام RuscaModels",
+  "no_model_import": "لا يوجد نموذج: استورد واحدًا باستخدام RuscaModels.",
+  "err_no_manager": "RuscaModels غير مثبّت: ثبّت الحزمة ruscamodels."
 }

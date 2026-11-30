@@ -108,12 +108,10 @@
   "theme_light": "Licht",
   "theme_dark": "Donker",
   "group_models": "Modellen",
-  "models_hint": "RuscaDubbing gebruikt de modellen van RuscaTranscriber, RuscaTranslator en RuscaNarrator: kopieer ze naar hun mappen.",
   "whisper_model": "Spraakherkenning (Whisper)",
   "llm_model": "Vertaling (taalmodel)",
   "voice_model": "Stem (spraaksynthese)",
   "no_model": "Geen model gevonden",
-  "open_models_folder": "Map met modellen openen",
   "group_voice": "Stem",
   "voice_hint": "Met een referentiestem hebben alle regels dezelfde stem. Je kunt er een maken met ‘Een stem maken’ in RuscaNarrator.",
   "speaker_file": "Referentiestem",
@@ -242,5 +240,8 @@
   "burn": "Ondertitels in het beeld",
   "burn_sub": "De vertaalde, in de video gebrand: voor sites die geen ondertitelsporen lezen. Het beeld wordt opnieuw gecodeerd: trager",
   "remaining": "nog ongeveer {time}",
-  "stage_burn": "Ondertitels in het beeld branden…"
+  "stage_burn": "Ondertitels in het beeld branden…",
+  "manage_models": "Modellen beheren…",
+  "err_no_manager": "RuscaModels is niet geïnstalleerd: installeer het pakket ruscamodels.",
+  "models_hint_shared": "Modellen worden geïmporteerd met RuscaModels: hier kiest u welk model u bij elke stap gebruikt."
 }

@@ -22,7 +22,6 @@
   "save_md": "Markdown で保存…",
   "save_srt": "字幕を保存 (SRT)…",
   "preferences": "設定…",
-  "open_models_folder": "モデルフォルダーを開く",
   "engine_log": "エンジンのログ",
   "log_empty": "エンジンはまだ何も出力していません。",
   "empty_title": "動画または音声ファイルを文字起こし",
@@ -50,7 +49,6 @@
   "discard_body": "文字起こしは保存されていません。続行すると失われます。",
   "discard": "破棄",
   "banner_no_engine": "ruscawhisper-engine がインストールされていません。RuscaTranscriber を使うにはインストールしてください。",
-  "banner_no_model": "モデルが見つかりません。モデルフォルダーにコピーしてください。",
   "no_model": "モデルが見つかりません",
   "err_no_engine": "ruscawhisper-engine がインストールされていません",
   "err_no_model": "モデルファイルが見つかりません",
@@ -77,5 +75,9 @@
   "font_size_sub": "Ctrl++ と Ctrl+− で変更、Ctrl+0 でシステムのサイズに戻ります",
   "zoom_in": "文字を大きく",
   "zoom_out": "文字を小さく",
-  "zoom_reset": "既定の文字サイズ"
+  "zoom_reset": "既定の文字サイズ",
+  "manage_models": "モデルを管理…",
+  "manage_models_sub": "RuscaModels でインポートと削除を行います",
+  "no_model_import": "モデルがありません: RuscaModels でインポートしてください。",
+  "err_no_manager": "RuscaModels がインストールされていません: ruscamodels パッケージをインストールしてください。"
 }

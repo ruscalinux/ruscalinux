@@ -108,12 +108,10 @@
   "theme_light": "Světlý",
   "theme_dark": "Tmavý",
   "group_models": "Modely",
-  "models_hint": "RuscaDubbing používá modely aplikací RuscaTranscriber, RuscaTranslator a RuscaNarrator: zkopírujte je do jejich složek.",
   "whisper_model": "Rozpoznávání řeči (Whisper)",
   "llm_model": "Překlad (jazykový model)",
   "voice_model": "Hlas (syntéza řeči)",
   "no_model": "Žádný model nenalezen",
-  "open_models_folder": "Otevřít složku modelů",
   "group_voice": "Hlas",
   "voice_hint": "S referenčním hlasem mají všechny repliky stejný hlas. Můžete ho vytvořit příkazem „Vytvořit hlas“ v RuscaNarrator.",
   "speaker_file": "Referenční hlas",
@@ -242,5 +240,8 @@
   "burn": "Titulky v obraze",
   "burn_sub": "Přeložené titulky vypálené do videa: pro weby, které nečtou stopy titulků. Obraz se znovu kóduje: pomalejší",
   "remaining": "zbývá asi {time}",
-  "stage_burn": "Vypalování titulků do obrazu…"
+  "stage_burn": "Vypalování titulků do obrazu…",
+  "manage_models": "Spravovat modely…",
+  "err_no_manager": "RuscaModels není nainstalován: nainstalujte balíček ruscamodels.",
+  "models_hint_shared": "Modely se importují v RuscaModels: zde vybíráte, který použít v každém kroku."
 }

@@ -108,12 +108,10 @@
   "theme_light": "Claro",
   "theme_dark": "Escuro",
   "group_models": "Modelos",
-  "models_hint": "O RuscaDubbing usa os modelos do RuscaTranscriber, do RuscaTranslator e do RuscaNarrator: copie-os para as respetivas pastas.",
   "whisper_model": "Reconhecimento de fala (Whisper)",
   "llm_model": "Tradução (modelo de linguagem)",
   "voice_model": "Voz (síntese de fala)",
   "no_model": "Nenhum modelo encontrado",
-  "open_models_folder": "Abrir a pasta dos modelos",
   "group_voice": "Voz",
   "voice_hint": "Com uma voz de referência, todas as deixas têm a mesma voz. Pode criar uma com «Criar uma voz» no RuscaNarrator.",
   "speaker_file": "Voz de referência",
@@ -242,5 +240,8 @@
   "burn": "Legendas na imagem",
   "burn_sub": "As traduzidas, gravadas no vídeo: para os sítios que não leem as faixas de legendas. A imagem é recodificada: mais lento",
   "remaining": "faltam cerca de {time}",
-  "stage_burn": "A gravar as legendas na imagem…"
+  "stage_burn": "A gravar as legendas na imagem…",
+  "manage_models": "Gerir modelos…",
+  "err_no_manager": "O RuscaModels não está instalado: instale o pacote ruscamodels.",
+  "models_hint_shared": "Os modelos importam-se com o RuscaModels: aqui escolhe qual usar em cada passo."
 }

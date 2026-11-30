@@ -108,12 +108,10 @@
   "theme_light": "Vaalea",
   "theme_dark": "Tumma",
   "group_models": "Mallit",
-  "models_hint": "RuscaDubbing käyttää RuscaTranscriberin, RuscaTranslatorin ja RuscaNarratorin malleja: kopioi ne niiden kansioihin.",
   "whisper_model": "Puheentunnistus (Whisper)",
   "llm_model": "Käännös (kielimalli)",
   "voice_model": "Ääni (puhesynteesi)",
   "no_model": "Mallia ei löytynyt",
-  "open_models_folder": "Avaa mallien kansio",
   "group_voice": "Ääni",
   "voice_hint": "Viiteäänellä kaikilla repliikeillä on sama ääni. Voit tehdä sellaisen RuscaNarratorin toiminnolla ”Luo ääni”.",
   "speaker_file": "Viiteääni",
@@ -242,5 +240,8 @@
   "burn": "Tekstitykset kuvaan",
   "burn_sub": "Käännetyt tekstitykset poltetaan videoon: sivustoille, jotka eivät lue tekstitysraitoja. Kuva koodataan uudelleen: hitaampi",
   "remaining": "noin {time} jäljellä",
-  "stage_burn": "Poltetaan tekstitykset kuvaan…"
+  "stage_burn": "Poltetaan tekstitykset kuvaan…",
+  "manage_models": "Hallitse malleja…",
+  "err_no_manager": "RuscaModels ei ole asennettu: asenna ruscamodels-paketti.",
+  "models_hint_shared": "Mallit tuodaan RuscaModelsilla: tässä valitset, mitä mallia kussakin vaiheessa käytetään."
 }

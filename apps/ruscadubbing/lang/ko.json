@@ -108,12 +108,10 @@
   "theme_light": "밝게",
   "theme_dark": "어둡게",
   "group_models": "모델",
-  "models_hint": "RuscaDubbing은 RuscaTranscriber, RuscaTranslator, RuscaNarrator의 모델을 씁니다. 각자의 폴더에 복사하세요.",
   "whisper_model": "음성 인식(Whisper)",
   "llm_model": "번역(언어 모델)",
   "voice_model": "목소리(음성 합성)",
   "no_model": "모델을 찾을 수 없습니다",
-  "open_models_folder": "모델 폴더 열기",
   "group_voice": "목소리",
   "voice_hint": "기준 목소리가 있으면 모든 대사가 같은 목소리가 됩니다. RuscaNarrator의 “목소리 만들기”로 만들 수 있습니다.",
   "speaker_file": "기준 목소리",
@@ -242,5 +240,8 @@
   "burn": "화면에 자막 넣기",
   "burn_sub": "번역된 자막을 동영상에 입힙니다. 자막 트랙을 읽지 못하는 사이트용입니다. 화면을 다시 인코딩하므로 느립니다",
   "remaining": "약 {time} 남음",
-  "stage_burn": "자막을 화면에 입히는 중…"
+  "stage_burn": "자막을 화면에 입히는 중…",
+  "manage_models": "모델 관리…",
+  "err_no_manager": "RuscaModels가 설치되어 있지 않습니다: ruscamodels 패키지를 설치하세요.",
+  "models_hint_shared": "모델은 RuscaModels에서 가져옵니다. 여기서는 단계마다 사용할 모델을 고릅니다."
 }

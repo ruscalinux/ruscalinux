@@ -15,10 +15,10 @@ RuscaNarrator reads a **Markdown document** aloud, or **SRT subtitles** followin
 
 ## 2. The model
 
-The model is not part of the program: it is two files you copy once.
+The model is not part of the program: it is two files you import once, with **RuscaModels**, the single model panel of RuscaLinux.
 
-1. Open the main menu → **Open the Models Folder** (the same entry is in **Preferences**). The folder is `~/.local/share/ruscanarrator/models/`.
-2. Copy the model **and** its mmproj into it, in the same folder. For example, from [ggml-org/Qwen3-TTS-12Hz-1.7B-Base-GGUF](https://huggingface.co/ggml-org/Qwen3-TTS-12Hz-1.7B-Base-GGUF):
+1. Open the main menu → **Manage Models…** (the same entry is in **Preferences**): RuscaModels opens on the *Speech Synthesis* page.
+2. **Import Files…** and choose the model **and** its mmproj (they go into `~/.local/share/ruscalinux/models/tts/`). For example, from [ggml-org/Qwen3-TTS-12Hz-1.7B-Base-GGUF](https://huggingface.co/ggml-org/Qwen3-TTS-12Hz-1.7B-Base-GGUF):
    - `Qwen3-TTS-12Hz-1.7B-Base-Q8_0.gguf` (1.85 GB), or the `bf16` version for the best quality, or `Q4_K_M` if memory is short;
    - `mmproj-Qwen3-TTS-12Hz-1.7B-Base-bf16.gguf` (669 MB) or `…-Q8_0.gguf` (446 MB).
 3. Go back to RuscaNarrator: the model appears on its own, without restarting.
@@ -80,7 +80,7 @@ To fit the timing better: a more concise language, a slightly higher maximum spe
 | Theme | Follows the system, light or dark |
 | Text Size | Of the text to read; also with Ctrl++ and Ctrl+−, Ctrl+0 returns to the system size |
 | Model | Choice among the models found; under the name, the paired mmproj |
-| Open the Models Folder | Opens `~/.local/share/ruscanarrator/models/` |
+| Manage Models… | Opens RuscaModels, where models are imported and removed |
 | Reference Voice | None, one of the saved voices, or an audio file chosen with the button next to it |
 | Create a Voice | Try the model’s voices and save the one you like (section 5) |
 | Open the Voices Folder | Opens `~/.local/share/ruscanarrator/voices/` |
@@ -122,7 +122,7 @@ Settings are in `~/.config/ruscanarrator/settings.json`.
 | Problem | What to do |
 |---|---|
 | "The voice engine is not installed" | Install or update `ruscallama-engine`: the version with `llama-tts` is needed |
-| "No model found" | Copy the model **and** its mmproj into the models folder (section 2) |
+| "No model: import one with RuscaModels" | Import the model **and** its mmproj with **Manage Models…** (section 2) |
 | "Speech synthesis stopped with an error" | Usually an incomplete file (interrupted copy), an mmproj that does not belong to that model, or too little memory. Details are in the main menu → **Engine Log** |
 | "Reference voice not found" | The file was moved: choose it again in Preferences |
 | The voice changes from one sentence to the next | There is no reference voice: create one with **Create a Voice**, or choose a recording (section 5) |

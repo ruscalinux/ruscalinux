@@ -19,12 +19,13 @@ Quanta memoria serve dipende dal modello: come regola pratica, un po' più della
 
 ## 2. Dove mettere i modelli
 
-RuscaLLama cerca i file `.gguf` in:
+I modelli si importano con **RuscaModels**, il pannello unico dei modelli di RuscaLinux (dalle impostazioni: **Gestisci i modelli…**, pagina *Modelli linguistici*). RuscaLLama cerca i file `.gguf` in:
 
-- `~/.local/share/ruscallama/models/` — i tuoi modelli (dalle impostazioni: **Apri la cartella dei modelli**);
-- `/usr/share/ruscallama/models/` — modelli installati per tutti gli utenti.
+- `~/.local/share/ruscalinux/models/llm/` — i tuoi modelli;
+- `/usr/share/ruscalinux/models/llm/` — modelli installati per tutti gli utenti;
+- le cartelle collegate in RuscaModels (**Collega una cartella…**), per i modelli che restano dove sono, per esempio su un altro disco.
 
-Puoi anche scegliere un file in qualunque cartella con **Scegli un file…**. Accanto al modello possono stare:
+Un modello appena importato compare da solo. Accanto al modello possono stare:
 
 - un file `mmproj-….gguf`: abilita la **Visione** (lettura delle immagini);
 - una bozza `…mtp….gguf` piccola: abilita la **Decodifica speculativa**.
@@ -76,9 +77,9 @@ La vista **Immagini** (in alto, accanto a **Chat**; Alt+2) crea immagini da una 
 
 ### Il modello
 
-La prima volta la vista Immagini mostra che cosa serve: un modello è fatto di **tre file** (il modello, il codificatore di testo e il VAE) da mettere insieme in una cartella. **Quali file scaricare?** elenca i file dei modelli consigliati con le pagine da cui scaricarli, e **Crea la cartella e aprila** prepara la cartella con il nome giusto: copia lì i tre file e il modello compare da solo. Se manca un file, o se hai copiato un file nella cartella dei modelli della chat, un avviso in alto lo dice.
+La prima volta la vista Immagini mostra che cosa serve: un modello è fatto di **tre file** (il modello, il codificatore di testo e il VAE). Si importano con **RuscaModels** (pulsante **Gestisci i modelli…**, pagina *Immagini e video*): **Quali file scaricare?** elenca i file dei modelli consigliati con le pagine da cui scaricarli, e **Importa i file di questo modello…** li mette insieme nella cartella con il nome giusto. Il modello compare da solo. Se manca un file, o se un file per immagini è finito tra i modelli linguistici, un avviso in alto lo dice.
 
-Copialo in `~/.local/share/ruscadiffusion/models/` (pannello laterale → **Apri la cartella dei modelli**), oppure lascialo dov’è e scegli **Aggiungi una cartella…**: RuscaLLama ricorda la cartella senza copiare i file. Un modello può essere:
+I modelli stanno in `~/.local/share/ruscalinux/models/diffusion/`; quelli che vuoi lasciare dove sono si usano con **Collega una cartella…** di RuscaModels, senza copiare i file. Un modello può essere:
 
 - **un file solo** `.safetensors`, `.gguf` o `.ckpt`, con tutto dentro: Stable Diffusion 1.5, SDXL, SD-Turbo, SDXL-Turbo;
 - **una cartella** con il modello e i suoi componenti: per FLUX il modello, `ae.safetensors`, `clip_l` e `t5xxl`; per Z-Image il modello, `ae.safetensors` e il modello linguistico Qwen; per Stable Diffusion 3.5 anche `clip_g`.
@@ -104,7 +105,7 @@ Con la vista Immagini aperta, il pannello laterale (F9) mostra queste impostazio
 | Gruppo | Opzione | Effetto |
 |---|---|---|
 | Modello per le immagini | Modello | Scelta tra i modelli trovati; sotto il nome, se è un file solo o una cartella |
-| Modello per le immagini | Aggiungi una cartella…, Togli la cartella dall’elenco | Usa o dimentica una cartella di modelli; i file non si spostano |
+| Modello per le immagini | Gestisci i modelli… | Apre RuscaModels, dove si importano i modelli e si collegano le cartelle |
 | Immagine | Qualità | Veloce, Normale, Dettagliata: più passi, più dettagli, più tempo. Non vale per i modelli distillati (Turbo, schnell, klein…), che hanno un numero di passi fisso |
 | Immagine | Immagini per volta | Da 1 a 4, con la stessa descrizione |
 | Immagine | Da evitare | Ciò che non vuoi nell’immagine (prompt negativo); i modelli FLUX e Turbo ne tengono poco conto |
@@ -120,7 +121,7 @@ La vista **Video** (in alto, accanto a **Immagini**; Alt+3) crea brevi video, di
 
 ### Il modello per i video
 
-Come per le immagini, un modello per i video è fatto di **tre file**: il modello, il codificatore di testo (UMT5-XXL per Wan) e il VAE. Vanno nella stessa cartella dei modelli per immagini, `~/.local/share/ruscadiffusion/models/`, ognuno nella sua sottocartella: RuscaLLama riconosce da sé i modelli per i video e li mostra solo nella vista Video. **Quali file scaricare?** consiglia:
+Come per le immagini, un modello per i video è fatto di **tre file**: il modello, il codificatore di testo (UMT5-XXL per Wan) e il VAE. Si importano con RuscaModels nella stessa pagina dei modelli per immagini (*Immagini e video*), ognuno nella sua cartella: RuscaLLama riconosce da sé i modelli per i video e li mostra solo nella vista Video. **Quali file scaricare?** consiglia:
 
 - **Wan2.2-TI2V-5B** (licenza Apache 2.0): la qualità migliore per una scheda di casa, da una descrizione o da un’immagine, 24 fotogrammi al secondo. Il VAE è `wan2.2_vae.safetensors`, non quello di Wan 2.1;
 - **Wan2.1-T2V-1.3B** (licenza Apache 2.0): più leggero e veloce, solo da una descrizione, 16 fotogrammi al secondo.

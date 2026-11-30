@@ -16,7 +16,6 @@
   "open": "Otevřít…",
   "save": "Uložit",
   "preferences": "Předvolby…",
-  "open_models_folder": "Otevřít složku modelů",
   "engine_log": "Protokol enginu",
   "log_empty": "Engine zatím nic nezapsal.",
   "all_files": "Všechny soubory",
@@ -25,7 +24,6 @@
   "open_error": "Soubor nelze otevřít",
   "save_error": "Soubor nelze uložit",
   "discard": "Zahodit",
-  "banner_no_model": "Nenalezen žádný model: zkopírujte jej do složky s modely.",
   "no_model": "Nenalezen žádný model",
   "err_no_model": "Soubor modelu nenalezen",
   "err_start": "Engine se nepodařilo spustit",
@@ -113,5 +111,9 @@
   "normalize": "Upravit hlasitost",
   "normalize_sub": "Vyrovnaná hlasitost jako v podcastech (EBU R128)",
   "seed": "Semínko",
-  "seed_sub": "Stejné semínko dává stejné čtení; změňte ho pro jiný přednes"
+  "seed_sub": "Stejné semínko dává stejné čtení; změňte ho pro jiný přednes",
+  "manage_models": "Spravovat modely…",
+  "manage_models_sub": "Importujte a odebírejte je v RuscaModels",
+  "no_model_import": "Žádný model: importujte nějaký v RuscaModels.",
+  "err_no_manager": "RuscaModels není nainstalován: nainstalujte balíček ruscamodels."
 }

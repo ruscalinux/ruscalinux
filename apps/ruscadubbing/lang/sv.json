@@ -108,12 +108,10 @@
   "theme_light": "Ljust",
   "theme_dark": "Mörkt",
   "group_models": "Modeller",
-  "models_hint": "RuscaDubbing använder modellerna från RuscaTranscriber, RuscaTranslator och RuscaNarrator: kopiera dem till deras mappar.",
   "whisper_model": "Taligenkänning (Whisper)",
   "llm_model": "Översättning (språkmodell)",
   "voice_model": "Röst (talsyntes)",
   "no_model": "Ingen modell hittades",
-  "open_models_folder": "Öppna mappen med modeller",
   "group_voice": "Röst",
   "voice_hint": "Med en referensröst har alla repliker samma röst. Du kan skapa en med ”Skapa en röst” i RuscaNarrator.",
   "speaker_file": "Referensröst",
@@ -242,5 +240,8 @@
   "burn": "Undertexter i bilden",
   "burn_sub": "De översatta, inbrända i videon: för webbplatser som inte läser undertextspår. Bilden kodas om: långsammare",
   "remaining": "cirka {time} kvar",
-  "stage_burn": "Bränner in undertexterna i bilden…"
+  "stage_burn": "Bränner in undertexterna i bilden…",
+  "manage_models": "Hantera modeller…",
+  "err_no_manager": "RuscaModels är inte installerat: installera paketet ruscamodels.",
+  "models_hint_shared": "Modeller importeras med RuscaModels: här väljer du vilken som används i varje steg."
 }

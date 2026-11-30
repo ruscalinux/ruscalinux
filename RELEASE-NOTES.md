@@ -66,8 +66,8 @@
   between all 26 languages, with Italian ↔ English linguistic knowledge, and
   detects the source language on its own, telling apart close variants
   (Ukrainian and Russian, Simplified and Traditional Chinese, European and
-  Brazilian Portuguese). Models are not included: copy a GGUF file into
-  `~/.local/share/ruscallama/models/`.
+  Brazilian Portuguese). Models are not included: import a GGUF file with
+  RuscaModels.
 - **Images from a description.** RuscaLLama has a second view, Images:
   describe what you want to see, choose square, landscape or portrait and
   press Generate; a preview shows the image taking shape. Its engine,
@@ -75,9 +75,8 @@
   Vulkan and without any network code, started once per image: no server,
   no port. It runs single-file models (Stable Diffusion 1.5, SDXL, Turbo
   models) and models made of several files (FLUX, SD 3.5, Z-Image,
-  Qwen-Image), recognised on their own. Models are not included: copy them
-  into `~/.local/share/ruscadiffusion/models/`, or add the folder where they
-  already are. An image can be attached to the conversation, and an answer
+  Qwen-Image), recognised on their own. Models are not included: import
+  them with RuscaModels, or link the folder where they already are. An image can be attached to the conversation, and an answer
   can become the description of a new image.
 - **Short videos.** A third view, Videos, creates clips of a few seconds
   from a description or from a starting image, with the same engine and
@@ -89,8 +88,8 @@
   Whisper model that runs on your own computer and saves the text as
   Markdown and the subtitles as SRT. Its engine, **ruscawhisper-engine**, is
   whisper.cpp built from source with Vulkan and without any network code.
-  Models are not included: copy a ggml file (for example
-  `ggml-large-v3-turbo.bin`) into `~/.local/share/ruscawhisper/models/`.
+  Models are not included: import a ggml file (for example
+  `ggml-large-v3-turbo.bin`) with RuscaModels.
   On computers with more than one graphics card you choose which one to use.
 - **Text to speech.** RuscaNarrator reads a Markdown document aloud, or SRT
   subtitles following their timing, with a speech synthesis model that runs
@@ -98,8 +97,8 @@
   uses llama-tts from ruscallama-engine and opens no network port. Create a
   Voice lets you try the model's voices and keep one, so every sentence is
   read with the same voice. Models
-  are not included: copy a GGUF model with its mmproj (for example
-  Qwen3-TTS) into `~/.local/share/ruscanarrator/models/`.
+  are not included: import a GGUF model with its mmproj (for example
+  Qwen3-TTS) with RuscaModels.
 - **A voice conversation.** RuscaLLisse lets you talk aloud with
   Ellittica, a digital woman in the style of a silent-film star (blonde
   curls, kohl-rimmed eyes, one eyelid that drops in her own odd way) who explains things
@@ -109,22 +108,31 @@
   ruscallama-engine and speaks with **ruscapiper-engine** (Piper with
   espeak-ng), all three built from source, without network code. Her
   personality is a text file you can edit. Models and voices are not
-  included: copy a Vosk model, a GGUF model and a Piper voice (for example
-  `vosk-model-it-0.22`, a Ministral model and `it_IT-paola-medium`) and import
-  them from the app.
+  included: import a Vosk model, a GGUF model and a Piper voice (for example
+  `vosk-model-it-0.22`, a Ministral model and `it_IT-paola-medium`) with
+  RuscaModels.
 - **A dubbing room.** RuscaDubbing takes a video in its own language and
   makes subtitles in both languages, the dubbed audio and a video with both
   audio tracks and both subtitle tracks. Whisper transcribes the speech, a
   language model translates each line so that it fits its time, and the
   voice of RuscaNarrator says it at the right moment over the lowered
-  original sound. The picture is copied, not re-encoded. It uses the models
-  of RuscaTranscriber, RuscaTranslator and RuscaNarrator: nothing new to
-  download, and nothing leaves the computer. “Find a Similar Voice” measures
+  original sound. The picture is copied, not re-encoded. It uses the same
+  models as RuscaTranscriber, RuscaTranslator and RuscaNarrator: nothing new
+  to download, and nothing leaves the computer. “Find a Similar Voice” measures
   the original speaker and suggests invented voices in the dubbing language
   with a similar register, so the dubbing keeps a natural accent. It
   translates whole sentences with notes on the whole talk, checks that each
   spoken sentence fits its time, splits subtitles by professional rules,
   remembers the work done on each video and can try just the first minute.
+- **One place for the AI models.** RuscaModels is the single panel where
+  the models of every AI engine are imported: language models, Whisper,
+  Vosk, Piper voices, speech synthesis, images and video. It checks that
+  each file is of the right kind, unpacks the Vosk zips, shows the copy
+  progress, links folders with big models on another disk and tells you
+  which files to download. The other apps find the models on their own and
+  are used only to choose which one to use and on which graphics card.
+  Models live in `~/.local/share/ruscalinux/models/`; the folders of earlier
+  versions are moved there at the first start.
 - **A pinball game.** RuscaPinball brings the “Amethyst” table, seen in
   perspective like the 1980s home computer pinball games: mushroom
   bumpers, a centre target that lights double bumpers, a dome kicker, the

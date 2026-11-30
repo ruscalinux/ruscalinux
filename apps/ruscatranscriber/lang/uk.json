@@ -22,7 +22,6 @@
   "save_md": "Зберегти як Markdown…",
   "save_srt": "Зберегти субтитри (SRT)…",
   "preferences": "Налаштування…",
-  "open_models_folder": "Відкрити теку моделей",
   "engine_log": "Журнал рушія",
   "log_empty": "Рушій ще нічого не записав.",
   "empty_title": "Транскрибуйте відео або аудіофайл",
@@ -50,7 +49,6 @@
   "discard_body": "Транскрипцію не збережено: якщо продовжити, її буде втрачено.",
   "discard": "Відкинути",
   "banner_no_engine": "ruscawhisper-engine не встановлено: встановіть його, щоб користуватися RuscaTranscriber.",
-  "banner_no_model": "Модель не знайдено: скопіюйте її до теки моделей.",
   "no_model": "Модель не знайдено",
   "err_no_engine": "ruscawhisper-engine не встановлено",
   "err_no_model": "Файл моделі не знайдено",
@@ -77,5 +75,9 @@
   "font_size_sub": "Ctrl++ і Ctrl+− змінюють його, Ctrl+0 повертає системний розмір",
   "zoom_in": "Більший текст",
   "zoom_out": "Менший текст",
-  "zoom_reset": "Типовий розмір тексту"
+  "zoom_reset": "Типовий розмір тексту",
+  "manage_models": "Керувати моделями…",
+  "manage_models_sub": "Імпортуйте та вилучайте їх у RuscaModels",
+  "no_model_import": "Немає моделі: імпортуйте її в RuscaModels.",
+  "err_no_manager": "RuscaModels не встановлено: встановіть пакунок ruscamodels."
 }

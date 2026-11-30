@@ -22,7 +22,6 @@
   "save_md": "Simpan sebagai Markdown…",
   "save_srt": "Simpan Subtitel (SRT)…",
   "preferences": "Preferensi…",
-  "open_models_folder": "Buka Folder Model",
   "engine_log": "Log Mesin",
   "log_empty": "Mesin belum menulis apa pun.",
   "empty_title": "Transkripsikan Video atau Audio",
@@ -50,7 +49,6 @@
   "discard_body": "Transkripsi belum disimpan: jika Anda melanjutkan, transkripsi akan hilang.",
   "discard": "Buang",
   "banner_no_engine": "ruscawhisper-engine belum terpasang: pasang untuk memakai RuscaTranscriber.",
-  "banner_no_model": "Tidak ada model: salin satu ke folder model.",
   "no_model": "Tidak ada model",
   "err_no_engine": "ruscawhisper-engine belum terpasang",
   "err_no_model": "Berkas model tidak ditemukan",
@@ -77,5 +75,9 @@
   "font_size_sub": "Ctrl++ dan Ctrl+− mengubahnya, Ctrl+0 kembali ke ukuran sistem",
   "zoom_in": "Teks Lebih Besar",
   "zoom_out": "Teks Lebih Kecil",
-  "zoom_reset": "Ukuran Teks Bawaan"
+  "zoom_reset": "Ukuran Teks Bawaan",
+  "manage_models": "Kelola Model…",
+  "manage_models_sub": "Impor dan hapus dengan RuscaModels",
+  "no_model_import": "Tidak ada model: impor satu dengan RuscaModels.",
+  "err_no_manager": "RuscaModels belum terpasang: pasang paket ruscamodels."
 }

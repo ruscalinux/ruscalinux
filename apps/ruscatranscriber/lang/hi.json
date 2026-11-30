@@ -22,7 +22,6 @@
   "save_md": "Markdown के रूप में सहेजें…",
   "save_srt": "उपशीर्षक सहेजें (SRT)…",
   "preferences": "प्राथमिकताएँ…",
-  "open_models_folder": "मॉडल फ़ोल्डर खोलें",
   "engine_log": "इंजन लॉग",
   "log_empty": "इंजन ने अभी तक कुछ नहीं लिखा है।",
   "empty_title": "किसी वीडियो या ऑडियो फ़ाइल का प्रतिलेखन करें",
@@ -50,7 +49,6 @@
   "discard_body": "प्रतिलेख सहेजा नहीं गया है: आगे बढ़ने पर यह खो जाएगा।",
   "discard": "छोड़ें",
   "banner_no_engine": "ruscawhisper-engine स्थापित नहीं है: RuscaTranscriber उपयोग करने के लिए इसे स्थापित करें।",
-  "banner_no_model": "कोई मॉडल नहीं मिला: मॉडल फ़ोल्डर में एक कॉपी करें।",
   "no_model": "कोई मॉडल नहीं मिला",
   "err_no_engine": "ruscawhisper-engine स्थापित नहीं है",
   "err_no_model": "मॉडल फ़ाइल नहीं मिली",
@@ -77,5 +75,9 @@
   "font_size_sub": "Ctrl++ और Ctrl+− से बदलें, Ctrl+0 से सिस्टम आकार पर लौटें",
   "zoom_in": "बड़ा पाठ",
   "zoom_out": "छोटा पाठ",
-  "zoom_reset": "पाठ का डिफ़ॉल्ट आकार"
+  "zoom_reset": "पाठ का डिफ़ॉल्ट आकार",
+  "manage_models": "मॉडल प्रबंधित करें…",
+  "manage_models_sub": "इन्हें RuscaModels से आयात करें और हटाएँ",
+  "no_model_import": "कोई मॉडल नहीं: RuscaModels से एक आयात करें।",
+  "err_no_manager": "RuscaModels स्थापित नहीं है: ruscamodels पैकेज स्थापित करें।"
 }

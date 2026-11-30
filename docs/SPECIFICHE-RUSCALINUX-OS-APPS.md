@@ -67,6 +67,7 @@ Si trova nel repository in `docs/SPECIFICHE-RUSCALINUX-OS-APPS.md`. Durante lo s
 | ruscavosk-engine | Motore di riconoscimento vocale in tempo reale di RuscaLLisse e RuscaMark: **Vosk, software esterno** | Componente di sistema, senza interfaccia | — | `ruscavosk-engine` | — |
 | ruscapiper-engine | Motore di sintesi vocale di RuscaLLisse e RuscaMark: **Piper (piper1-gpl), software esterno** | Componente di sistema, senza interfaccia | — | `ruscapiper-engine` | — |
 | RuscaDubbing | Doppiaggio di un video in un’altra lingua: sottotitoli nelle due lingue, audio doppiato, video con due tracce audio e due di sottotitoli | Doppiaggio video | `org.ruscalinux.RuscaDubbing` | `ruscadubbing` | No |
+| RuscaModels | Il pannello unico in cui si importano i modelli di tutti i motori di intelligenza artificiale | Gestione dei modelli | `org.ruscalinux.RuscaModels` | `ruscamodels` | No |
 
 RuscaPallas (Pallasio, il manul che cammina sul desktop) è stato tolto durante lo sviluppo della 1.99.3, prima di essere provato sulle macchine RuscaLinux: il sorgente è conservato fuori dal repository per uno sviluppo futuro.
 
@@ -77,7 +78,7 @@ RuscaLLama e RuscaTranslator usano modelli linguistici in formato GGUF che giran
 - **ruscallama-engine è llama.cpp** (<https://github.com/ggml-org/llama.cpp>), software esterno con licenza MIT, copyright The ggml authors. RuscaLinux lo compila dal sorgente senza modificarne il codice, con il backend Vulkan (NVIDIA, AMD, Intel, con ripiego sulla CPU), **senza HTTPS** (`LLAMA_OPENSSL=OFF`) e senza interfaccia web: il motore non può scaricare modelli da Hugging Face né da altri siti. La versione è l’ultima release stabile di llama.cpp, verificata con il commit del tag e con un’impronta SHA-256 (sezioni 6 e 7).
 - Il pacchetto del motore non ha interfaccia, quindi non ha traduzioni, icona né finestra Informazioni: lo dichiarano le finestre Informazioni di RuscaLLama e RuscaTranslator, nel gruppo “Componenti esterni”.
 - Programmi del pacchetto, in `/usr/lib/ruscallama-engine/`: `llama-server`, che avviano RuscaLLama e RuscaTranslator; `llama-cli` e `llama-bench` per diagnosticare e misurare dal terminale; `llama-tts` per la sintesi vocale, con modelli TTS in GGUF e il loro mmproj (per esempio Qwen3-TTS, Pocket TTS, Soprano): lo avvia RuscaNarrator (sezione 1.4), e si può usare dal terminale. La build controlla che `llama-tts` accetti le opzioni usate da RuscaNarrator (`OPZIONI_TTS`). L’elenco (`KEEP_BINARIES` in `make-deb.sh`) fa parte della firma della cache di compilazione: aggiungere un programma ricompila llama.cpp.
-- I modelli non fanno parte dei pacchetti: l’utente li copia in `~/.local/share/ruscallama/models/` o l’amministratore in `/usr/share/ruscallama/models/`. Ogni modello ha la propria licenza, che l’utente deve rispettare.
+- I modelli non fanno parte dei pacchetti: l’utente li importa con **RuscaModels** in `~/.local/share/ruscalinux/models/llm/` (o li collega dove sono), l’amministratore li copia in `/usr/share/ruscalinux/models/llm/` (sezione 1.10). Ogni modello ha la propria licenza, che l’utente deve rispettare.
 - Il modulo `rusca_engine.py`, che avvia e interroga il motore, è identico in RuscaLLama, RuscaTranslator, RuscaLLisse e RuscaDubbing, come `style.css` (si modifica una volta e si copia).
 - **Livelli sulla scheda: `-ngl auto`.** Con la scheda grafica il server parte con `-ngl auto`: llama.cpp (dalla 1.0.0) calcola quanti livelli stanno nella memoria libera della scheda (`--fit`, attivo da sé) e mette il resto sul processore. Con `-ngl 99` un modello più grande della scheda non partiva (verificato: gemma-4-26B Q4_0 su una RTX 3060 Laptop da 6 GB, `ErrorOutOfDeviceMemory`); ora parte, più lento. `-c` resta quello del programma: il fit non riduce il contesto, che è impostato. Senza scheda grafica resta `-ngl 0`.
 - Il modulo `rusca_markdown.py`, motore Markdown comune (sezione 1.2), è identico in RuscaLLama, RuscaMark, RuscaWriter (`src/ruscawriter/`), RuscaTranslator, RuscaNarrator e RuscaLLisse, con la stessa regola; accanto c’è `markdown_it_mark.py`, componente esterno usato dal motore (sezione 6), anch’esso identico nei sei programmi. RuscaTranslator mostra il Markdown come sorgente: il motore gli serve per dividere i documenti da tradurre senza spezzare un blocco.
@@ -138,7 +139,7 @@ RuscaTranscriber trasforma il parlato di un video o di un file audio in testo, c
 
 - **ruscawhisper-engine è whisper.cpp** (<https://github.com/ggml-org/whisper.cpp>), software esterno con licenza MIT, copyright The ggml authors. RuscaLinux lo compila dal sorgente senza modificarne il codice, con il backend Vulkan, con le stesse regole di ruscallama-engine (sezioni 6 e 7). Il pacchetto contiene solo `whisper-cli` (legge un file audio e scrive la trascrizione) e `whisper-bench`: niente `whisper-server`, niente libcurl, niente microfono (SDL), nessun collegamento alle librerie di FFmpeg. La build controlla che nei binari non ci sia codice di rete.
 - Il pacchetto del motore non ha interfaccia: lo dichiara la finestra Informazioni di RuscaTranscriber, nel gruppo “Componenti esterni”.
-- I modelli non fanno parte dei pacchetti: sono file `.bin` (per esempio `ggml-large-v3-turbo.bin`) che l’utente copia in `~/.local/share/ruscawhisper/models/` o l’amministratore in `/usr/share/ruscawhisper/models/`. RuscaTranscriber apre la cartella dal menu principale e dalle Preferenze, e si accorge da solo dei modelli nuovi (`Gio.FileMonitor`). Ogni modello ha la propria licenza, che l’utente deve rispettare.
+- I modelli non fanno parte dei pacchetti: sono file `.bin` (per esempio `ggml-large-v3-turbo.bin`) che l’utente importa con **RuscaModels** in `~/.local/share/ruscalinux/models/whisper/` o l’amministratore copia in `/usr/share/ruscalinux/models/whisper/` (sezione 1.10). RuscaTranscriber apre RuscaModels dal menu principale e dalle Preferenze («Gestisci i modelli…»), e si accorge da solo dei modelli nuovi (`Gio.FileMonitor`). Ogni modello ha la propria licenza, che l’utente deve rispettare.
 - Il modulo `rusca_whisper.py` avvia i due programmi di una trascrizione, uno dopo l’altro: `/usr/bin/ffmpeg` (pacchetto Debian, dipendenza di `ruscatranscriber`), che estrae la prima traccia audio e la porta a WAV, 16 kHz, mono; poi `whisper-cli`, che scrive la trascrizione in JSON. Partono, lavorano su un file ed escono: **non resta acceso nessun server e non si apre nessuna porta**, nemmeno su 127.0.0.1.
 - Uscita: **Markdown** (titolo con il nome del file e testo a paragrafi: uno nuovo dopo una pausa di almeno due secondi, o a fine frase quando il paragrafo è già lungo) e **SRT** (un sottotitolo per segmento). Il nome proposto è quello del file di partenza, nella stessa cartella.
 - RuscaTranscriber scrive Markdown ma non lo interpreta, quindi non include `rusca_markdown.py`. Il parlato resta testo: i caratteri che il motore Markdown comune leggerebbe come formattazione, e gli indirizzi che renderebbe link, sono protetti (`escape_markdown()`); il test lo verifica proprio con `rusca_markdown.py`.
@@ -188,7 +189,7 @@ RuscaMark detta nel documento, trascrive un file audio o video in Markdown e leg
 10. **Il modello Vosk resta caricato** fra una dettatura e l’altra e si libera alla chiusura della finestra, solo dopo che il thread si è fermato (sezione 1.7.3); la trascrizione di un file con lo stesso modello lo prende in prestito (`borrow_recognizer()`) invece di caricarlo di nuovo.
 11. **Motori mancanti.** Il pacchetto `ruscamark` **raccomanda** i motori, `pipewire-bin` e `ffmpeg`, non li richiede: senza, i comandi restano e un messaggio dice che cosa installare (`err_no_vosk`, `err_no_whisper`, `err_no_piper`, `err_no_mic`, `err_no_ffmpeg`…); la pagina «Voce» delle Preferenze mostra che cosa manca.
 
-**Preferenze** (pagina «Voce», chiavi di `~/.config/ruscamark/config.json`): Dettatura (`voice_engine`, `voice_lang`, `voice_commands`, `voice_review`), Vosk (`vosk_model`, cartella dei modelli), Whisper (`whisper_model`, `voice_gpu`, `voice_gpu_device`, cartella dei modelli), Lettura ad alta voce (`tts_voice` con la licenza letta dal MODEL_CARD, `tts_speed` da 0,7 a 1,3, `tts_code`, cartella delle voci). Modelli e voci sono quelli degli altri tool: `~/.local/share/ruscavosk/models/`, `~/.local/share/ruscawhisper/models/`, `~/.local/share/ruscapiper/voices/` (e le cartelle di sistema in `/usr/share/`).
+**Preferenze** (pagina «Voce», chiavi di `~/.config/ruscamark/config.json`): Dettatura (`voice_engine`, `voice_lang`, `voice_commands`, `voice_review`), Vosk (`vosk_model`, Gestisci i modelli…), Whisper (`whisper_model`, `voice_gpu`, `voice_gpu_device`, Gestisci i modelli…), Lettura ad alta voce (`tts_voice` con la licenza letta dal MODEL_CARD, `tts_speed` da 0,7 a 1,3, `tts_code`, Gestisci i modelli…). Modelli e voci sono quelli degli altri tool, importati con RuscaModels: `~/.local/share/ruscalinux/models/vosk/`, `…/whisper/`, `…/piper/` (e le cartelle di sistema in `/usr/share/ruscalinux/models/`, sezione 1.10).
 
 **Test.** `tests/test_ruscamark_voice.py` controlla le copie identiche, l’assenza di moduli di rete, il testo dettato (comandi di punteggiatura e Markdown, anche con la punteggiatura di Whisper, spazi, maiuscole, protezione del Markdown, scelta fra testo finale e parziale, elenco dei comandi), le frasi da leggere, la scelta di modelli e voci e i percorsi completi con programmi finti al posto di `pw-record`, `whisper-cli`, `ffmpeg`, `ruscapiper-stream` e `pw-play`, e con una `libvosk.so` finta compilata al momento (serve `gcc`, altrimenti quei test si saltano): dettatura con Whisper sul processore e sulla scheda scelta (argomenti e variabili passati al motore, nessun WAV rimasto), dettatura con Vosk (testo parziale, modello prestato, pausa e ripresa senza ricaricare il modello, ritardo segnalato, e con una libreria che conta i blocchi ricevuti: dopo «Ferma» arriva il testo di tutto l'audio registrato), il taglio delle frasi per Whisper (la soglia non sale con la voce bassa e il rumore non diventa una frase, anche con una ventola più forte della soglia iniziale), trascrizione di un file con i due motori, lettura con Piper.
 
@@ -203,7 +204,7 @@ RuscaNarrator legge ad alta voce un documento Markdown, o dei sottotitoli SRT ri
 Durante lo sviluppo della 1.99.3 RuscaNarrator si chiamava RuscaSpeaking (App ID `org.ruscalinux.RuscaSpeaking`, pacchetto `ruscaspeaking`). Il pacchetto nuovo dichiara `Replaces` e `Conflicts: ruscaspeaking`, così l’aggiornamento rimuove il vecchio; la metainfo dichiara il vecchio identificativo con `<replaces>`. Alla prima apertura la cartella `~/.local/share/ruscaspeaking/` (modelli e voci create) viene **rinominata**, non copiata, in `~/.local/share/ruscanarrator/`, e le impostazioni passano da `~/.config/ruscaspeaking/` a `~/.config/ruscanarrator/`, con i percorsi del modello e della voce di riferimento corretti. Se la cartella nuova esiste già non si tocca niente.
 
 - **Un processo per frase.** `llama-tts` legge un testo, scrive un WAV ed esce; RuscaNarrator lo avvia una volta per pezzo. È più lento di `llama-server`, che ha la stessa sintesi vocale e terrebbe il modello caricato, ma **non apre nessuna porta**, nemmeno su 127.0.0.1: per la privacy si è preferito così. La qualità è la stessa.
-- **Modelli.** Ogni modello è un GGUF con il suo **mmproj**, nella stessa cartella: `~/.local/share/ruscanarrator/models/` o `/usr/share/ruscanarrator/models/`. Il mmproj si abbina per nome (a parte «mmproj» e la precisione, come `Q8_0` o `bf16`), o è l’unico della cartella; fra più mmproj si sceglie il più preciso, e fra più modelli si propone il file più grande. RuscaNarrator apre la cartella dal menu principale e dalle Preferenze, e si accorge da solo dei modelli nuovi. Modello di riferimento: Qwen3-TTS (`ggml-org/Qwen3-TTS-12Hz-1.7B-Base-GGUF`). Ogni modello ha la propria licenza.
+- **Modelli.** Ogni modello è un GGUF con il suo **mmproj**, nella stessa cartella: `~/.local/share/ruscalinux/models/tts/` o `/usr/share/ruscalinux/models/tts/`, importati con RuscaModels (sezione 1.10). Il mmproj si abbina per nome (a parte «mmproj» e la precisione, come `Q8_0` o `bf16`), o è l’unico della cartella; fra più mmproj si sceglie il più preciso, e fra più modelli si propone il file più grande. RuscaNarrator apre RuscaModels dal menu principale e dalle Preferenze («Gestisci i modelli…»), e si accorge da solo dei modelli nuovi. Modello di riferimento: Qwen3-TTS (`ggml-org/Qwen3-TTS-12Hz-1.7B-Base-GGUF`). Ogni modello ha la propria licenza.
 - **Lingue.** `--tts-lang` con le dieci lingue che Qwen3-TTS conosce (it, en, de, fr, es, pt, ru, zh, ja, ko); altri modelli (Pocket TTS, Soprano) hanno la lingua nei pesi e la ignorano. Al primo avvio è scelta la lingua dell’interfaccia, se c’è.
 - **Una voce uguale per tutte le frasi.** Senza voce di riferimento, Qwen3-TTS Base inventa una voce a ogni pezzo (il seme non basta: cambia il testo, cambia la voce). Con `--tts-speaker-file` ogni pezzo parte dalla stessa voce. Per averne una senza registrazioni c’è **Crea una voce**: legge una frase campione di circa dieci secondi (`SAMPLE_TEXT`, una per lingua) con un seme a caso; «Un’altra voce» ne prova un’altra; «Tieni questa voce» copia il WAV in `~/.local/share/ruscanarrator/voices/` (nome reso sicuro, mai sovrascritto: «Voce (2)») e lo imposta come voce di riferimento. La riga «Voce di riferimento» delle Preferenze elenca le voci salvate, «Nessuna» e un file scelto a mano. Durante una prova non si può generare l’audio, e viceversa.
 - **Qualità.** Voce di riferimento (`--tts-speaker-file`) e voce del modello (`--tts-voice`) nelle Preferenze; seme fisso (42, modificabile) perché la voce resti uguale da un pezzo all’altro; volume uniforme con il filtro `loudnorm` di FFmpeg (EBU R128, −16 LUFS), attivo per impostazione predefinita.
@@ -249,12 +250,12 @@ RuscaLLama ha tre viste, **Chat**, **Immagini** e **Video** (`Adw.ViewStack` con
 - **ruscadiffusion-engine è stable-diffusion.cpp** (<https://github.com/leejet/stable-diffusion.cpp>), software esterno con licenza MIT, copyright leejet, con la sua copia di ggml (<https://github.com/leejet/ggml>, MIT, The ggml authors), che usa come sottomodulo git. RuscaLinux lo compila dal sorgente senza modificarne il codice, con il backend Vulkan, con le stesse regole di ruscawhisper-engine (sezioni 6 e 7). Il pacchetto contiene solo `sd-cli`, con ggml compilato dentro: niente `sd-server`, niente interfaccia web, niente backend RPC. La build controlla che nel binario non ci sia codice di rete.
 - **Un processo per generazione.** `sd-cli` parte, carica il modello, scrive le immagini PNG ed esce: **non resta acceso nessun server e non si apre nessuna porta**, nemmeno su 127.0.0.1. Ogni generazione ricarica il modello: è più lento di un server, ma per la privacy si è preferito così, come per RuscaNarrator.
 - **Moduli.** `rusca_diffusion.py` (riconoscimento dei modelli, valori consigliati, comando, avanzamento, `Generator`) non usa GTK e si prova senza interfaccia; `diffusion_view.py` è la vista. `ruscallama.py` li monta. Il pannello laterale (F9) mostra le impostazioni della vista in primo piano.
-- **Modelli.** Non fanno parte dei pacchetti. Si copiano in `~/.local/share/ruscadiffusion/models/` (o, per tutti, in `/usr/share/ruscadiffusion/models/`), oppure si usano da un’altra cartella con **Aggiungi una cartella…**, che la ricorda nelle impostazioni (`img_folders`) senza copiare i file; **Togli la cartella dall’elenco** la dimentica, senza toccare i file. Le cartelle dei modelli, quelle aggiunte e le loro sottocartelle si guardano con `Gio.FileMonitor`: un modello copiato con RuscaLLama aperto compare da solo, 1,5 secondi dopo l’ultimo cambiamento (e a generazione finita). Le regole sono le stesse per ogni cartella:
+- **Modelli.** Non fanno parte dei pacchetti. Si importano con **RuscaModels** in `~/.local/share/ruscalinux/models/diffusion/` (o, per tutti, in `/usr/share/ruscalinux/models/diffusion/`), oppure si usano da un’altra cartella collegata in RuscaModels (**Collega una cartella…**, `models.linked("diffusion")`), senza copiare i file (sezione 1.10). Le cartelle aggiunte in RuscaLLama prima di RuscaModels (`img_folders`) diventano cartelle collegate al primo avvio. Le cartelle dei modelli, quelle collegate e le loro sottocartelle si guardano con `Gio.FileMonitor`, insieme al file delle cartelle collegate: un modello copiato con RuscaLLama aperto compare da solo, 1,5 secondi dopo l’ultimo cambiamento (e a generazione finita). Le regole sono le stesse per ogni cartella:
   - una cartella che contiene **componenti** (VAE, codificatori di testo CLIP-L, CLIP-G, T5, modello linguistico) è **un modello in più file**, con il nome della cartella: il file più grande che non è un componente è il modello di diffusione (`--diffusion-model`), ogni componente ha la sua opzione (`--vae`, `--clip_l`, `--clip_g`, `--t5xxl`, `--llm`); così si usano FLUX, Stable Diffusion 3.5, Z-Image, Qwen-Image, Chroma;
   - altrimenti ogni file `.safetensors`, `.gguf` o `.ckpt` è un **modello completo** (`-m`): Stable Diffusion 1.5 e 2.1, SDXL, i modelli Turbo;
   - le sottocartelle si guardano allo stesso modo, una per una. LoRA, ControlNet, TAESD, upscaler e mmproj si ignorano.
-- **Primo uso: quali file e dove.** Senza modelli la vista mostra una pagina di benvenuto (`Adw.StatusPage`): un modello è fatto di tre file (modello, codificatore di testo, VAE) da mettere insieme in una cartella dentro `~/.local/share/ruscadiffusion/models/`, scritta per intero; pulsanti **Quali file scaricare?**, **Apri la cartella dei modelli per immagini** e **Aggiungi una cartella…**. La guida **Quali file scaricare?** (`GUIDE` in `rusca_diffusion.py`: ERNIE-Image-Turbo e Z-Image-Turbo) elenca per ogni modello i tre file con il nome e la pagina da cui scaricarli (si apre nel browser: RuscaLLama non scarica niente) e **Crea la cartella e aprila**, che crea la cartella con il nome giusto e la apre in File. I file messi direttamente nella cartella dei modelli funzionano lo stesso: il modello prende il nome del file.
-- **Errori frequenti, detti chiaramente.** Un modello in più file a cui manca un componente (`Model.missing()`, `REQUIRED_PARTS`: per esempio ERNIE, Z-Image, FLUX.2 e Qwen-Image senza VAE o codificatore) compare nell’elenco con «Mancano dei file: …», un banner lo spiega con il pulsante della guida e **Genera** resta spento. Un file da immagini copiato nella cartella dei modelli della chat (`misplaced_files()`: `.safetensors`, VAE, CLIP, T5, nomi come z-image, ernie-image, flux, sdxl) è segnalato da un banner con il pulsante della cartella giusta.
+- **Primo uso.** Senza modelli la vista mostra una pagina di benvenuto (`Adw.StatusPage`) con un solo pulsante, **Gestisci i modelli…**, che apre RuscaModels sulla pagina *Immagini e video*. Lì la guida **Quali file scaricare?** (`DIFFUSION_GUIDE` in `models_store.py`: ERNIE-Image-Turbo, Z-Image-Turbo, Wan2.2-TI2V-5B, Wan2.1-T2V-1.3B) elenca per ogni modello i tre file con il nome e la pagina da cui scaricarli (si apre nel browser: niente si scarica) e **Importa i file di questo modello…**, che li copia insieme nella cartella con il nome giusto. I file messi direttamente nella cartella dei modelli funzionano lo stesso: il modello prende il nome del file.
+- **Errori frequenti, detti chiaramente.** Un modello in più file a cui manca un componente (`Model.missing()`, `REQUIRED_PARTS`: per esempio ERNIE, Z-Image, FLUX.2 e Qwen-Image senza VAE o codificatore) compare nell’elenco con «Mancano dei file: …», un banner lo spiega con **Gestisci i modelli…** e **Genera** resta spento. Un file da immagini finito fra i modelli linguistici (`misplaced_files()`: `.safetensors`, VAE, CLIP, T5, nomi come z-image, ernie-image, flux, sdxl) è segnalato da un banner con lo stesso pulsante.
 - **Riconoscimento dei file.** Dal nome (`file_role()`, la prima regola che corrisponde vince), con i nomi degli esempi della documentazione di stable-diffusion.cpp (`docs/models/`): `ae`, `vae`, `flux2_ae` sono il VAE (`--vae`); `clip_l`, `clip_g`, `t5xxl`/`umt5` i codificatori CLIP e T5; `qwen`, `gemma`, `mistral`, `ministral`, `llama`, `gpt-oss`, `ovis_2`, `ling_mini` il modello linguistico (`--llm`); `mmproj` la sua parte visiva (`--llm_vision`); `tokenizer*.json` il tokenizzatore (`--tokenizer`); `connector` i connettori (`--embeddings-connectors`); `uncond` il secondo modello di Ideogram 4 (`--uncond-diffusion-model`); `qwen-image`, `z-image`, `ovis-image`, `ming-image` sono modelli di diffusione. Estensioni: `.safetensors`, `.sft`, `.gguf`, `.ckpt`. Mmproj e tokenizzatore da soli non fanno di una cartella un modello in più file. Per i `.safetensors` contano anche i nomi dei tensori nell’intestazione (`checkpoint_info()`: si leggono gli 8 byte della lunghezza e il JSON, mai i pesi): un file con `model.diffusion_model.` e con VAE o codificatore è completo anche se il nome contiene «vae» (`sd_xl_base_1.0_0.9vae`); un VAE accanto a un modello completo si passa con `--vae`.
 - **Valori consigliati** (`recommended()`, tabella `PROFILES`). Sono quelli degli esempi di `docs/models/` di stable-diffusion.cpp, riconosciuti dal nome della cartella e del file; quando quegli esempi non indicano i passi, quelli della scheda del modello (ERNIE-Image 50, Qwen-Image-2.1 40). Un SD 1.x o SDXL completo si riconosce invece dai tensori, che valgono più del nome. Alcuni esempi:
 
@@ -273,7 +274,7 @@ RuscaLLama ha tre viste, **Chat**, **Immagini** e **Video** (`Adw.ViewStack` con
   | SD-Turbo, SDXL-Turbo, Lightning, LCM… | 4 (fissi) | 1 | — |
 
   Ci sono anche LongCat, Ovis, Anima, ERNIE, Fibo, Lens, Mage-Flow, Ming, MiniMax-H3, MOSS, SeFi, PixArt, Krea, Iris. Dove la documentazione non indica la CFG (Krea 2, Ideogram 4…) non si passa e decide il motore. Un modello sconosciuto con un codificatore LLM usa 20 passi e la CFG del motore. Gli altri lati sono 1024 px. **Qualità** moltiplica i passi (Veloce 0,6, Normale 1, Dettagliata 1,6), salvo per i modelli distillati («fissi»): con meno passi si rovinano, con più non migliorano. Il formato tiene circa lo stesso numero di pixel (rapporto 3:2), a multipli di 64: 1024 → 1024 × 1024, 1280 × 832, 832 × 1280. Quando stable-diffusion.cpp aggiunge un modello, la tabella si aggiorna dagli esempi della sua documentazione, con un caso in `LAYOUTS` del test.
-- **Impostazioni** (`~/.config/ruscallama/settings.json`, chiavi `img_*`). Modello, Aggiungi una cartella…, Apri la cartella dei modelli; Qualità, Immagini per volta (1–4), Da evitare (prompt negativo), Scrivi la descrizione nel file (metadati PNG, **spento** per impostazione predefinita: chi riceve l’immagine non legge il prompt); Impostazioni avanzate: passi, CFG, lato di base, campionatore, seme (0, «Automatico» e −1 vogliono dire «consigliato» o «a caso»; il sottotitolo dice il valore consigliato per il modello scelto). Motore: scheda grafica, scheda da usare, codificatore di testo, thread, **Risparmia memoria** (`--vae-tiling --offload-to-cpu`: tutti i pesi nella RAM; di solito non serve, perché il motore li sposta già da solo quando la scheda non basta).
+- **Impostazioni** (`~/.config/ruscallama/settings.json`, chiavi `img_*`). Modello, Gestisci i modelli…; Qualità, Immagini per volta (1–4), Da evitare (prompt negativo), Scrivi la descrizione nel file (metadati PNG, **spento** per impostazione predefinita: chi riceve l’immagine non legge il prompt); Impostazioni avanzate: passi, CFG, lato di base, campionatore, seme (0, «Automatico» e −1 vogliono dire «consigliato» o «a caso»; il sottotitolo dice il valore consigliato per il modello scelto). Motore: scheda grafica, scheda da usare, codificatore di testo, thread, **Risparmia memoria** (`--vae-tiling --offload-to-cpu`: tutti i pesi nella RAM; di solito non serve, perché il motore li sposta già da solo quando la scheda non basta).
 - **Scheda grafica.** `sd-cli --list-devices` scrive una riga `nome<TAB>descrizione` per scheda; la scelta si salva per descrizione e si passa con `--backend VulkanN`. Con «Automatica» decide il motore: la scheda dedicata con più memoria libera; i pesi che non ci stanno restano nella RAM e passano sulla scheda a pezzi (`--auto-fit`, predefinito in stable-diffusion.cpp). Senza scheda grafica: `--backend cpu` e driver Vulkan nascosti.
 - **Codificatore di testo su un’altra scheda** (`img_te_device`, `backend_assignment()`): «Sulla stessa scheda», «Sul processore (CPU)» o una delle schede. Si passa con l’assegnazione per modulo di stable-diffusion.cpp: `--backend all=Vulkan0,te=Vulkan1` (o `te=Vulkan1` se la scheda principale è automatica, `te=cpu` per il processore). Il codificatore (Qwen3-4B, T5, Mistral…) pesa molto ma lavora una volta per immagine; il modello di diffusione lavora a ogni passo: così la scheda più veloce resta tutta per lui. Esempio tipico: un portatile con una NVIDIA da 6 GB e una Radeon integrata con 16 GB condivisi, codificatore sulla Radeon. Se la scheda scelta non c’è più, il codificatore resta sulla scheda principale.
 - **Avanzamento e anteprima.** `sd-cli` disegna una barra sullo standard output (`#` caricamento dei pesi, `=` passi): RuscaLLama mostra «Passo n di N» e la barra. Con `--preview proj --preview-interval 1` il motore riscrive un’anteprima a ogni passo; la si legge quando ha smesso di crescere e si passano i byte all’interfaccia. **Ferma** (Esc) termina il gruppo di processi.
@@ -292,7 +293,7 @@ python3 -m unittest tests/test_ruscallama_diffusion.py
 La vista **Video** (Alt+3) crea brevi video, di qualche secondo, da una descrizione o da un’immagine di partenza, con lo stesso motore. È `VideoPage` in `diffusion_view.py`, una sottoclasse di `ImagesPage`: stessa struttura, stessi controlli, poche differenze.
 
 - **Motore.** `sd-cli -M vid_gen` con `--video-frames`, `--fps` e, per i modelli che la usano, `-i` (immagine di partenza). Il video è un **AVI in Motion JPEG**, scritto dal codice di `sd-cli` stesso (`examples/common/media_io.cpp`): resta `SD_WEBM=OFF`, niente librerie in più. La build del motore controlla che `sd-cli` abbia il modo `vid_gen` e scriva i `.avi`, e le opzioni video sono in `OPZIONI_USATE`.
-- **Modelli.** Nelle stesse cartelle dei modelli per immagini: si riconoscono dal nome (`PROFILES`, `"video": True`) e ogni vista mostra solo i suoi (`Model.video`). Ruoli in più: `high-noise-diffusion-model` (Wan 2.2 A14B, il file `HighNoise`; il `LowNoise` è il modello principale) e `clip_vision` (Wan 2.1 I2V); `umt5-xxl` e `byt5` sono `--t5xxl`. Famiglie e file necessari (`REQUIRED_PARTS`):
+- **Modelli.** Nella stessa cartella dei modelli per immagini (`diffusion`, sezione 1.10): si riconoscono dal nome (`PROFILES`, `"video": True`) e ogni vista mostra solo i suoi (`Model.video`). Ruoli in più: `high-noise-diffusion-model` (Wan 2.2 A14B, il file `HighNoise`; il `LowNoise` è il modello principale) e `clip_vision` (Wan 2.1 I2V); `umt5-xxl` e `byt5` sono `--t5xxl`. Famiglie e file necessari (`REQUIRED_PARTS`):
 
   | Famiglia | Modelli | File oltre al modello | Passi / CFG / fps | Immagine di partenza |
   |---|---|---|---|---|
@@ -308,7 +309,7 @@ La vista **Video** (Alt+3) crea brevi video, di qualche secondo, da una descrizi
 - **Immagine di partenza.** Con i modelli I2V e TI2V compare un pulsante accanto alla descrizione e, scelta l’immagine, una miniatura con **Togli**. Il menu delle immagini della vista Immagini ha **Anima in un video**, che la porta nella vista Video. L’immagine si **copia** nella cartella di lavoro prima di passarla al motore, che così non legge altro della home.
 - **Avanzamento.** Come per le immagini, più il tempo rimasto («Passo n di N · circa M min alla fine»), dalla durata dei passi già fatti. L’anteprima di un video è anch’essa un AVI: se ne mostra il fotogramma a metà (`avi_frames()`, `video_frame()`: i pezzi `00dc` della lista `movi` sono JPEG interi, non serve un decodificatore).
 - **Galleria e riproduzione.** La miniatura è il fotogramma a metà con il simbolo di riproduzione. Il visore usa `Gtk.Video` (GStreamer: `libgtk-4-media-gstreamer` e `gstreamer1.0-plugins-good`, raccomandati dal pacchetto e nell’elenco dei pacchetti della ISO); se GTK non sa riprodurlo, mostra il fotogramma e **Apri nel lettore video**. Menu: **Salva il video…** (`.avi`, nella cartella Video), **Apri nel lettore video**, **Riusa il seme**, **Togli**.
-- **Impostazioni.** Proprie della vista: `vid_model`, `vid_quality`, `vid_aspect` (predefinito Orizzontale), `vid_length`, `vid_negative`, `vid_steps`, `vid_cfg`, `vid_side`, `vid_sampler`, `vid_seed`. In comune con le immagini: le cartelle aggiunte (`img_folders`) e il motore (`img_gpu`, `img_device`, `img_te_device`, `img_threads`, `img_low_memory`, `img_metadata`); ogni vista ha i suoi controlli e li rilegge quando torna in primo piano (`sync_shared()`). Una generazione per volta fra le due viste (`peers`): la scheda è la stessa.
+- **Impostazioni.** Proprie della vista: `vid_model`, `vid_quality`, `vid_aspect` (predefinito Orizzontale), `vid_length`, `vid_negative`, `vid_steps`, `vid_cfg`, `vid_side`, `vid_sampler`, `vid_seed`. In comune con le immagini: il motore (`img_gpu`, `img_device`, `img_te_device`, `img_threads`, `img_low_memory`, `img_metadata`); ogni vista ha i suoi controlli e li rilegge quando torna in primo piano (`sync_shared()`). Una generazione per volta fra le due viste (`peers`): la scheda è la stessa.
 - **Chiusura.** Se ci sono video non salvati la domanda è «Chiudere senza salvare i video?».
 
 **Test.** `tests/test_ruscallama_diffusion.py` controlla anche i ruoli dei file video, 8 cartelle di modelli video (Wan 2.1 e 2.2, HunyuanVideo, LingBot, S2V), i fotogrammi `4n+1`, la lettura dei fotogrammi di un AVI e l’intero percorso di un video con il `sd-cli` finto, che scrive AVI in Motion JPEG come quelli veri: `-M vid_gen`, fotogrammi e fps, immagine di partenza copiata, HighNoise, errori di partenza.
@@ -368,7 +369,7 @@ Con `RUSCALLISSE_DEBUG=1` il programma scrive sul terminale, per ogni turno, i t
 - **Fine della frase.** Vosk la dichiara da solo (`accept_waveform` restituisce 1) solo dopo un silenzio pulito: con un po’ di rumore di fondo, come la ventola di un portatile, non lo fa mai. Per questo la frase finisce anche quando **il testo parziale non cambia per 0,8 s** (`PAUSE`; il testo parziale si legge ogni 100 ms): si chiede allora a Vosk il risultato finale. Con il modello italiano grande il risultato finale chiesto così può arrivare **vuoto** (il rescoring di fine frase non restituisce niente), anche se il testo parziale è la frase intera: in quel caso si usa il testo parziale. Un risultato vuoto o di soli suoni («eh», «mh») non fa partire un turno. Da verificare: il primo crash della prova (`ASSERTION_FAILED … CuSubMatrix`) potrebbe venire dallo stesso rescoring e non solo dalla chiusura.
 - **Niente testo.** Il testo parziale serve solo a capire quando l’utente comincia e smette di parlare; non compare mai.
 - **Fiducia delle parole.** Il riconoscitore chiede a Vosk la fiducia di ogni parola (`vosk_recognizer_set_words()`, campo `conf`) e, quando la frase intera è incerta, fino a tre interpretazioni (`vosk_recognizer_set_max_alternatives()`, 3). Servono al filtro dell’ascolto (sezione 1.7.4).
-- **Modelli.** Non fanno parte dei pacchetti. Ogni modello è una **cartella** (come esce dallo zip ufficiale) in `~/.local/share/ruscavosk/models/` o, per tutti, in `/usr/share/ruscavosk/models/`. Una cartella è un modello se contiene `am/final.mdl` e `conf/`. Fra più modelli della stessa lingua si propone il più grande. Le cartelle si guardano con `Gio.FileMonitor`. Modelli di riferimento per l’italiano: `vosk-model-it-0.22` (1,2 GB, più preciso) e `vosk-model-small-it-0.22` (48 MB, per computer con poca memoria), entrambi Apache 2.0. Ogni modello ha la propria licenza: alcuni modelli Vosk di altre lingue sono AGPL o CC-BY-NC-SA.
+- **Modelli.** Non fanno parte dei pacchetti. Ogni modello è una **cartella** (RuscaModels estrae lo zip ufficiale) in `~/.local/share/ruscalinux/models/vosk/` o, per tutti, in `/usr/share/ruscalinux/models/vosk/` (sezione 1.10). Una cartella è un modello se contiene `am/final.mdl` e `conf/`. Fra più modelli della stessa lingua si propone il più grande. Le cartelle si guardano con `Gio.FileMonitor`. Modelli di riferimento per l’italiano: `vosk-model-it-0.22` (1,2 GB, più preciso) e `vosk-model-small-it-0.22` (48 MB, per computer con poca memoria), entrambi Apache 2.0. Ogni modello ha la propria licenza: alcuni modelli Vosk di altre lingue sono AGPL o CC-BY-NC-SA.
 - **Lingua.** Il modello decide la lingua dell’ascolto. La lingua si ricava dal nome della cartella (`vosk-model-it-…`, `vosk-model-small-it-…`); «Lingua della conversazione» nelle Preferenze filtra modelli e voci (al primo avvio: la lingua dell’interfaccia, se c’è un modello; altrimenti la prima disponibile).
 
 #### 1.7.4 Pensare: il modello linguistico
@@ -381,7 +382,7 @@ Con `RUSCALLISSE_DEBUG=1` il programma scrive sul terminale, per ogni turno, i t
 
 La trascrizione con i segni del filtro è solo per il modello: non si mostra e non si salva.
 
-- Il modello è un GGUF della cartella di RuscaLLama (`~/.local/share/ruscallama/models/`, `/usr/share/ruscallama/models/`): chi usa già RuscaLLama non copia niente. RuscaLLisse ha un proprio `llama-server`, con le stesse regole della sezione 11 (127.0.0.1, porta libera, chiave casuale, `--no-webui`).
+- Il modello è un GGUF dei modelli linguistici (`~/.local/share/ruscalinux/models/llm/` e cartelle collegate, sezione 1.10), gli stessi di RuscaLLama: chi lo usa già non importa niente. RuscaLLisse ha un proprio `llama-server`, con le stesse regole della sezione 11 (127.0.0.1, porta libera, chiave casuale, `--no-webui`).
 - La conversazione resta in memoria e si manda al modello a ogni turno, con il prompt di sistema in testa. Quando il contesto si riempie si tolgono i turni più vecchi, mai il prompt di sistema.
 - La scheda grafica si sceglie come in RuscaLLama: Preferenze → Modello → **Scheda da usare** («Automatica» o una delle schede che `llama-server --list-devices` elenca); si salva la descrizione e si passa `--device VulkanN` (`list_devices()` e `device_name()` di `rusca_engine.py`). Il motore parte con `-c 8192`, `--reasoning-format deepseek` e, per ogni richiesta, `max_tokens` 2048: un modello che ragiona non consuma la risposta, e l’entità avvisa una volta sola che quel modello è più lento (meglio una versione «Instruct»).
 - **Turni alternati.** Alcuni chat template (Mistral, Ministral) rifiutano tutta la richiesta, con l’errore 500 di `llama-server`, se dopo il messaggio di sistema c’è un turno dell’assistente o due turni dello stesso ruolo. Prima di ogni richiesta `alternate()` (in `conversation.py`) unisce i turni consecutivi dello stesso ruolo e mette ciò che l’entità ha detto prima della prima domanda (il saluto) nel messaggio di sistema, come nota («Hai già detto: …»).
@@ -474,7 +475,7 @@ velocità: 0,95
 - **Lo standard error di `ruscapiper-stream` si legge sempre**, in un thread: l’ONNX Runtime di Debian vi scrive centinaia di righe «Schema error» a ogni voce caricata (bug Debian #1092898, innocuo). Se non lo si legge, il tubo si riempie (64 KB), `ruscapiper-stream` si ferma prima di scrivere `RPS1` e la finestra resta su «Si sta svegliando…». Le righe «Schema error» si scartano; le altre vanno sul terminale e, se la voce non parte, nel messaggio d’errore. Un test lo verifica con 300 KB di righe prima di `RPS1`.
 - `length_scale` viene dalla velocità dell’entità: velocità 0,95 → `length_scale` 1/0,95.
 - **Riproduzione.** `/usr/bin/pw-play --raw --rate <frequenza della voce> --channels 1 --format s16 -` (`--raw` come per il microfono), aperto subito e tenuto aperto; all’apertura riceve **0,4 s di silenzio** (`PREROLL`): l’uscita audio si sveglia e i primi istanti andrebbero persi, e del saluto non si sentirebbe l’inizio. Fra due frasi c’è una pausa di 0,2 s (0,35 s dopo un punto interrogativo). Se `pw-play` si ferma, il suo messaggio d’errore va sul terminale e la finestra lo segnala: un errore della voce non resta mai nascosto.
-- **Voci.** Non fanno parte dei pacchetti. Ogni voce è la coppia `nome.onnx` e `nome.onnx.json`, in `~/.local/share/ruscapiper/voices/` o in `/usr/share/ruscapiper/voices/`. **Importa una voce…** (menu principale e pagina di benvenuto) chiede il file `.onnx`, controlla che accanto ci sia il `.onnx.json` (altrimenti lo dice: «Manca il file nome.onnx.json, che descrive la voce: va scaricato insieme al modello.»), e copia la coppia; se accanto c’è il file `MODEL_CARD`, copia anche quello come `nome.MODEL_CARD`. La lingua della voce si legge dal `.onnx.json` (`language.code`).
+- **Voci.** Non fanno parte dei pacchetti. Ogni voce è la coppia `nome.onnx` e `nome.onnx.json`, in `~/.local/share/ruscalinux/models/piper/` o in `/usr/share/ruscalinux/models/piper/`. Si importa con RuscaModels (sezione 1.10), che controlla che accanto al `.onnx` ci sia il `.onnx.json` e copia la coppia, con il `MODEL_CARD` se c’è (come `nome.MODEL_CARD`). La lingua della voce si legge dal `.onnx.json` (`language.code`).
 - **Licenza della voce.** Le Preferenze mostrano, sotto la voce scelta, il dataset e la licenza letti dal MODEL_CARD, oppure «Licenza non indicata». Il manuale ricorda che ogni voce ha la sua licenza e che molte voci Piper sono derivate dalla voce inglese «lessac», distribuita per la sola ricerca non commerciale: per video pubblicati o usi commerciali va scelta una voce con una licenza libera verificata.
 
 #### 1.7.8 Il volto
@@ -533,11 +534,11 @@ Adw.ApplicationWindow
             └── volto (Gtk.DrawingArea, occupa tutta la finestra, almeno 240 × 240)
 ```
 
-- **Pagina di benvenuto.** Finché manca un pezzo, al posto del volto c’è un `Adw.StatusPage` con i tre pezzi che servono, ognuno su una riga (`Adw.ActionRow`) con lo stato («Pronto» o «Manca») e i pulsanti: **Modello per ascoltare** (Apri la cartella, Quali file scaricare?), **Modello per pensare** (Apri la cartella; se RuscaLLama ne ha già uno, è pronto), **Voce** (Importa una voce…, Quali file scaricare?). **Quali file scaricare?** (`GUIDE` in `ruscallisse.py`) elenca per ogni pezzo nome e pagina dei file, e si apre nel browser: RuscaLLisse non scarica niente.
+- **Pagina di benvenuto.** Finché manca un pezzo, al posto del volto c’è un `Adw.StatusPage` con i tre pezzi che servono, ognuno su una riga (`Adw.ActionRow`) con lo stato (il file scelto o «Manca») e il pulsante **Importa…**, che apre RuscaModels sulla pagina giusta: **Modello per ascoltare** (Vosk), **Modello per pensare** (modelli linguistici; se RuscaLLama ne ha già uno, è pronto), **Voce** (Piper). La guida ai file da scaricare è in RuscaModels: RuscaLLisse non scarica niente.
 - **Il microfono.** Il pulsante (icona `audio-input-microphone-symbolic`, barrata quando è in pausa) e il tasto Spazio mettono in pausa e riprendono l’ascolto. In pausa `pw-record` è fermo, non solo ignorato.
 - **L’eco.** In un dialogo vero si interrompe parlando, senza tasti. Con gli altoparlanti, però, il microfono sentirebbe l’entità. La soluzione è la cancellazione dell’eco di PipeWire (`libpipewire-module-echo-cancel`): la ISO la attiva con un file in `/etc/pipewire/pipewire.conf.d/`, che crea una sorgente e un’uscita con l’eco tolto, e RuscaLLisse le usa quando ci sono. Senza cancellazione dell’eco, per impostazione predefinita, **mentre l’entità parla RuscaLLisse non passa l’audio a Vosk**; la si interrompe con Spazio o con Esc. Nelle Preferenze, «Uso le cuffie» (spento se non cambiato) lascia il microfono aperto anche mentre parla: se l’utente parla per più di 0,4 s l’entità tace e ascolta. Se in PipeWire c’è una sorgente con cancellazione dell’eco (`echo-cancel`), le Preferenze la propongono come microfono e «Uso le cuffie» si può attivare anche con gli altoparlanti.
 - **L’interruzione.** Esc fa tacere subito l’entità: si svuota la coda delle frasi, si chiude il flusso verso `pw-play`, si ferma la generazione di `llama-server`. La risposta interrotta resta nella storia, troncata dove si è fermata.
-- **Menu principale:** Ricomincia (Ctrl+N: l’entità dimentica la conversazione e saluta di nuovo), separatore, Modifica la personalità…, Nuova entità…, Come la pronuncia?…, Importa una voce…, Apri la cartella dei modelli per ascoltare, separatore, Preferenze, Scorciatoie da tastiera, Informazioni su RuscaLLisse.
+- **Menu principale:** Ricomincia (Ctrl+N: l’entità dimentica la conversazione e saluta di nuovo), separatore, Modifica la personalità…, Nuova entità…, Come la pronuncia?…, Gestisci i modelli…, separatore, Preferenze, Scorciatoie da tastiera, Informazioni su RuscaLLisse.
 - **Scorciatoie:** Spazio (microfono), Esc (zitta), Ctrl+N (ricomincia), più quelle della sezione 3.9.
 - **Preferenze** (`~/.config/ruscallisse/settings.json`): Conversazione (lingua della conversazione, etichette d’emozione, parole massime per risposta, pausa prima di rispondere), Ascolto (modello Vosk, microfono, uso le cuffie; la cancellazione dell’eco si usa da sola quando c’è), Voce (voce, velocità, licenza della voce), Modello (modello GGUF, scheda grafica), Aspetto (tema, sezione 4.5), Avanzate (latenza della riproduzione).
 - **Chiusura.** La finestra si chiude senza domande: la conversazione non si salva mai, per scelta.
@@ -549,8 +550,8 @@ Adw.ApplicationWindow
 | Impostazioni | `~/.config/ruscallisse/settings.json` |
 | Entità | `~/.local/share/ruscallisse/entities/*.md` |
 | Lessico delle pronunce | `~/.local/share/ruscallisse/pronunce.tsv` |
-| Modelli Vosk | `~/.local/share/ruscavosk/models/`, `/usr/share/ruscavosk/models/` |
-| Voci Piper | `~/.local/share/ruscapiper/voices/`, `/usr/share/ruscapiper/voices/` |
+| Modelli Vosk | `~/.local/share/ruscalinux/models/vosk/`, `/usr/share/ruscalinux/models/vosk/` (sezione 1.10) |
+| Voci Piper | `~/.local/share/ruscalinux/models/piper/`, `/usr/share/ruscalinux/models/piper/` |
 | Modelli linguistici | Quelli di RuscaLLama (sezione 1.1) |
 | Conversazione | Solo in memoria, mai su disco; si dimentica con «Ricomincia» e alla chiusura |
 | Audio | Mai su disco |
@@ -594,9 +595,9 @@ python3 -m unittest tests/test_ruscallisse.py
 
 | Passo | Motore | Modulo (copia identica di) | Modelli |
 |---|---|---|---|
-| Trascrizione | `whisper-cli` di ruscawhisper-engine | `rusca_whisper.py` (RuscaTranscriber) | `~/.local/share/ruscawhisper/models/` |
-| Traduzione | `llama-server` di ruscallama-engine | `rusca_engine.py` (RuscaTranslator) | `~/.local/share/ruscallama/models/` |
-| Doppiaggio | `llama-tts` di ruscallama-engine | `rusca_tts.py` (RuscaNarrator) | `~/.local/share/ruscanarrator/models/`, voci in `…/voices/` |
+| Trascrizione | `whisper-cli` di ruscawhisper-engine | `rusca_whisper.py` (RuscaTranscriber) | `~/.local/share/ruscalinux/models/whisper/` |
+| Traduzione | `llama-server` di ruscallama-engine | `rusca_engine.py` (RuscaTranslator) | `~/.local/share/ruscalinux/models/llm/` |
+| Doppiaggio | `llama-tts` di ruscallama-engine | `rusca_tts.py` (RuscaNarrator) | `~/.local/share/ruscalinux/models/tts/`, voci in `~/.local/share/ruscanarrator/voices/` |
 | Missaggio e video | `ffmpeg` di Debian | `rusca_dubbing.py` | — |
 
 `rusca_dubbing.py` è la catena, senza interfaccia; `ruscadubbing.py` è la finestra. I moduli comuni sono **copie identiche** (anche `rusca_markdown.py` e `markdown_it_mark.py`, che `rusca_tts.py` importa, e `style.css`): `rusca_dubbing.py` cambia solo la loro cartella di lavoro dopo l’import (`whisper.WORK_DIR`, `tts.WORK_DIR`), che diventa una sottocartella di `~/.cache/ruscadubbing/`.
@@ -623,7 +624,7 @@ python3 -m unittest tests/test_ruscallisse.py
 - **Sottotitoli nell'immagine** (facoltativo, «Sottotitoli nell'immagine»). Per i siti che non leggono le tracce: i sottotitoli tradotti si imprimono con il filtro `subtitles` di FFmpeg (libass), Cantarell 20 bianco con bordo nero, in basso; l'immagine si ricodifica in H.264 (`-crf 20 -preset veryfast`). Il file dei sottotitoli si copia nella cartella di lavoro e FFmpeg parte da lì, così nel filtro non ci sono percorsi da proteggere. Le tracce di sottotitoli restano.
 - **Video.** Immagine **copiata** (`-c:v copy`), capitoli copiati; traccia audio 1 l’originale (copiata in MKV), traccia 2 il doppiaggio (Opus 160 kbit/s in MKV, AAC 192 kbit/s in MP4) **predefinita**; due tracce di sottotitoli (SRT in MKV, `mov_text` in MP4), non predefinite. Ogni traccia ha la lingua ISO 639-2 e un titolo con il nome della lingua. Senza audio originale c’è solo il doppiaggio. MKV è il formato predefinito: MP4 non accetta ogni codec video, e se fallisce l’errore lo dice (`err_mux_mp4`).
 - **File in uscita**, accanto al video o in una cartella scelta: `nome.<src>.srt`, `nome.<tgt>.srt`, `nome.<src>-<tgt>.srt` (le due lingue in ogni sottotitolo, sopra l’originale), `nome.<tgt>.opus`, `nome.<tgt>.mkv`. Non si sovrascrive mai niente (`nome.it (2).mkv`); audio e video si scrivono in un file `.part` e si rinominano alla fine. Dopo un errore i file già scritti restano, e la finestra lo dice.
-- **Finestra.** Pagina vuota (scegli o trascina un video) → impostazioni (video con durata e tracce; lingue; sottotitoli originali trascritti o da file; che cosa ottenere: sottotitoli, audio, video; formato; audio originale sotto la voce; cartella) → lavoro (i quattro passi con stato, avanzamento complessivo, tempo trascorso, **Ferma**) → risultato (battute, accelerazioni, battute non tradotte; elenco dei file da aprire; Guarda, Apri la cartella, Nuovo doppiaggio). Un `Adw.Banner` dice che cosa manca (motore o modello) e apre le Preferenze: Aspetto, Modelli (uno per passo, con il pulsante della cartella), Voce (voce di riferimento, voce del modello, velocità massima, seme), Motore (scheda grafica sì/no, **una scheda per passo**: `whisper_device`, `llm_device`, `tts_device`; thread, contesto). La scheda di ogni passo va al suo motore (`whisper.Transcriber.start(gpu_device=)`, `--device` di llama-server, `tts.Speaker.start(gpu_device=)`; la voce usa la sua anche in «Trova una voce simile»). I passi restano in sequenza: due schede servono a dare a ogni modello tutta la memoria di una, non a lavorare in parallelo. Alla prima apertura ognuna viene dalla `gpu_device` dell'app corrispondente; impostazioni con la sola `gpu_device` (prima versione) la danno a tutti e tre i passi. Chiudere durante un doppiaggio chiede conferma.
+- **Finestra.** Pagina vuota (scegli o trascina un video) → impostazioni (video con durata e tracce; lingue; sottotitoli originali trascritti o da file; che cosa ottenere: sottotitoli, audio, video; formato; audio originale sotto la voce; cartella) → lavoro (i quattro passi con stato, avanzamento complessivo, tempo trascorso, **Ferma**) → risultato (battute, accelerazioni, battute non tradotte; elenco dei file da aprire; Guarda, Apri la cartella, Nuovo doppiaggio). Un `Adw.Banner` dice che cosa manca (motore o modello); per un modello il pulsante **Gestisci i modelli…** apre RuscaModels sulla pagina giusta. Preferenze: Aspetto, Modelli (uno per passo, con il pulsante che apre RuscaModels), Voce (voce di riferimento, voce del modello, velocità massima, seme), Motore (scheda grafica sì/no, **una scheda per passo**: `whisper_device`, `llm_device`, `tts_device`; thread, contesto). La scheda di ogni passo va al suo motore (`whisper.Transcriber.start(gpu_device=)`, `--device` di llama-server, `tts.Speaker.start(gpu_device=)`; la voce usa la sua anche in «Trova una voce simile»). I passi restano in sequenza: due schede servono a dare a ogni modello tutta la memoria di una, non a lavorare in parallelo. Alla prima apertura ognuna viene dalla `gpu_device` dell'app corrispondente; impostazioni con la sola `gpu_device` (prima versione) la danno a tutti e tre i passi. Chiudere durante un doppiaggio chiede conferma.
 - **Privacy.** La sola connessione è quella di `rusca_engine.py` con `llama-server` su 127.0.0.1, con chiave casuale (sezione 11). `rusca_dubbing.py` non importa moduli di rete; i programmi partono senza shell; FFmpeg con `-protocol_whitelist file`. Cartella di lavoro `~/.cache/ruscadubbing/` (0700), cancellata alla fine di ogni doppiaggio, all’avvio e alla chiusura.
 - **Lingue dell’interfaccia.** Le 26 della sezione 9.
 
@@ -633,6 +634,57 @@ python3 -m unittest tests/test_ruscallisse.py
 
 ```bash
 python3 -m unittest tests/test_ruscadubbing.py
+```
+
+### 1.10 I modelli: RuscaModels e la cartella unica
+
+**Stato: nella 1.99.3.** I modelli dei motori di intelligenza artificiale si importano in **un posto solo**, RuscaModels (`apps/ruscamodels/`, versione 1.99.3), e stanno in **una cartella sola**, divisa per tipo. Le app che li usano non importano niente: trovano i modelli da sole e servono solo a scegliere **quale modello usare** e **su quale scheda grafica** (o sul processore). Fino alla prima 1.99.3 ogni app aveva la sua cartella, i suoi pulsanti per aprirla, la sua guida ai file da scaricare e, in RuscaLLisse e RuscaLLama, i suoi modi di importare: chi usava tre app copiava i file in tre posti.
+
+**Le cartelle** (`rusca_models.py`):
+
+| Tipo | Modelli | Cartella dell’utente | Per tutti | Li usano |
+|---|---|---|---|---|
+| `llm` | Modelli linguistici GGUF (e il loro mmproj) | `~/.local/share/ruscalinux/models/llm/` | `/usr/share/ruscalinux/models/llm/` | RuscaLLama, RuscaTranslator, RuscaLLisse, RuscaDubbing |
+| `whisper` | Whisper ggml (`.bin`), Silero VAD | `…/whisper/` | `…/whisper/` | RuscaTranscriber, RuscaDubbing, RuscaMark |
+| `vosk` | Modelli Vosk (cartelle) | `…/vosk/` | `…/vosk/` | RuscaLLisse, RuscaMark |
+| `piper` | Voci Piper (`.onnx` + `.onnx.json`) | `…/piper/` | `…/piper/` | RuscaLLisse, RuscaMark |
+| `tts` | Sintesi vocale GGUF + mmproj (Qwen3-TTS) | `…/tts/` | `…/tts/` | RuscaNarrator, RuscaDubbing |
+| `diffusion` | Immagini e video (stable-diffusion.cpp) | `…/diffusion/` | `…/diffusion/` | RuscaLLama |
+
+- **Un modulo comune.** `rusca_models.py` (senza GTK, solo GLib) dice dove stanno i modelli: `dirs(tipo)` (sistema prima, poi l’utente), `user_dir()`, `linked()`, `migrate()`, `updated_path()`, `open_manager()`. È **identico** in RuscaModels e in tutte le app che lo usano (RuscaLLama, RuscaTranslator, RuscaTranscriber, RuscaNarrator, RuscaLLisse, RuscaDubbing, RuscaMark), con la regola della sezione 1.1: si cambia in RuscaModels e si copia; `make-deb.sh` di ogni app si rifiuta di costruire se la copia differisce, e il test lo controlla. I moduli comuni dei motori (`rusca_engine.py`, `rusca_whisper.py`, `rusca_tts.py`, `rusca_vosk.py`, `rusca_piper.py`, `rusca_diffusion.py`) prendono le cartelle da lì: nessuna app scrive a mano un percorso di modelli.
+- **Le cartelle di prima.** All’avvio di RuscaModels e di ogni app, `migrate()` porta le cartelle delle versioni precedenti (`~/.local/share/ruscallama/models/`, `ruscawhisper/models/`, `ruscavosk/models/`, `ruscapiper/voices/`, `ruscanarrator/models/`, `ruscadiffusion/models/`) nella cartella unica, una volta sola: se la cartella nuova non c’è, la cartella si **rinomina** (sullo stesso disco è immediato anche per molti gigabyte), altrimenti si spostano i file uno per uno, senza sovrascrivere niente. Al posto della cartella di prima resta un **collegamento simbolico** a quella nuova, così chi la usava dal terminale la ritrova. Un file con lo stesso nome di uno già presente resta dov’era, la cartella di prima resta una cartella vera e `dirs()` continua a leggerla. I percorsi salvati nelle impostazioni delle app (`…/ruscallama/models/x.gguf`) diventano quelli nuovi con `updated_path()`, così nell’elenco non compaiono due volte. Le cartelle aggiunte per le immagini in RuscaLLama (`img_folders`) diventano cartelle collegate. Le cartelle di sistema di prima (`/usr/share/ruscallama/models/`…) si leggono ancora.
+- **Cartelle collegate.** Per i modelli grandi su un altro disco (tipi `llm` e `diffusion`, `LINKABLE`): **Collega una cartella…** li usa dove sono, senza copiarli; **Scollega** non cancella niente. Si salvano in `~/.config/ruscalinux/models.json` (`linked`); `rusca_engine.find_models()` e `rusca_diffusion.find_models()` le leggono a ogni ricerca, e le app guardano il file con `Gio.FileMonitor`.
+- **AppArmor.** Dopo lo spostamento le cartelle di prima sono collegamenti, e AppArmor guarda il percorso vero: i profili di `llama-server`, `whisper-cli`, `ruscapiper-stream` e `sd-cli` permettono anche `~/.local/share/ruscalinux/models/<tipo>/` e `/usr/share/ruscalinux/models/<tipo>/`, oltre alle cartelle di prima.
+
+**La finestra di RuscaModels.** `Adw.ApplicationWindow` con `Adw.NavigationSplitView` (sotto i 600 sp la barra laterale si comprime): a sinistra i sei tipi, con il numero di modelli; a destra la pagina del tipo scelto, `Adw.PreferencesPage` con tre gruppi:
+
+1. **Il tipo**: descrizione, app che lo usano e le azioni **Importa file…** (Ctrl+O, anche il pulsante **+** della barra del titolo), **Importa una cartella…** (Vosk e immagini), **Collega una cartella…** (modelli linguistici e immagini), **Quali file scaricare?**.
+2. **Modelli**: ogni elemento con dimensione, provenienza («Personale», «Per tutti, sola lettura», «Cartella collegata») e una nota quando serve («Proiettore visivo (mmproj)», «Rilevamento del parlato», «Manca il file .onnx.json: la voce non funziona», «Non è un modello Vosk», «Non riconosciuto»); pulsanti **Mostra nella cartella** e, per i modelli personali, **Sposta nel cestino** (`Gio.File.trash`, con **Annulla** in un `Adw.Toast`: il file va nel cestino quando la notifica sparisce; una voce Piper va via con il suo `.onnx.json` e il suo `MODEL_CARD`). Nell’intestazione lo spazio libero e il pulsante della cartella.
+3. **Cartelle collegate**, se ce ne sono, con **Scollega**.
+
+Menu principale: Apri la cartella, Quali file scaricare?, separatore, Preferenze (solo il tema, sezione 4.5), Scorciatoie da tastiera, Informazioni su RuscaModels. `ruscamodels --page <tipo>` apre la pagina di un tipo, anche se la finestra è già aperta (`HANDLES_COMMAND_LINE`); senza argomenti, l’ultima pagina vista.
+
+**Importare** (`models_store.py`, senza GTK, si prova da solo):
+
+- **Controlli prima di copiare** (`plan()`): estensioni del tipo (`RULES`), cartelle solo dove servono, una voce Piper solo con il suo `.onnx.json` accanto, una cartella Vosk solo se contiene `am/final.mdl` e `conf/`, niente file che sono già nella cartella dei modelli, abbastanza spazio libero. Se qualcosa non va non si copia niente e un `Adw.AlertDialog` dice che cosa e perché.
+- **Niente si sovrascrive**: un nome già usato diventa «nome (2)».
+- **Immagini e video in più file**: più file scelti insieme diventano un modello in una cartella sua, con il nome del file più grande o quello del modello della guida.
+- **Zip di Vosk**: si estrae lo zip ufficiale e si tiene la cartella con `am/final.mdl`; un percorso che uscirebbe dalla cartella (`../`) fa rifiutare tutto lo zip.
+- **La copia** (`Importer`) gira in un thread, a blocchi di 8 MB, con l’avanzamento in basso («nome: 1,2 GB di 4,5 GB») e **Annulla**. Ogni file si scrive come `nome.part` (una cartella come `.nome.part`) e si rinomina alla fine: un modello a metà non compare mai nelle app; dopo un errore o l’interruzione non resta niente.
+- Si importa anche **trascinando** i file sulla finestra.
+
+**La guida «Quali file scaricare?»** (`GUIDES` e `DIFFUSION_GUIDE` in `models_store.py`): per ogni tipo le pagine da cui scaricare i file, che si aprono nel browser; per immagini e video i modelli consigliati (ERNIE-Image-Turbo, Z-Image-Turbo, Wan2.2-TI2V-5B, Wan2.1-T2V-1.3B) con i tre file di ognuno e **Importa i file di questo modello…**, che li mette insieme nella cartella con il nome giusto. I ruoli dei file sono quelli di `file_role()` di `rusca_diffusion.py`: il test di RuscaLLama controlla che i nomi della guida diano un modello completo. Prima la guida stava in RuscaLLama e in RuscaLLisse.
+
+**Nelle app.** Restano la scelta del modello, della scheda grafica e del numero di thread. Al posto di «Apri la cartella dei modelli», «Scegli un file…», «Importa una voce…», «Aggiungi una cartella…», «Togli la cartella dall’elenco» e delle guide c’è una riga **Gestisci i modelli…** (`manage_models`, sottotitolo «Importali e toglili con RuscaModels») che chiama `open_manager(tipo)`; i banner di «nessun modello» hanno lo stesso pulsante. Se RuscaModels non è installato, lo si dice («RuscaModels non è installato: installa il pacchetto ruscamodels.»). Ogni app guarda le cartelle dei modelli con `Gio.FileMonitor`: un modello importato compare da solo, senza riavviare.
+
+**Pacchetto.** `ruscamodels`, `Architecture: all`, dipende solo da Python, PyGObject, GTK e libadwaita (non dai motori); crea le cartelle vuote `/usr/share/ruscalinux/models/<tipo>/`. Le app che usano i modelli lo raccomandano (`Recommends: ruscamodels`). Interfaccia nelle 26 lingue della sezione 9.
+
+**Privacy.** RuscaModels non scarica niente e non usa la rete (nessun modulo di rete, lo controlla il test): legge e copia solo i file che sceglie l’utente, nelle cartelle dei modelli.
+
+**Test.** `tests/test_ruscamodels.py` controlla, con una home finta: le cartelle; lo spostamento delle cartelle di prima (rinomina, collegamento, seconda volta senza effetti, conflitto che non sovrascrive e resta leggibile, `updated_path()`); le cartelle collegate; l’importazione di un GGUF, di una voce Piper con la sua descrizione e la sua scheda, di uno zip Vosk (anche uno senza modello e uno con percorsi fuori dalla cartella), dei tre file di un modello per immagini; l’interruzione (non resta niente); le note dell’elenco; che `rusca_models.py` sia identico in tutte le app, che nessuna app scriva a mano le cartelle di prima, che tutte aprano RuscaModels e facciano lo spostamento, che i testi usati esistano e che non ci siano moduli di rete.
+
+```bash
+python3 -m unittest tests/test_ruscamodels.py
 ```
 
 Gli identificatori di ogni tool devono coincidere tra loro (vedi sezione 5.2).
@@ -1236,7 +1288,7 @@ Depends: python3 (>= 3.10), python3-gi, python3-gi-cairo, gir1.2-gtk-4.0 (>= 4.1
 1. Il sorgente sono **tre archivi a versioni fissate** in `make-deb.sh` (`VOSK_TAG`, `KALDI_COMMIT`, `OPENFST_COMMIT`): Vosk non fissa la revisione di Kaldi (la sua ricetta, `travis/Dockerfile.manylinux`, usa la cima del ramo `vosk`), quindi non c’è «ultima release» da cercare e non c’è `ultima-versione.sh`; le versioni si cambiano a mano, provando RuscaLLisse. Ogni archivio ha il suo commit atteso e la sua impronta in `checksums/`. OpenFst è quello di Alpha Cephei (Debian ha la 1.8.4, senza le loro correzioni); OpenBLAS è quello di Debian (`libopenblas-serial-dev`), e di LAPACK serve solo l’intestazione `lapacke.h` (`liblapacke-dev`): le funzioni LAPACK sono dentro OpenBLAS.
 2. Si compila come la ricetta di Vosk: OpenFst (statico e condiviso, con `far`, `ngram` e `lookahead`, senza programmi), Kaldi `--shared --use-cuda=no --mathlib=OPENBLAS` solo per `online2` e `rnnlm`, con `-O3` invece di `-O1` (in più: niente `-g`, niente `-lgfortran`, nessun RPATH), poi `libvosk.so` con il Makefile di Vosk, Kaldi e OpenFst statici dentro. Prima di Kaldi si applica `patches/kaldi-lapack.patch`. Processi di compilazione: il minore fra i processori e la RAM in GB divisa per 2 (`RUSCAVOSK_JOBS`). Tempo di riferimento: circa 12 minuti su 2 processori. Stessi controlli di rete sui simboli di ruscawhisper-engine.
 3. La build controlla che `libvosk.so` esporti le funzioni usate da RuscaLLisse (`SIMBOLI_VOSK`).
-4. Il sorgente non ha un modello di prova: la build carica la libreria con `ctypes`, chiama `vosk_set_log_level()` e controlla che `vosk_model_new()` su una cartella inesistente restituisca NULL senza bloccarsi. Se trova un modello (`RUSCAVOSK_MODEL`, o il primo in `~/.local/share/ruscavosk/models/`), lo apre e gli fa riconoscere un secondo di silenzio.
+4. Il sorgente non ha un modello di prova: la build carica la libreria con `ctypes`, chiama `vosk_set_log_level()` e controlla che `vosk_model_new()` su una cartella inesistente restituisca NULL senza bloccarsi. Se trova un modello (`RUSCAVOSK_MODEL`, o il primo in `~/.local/share/ruscalinux/models/vosk/`), lo apre e gli fa riconoscere un secondo di silenzio.
 5. Niente profilo AppArmor: è una libreria, caricata nel processo di RuscaLLisse, non un programma.
 
 Dipendenze di costruzione in più: `autoconf`, `automake`, `libtool`, `zlib1g-dev`, `libopenblas-serial-dev`, `liblapacke-dev` (niente `gfortran`: OpenBLAS e LAPACK sono già compilati da Debian). Sono anche nell’elenco dei pacchetti della ISO (`steps/20-packages.sh`). La prima compilazione di Kaldi è la parte lunga: per questo la cache (punto 8 di ruscallama-engine) conta più che negli altri motori.
@@ -1405,7 +1457,7 @@ Tedesco, russo e francese possono essere fino al 40% più lunghi dell’inglese;
 |---|---|
 | RuscaWriter | Sì, sempre (ortografia e sillabazione del PDF) |
 | RuscaMark | Sì, se è presente il controllo ortografico |
-| RuscaCleaner, RuscaHub, RuscaLLama, RuscaTranslator, RuscaTranscriber, RuscaNarrator, RuscaPinball, RuscaLLisse | No |
+| RuscaCleaner, RuscaHub, RuscaLLama, RuscaTranslator, RuscaTranscriber, RuscaNarrator, RuscaPinball, RuscaLLisse, RuscaModels | No |
 
 Pacchetti: `hunspell-en-gb` (ortografia) e `hyphen-en-gb` (sillabazione, particolarmente consigliato per RuscaWriter, che lo usa con `python3-pyphen`).
 
@@ -1513,6 +1565,16 @@ Regole aggiuntive per la conversazione a voce (RuscaLLisse):
 | Confinamento | Profilo AppArmor per `ruscapiper-stream`, in modalità complain: nega la rete, `.ssh`, `.gnupg`, `.config`, profili di Firefox e Thunderbird; legge solo le cartelle delle voci |
 | Modelli e voci | Solo file locali, importati dall’utente; la licenza della voce scelta è mostrata nelle Preferenze |
 | Avviso all’utente | Il manuale ricorda che l’entità è un personaggio e che le sue risposte vanno verificate |
+
+Regole aggiuntive per i modelli (RuscaModels, sezione 1.10):
+
+| Regola | Come è applicata |
+|---|---|
+| Nessuna rete | Nessun modulo di rete (lo controlla il test); niente si scarica: la guida apre le pagine nel browser |
+| Solo i file scelti | Si leggono e si copiano solo i file e le cartelle che sceglie l’utente, nella cartella dei modelli; le cartelle collegate non si copiano né si modificano |
+| Niente si sovrascrive | Un nome già usato diventa «nome (2)»; lo spostamento delle cartelle di prima non sovrascrive niente |
+| Zip | Un percorso che uscirebbe dalla cartella (`../`) fa rifiutare tutto lo zip |
+| Togliere | Nel cestino (`Gio.File.trash`), con «Annulla»; i modelli per tutti sono in sola lettura |
 
 Regole aggiuntive per il flipper (RuscaPinball):
 
@@ -1691,17 +1753,17 @@ Controllo ortografico e sillabazione usano solo dizionari locali (incluso l’in
 
 Chat con modelli linguistici che girano su questo computer.
 
-1. Copiare un modello GGUF in `~/.local/share/ruscallama/models/` (dal pannello delle impostazioni: “Apri la cartella dei modelli”).
+1. Importare un modello GGUF con RuscaModels (dal pannello delle impostazioni: “Gestisci i modelli…”).
 2. Aprire RuscaLLama e scegliere il modello nel pannello laterale (F9).
 3. Scrivere un messaggio e premere Invio: il motore parte da solo.
 4. Copiare o salvare le risposte dal menu di ogni risposta; salvare la conversazione con Ctrl+S.
 
 Immagini (vista **Immagini**, Alt+2) e video (vista **Video**, Alt+3):
 
-1. Copiare un modello per immagini in `~/.local/share/ruscadiffusion/models/`: un file `.safetensors` o `.gguf` (per esempio Stable Diffusion 1.5 o SDXL), oppure una cartella con il modello e i suoi file (FLUX, Z-Image…). Se il modello sta già in un’altra cartella: pannello laterale (F9) → “Aggiungi una cartella…”.
+1. Importare un modello per immagini con RuscaModels (pagina «Immagini e video»): un file `.safetensors` o `.gguf` (per esempio Stable Diffusion 1.5 o SDXL), oppure i file di un modello in più file (FLUX, Z-Image…), che finiscono insieme in una cartella. Se il modello sta già in un’altra cartella: “Collega una cartella…”.
 2. Scrivere la descrizione, scegliere Quadrata, Orizzontale o Verticale e premere “Genera” (Invio).
 3. Ogni immagine si salva, si copia o si allega alla conversazione dal suo menu. Le immagini non salvate si cancellano alla chiusura.
-4. Per i video: copiare un modello per video (per esempio Wan2.2-TI2V-5B: “Quali file scaricare?”) nella stessa cartella, descrivere la scena e il movimento e premere “Crea il video”. Un video di 2 secondi richiede diversi minuti; il menu di un’immagine ha “Anima in un video”.
+4. Per i video: importare un modello per video (per esempio Wan2.2-TI2V-5B: “Quali file scaricare?” di RuscaModels) nella stessa pagina, descrivere la scena e il movimento e premere “Crea il video”. Un video di 2 secondi richiede diversi minuti; il menu di un’immagine ha “Anima in un video”.
 
 Le viste Immagini e Video usano **ruscadiffusion-engine**, cioè stable-diffusion.cpp, software esterno con licenza MIT. Non usa la rete.
 
@@ -1722,7 +1784,7 @@ Entrambi i programmi usano **ruscallama-engine**, cioè llama.cpp, software este
 
 Trascrizione di video e audio in testo e sottotitoli, con un modello Whisper che gira su questo computer.
 
-1. Copiare un modello Whisper in formato ggml (per esempio `ggml-large-v3-turbo.bin`) in `~/.local/share/ruscawhisper/models/` (dal menu principale: “Apri la cartella dei modelli”).
+1. Importare un modello Whisper in formato ggml (per esempio `ggml-large-v3-turbo.bin`) con RuscaModels (dal menu principale: “Gestisci i modelli…”).
 2. Aprire il video o l’audio (Ctrl+O) o trascinarlo sulla finestra.
 3. Scegliere la lingua parlata (o “Rileva la lingua”) e premere “Trascrivi” (Ctrl+Invio).
 4. Salvare il testo in Markdown (Ctrl+S) e i sottotitoli in SRT (Ctrl+E).
@@ -1733,7 +1795,7 @@ RuscaTranscriber usa **ruscawhisper-engine**, cioè whisper.cpp, software estern
 
 Lettura ad alta voce di documenti e sottotitoli, con un modello di sintesi vocale che gira su questo computer.
 
-1. Copiare il modello e il suo mmproj (per esempio `Qwen3-TTS-12Hz-1.7B-Base-Q8_0.gguf` e `mmproj-Qwen3-TTS-12Hz-1.7B-Base-bf16.gguf`) in `~/.local/share/ruscanarrator/models/` (dal menu principale: “Apri la cartella dei modelli”).
+1. Importare il modello e il suo mmproj (per esempio `Qwen3-TTS-12Hz-1.7B-Base-Q8_0.gguf` e `mmproj-Qwen3-TTS-12Hz-1.7B-Base-bf16.gguf`) con RuscaModels (dal menu principale: “Gestisci i modelli…”).
 2. Dal menu principale, “Crea una voce”: ascoltare le voci di prova e tenere quella che piace, oppure scegliere nelle Preferenze una registrazione di una decina di secondi. Così la voce è la stessa in tutte le frasi.
 3. Aprire un documento Markdown o dei sottotitoli SRT (Ctrl+O), scegliere la lingua della voce e premere “Genera l’audio” (Ctrl+Invio).
 4. Ascoltare il risultato e salvarlo in WAV (Ctrl+S), FLAC, Opus o MP3.
@@ -1744,7 +1806,7 @@ Con i sottotitoli ogni frase parte all’ora del suo sottotitolo. RuscaNarrator 
 
 Una conversazione a voce con Ellittica, una donna digitale che ti ascolta, ti risponde e ti spiega le cose in modo semplice. La sua personalità la decidi tu.
 
-1. Servono tre cose, che RuscaLLisse non scarica: un modello Vosk per ascoltare (per esempio la cartella `vosk-model-it-0.22`, da copiare in `~/.local/share/ruscavosk/models/`), un modello linguistico GGUF (lo stesso di RuscaLLama) e una voce Piper (un file `.onnx` con il suo `.onnx.json`: menu principale → “Importa una voce…”). La pagina di benvenuto dice cosa manca e, con “Quali file scaricare?”, da dove prenderlo.
+1. Servono tre cose, che RuscaLLisse non scarica: un modello Vosk per ascoltare (per esempio lo zip di `vosk-model-it-0.22`), un modello linguistico GGUF (lo stesso di RuscaLLama) e una voce Piper (un file `.onnx` con il suo `.onnx.json`). Si importano con RuscaModels: la pagina di benvenuto dice cosa manca e ha un pulsante “Importa…” per ogni pezzo; “Quali file scaricare?” di RuscaModels dice da dove prenderli.
 2. Dal menu principale, “Modifica la personalità…”: scrivi il quid di Ellittica, il tratto centrale del suo carattere.
 3. Parla: Ellittica ascolta, pensa e risponde a voce. Spazio mette in pausa il microfono, Esc la fa tacere.
 4. Se sbaglia l’accento di una parola: menu principale → “Come la pronuncia?…” → “Correggi la pronuncia…”. Da quel momento la dirà giusta.
@@ -1754,6 +1816,17 @@ Una conversazione a voce con Ellittica, una donna digitale che ti ascolta, ti ri
 Puoi interromperla parlando, come in una conversazione vera. Se il sistema non ha la cancellazione dell’eco, con gli altoparlanti la si interrompe con Spazio o Esc; con le cuffie attiva “Uso le cuffie” nelle Preferenze.
 
 RuscaLLisse usa **ruscavosk-engine** (Vosk, licenza Apache 2.0), **ruscallama-engine** (llama.cpp, licenza MIT) e **ruscapiper-engine** (Piper, licenza GPL-3.0). Non usa la rete: il modello linguistico ascolta solo su 127.0.0.1 e l’audio non viene mai salvato. Ogni modello e ogni voce hanno la propria licenza, mostrata nelle Preferenze: molte voci Piper sono solo per uso non commerciale. Le risposte vanno verificate: Ellittica è un personaggio, non un’esperta.
+
+## 🧠 RuscaModels
+
+Il pannello unico in cui si importano i modelli di intelligenza artificiale di tutte le app: modelli linguistici, Whisper, Vosk, voci Piper, sintesi vocale, immagini e video.
+
+1. Aprire RuscaModels dalla cartella RuscaLinux Apps, o da un’app con “Gestisci i modelli…”.
+2. Scegliere a sinistra il tipo di modello; “Quali file scaricare?” apre nel browser le pagine dei file.
+3. “Importa file…” (Ctrl+O) o trascinare i file sulla finestra; gli zip dei modelli Vosk si estraggono da soli. I modelli grandi su un altro disco si usano dove sono con “Collega una cartella…”.
+4. Tornare all’app: il modello compare da solo. Lì si sceglie quale usare e su quale scheda grafica.
+
+I modelli stanno in `~/.local/share/ruscalinux/models/`; le cartelle delle versioni precedenti si spostano lì al primo avvio. RuscaModels non usa la rete. Ogni modello ha la propria licenza.
 
 ## 🎱 RuscaPinball
 
@@ -1816,6 +1889,7 @@ Tutti i dati elaborati dalle RuscaLinux OS Apps rimangono in locale. Nessun dato
 | ruscadiffusion-engine | Image and video generation engine of RuscaLLama: stable-diffusion.cpp, an external component (MIT) |
 | RuscaNarrator | Reading Markdown documents and SRT subtitles (following their timing) aloud |
 | RuscaPinball | 1980s-style pinball, with the “Amethyst” table seen in perspective |
+| RuscaModels | The single panel where the models of every AI engine are imported |
 | RuscaLLisse | Voice conversation with an animated digital entity whose personality you decide (the first one is Ellittica) |
 | ruscavosk-engine | Real-time speech recognition engine of RuscaLLisse: Vosk, an external component (Apache 2.0) |
 | ruscapiper-engine | Speech synthesis engine of RuscaLLisse: Piper (piper1-gpl), an external component (GPL-3.0) |
@@ -1920,17 +1994,17 @@ Spell checking and hyphenation use only local dictionaries (including British En
 
 Chat with language models that run on this computer.
 
-1. Copy a GGUF model into `~/.local/share/ruscallama/models/` (from the settings panel: "Open the Models Folder").
+1. Import a GGUF model with RuscaModels (from the settings panel: "Manage Models…").
 2. Open RuscaLLama and choose the model in the side panel (F9).
 3. Write a message and press Enter: the engine starts on its own.
 4. Copy or save answers from each answer's menu; save the conversation with Ctrl+S.
 
 Images (**Images** view, Alt+2) and videos (**Videos** view, Alt+3):
 
-1. Copy an image model into `~/.local/share/ruscadiffusion/models/`: a `.safetensors` or `.gguf` file (for example Stable Diffusion 1.5 or SDXL), or a folder with the model and its files (FLUX, Z-Image…). If the model is already in another folder: side panel (F9) → "Add a Folder…".
+1. Import an image model with RuscaModels ("Images and Video" page): a `.safetensors` or `.gguf` file (for example Stable Diffusion 1.5 or SDXL), or the files of a model made of several files (FLUX, Z-Image…), which end up together in a folder. If the model is already in another folder: "Link a Folder…".
 2. Write the description, choose Square, Landscape or Portrait and press "Generate" (Enter).
 3. Save, copy or attach each image to the conversation from its menu. Images you have not saved are deleted when the program closes.
-4. For videos: copy a video model (for example Wan2.2-TI2V-5B: "Which Files to Download?") into the same folder, describe the scene and the motion and press "Create Video". A 2-second video takes several minutes; the menu of an image has "Animate in a Video".
+4. For videos: import a video model (for example Wan2.2-TI2V-5B: "Which Files to Download?" in RuscaModels) on the same page, describe the scene and the motion and press "Create Video". A 2-second video takes several minutes; the menu of an image has "Animate in a Video".
 
 The Images and Videos views use **ruscadiffusion-engine**, that is stable-diffusion.cpp, an external component under the MIT license. It does not use the network.
 
@@ -1951,7 +2025,7 @@ Both programs use **ruscallama-engine**, that is llama.cpp, an external componen
 
 Transcription of video and audio into text and subtitles, with a Whisper model that runs on this computer.
 
-1. Copy a Whisper model in ggml format (for example `ggml-large-v3-turbo.bin`) into `~/.local/share/ruscawhisper/models/` (from the main menu: "Open the Models Folder").
+1. Import a Whisper model in ggml format (for example `ggml-large-v3-turbo.bin`) with RuscaModels (from the main menu: "Manage Models…").
 2. Open the video or audio file (Ctrl+O) or drag it onto the window.
 3. Choose the spoken language (or "Detect language") and press "Transcribe" (Ctrl+Enter).
 4. Save the text as Markdown (Ctrl+S) and the subtitles as SRT (Ctrl+E).
@@ -1962,7 +2036,7 @@ RuscaTranscriber uses **ruscawhisper-engine**, that is whisper.cpp, an external 
 
 Reading documents and subtitles aloud, with a speech synthesis model that runs on this computer.
 
-1. Copy the model and its mmproj (for example `Qwen3-TTS-12Hz-1.7B-Base-Q8_0.gguf` and `mmproj-Qwen3-TTS-12Hz-1.7B-Base-bf16.gguf`) into `~/.local/share/ruscanarrator/models/` (from the main menu: "Open the Models Folder").
+1. Import the model and its mmproj (for example `Qwen3-TTS-12Hz-1.7B-Base-Q8_0.gguf` and `mmproj-Qwen3-TTS-12Hz-1.7B-Base-bf16.gguf`) with RuscaModels (from the main menu: "Manage Models…").
 2. From the main menu, "Create a Voice": listen to trial voices and keep the one you like, or choose in Preferences a recording of about ten seconds. This keeps the same voice in every sentence.
 3. Open a Markdown document or SRT subtitles (Ctrl+O), choose the voice language and press "Generate Audio" (Ctrl+Enter).
 4. Listen to the result and save it as WAV (Ctrl+S), FLAC, Opus or MP3.
@@ -1973,7 +2047,7 @@ With subtitles every sentence starts at the time of its subtitle. RuscaNarrator 
 
 A voice conversation with Ellittica, a digital woman who listens, answers and explains things simply. You decide her personality.
 
-1. Three things are needed, and RuscaLLisse does not download them: a Vosk model to listen (for example the `vosk-model-en-us-0.22` folder, copied into `~/.local/share/ruscavosk/models/`), a GGUF language model (the same as RuscaLLama) and a Piper voice (an `.onnx` file with its `.onnx.json`: main menu → "Import a Voice…"). The welcome page shows what is missing and, with "Which Files to Download?", where to get it.
+1. Three things are needed, and RuscaLLisse does not download them: a Vosk model to listen (for example the `vosk-model-en-us-0.22` zip), a GGUF language model (the same as RuscaLLama) and a Piper voice (an `.onnx` file with its `.onnx.json`). They are imported with RuscaModels: the welcome page shows what is missing and has an "Import…" button for each piece; "Which Files to Download?" in RuscaModels tells you where to get them.
 2. From the main menu, "Edit Personality…": write Ellittica's quid, the core trait of her character.
 3. Talk: Ellittica listens, thinks and answers aloud. Space pauses the microphone, Esc makes her stop.
 4. If she stresses a word wrongly: main menu → "How Does She Say It?…" → "Fix Pronunciation…". From then on she says it right.
@@ -1983,6 +2057,17 @@ It is a conversation like in real life: only her face is on screen, nothing is w
 You can interrupt her by speaking, as in a real conversation. If the system has no echo cancellation, with speakers you interrupt her with Space or Esc; with headphones turn on "I Use Headphones" in Preferences.
 
 RuscaLLisse uses **ruscavosk-engine** (Vosk, Apache 2.0 license), **ruscallama-engine** (llama.cpp, MIT license) and **ruscapiper-engine** (Piper, GPL-3.0 license). It does not use the network: the language model listens only on 127.0.0.1 and audio is never saved. Every model and voice has its own license, shown in Preferences: many Piper voices are for non-commercial use only. Answers must be checked: Ellittica is a character, not an expert.
+
+## 🧠 RuscaModels
+
+The single panel where the AI models of every app are imported: language models, Whisper, Vosk, Piper voices, speech synthesis, images and video.
+
+1. Open RuscaModels from the RuscaLinux Apps folder, or from an app with "Manage Models…".
+2. Choose the kind of model on the left; "Which Files to Download?" opens the pages of the files in the browser.
+3. "Import Files…" (Ctrl+O) or drag the files onto the window; Vosk model zips are unpacked on their own. Big models on another disk can be used where they are with "Link a Folder…".
+4. Go back to the app: the model appears on its own. There you choose which one to use and on which graphics card.
+
+Models live in `~/.local/share/ruscalinux/models/`; the folders of earlier versions are moved there at the first start. RuscaModels uses no network. Every model has its own license.
 
 ## 🎱 RuscaPinball
 

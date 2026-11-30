@@ -491,7 +491,7 @@ licenza GPL-3.0. $MODIFICHE
 | ONNX Runtime | quello di Debian (libonnxruntime-dev $ORT_VERSIONE) |
 | Rete | nessuna: niente server, nessun socket nei binari |
 | Percorso | /$LIBDIR |
-| Voci | ~/.local/share/ruscapiper/voices/ e /usr/share/ruscapiper/voices/ |
+| Voci | ~/.local/share/ruscalinux/models/piper/ e /usr/share/ruscalinux/models/piper/, importate con RuscaModels |
 
 Le voci non fanno parte del pacchetto: sono coppie nome.onnx e nome.onnx.json,
 da copiare in una delle due cartelle. Ogni voce ha la propria licenza.

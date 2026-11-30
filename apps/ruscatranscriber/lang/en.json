@@ -22,7 +22,6 @@
   "save_md": "Save as Markdown…",
   "save_srt": "Save Subtitles (SRT)…",
   "preferences": "Preferences…",
-  "open_models_folder": "Open the Models Folder",
   "engine_log": "Engine Log",
   "log_empty": "The engine has not written anything yet.",
   "empty_title": "Transcribe a Video or Audio File",
@@ -50,7 +49,6 @@
   "discard_body": "The transcription has not been saved: if you continue it will be lost.",
   "discard": "Discard",
   "banner_no_engine": "ruscawhisper-engine is not installed: install it to use RuscaTranscriber.",
-  "banner_no_model": "No model found: copy one into the models folder.",
   "no_model": "No model found",
   "err_no_engine": "ruscawhisper-engine is not installed",
   "err_no_model": "Model file not found",
@@ -77,5 +75,9 @@
   "font_size_sub": "Ctrl++ and Ctrl+− change it, Ctrl+0 returns to the system size",
   "zoom_in": "Larger Text",
   "zoom_out": "Smaller Text",
-  "zoom_reset": "Default Text Size"
+  "zoom_reset": "Default Text Size",
+  "manage_models": "Manage Models…",
+  "manage_models_sub": "Import and remove them with RuscaModels",
+  "no_model_import": "No model: import one with RuscaModels.",
+  "err_no_manager": "RuscaModels is not installed: install the ruscamodels package."
 }

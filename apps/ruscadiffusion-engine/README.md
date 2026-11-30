@@ -17,7 +17,7 @@ Motore di generazione delle immagini e dei video di RuscaLLama: **stable-diffusi
 
 Non c’è `sd-server`: RuscaLLama non apre porte per le immagini, nemmeno su 127.0.0.1. Il motore parte, crea le immagini ed esce. ggml e stable-diffusion.cpp sono compilati dentro `sd-cli`: un solo file, senza librerie private.
 
-I modelli non fanno parte del pacchetto. Si copiano in `~/.local/share/ruscadiffusion/models/` (o, per tutti gli utenti, in `/usr/share/ruscadiffusion/models/`), oppure si usano da un’altra cartella con **Aggiungi una cartella…** di RuscaLLama, senza copiarli:
+I modelli non fanno parte del pacchetto. Si importano con RuscaModels in `~/.local/share/ruscalinux/models/diffusion/` (o, per tutti gli utenti, in `/usr/share/ruscalinux/models/diffusion/`), oppure si usano da un’altra cartella con **Collega una cartella…** di RuscaModels, senza copiarli:
 
 | Tipo | Esempi | Come si mette |
 |---|---|---|

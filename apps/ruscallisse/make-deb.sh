@@ -21,7 +21,7 @@ DEBVER="${VER}"
 MAINT="Nunzio Curcuruto <info@ruscalinux.org>"
 HOMEPAGE="https://www.ruscalinux.org/"
 LANGS="en $(cd lang && ls -1 -- *.json | sed 's/\.json$//' | grep -vx en | sort | tr '\n' ' ')"
-FILES="ruscallisse.py conversation.py entity.py face.py speech_text.py rusca_vosk.py rusca_piper.py rusca_engine.py rusca_markdown.py markdown_it_mark.py"
+FILES="rusca_models.py ruscallisse.py conversation.py entity.py face.py speech_text.py rusca_vosk.py rusca_piper.py rusca_engine.py rusca_markdown.py markdown_it_mark.py"
 
 die() { echo "ERRORE: $*" >&2; exit 1; }
 for l in en it; do [ -f "lang/$l.json" ] || die "manca lang/$l.json"; done
@@ -29,6 +29,10 @@ for f in $FILES style.css "$PKG.svg" "$PKG-symbolic.svg" pronunce.tsv entities/e
          docs/MANUAL_it.md docs/MANUAL_en.md; do
     [ -e "$f" ] || die "manca $f"
 done
+# rusca_models.py (dove stanno i modelli) è identico in tutte le app: si
+# cambia in RuscaModels e si copia.
+[ ! -f ../ruscamodels/rusca_models.py ] || cmp -s rusca_models.py ../ruscamodels/rusca_models.py \
+    || { echo "ERRORE: rusca_models.py non è identico a ../ruscamodels/rusca_models.py (copialo da lì)." >&2; exit 1; }
 grep -q "^APP_VERSION = \"$VER\"" "$PKG.py" || die "APP_VERSION in $PKG.py diversa da $VER"
 if [ -f ../../release.conf ]; then
     grep -q "^VERSION=\"\?$VER\"\?" ../../release.conf || die "VER diversa da VERSION di release.conf"
@@ -160,6 +164,7 @@ Priority: optional
 Architecture: $ARCH
 Installed-Size: $SIZE
 Depends: python3 (>= 3.10), python3-gi, python3-gi-cairo, gir1.2-gtk-4.0 (>= 4.18), gir1.2-adw-1 (>= 1.7), python3-markdown-it (>= 3.0), python3-mdit-py-plugins (>= 0.4), python3-linkify-it (>= 2.0), pipewire-bin, ruscallama-engine, ruscavosk-engine, ruscapiper-engine
+Recommends: ruscamodels
 Maintainer: $MAINT
 Homepage: $HOMEPAGE
 Description: Voice conversation with a digital entity

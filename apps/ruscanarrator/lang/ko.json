@@ -16,7 +16,6 @@
   "open": "열기…",
   "save": "저장",
   "preferences": "기본 설정…",
-  "open_models_folder": "모델 폴더 열기",
   "engine_log": "엔진 기록",
   "log_empty": "엔진이 아직 아무것도 출력하지 않았습니다.",
   "all_files": "모든 파일",
@@ -25,7 +24,6 @@
   "open_error": "파일을 열 수 없습니다",
   "save_error": "파일을 저장할 수 없습니다",
   "discard": "버리기",
-  "banner_no_model": "모델을 찾을 수 없습니다. 모델 폴더에 복사하십시오.",
   "no_model": "모델을 찾을 수 없습니다",
   "err_no_model": "모델 파일을 찾을 수 없습니다",
   "err_start": "엔진을 시작할 수 없습니다",
@@ -113,5 +111,9 @@
   "normalize": "음량 조정",
   "normalize_sub": "팟캐스트처럼 고른 음량 (EBU R128)",
   "seed": "시드",
-  "seed_sub": "같은 시드는 같은 읽기를 만듭니다. 다른 표현을 원하면 바꾸십시오"
+  "seed_sub": "같은 시드는 같은 읽기를 만듭니다. 다른 표현을 원하면 바꾸십시오",
+  "manage_models": "모델 관리…",
+  "manage_models_sub": "RuscaModels에서 가져오고 제거합니다",
+  "no_model_import": "모델이 없습니다: RuscaModels에서 가져오세요.",
+  "err_no_manager": "RuscaModels가 설치되어 있지 않습니다: ruscamodels 패키지를 설치하세요."
 }

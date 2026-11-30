@@ -50,7 +50,6 @@
   "state_stopped": "Рушій вимкнено",
   "no_model": "Модель не знайдено",
   "banner_no_engine": "ruscallama-engine не встановлено: встановіть його, щоб користуватися RuscaTranslator.",
-  "banner_no_model": "Модель не знайдено: виберіть її в налаштуваннях.",
   "banner_starting": "Завантаження {model}…",
   "banner_restart": "Налаштування змінено: перезапустіть рушій, щоб застосувати їх.",
   "engine_died": "Рушій неочікувано зупинився.",
@@ -70,10 +69,7 @@
   "stopped": "Зупинено: перекладено {done} з {n} частин.",
   "group_model": "Модель",
   "model": "Модель",
-  "choose_file": "Вибрати файл…",
   "model_hint": "Рекомендовано модель Gemma 4 MoE",
-  "choose_model_title": "Вибрати модель",
-  "gguf_files": "Моделі GGUF",
   "group_engine": "Рушій",
   "engine_desc": "Зміни набудуть чинності після перезапуску рушія.",
   "gpu": "Відеокарта (Vulkan)",
@@ -97,5 +93,9 @@
   "font_size_sub": "Ctrl++ і Ctrl+− змінюють його, Ctrl+0 повертає системний розмір",
   "zoom_in": "Більший текст",
   "zoom_out": "Менший текст",
-  "zoom_reset": "Типовий розмір тексту"
+  "zoom_reset": "Типовий розмір тексту",
+  "manage_models": "Керувати моделями…",
+  "manage_models_sub": "Імпортуйте та вилучайте їх у RuscaModels",
+  "no_model_import": "Немає моделі: імпортуйте її в RuscaModels.",
+  "err_no_manager": "RuscaModels не встановлено: встановіть пакунок ruscamodels."
 }

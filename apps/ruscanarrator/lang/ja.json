@@ -16,7 +16,6 @@
   "open": "開く…",
   "save": "保存",
   "preferences": "設定…",
-  "open_models_folder": "モデルフォルダーを開く",
   "engine_log": "エンジンのログ",
   "log_empty": "エンジンはまだ何も出力していません。",
   "all_files": "すべてのファイル",
@@ -25,7 +24,6 @@
   "open_error": "ファイルを開けませんでした",
   "save_error": "ファイルを保存できませんでした",
   "discard": "破棄",
-  "banner_no_model": "モデルが見つかりません。モデルフォルダーにコピーしてください。",
   "no_model": "モデルが見つかりません",
   "err_no_model": "モデルファイルが見つかりません",
   "err_start": "エンジンを起動できませんでした",
@@ -113,5 +111,9 @@
   "normalize": "音量を調整する",
   "normalize_sub": "ポッドキャストのような均一な音量 (EBU R128)",
   "seed": "シード",
-  "seed_sub": "同じシードなら同じ読み方になります。別の読み方にするには変更してください"
+  "seed_sub": "同じシードなら同じ読み方になります。別の読み方にするには変更してください",
+  "manage_models": "モデルを管理…",
+  "manage_models_sub": "RuscaModels でインポートと削除を行います",
+  "no_model_import": "モデルがありません: RuscaModels でインポートしてください。",
+  "err_no_manager": "RuscaModels がインストールされていません: ruscamodels パッケージをインストールしてください。"
 }

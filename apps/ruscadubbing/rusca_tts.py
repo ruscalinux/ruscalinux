@@ -34,15 +34,21 @@ import wave
 
 from gi.repository import GLib
 
+try:
+    from . import rusca_models as models
+except ImportError:
+    import rusca_models as models
+
 import rusca_markdown as md
 
 # RUSCANARRATOR_ENGINE_DIR: per provare un motore compilato a mano.
 ENGINE_DIRS = tuple(filter(None, (os.environ.get("RUSCANARRATOR_ENGINE_DIR"),
                                   "/usr/lib/ruscallama-engine")))
 FFMPEG_PATHS = tuple(filter(None, (os.environ.get("RUSCANARRATOR_FFMPEG"), "/usr/bin/ffmpeg")))
-SYSTEM_MODEL_DIR = "/usr/share/ruscanarrator/models"
-USER_MODEL_DIR = os.path.join(GLib.get_user_data_dir(), "ruscanarrator", "models")
-MODEL_DIRS = (SYSTEM_MODEL_DIR, USER_MODEL_DIR)
+# Modelli di sintesi vocale: cartella unica, importati con RuscaModels.
+SYSTEM_MODEL_DIR = models.system_dirs("tts")[0]
+USER_MODEL_DIR = models.user_dir("tts")
+MODEL_DIRS = models.dirs("tts")
 WORK_DIR = os.path.join(GLib.get_user_cache_dir(), "ruscanarrator")
 # Voci create con «Crea una voce»: file WAV da usare come voce di riferimento.
 VOICE_DIR = os.path.join(GLib.get_user_data_dir(), "ruscanarrator", "voices")

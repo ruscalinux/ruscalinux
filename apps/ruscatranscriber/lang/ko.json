@@ -22,7 +22,6 @@
   "save_md": "Markdown으로 저장…",
   "save_srt": "자막 저장 (SRT)…",
   "preferences": "기본 설정…",
-  "open_models_folder": "모델 폴더 열기",
   "engine_log": "엔진 기록",
   "log_empty": "엔진이 아직 아무것도 출력하지 않았습니다.",
   "empty_title": "동영상 또는 오디오 파일 받아쓰기",
@@ -50,7 +49,6 @@
   "discard_body": "받아쓰기가 저장되지 않았습니다. 계속하면 사라집니다.",
   "discard": "버리기",
   "banner_no_engine": "ruscawhisper-engine이 설치되어 있지 않습니다. RuscaTranscriber를 쓰려면 설치하십시오.",
-  "banner_no_model": "모델을 찾을 수 없습니다. 모델 폴더에 복사하십시오.",
   "no_model": "모델을 찾을 수 없습니다",
   "err_no_engine": "ruscawhisper-engine이 설치되어 있지 않습니다",
   "err_no_model": "모델 파일을 찾을 수 없습니다",
@@ -77,5 +75,9 @@
   "font_size_sub": "Ctrl++와 Ctrl+−로 바꾸고 Ctrl+0으로 시스템 크기로 돌아갑니다",
   "zoom_in": "글자 크게",
   "zoom_out": "글자 작게",
-  "zoom_reset": "기본 글자 크기"
+  "zoom_reset": "기본 글자 크기",
+  "manage_models": "모델 관리…",
+  "manage_models_sub": "RuscaModels에서 가져오고 제거합니다",
+  "no_model_import": "모델이 없습니다: RuscaModels에서 가져오세요.",
+  "err_no_manager": "RuscaModels가 설치되어 있지 않습니다: ruscamodels 패키지를 설치하세요."
 }

@@ -108,12 +108,10 @@
   "theme_light": "Light",
   "theme_dark": "Dark",
   "group_models": "Models",
-  "models_hint": "RuscaDubbing uses the models of RuscaTranscriber, RuscaTranslator and RuscaNarrator: copy them into their folders.",
   "whisper_model": "Speech Recognition (Whisper)",
   "llm_model": "Translation (Language Model)",
   "voice_model": "Voice (Speech Synthesis)",
   "no_model": "No model found",
-  "open_models_folder": "Open the Models Folder",
   "group_voice": "Voice",
   "voice_hint": "With a reference voice every line has the same voice. You can make one with “Create a Voice” in RuscaNarrator.",
   "speaker_file": "Reference Voice",
@@ -242,5 +240,8 @@
   "burn": "Subtitles in the Picture",
   "burn_sub": "The translated ones, burned into the video: for sites that do not read subtitle tracks. The picture is re-encoded: slower",
   "remaining": "about {time} left",
-  "stage_burn": "Burning the subtitles into the picture…"
+  "stage_burn": "Burning the subtitles into the picture…",
+  "manage_models": "Manage Models…",
+  "err_no_manager": "RuscaModels is not installed: install the ruscamodels package.",
+  "models_hint_shared": "Models are imported with RuscaModels: here you choose which one to use for each step."
 }

@@ -530,7 +530,7 @@ modifiche al codice.
 | Rete | nessuna: niente server, niente RPC, nessun socket nel binario |
 | Percorso | /$LIBDIR |
 | Programmi | $KEEP_BINARIES |
-| Modelli | ~/.local/share/ruscadiffusion/models/ e /usr/share/ruscadiffusion/models/ |
+| Modelli | ~/.local/share/ruscalinux/models/diffusion/ e /usr/share/ruscalinux/models/diffusion/, importati con RuscaModels |
 
 I modelli non fanno parte del pacchetto: sono file .safetensors, .gguf o
 .ckpt (un file solo, come Stable Diffusion 1.5 e SDXL), oppure una cartella

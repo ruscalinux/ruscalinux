@@ -16,7 +16,6 @@
   "open": "Mở…",
   "save": "Lưu",
   "preferences": "Tùy thích…",
-  "open_models_folder": "Mở thư mục mô hình",
   "engine_log": "Nhật ký bộ máy",
   "log_empty": "Bộ máy chưa ghi gì.",
   "all_files": "Mọi tập tin",
@@ -25,7 +24,6 @@
   "open_error": "Không thể mở tập tin",
   "save_error": "Không thể lưu tập tin",
   "discard": "Bỏ",
-  "banner_no_model": "Không tìm thấy mô hình: hãy sao chép một mô hình vào thư mục mô hình.",
   "no_model": "Không tìm thấy mô hình",
   "err_no_model": "Không tìm thấy tập tin mô hình",
   "err_start": "Bộ máy không thể khởi động",
@@ -113,5 +111,9 @@
   "normalize": "Điều chỉnh âm lượng",
   "normalize_sub": "Âm lượng đều, như trong podcast (EBU R128)",
   "seed": "Hạt giống",
-  "seed_sub": "Cùng hạt giống cho cùng cách đọc; đổi nó để có cách thể hiện khác"
+  "seed_sub": "Cùng hạt giống cho cùng cách đọc; đổi nó để có cách thể hiện khác",
+  "manage_models": "Quản lý mô hình…",
+  "manage_models_sub": "Nhập và gỡ chúng bằng RuscaModels",
+  "no_model_import": "Chưa có mô hình: hãy nhập một mô hình bằng RuscaModels.",
+  "err_no_manager": "RuscaModels chưa được cài: hãy cài gói ruscamodels."
 }

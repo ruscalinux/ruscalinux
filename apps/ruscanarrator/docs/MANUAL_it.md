@@ -15,10 +15,10 @@ RuscaNarrator legge ad alta voce un **documento Markdown**, oppure dei **sottoti
 
 ## 2. Il modello
 
-Il modello non fa parte del programma: sono due file da copiare una volta sola.
+Il modello non fa parte del programma: sono due file da importare una volta sola, con **RuscaModels**, il pannello unico dei modelli di RuscaLinux.
 
-1. Apri il menu principale → **Apri la cartella dei modelli** (la stessa voce è nelle **Preferenze**). La cartella è `~/.local/share/ruscanarrator/models/`.
-2. Copiaci il modello **e** il suo mmproj, nella stessa cartella. Per esempio, da [ggml-org/Qwen3-TTS-12Hz-1.7B-Base-GGUF](https://huggingface.co/ggml-org/Qwen3-TTS-12Hz-1.7B-Base-GGUF):
+1. Apri il menu principale → **Gestisci i modelli…** (la stessa voce è nelle **Preferenze**): si apre RuscaModels sulla pagina *Sintesi vocale*.
+2. **Importa file…** e scegli il modello **e** il suo mmproj (finiscono in `~/.local/share/ruscalinux/models/tts/`). Per esempio, da [ggml-org/Qwen3-TTS-12Hz-1.7B-Base-GGUF](https://huggingface.co/ggml-org/Qwen3-TTS-12Hz-1.7B-Base-GGUF):
    - `Qwen3-TTS-12Hz-1.7B-Base-Q8_0.gguf` (1,85 GB), oppure la versione `bf16` per la qualità massima, o `Q4_K_M` se la memoria è poca;
    - `mmproj-Qwen3-TTS-12Hz-1.7B-Base-bf16.gguf` (669 MB) o `…-Q8_0.gguf` (446 MB).
 3. Torna a RuscaNarrator: il modello compare da solo, senza riavviare.
@@ -80,7 +80,7 @@ Per stare meglio nei tempi: una lingua più sintetica, una velocità massima un 
 | Tema | Segue il sistema, chiaro o scuro |
 | Dimensione del testo | Del testo da leggere; anche con Ctrl++ e Ctrl+−, Ctrl+0 torna a quella di sistema |
 | Modello | Scelta fra i modelli trovati; sotto il nome, il mmproj abbinato |
-| Apri la cartella dei modelli | Apre `~/.local/share/ruscanarrator/models/` |
+| Gestisci i modelli… | Apre RuscaModels, dove si importano e si tolgono i modelli |
 | Voce di riferimento | Nessuna, una delle voci salvate, o un file audio scelto con il pulsante accanto |
 | Crea una voce | Prova le voci del modello e salva quella che ti piace (punto 5) |
 | Apri la cartella delle voci | Apre `~/.local/share/ruscanarrator/voices/` |
@@ -122,7 +122,7 @@ Le impostazioni sono in `~/.config/ruscanarrator/settings.json`.
 | Problema | Che cosa fare |
 |---|---|
 | «Il motore della voce non è installato» | Installa o aggiorna `ruscallama-engine`: serve la versione con `llama-tts` |
-| «Nessun modello trovato» | Copia il modello **e** il suo mmproj nella cartella dei modelli (punto 2) |
+| «Nessun modello: importane uno con RuscaModels» | Importa il modello **e** il suo mmproj con **Gestisci i modelli…** (punto 2) |
 | «La sintesi vocale si è fermata con un errore» | Di solito un file incompleto (copia interrotta), un mmproj che non è di quel modello, o poca memoria. I dettagli sono nel menu principale → **Registro del motore** |
 | «Voce di riferimento non trovata» | Il file è stato spostato: sceglilo di nuovo nelle Preferenze |
 | La voce cambia da una frase all'altra | Manca la voce di riferimento: creane una con **Crea una voce**, o scegli una registrazione (punto 5) |

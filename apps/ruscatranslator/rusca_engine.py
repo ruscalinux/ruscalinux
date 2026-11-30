@@ -28,11 +28,16 @@ import time
 
 from gi.repository import GLib
 
+try:
+    from . import rusca_models as models
+except ImportError:
+    import rusca_models as models
+
 # RUSCALLAMA_ENGINE_DIR: per provare un motore compilato a mano.
 ENGINE_DIRS = tuple(filter(None, (os.environ.get("RUSCALLAMA_ENGINE_DIR"),
                                   "/usr/lib/ruscallama-engine", "/opt/ruscallama/bin")))
-MODEL_DIRS = ("/usr/share/ruscallama/models",
-              os.path.join(GLib.get_user_data_dir(), "ruscallama", "models"))
+# Modelli linguistici GGUF: cartella unica, importati con RuscaModels.
+MODEL_DIRS = models.dirs("llm")
 HOST = "127.0.0.1"
 READY_TIMEOUT = 900                # s: un modello grande su CPU lenta
 
@@ -75,9 +80,10 @@ def physical_cores():
 
 def find_models(extra_dirs=()):
     """Tutti i GGUF utilizzabili come modello principale (niente mmproj,
-    niente draft piccoli), dal piu' grande. Restituisce percorsi."""
+    niente draft piccoli), dal piu' grande, compresi quelli delle cartelle
+    collegate in RuscaModels. Restituisce percorsi."""
     trovati = []
-    for d in tuple(MODEL_DIRS) + tuple(extra_dirs):
+    for d in tuple(MODEL_DIRS) + tuple(models.linked("llm")) + tuple(extra_dirs):
         if not d or not os.path.isdir(d):
             continue
         for root, _dirs, files in os.walk(d):

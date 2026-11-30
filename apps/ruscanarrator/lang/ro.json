@@ -16,7 +16,6 @@
   "open": "Deschide…",
   "save": "Salvează",
   "preferences": "Preferințe…",
-  "open_models_folder": "Deschide dosarul modelelor",
   "engine_log": "Jurnalul motorului",
   "log_empty": "Motorul nu a scris încă nimic.",
   "all_files": "Toate fișierele",
@@ -25,7 +24,6 @@
   "open_error": "Fișierul nu a putut fi deschis",
   "save_error": "Fișierul nu a putut fi salvat",
   "discard": "Renunță",
-  "banner_no_model": "Nu s-a găsit niciun model: copiați unul în dosarul cu modele.",
   "no_model": "Nu s-a găsit niciun model",
   "err_no_model": "Fișierul modelului nu a fost găsit",
   "err_start": "Motorul nu a putut porni",
@@ -113,5 +111,9 @@
   "normalize": "Ajustează volumul",
   "normalize_sub": "Volum uniform, ca în podcasturi (EBU R128)",
   "seed": "Sămânță",
-  "seed_sub": "Aceeași sămânță dă aceeași citire; schimbați-o pentru altă interpretare"
+  "seed_sub": "Aceeași sămânță dă aceeași citire; schimbați-o pentru altă interpretare",
+  "manage_models": "Gestionează modelele…",
+  "manage_models_sub": "Importă-le și elimină-le cu RuscaModels",
+  "no_model_import": "Niciun model: importă unul cu RuscaModels.",
+  "err_no_manager": "RuscaModels nu este instalat: instalează pachetul ruscamodels."
 }

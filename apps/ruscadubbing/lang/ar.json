@@ -108,12 +108,10 @@
   "theme_light": "فاتحة",
   "theme_dark": "داكنة",
   "group_models": "النماذج",
-  "models_hint": "يستخدم RuscaDubbing نماذج RuscaTranscriber وRuscaTranslator وRuscaNarrator: انسخها إلى مجلداتها.",
   "whisper_model": "التعرّف على الكلام (Whisper)",
   "llm_model": "الترجمة (نموذج لغوي)",
   "voice_model": "الصوت (تركيب الكلام)",
   "no_model": "لم يُعثر على نموذج",
-  "open_models_folder": "فتح مجلد النماذج",
   "group_voice": "الصوت",
   "voice_hint": "مع صوت مرجعي تُنطق كل الجمل بالصوت نفسه. يمكنك صنع واحد بـ «إنشاء صوت» في RuscaNarrator.",
   "speaker_file": "الصوت المرجعي",
@@ -242,5 +240,8 @@
   "burn": "الترجمة داخل الصورة",
   "burn_sub": "الترجمات المترجَمة محفورة في الفيديو: للمواقع التي لا تقرأ مسارات الترجمة. تُعاد ترميز الصورة: أبطأ",
   "remaining": "بقي نحو {time}",
-  "stage_burn": "جارٍ حفر الترجمة في الصورة…"
+  "stage_burn": "جارٍ حفر الترجمة في الصورة…",
+  "manage_models": "إدارة النماذج…",
+  "err_no_manager": "RuscaModels غير مثبّت: ثبّت الحزمة ruscamodels.",
+  "models_hint_shared": "تُستورد النماذج باستخدام RuscaModels: هنا تختار أيّها تستخدم في كل خطوة."
 }

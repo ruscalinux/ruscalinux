@@ -50,7 +50,6 @@
   "state_stopped": "Motorn är av",
   "no_model": "Ingen modell hittades",
   "banner_no_engine": "ruscallama-engine är inte installerad: installera den för att använda RuscaTranslator.",
-  "banner_no_model": "Ingen modell hittades: välj en i Inställningar.",
   "banner_starting": "Läser in {model}…",
   "banner_restart": "Inställningarna har ändrats: starta om motorn för att tillämpa dem.",
   "engine_died": "Motorn stoppades oväntat.",
@@ -70,10 +69,7 @@
   "stopped": "Stoppad: {done} av {n} delar översatta.",
   "group_model": "Modell",
   "model": "Modell",
-  "choose_file": "Välj en fil…",
   "model_hint": "En Gemma 4 MoE-modell rekommenderas",
-  "choose_model_title": "Välj en modell",
-  "gguf_files": "GGUF-modeller",
   "group_engine": "Motor",
   "engine_desc": "Ändringar gäller när motorn startas om.",
   "gpu": "Grafikkort (Vulkan)",
@@ -97,5 +93,9 @@
   "font_size_sub": "Ctrl++ och Ctrl+− ändrar den, Ctrl+0 återställer systemstorleken",
   "zoom_in": "Större text",
   "zoom_out": "Mindre text",
-  "zoom_reset": "Standardstorlek på text"
+  "zoom_reset": "Standardstorlek på text",
+  "manage_models": "Hantera modeller…",
+  "manage_models_sub": "Importera och ta bort dem med RuscaModels",
+  "no_model_import": "Ingen modell: importera en med RuscaModels.",
+  "err_no_manager": "RuscaModels är inte installerat: installera paketet ruscamodels."
 }

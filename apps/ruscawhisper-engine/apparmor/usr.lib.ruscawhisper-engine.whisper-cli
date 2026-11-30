@@ -29,6 +29,12 @@ profile ruscawhisper-engine /usr/lib/ruscawhisper-engine/whisper-cli {
   owner @{HOME}/.local/share/ruscawhisper/models/** r,
   /usr/share/ruscawhisper/models/ r,
   /usr/share/ruscawhisper/models/** r,
+  # cartella unica dei modelli (RuscaModels; le cartelle di prima sono
+  # collegamenti a questa, e AppArmor guarda il percorso vero)
+  owner @{HOME}/.local/share/ruscalinux/models/whisper/ r,
+  owner @{HOME}/.local/share/ruscalinux/models/whisper/** r,
+  /usr/share/ruscalinux/models/whisper/ r,
+  /usr/share/ruscalinux/models/whisper/** r,
 
   # Cartella di lavoro di RuscaTranscriber: l'audio da trascrivere (WAV
   # preparato da FFmpeg) e il risultato in JSON. E' l'unico posto in cui

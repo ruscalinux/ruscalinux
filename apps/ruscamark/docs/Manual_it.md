@@ -349,7 +349,7 @@ Il motore si sceglie in Preferenze → Voce → *Motore*:
 | Punteggiatura e maiuscole | Le dici tu (vedi sotto) | Le scrive da solo |
 | Precisione | Buona | Molto buona |
 | Dove lavora | Sempre sul processore | Sul processore o sulla scheda grafica (Vulkan) |
-| Modelli | Cartelle in `~/.local/share/ruscavosk/models/`, per esempio `vosk-model-it-0.22` (1,2 GB) o `vosk-model-small-it-0.22` (48 MB) | File `.bin` in `~/.local/share/ruscawhisper/models/`, per esempio `ggml-large-v3-turbo.bin` |
+| Modelli (si importano con RuscaModels) | Per esempio `vosk-model-it-0.22` (1,2 GB) o `vosk-model-small-it-0.22` (48 MB), pagina *Ascolto dal vivo* | File `.bin`, per esempio `ggml-large-v3-turbo.bin`, pagina *Trascrizione (Whisper)* |
 
 Con Whisper ogni frase avvia il motore, che rilegge il modello: sulla scheda grafica un modello grande risponde in un paio di secondi, sul processore per dettare conviene un modello piccolo come `ggml-small.bin`. A Whisper si passano anche le ultime parole già scritte, così mantiene lo stesso stile e la stessa punteggiatura.
 
@@ -392,7 +392,7 @@ Menu principale → **Importa da audio…** (**Ctrl+Maiusc+O**): scegli un file 
 
 Menu principale → **Leggi ad alta voce** (**Ctrl+Maiusc+R**) legge la selezione, oppure il documento dal paragrafo del cursore fino alla fine. Lo stesso comando, o **Ferma**, la interrompe. Si legge il testo come nell'anteprima: senza marcatori, il testo dei link e non l'indirizzo, le formule in simboli; blocchi di codice e note a piè di pagina si saltano (i blocchi di codice si possono leggere, dalle Preferenze).
 
-- Le voci Piper sono coppie `nome.onnx` e `nome.onnx.json` in `~/.local/share/ruscapiper/voices/` (le stesse di RuscaLLisse). Con *Scelta automatica* RuscaMark usa la voce della lingua del documento. La velocità va da 0,7 a 1,3.
+- Le voci Piper sono coppie `nome.onnx` e `nome.onnx.json`, importate con RuscaModels (pagina *Voci*; le stesse di RuscaLLisse). Con *Scelta automatica* RuscaMark usa la voce della lingua del documento. La velocità va da 0,7 a 1,3.
 - Le Preferenze mostrano la licenza della voce, se il file MODEL_CARD che l'accompagna la dichiara. Molte voci Piper derivano dalla voce inglese «lessac», distribuita per la sola ricerca non commerciale: per usi pubblici o commerciali scegli una voce con una licenza libera verificata.
 - Le correzioni dell'accento del lessico delle pronunce di RuscaLLisse (`~/.local/share/ruscallisse/pronunce.tsv`) valgono anche qui.
 
@@ -414,8 +414,8 @@ Dal menu principale → **Preferenze…** (Ctrl+,). Ogni modifica vale subito. L
 | Esportazione | Temi personali | *Apri la cartella* apre `~/.local/share/ruscamark/themes/`, dove mettere i propri temi `.css`. |
 | Esportazione | Incorpora le immagini nell'export HTML | Vedi sezione 11. |
 | Voce → Dettatura | Motore, Lingua parlata, Comandi a voce, Controlla le frasi prima di inserirle | Vedi sezione 12. |
-| Voce → Vosk | Modello, Cartella dei modelli | *Scelta automatica* usa il modello più grande della lingua parlata. |
-| Voce → Whisper | Modello, Esegui su, Scheda da usare, Cartella dei modelli | Processore o scheda grafica (Vulkan) e quale scheda: vedi sezione 12. |
+| Voce → Vosk | Modello, Gestisci i modelli… | *Scelta automatica* usa il modello più grande della lingua parlata. |
+| Voce → Whisper | Modello, Esegui su, Scheda da usare, Gestisci i modelli… | Processore o scheda grafica (Vulkan) e quale scheda: vedi sezione 12. |
 | Voce → Lettura ad alta voce | Voce, Licenza della voce, Velocità, Leggi anche i blocchi di codice, Cartella delle voci | Vedi sezione 12. |
 
 I margini laterali si adattano alla finestra: nelle finestre strette restano almeno al 4% della larghezza (da 16 a 48 pixel), in quelle larghe lo spazio libero viene diviso in parti uguali ai due lati.
@@ -436,9 +436,9 @@ Le traduzioni sono file JSON in `/usr/share/ruscamark/lang/`. Per correggere o p
 | `~/.local/share/gtksourceview-5/styles/` | Schemi colore rosa e prugna dell'editor |
 | `~/.config/enchant/<lingua>.dic` | Dizionario personale (con i frammenti di elisione) |
 | `~/.config/enchant/<lingua>.dic.ruscamark-added` | Elenco dei frammenti aggiunti da RuscaMark, per non toccare le parole aggiunte da te |
-| `~/.local/share/ruscavosk/models/` | Modelli Vosk (una cartella per modello; anche `/usr/share/ruscavosk/models/`) |
-| `~/.local/share/ruscawhisper/models/` | Modelli Whisper, file `.bin` (anche `/usr/share/ruscawhisper/models/`) |
-| `~/.local/share/ruscapiper/voices/` | Voci Piper, `.onnx` e `.onnx.json` (anche `/usr/share/ruscapiper/voices/`) |
+| `~/.local/share/ruscalinux/models/vosk/` | Modelli Vosk, una cartella per modello (anche `/usr/share/ruscalinux/models/vosk/`); si importano con RuscaModels |
+| `~/.local/share/ruscalinux/models/whisper/` | Modelli Whisper, file `.bin` (anche `/usr/share/ruscalinux/models/whisper/`) |
+| `~/.local/share/ruscalinux/models/piper/` | Voci Piper, `.onnx` e `.onnx.json` (anche `/usr/share/ruscalinux/models/piper/`) |
 | `~/.cache/ruscamark/trascrizione/` | File di lavoro di una trascrizione con Whisper, cancellati alla fine e a ogni avvio |
 | `$XDG_RUNTIME_DIR/ruscamark/` | Una frase dettata con Whisper, in memoria, cancellata appena letta |
 

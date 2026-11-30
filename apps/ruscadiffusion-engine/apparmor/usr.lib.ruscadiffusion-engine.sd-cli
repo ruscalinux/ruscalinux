@@ -36,6 +36,12 @@ profile ruscadiffusion-engine /usr/lib/ruscadiffusion-engine/sd-cli {
   owner @{HOME}/.local/share/ruscadiffusion/models/** r,
   /usr/share/ruscadiffusion/models/ r,
   /usr/share/ruscadiffusion/models/** r,
+  # cartella unica dei modelli (RuscaModels; le cartelle di prima sono
+  # collegamenti a questa, e AppArmor guarda il percorso vero)
+  owner @{HOME}/.local/share/ruscalinux/models/diffusion/ r,
+  owner @{HOME}/.local/share/ruscalinux/models/diffusion/** r,
+  /usr/share/ruscalinux/models/diffusion/ r,
+  /usr/share/ruscalinux/models/diffusion/** r,
 
   # Cartella di lavoro di RuscaLLama: il prompt (file di testo), le
   # anteprime, le immagini e i video (.avi) generati, l'immagine di

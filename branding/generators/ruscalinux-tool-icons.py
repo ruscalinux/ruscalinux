@@ -164,10 +164,21 @@ GLYPHS = {
   <circle cx="59.2" cy="63.8" r="2.5" fill="#ffffff"/>''',
 }
 
+GLYPHS["ruscamodels"] = f'''
+  <!-- RuscaModels: tre strati di modelli impilati e la freccia che li importa -->
+  <path d="M50 66 92 78 50 92 8 78Z" fill="{P_MID}"/>
+  <path d="M8 78V84L50 98V92Z" fill="{P900}" opacity="0.55"/><path d="M92 78V84L50 98V92Z" fill="{P900}" opacity="0.8"/>
+  <path d="M50 50 92 62 50 76 8 62Z" fill="{P600}"/>
+  <path d="M8 62V68L50 82V76Z" fill="{P_MID}" opacity="0.8"/><path d="M92 62V68L50 82V76Z" fill="{P900}" opacity="0.6"/>
+  <path d="M50 34 92 46 50 60 8 46Z" fill="{R300}"/>
+  <path d="M8 46V52L50 66V60Z" fill="{P600}" opacity="0.7"/><path d="M92 46V52L50 66V60Z" fill="{P_MID}" opacity="0.8"/>
+  <path d="M50 4V30" stroke="{P500}" stroke-width="9" stroke-linecap="round"/>
+  <path d="M36 20 50 34 64 20" fill="none" stroke="{P500}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>'''
+
 TITLES = {"ruscacleaner": "RuscaCleaner", "ruscahub": "RuscaHub", "ruscamark": "RuscaMark",
           "ruscawriter": "RuscaWriter", "ruscallama": "RuscaLLama", "ruscatranslator": "RuscaTranslator",
           "ruscallisse": "RuscaLLisse", "ruscapinball": "RuscaPinball",
-          "ruscadubbing": "RuscaDubbing"}
+          "ruscadubbing": "RuscaDubbing", "ruscamodels": "RuscaModels"}
 
 
 def full_icon(tool):

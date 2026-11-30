@@ -50,7 +50,6 @@
   "state_stopped": "Silnik wyłączony",
   "no_model": "Nie znaleziono modelu",
   "banner_no_engine": "ruscallama-engine nie jest zainstalowany: zainstaluj go, aby korzystać z RuscaTranslator.",
-  "banner_no_model": "Nie znaleziono modelu: wybierz go w Preferencjach.",
   "banner_starting": "Wczytywanie {model}…",
   "banner_restart": "Ustawienia zmienione: uruchom ponownie silnik, aby je zastosować.",
   "engine_died": "Silnik nieoczekiwanie się zatrzymał.",
@@ -70,10 +69,7 @@
   "stopped": "Zatrzymano: przetłumaczono {done} z {n} części.",
   "group_model": "Model",
   "model": "Model",
-  "choose_file": "Wybierz plik…",
   "model_hint": "Zalecany jest model Gemma 4 MoE",
-  "choose_model_title": "Wybierz model",
-  "gguf_files": "Modele GGUF",
   "group_engine": "Silnik",
   "engine_desc": "Zmiany zadziałają po ponownym uruchomieniu silnika.",
   "gpu": "Karta graficzna (Vulkan)",
@@ -97,5 +93,9 @@
   "font_size_sub": "Ctrl++ i Ctrl+− go zmieniają, Ctrl+0 przywraca rozmiar systemowy",
   "zoom_in": "Większy tekst",
   "zoom_out": "Mniejszy tekst",
-  "zoom_reset": "Domyślny rozmiar tekstu"
+  "zoom_reset": "Domyślny rozmiar tekstu",
+  "manage_models": "Zarządzaj modelami…",
+  "manage_models_sub": "Importuj je i usuwaj w RuscaModels",
+  "no_model_import": "Brak modelu: zaimportuj go w RuscaModels.",
+  "err_no_manager": "RuscaModels nie jest zainstalowany: zainstaluj pakiet ruscamodels."
 }

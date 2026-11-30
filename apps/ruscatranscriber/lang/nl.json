@@ -22,7 +22,6 @@
   "save_md": "Opslaan als Markdown…",
   "save_srt": "Ondertitels opslaan (SRT)…",
   "preferences": "Voorkeuren…",
-  "open_models_folder": "De modellenmap openen",
   "engine_log": "Logboek van de engine",
   "log_empty": "De engine heeft nog niets geschreven.",
   "empty_title": "Een video of audiobestand transcriberen",
@@ -50,7 +49,6 @@
   "discard_body": "De transcriptie is niet opgeslagen: als u doorgaat, gaat ze verloren.",
   "discard": "Verwerpen",
   "banner_no_engine": "ruscawhisper-engine is niet geïnstalleerd: installeer het om RuscaTranscriber te gebruiken.",
-  "banner_no_model": "Geen model gevonden: kopieer er een naar de modellenmap.",
   "no_model": "Geen model gevonden",
   "err_no_engine": "ruscawhisper-engine is niet geïnstalleerd",
   "err_no_model": "Modelbestand niet gevonden",
@@ -77,5 +75,9 @@
   "font_size_sub": "Ctrl++ en Ctrl+− wijzigen haar, Ctrl+0 zet haar terug op de systeemgrootte",
   "zoom_in": "Grotere tekst",
   "zoom_out": "Kleinere tekst",
-  "zoom_reset": "Standaard tekstgrootte"
+  "zoom_reset": "Standaard tekstgrootte",
+  "manage_models": "Modellen beheren…",
+  "manage_models_sub": "Importeer en verwijder ze met RuscaModels",
+  "no_model_import": "Geen model: importeer er een met RuscaModels.",
+  "err_no_manager": "RuscaModels is niet geïnstalleerd: installeer het pakket ruscamodels."
 }

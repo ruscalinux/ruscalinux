@@ -51,12 +51,19 @@ from dataclasses import dataclass, field
 
 from gi.repository import GLib
 
+try:
+    from . import rusca_models as models
+except ImportError:
+    import rusca_models as models
+
 # RUSCADIFFUSION_ENGINE_DIR: per provare un motore compilato a mano.
 ENGINE_DIRS = tuple(filter(None, (os.environ.get("RUSCADIFFUSION_ENGINE_DIR"),
                                   "/usr/lib/ruscadiffusion-engine")))
-SYSTEM_MODEL_DIR = "/usr/share/ruscadiffusion/models"
-USER_MODEL_DIR = os.path.join(GLib.get_user_data_dir(), "ruscadiffusion", "models")
-MODEL_DIRS = (SYSTEM_MODEL_DIR, USER_MODEL_DIR)
+# Modelli per immagini e video: cartella unica, importati con RuscaModels;
+# le cartelle collegate (models.linked("diffusion")) si passano a find_models.
+SYSTEM_MODEL_DIR = models.system_dirs("diffusion")[0]
+USER_MODEL_DIR = models.user_dir("diffusion")
+MODEL_DIRS = models.dirs("diffusion")
 WORK_DIR = os.path.join(GLib.get_user_cache_dir(), "ruscallama", "images")
 
 MODEL_EXTENSIONS = (".safetensors", ".sft", ".gguf", ".ckpt")
@@ -347,10 +354,10 @@ def scan_folder(folder, recursive=True):
 
 
 def find_models(extra_folders=()):
-    """Modelli delle cartelle dei modelli e delle cartelle aggiunte
-    dall'utente, senza doppioni, in ordine di nome."""
+    """Modelli delle cartelle dei modelli e delle cartelle collegate in
+    RuscaModels, senza doppioni, in ordine di nome."""
     seen, result = set(), []
-    for d in tuple(MODEL_DIRS) + tuple(extra_folders):
+    for d in tuple(MODEL_DIRS) + tuple(models.linked("diffusion")) + tuple(extra_folders):
         if not d or not os.path.isdir(d):
             continue
         for m in scan_folder(d):
@@ -538,50 +545,9 @@ REQUIRED_PARTS = {
     "flux": ("vae", "clip_l", "t5xxl"),
 }
 
-# Modelli consigliati, con i file da scaricare (pagine della documentazione di
-# stable-diffusion.cpp): li mostra la guida «Quali file scaricare?».
-GUIDE = (
-    {"name": "ERNIE-Image-Turbo", "desc": "img_guide_ernie", "files": (
-        ("model", "ERNIE-Image-Turbo-Q4_K_M.gguf",
-         "https://huggingface.co/unsloth/ERNIE-Image-Turbo-GGUF/tree/main"),
-        ("llm", "Ministral-3-3B-Instruct-2512-Q8_0.gguf",
-         "https://huggingface.co/unsloth/Ministral-3-3B-Instruct-2512-GGUF/tree/main"),
-        ("vae", "vae/*.safetensors",
-         "https://huggingface.co/Comfy-Org/ERNIE-Image/tree/main/vae"))},
-    {"name": "Z-Image-Turbo", "desc": "img_guide_zimage", "files": (
-        ("model", "z_image_turbo-Q4_0.gguf",
-         "https://huggingface.co/leejet/Z-Image-Turbo-GGUF/tree/main"),
-        ("llm", "Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
-         "https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/tree/main"),
-        # Lo stesso autoencoder di FLUX.1, ma senza registrazione: il
-        # repository di black-forest-labs chiede di accedere e accettare la licenza.
-        ("vae", "ae.safetensors",
-         "https://huggingface.co/Comfy-Org/z_image_turbo/tree/main/split_files/vae"))},
-)
-
-# Modelli per i video consigliati (vista Video, «Quali file scaricare?»).
-VIDEO_GUIDE = (
-    {"name": "Wan2.2-TI2V-5B", "desc": "vid_guide_wan22", "files": (
-        ("model", "Wan2.2-TI2V-5B-Q5_K_M.gguf",
-         "https://huggingface.co/QuantStack/Wan2.2-TI2V-5B-GGUF/tree/main"),
-        ("t5xxl", "umt5-xxl-encoder-Q8_0.gguf",
-         "https://huggingface.co/city96/umt5-xxl-encoder-gguf/tree/main"),
-        ("vae", "wan2.2_vae.safetensors",
-         "https://huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged/tree/main/split_files/vae"))},
-    {"name": "Wan2.1-T2V-1.3B", "desc": "vid_guide_wan21", "files": (
-        ("model", "wan2.1_t2v_1.3B_fp16.safetensors",
-         "https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged/tree/main/"
-         "split_files/diffusion_models"),
-        ("t5xxl", "umt5-xxl-encoder-Q8_0.gguf",
-         "https://huggingface.co/city96/umt5-xxl-encoder-gguf/tree/main"),
-        ("vae", "wan_2.1_vae.safetensors",
-         "https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged/tree/main/split_files/vae"))},
-)
-
 # Cartelle dei modelli della chat: chi copia li' un modello per immagini non
 # lo trova nella vista Immagini.
-CHAT_MODEL_DIRS = ("/usr/share/ruscallama/models",
-                   os.path.join(GLib.get_user_data_dir(), "ruscallama", "models"))
+CHAT_MODEL_DIRS = models.dirs("llm")
 _DIFFUSION_HINT = re.compile(r"(z|qwen|ernie|ovis|ming)[-_ ]?image|flux|chroma|sd[-_]?xl|"
                              r"(^|[^a-z])wan[-_ .]?\d|hunyuan[-_ ]?video|lingbot|umt5|"
                              r"stable[-_ ]?diffusion|(^|[^a-z])sd[-_ ]?(1[._]?5|3)")

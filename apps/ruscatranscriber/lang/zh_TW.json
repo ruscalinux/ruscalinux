@@ -22,7 +22,6 @@
   "save_md": "儲存為 Markdown…",
   "save_srt": "儲存字幕 (SRT)…",
   "preferences": "偏好設定…",
-  "open_models_folder": "開啟模型資料夾",
   "engine_log": "引擎日誌",
   "log_empty": "引擎尚未輸出任何內容。",
   "empty_title": "轉錄影片或音訊檔案",
@@ -50,7 +49,6 @@
   "discard_body": "轉錄結果尚未儲存：如果繼續，它將遺失。",
   "discard": "捨棄",
   "banner_no_engine": "未安裝 ruscawhisper-engine：請安裝後再使用 RuscaTranscriber。",
-  "banner_no_model": "未找到模型：請將模型複製到模型資料夾。",
   "no_model": "未找到模型",
   "err_no_engine": "未安裝 ruscawhisper-engine",
   "err_no_model": "找不到模型檔案",
@@ -77,5 +75,9 @@
   "font_size_sub": "Ctrl++ 和 Ctrl+− 可調整，Ctrl+0 恢復系統大小",
   "zoom_in": "放大文字",
   "zoom_out": "縮小文字",
-  "zoom_reset": "預設文字大小"
+  "zoom_reset": "預設文字大小",
+  "manage_models": "管理模型…",
+  "manage_models_sub": "使用 RuscaModels 匯入和移除模型",
+  "no_model_import": "沒有模型：請用 RuscaModels 匯入一個。",
+  "err_no_manager": "未安裝 RuscaModels：請安裝 ruscamodels 套件。"
 }

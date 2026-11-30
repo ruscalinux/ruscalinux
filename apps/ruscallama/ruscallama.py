@@ -40,6 +40,7 @@ except (ValueError, ImportError):
 BASE_DIR = os.path.dirname(os.path.realpath(__file__))
 sys.path.insert(0, BASE_DIR)
 import rusca_engine as engine  # noqa: E402
+import rusca_models as models  # noqa: E402
 import rusca_markdown as md  # noqa: E402
 import rusca_diffusion  # noqa: E402
 import diffusion_view  # noqa: E402
@@ -54,7 +55,6 @@ ICON_SRC = os.path.join(BASE_DIR, "ruscallama.svg")
 LANG_DIR = os.path.join(BASE_DIR, "lang")
 CONFIG_DIR = os.path.join(GLib.get_user_config_dir(), "ruscallama")
 CONFIG_FILE = os.path.join(CONFIG_DIR, "settings.json")
-USER_MODELS = os.path.join(GLib.get_user_data_dir(), "ruscallama", "models")
 COMPONENTS = (
     ("llama.cpp", "MIT — The ggml authors", "https://github.com/ggml-org/llama.cpp"),
     ("stable-diffusion.cpp", "MIT — leejet; ggml: The ggml authors",
@@ -208,6 +208,8 @@ def load_settings():
     cfg["img_folders"] = [f for f in cfg["img_folders"] if isinstance(f, str)]
     if cfg["view"] not in VIEWS:
         cfg["view"] = "chat"
+    for key in ("model", "img_model", "vid_model"):
+        cfg[key] = models.updated_path(cfg[key])
     return cfg
 
 
@@ -685,6 +687,7 @@ class RuscaLLamaWindow(FontSizeMixin, Adw.ApplicationWindow):
         self._init_font_size()
         self._build_ui()
         self._scan_models()
+        self._watch_models()
         self._refresh_engine_ui()
         self.connect("close-request", self._on_close)
 
@@ -902,15 +905,11 @@ class RuscaLLamaWindow(FontSizeMixin, Adw.ApplicationWindow):
         self.model_row = Adw.ComboRow(title=_("model"), use_subtitle=True)
         self.model_row.connect("notify::selected", self._on_model_selected)
         model_group.add(self.model_row)
-        choose = Adw.ActionRow(title=_("choose_file"), activatable=True)
-        choose.add_suffix(Gtk.Image(icon_name="document-open-symbolic"))
-        choose.connect("activated", lambda _r: self.choose_model())
-        model_group.add(choose)
-        folder = Adw.ActionRow(title=_("open_models_folder"), subtitle=_("models_folder_hint"),
+        manage = Adw.ActionRow(title=_("manage_models"), subtitle=_("manage_models_sub"),
                                activatable=True)
-        folder.add_suffix(Gtk.Image(icon_name="folder-open-symbolic"))
-        folder.connect("activated", lambda _r: self.open_models_folder())
-        model_group.add(folder)
+        manage.add_suffix(Gtk.Image(icon_name="adw-external-link-symbolic"))
+        manage.connect("activated", lambda _r: self.manage_models("llm"))
+        model_group.add(manage)
         page.add(model_group)
 
         # Risposte
@@ -1118,31 +1117,37 @@ class RuscaLLamaWindow(FontSizeMixin, Adw.ApplicationWindow):
         self.vision_row.set_subtitle(_("vision_sub") if self.mmproj else _("vision_none"))
         self.spec_row.set_sensitive(has_mtp)
         self.spec_row.set_subtitle(_("speculative_sub") if has_mtp else _("speculative_none"))
-        row.set_tooltip_text(model or _("no_model_sub"))
+        row.set_tooltip_text(model or _("no_model_import"))
         self._refresh_engine_ui()
 
-    def choose_model(self):
-        dialog = Gtk.FileDialog(title=_("choose_model_title"))
-        filt = Gtk.FileFilter()
-        filt.set_name(_("gguf_files"))
-        filt.add_pattern("*.gguf")
-        store = Gio.ListStore.new(Gtk.FileFilter)
-        store.append(filt)
-        dialog.set_filters(store)
+    def manage_models(self, kind="llm"):
+        """I modelli si importano in RuscaModels (specifiche, sezione 1.10):
+        qui si sceglie solo quale usare."""
+        if not models.open_manager(kind):
+            self._show_error(_("err_no_manager"))
 
-        def done(d, result):
+    def _watch_models(self):
+        """Un modello importato con RuscaModels (o una cartella collegata)
+        compare da solo, senza riavviare."""
+        self._model_monitors = []
+        self._model_timer = 0
+        for d in (models.user_dir("llm"), os.path.dirname(models.config_file())):
             try:
-                path = d.open_finish(result).get_path()
-            except GLib.Error:
-                return
-            if path:
-                self.cfg["model"] = path
-                self._scan_models()
-        dialog.open(self, None, done)
+                os.makedirs(d, exist_ok=True)
+                mon = Gio.File.new_for_path(d).monitor_directory(Gio.FileMonitorFlags.NONE, None)
+            except (OSError, GLib.Error):
+                continue
+            mon.connect("changed", self._on_models_changed)
+            self._model_monitors.append(mon)
 
-    def open_models_folder(self):
-        os.makedirs(USER_MODELS, exist_ok=True)
-        Gtk.FileLauncher.new(Gio.File.new_for_path(USER_MODELS)).launch(self, None, None)
+    def _on_models_changed(self, *_a):
+        if not self._model_timer:
+            self._model_timer = GLib.timeout_add(1500, self._models_timeout)
+
+    def _models_timeout(self):
+        self._model_timer = 0
+        self._scan_models()
+        return False
 
     # ── motore ────────────────────────────────────────────────────────────
     def _engine_args(self):
@@ -1216,8 +1221,8 @@ class RuscaLLamaWindow(FontSizeMixin, Adw.ApplicationWindow):
             b.set_button_label(None)
             b.set_revealed(True)
         elif not self.cfg["model"]:
-            b.set_title(_("banner_no_model"))
-            b.set_button_label(_("choose_file"))
+            b.set_title(_("no_model_import"))
+            b.set_button_label(_("manage_models"))
             b.set_revealed(True)
         elif state == "starting":
             b.set_title(_("banner_starting", model=model))
@@ -1233,7 +1238,7 @@ class RuscaLLamaWindow(FontSizeMixin, Adw.ApplicationWindow):
 
     def _on_banner(self, banner):
         if not self.cfg["model"]:
-            self.choose_model()
+            self.manage_models("llm")
         elif self.needs_restart:
             self.restart_engine()
 
@@ -1695,6 +1700,13 @@ class RuscaLLamaApp(Adw.Application):
             Gtk.Widget.set_default_direction(Gtk.TextDirection.RTL)
         if not theme_has_icon():
             ensure_icon()
+        # Cartelle dei modelli di prima → cartella unica; le cartelle aggiunte
+        # per le immagini (img_folders) diventano cartelle collegate.
+        cfg = load_settings()
+        models.migrate({"diffusion": cfg["img_folders"]})
+        if cfg["img_folders"]:
+            cfg["img_folders"] = []
+            save_settings(cfg)
         if os.path.isfile(STYLE_SRC):
             provider = Gtk.CssProvider()
             provider.load_from_path(STYLE_SRC)

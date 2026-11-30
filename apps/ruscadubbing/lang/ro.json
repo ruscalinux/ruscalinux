@@ -108,12 +108,10 @@
   "theme_light": "Luminoasă",
   "theme_dark": "Întunecată",
   "group_models": "Modele",
-  "models_hint": "RuscaDubbing folosește modelele RuscaTranscriber, RuscaTranslator și RuscaNarrator: copiază-le în dosarele lor.",
   "whisper_model": "Recunoaștere vocală (Whisper)",
   "llm_model": "Traducere (model de limbaj)",
   "voice_model": "Voce (sinteză vocală)",
   "no_model": "Nu s-a găsit niciun model",
-  "open_models_folder": "Deschide dosarul modelelor",
   "group_voice": "Voce",
   "voice_hint": "Cu o voce de referință, toate replicile au aceeași voce. Poți crea una cu „Creează o voce” în RuscaNarrator.",
   "speaker_file": "Voce de referință",
@@ -242,5 +240,8 @@
   "burn": "Subtitrări în imagine",
   "burn_sub": "Cele traduse, încorporate în videoclip: pentru site-urile care nu citesc pistele de subtitrări. Imaginea se recodifică: mai lent",
   "remaining": "au mai rămas circa {time}",
-  "stage_burn": "Se încorporează subtitrările în imagine…"
+  "stage_burn": "Se încorporează subtitrările în imagine…",
+  "manage_models": "Gestionează modelele…",
+  "err_no_manager": "RuscaModels nu este instalat: instalează pachetul ruscamodels.",
+  "models_hint_shared": "Modelele se importă cu RuscaModels: aici alegi pe care să-l folosești la fiecare pas."
 }

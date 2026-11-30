@@ -30,14 +30,20 @@ import time
 from gi.repository import GLib
 
 try:
+    from . import rusca_models as models
+except ImportError:
+    import rusca_models as models
+
+try:
     from . import speech_text as st
 except ImportError:
     import speech_text as st
 
 STREAM = os.environ.get("RUSCAPIPER_STREAM", "/usr/lib/ruscapiper-engine/ruscapiper-stream")
 PW_PLAY = "/usr/bin/pw-play"
-USER_VOICE_DIR = os.path.join(GLib.get_user_data_dir(), "ruscapiper", "voices")
-VOICE_DIRS = ("/usr/share/ruscapiper/voices", USER_VOICE_DIR)
+# Voci Piper: cartella unica, importate con RuscaModels.
+USER_VOICE_DIR = models.user_dir("piper")
+VOICE_DIRS = models.dirs("piper")
 # Ritardo fra la scrittura dell'audio e il suono: il volto si sposta di
 # tanto (pw-play usa 100 ms se non si dice altro).
 PLAY_LATENCY = float(os.environ.get("RUSCALLISSE_LATENCY", "0.10"))

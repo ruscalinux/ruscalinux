@@ -23,15 +23,15 @@ A Vulkan graphics card makes everything much faster. On a laptop without one, a 
 
 ## 2. Models
 
-RuscaDubbing **has no models of its own**: it uses those you already copied for the other apps.
+RuscaDubbing **has no models of its own**: it uses those imported with **RuscaModels**, the single model panel of RuscaLinux, the same as the other apps.
 
-| Step | Model | Folder | Also used by |
+| Step | Model | RuscaModels page | Also used by |
 |---|---|---|---|
-| Transcription | Whisper (`ggml-….bin`) | `~/.local/share/ruscawhisper/models/` | RuscaTranscriber |
-| Translation | GGUF language model | `~/.local/share/ruscallama/models/` | RuscaTranslator, RuscaLLama |
-| Voice | Qwen3-TTS GGUF + mmproj | `~/.local/share/ruscanarrator/models/` | RuscaNarrator |
+| Transcription | Whisper (`ggml-….bin`) | Transcription (Whisper) | RuscaTranscriber |
+| Translation | GGUF language model | Language Models | RuscaTranslator, RuscaLLama |
+| Voice | Qwen3-TTS GGUF + mmproj | Speech Synthesis | RuscaNarrator |
 
-On first start RuscaDubbing uses the models you chose in the other apps. In **Preferences** you choose which one each step uses; for the voice the **1.7B** model is better: the 0.6B gets Italian stress wrong more often; the folder button opens the right folder. If one is missing, a bar at the top says so.
+On first start RuscaDubbing uses the models you chose in the other apps. In **Preferences** you choose which one each step uses; for the voice the **1.7B** model is better: the 0.6B gets Italian stress wrong more often; the button next to it opens RuscaModels on the right page. If one is missing, a bar at the top says so, with **Manage Models…**.
 
 **The voice.** Without a reference voice the model invents a voice for every line. A dubbing needs **one voice**: make one with **Create a Voice** in RuscaNarrator and choose it in Preferences → **Reference Voice**. On first start RuscaDubbing picks the first voice it finds.
 

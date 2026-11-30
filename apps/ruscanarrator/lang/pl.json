@@ -16,7 +16,6 @@
   "open": "Otwórz…",
   "save": "Zapisz",
   "preferences": "Preferencje…",
-  "open_models_folder": "Otwórz katalog modeli",
   "engine_log": "Dziennik silnika",
   "log_empty": "Silnik jeszcze nic nie wypisał.",
   "all_files": "Wszystkie pliki",
@@ -25,7 +24,6 @@
   "open_error": "Nie można otworzyć pliku",
   "save_error": "Nie można zapisać pliku",
   "discard": "Odrzuć",
-  "banner_no_model": "Nie znaleziono modelu: skopiuj go do folderu modeli.",
   "no_model": "Nie znaleziono modelu",
   "err_no_model": "Nie znaleziono pliku modelu",
   "err_start": "Nie można uruchomić silnika",
@@ -113,5 +111,9 @@
   "normalize": "Wyrównaj głośność",
   "normalize_sub": "Równa głośność, jak w podcastach (EBU R128)",
   "seed": "Ziarno",
-  "seed_sub": "To samo ziarno daje to samo czytanie; zmień je, aby uzyskać inną interpretację"
+  "seed_sub": "To samo ziarno daje to samo czytanie; zmień je, aby uzyskać inną interpretację",
+  "manage_models": "Zarządzaj modelami…",
+  "manage_models_sub": "Importuj je i usuwaj w RuscaModels",
+  "no_model_import": "Brak modelu: zaimportuj go w RuscaModels.",
+  "err_no_manager": "RuscaModels nie jest zainstalowany: zainstaluj pakiet ruscamodels."
 }

@@ -18,7 +18,7 @@ Motore di riconoscimento vocale di RuscaTranscriber: **whisper.cpp**, software e
 
 Non c’è `whisper-server`: RuscaTranscriber non apre porte, nemmeno su 127.0.0.1. Il motore parte, trascrive un file ed esce.
 
-I modelli non fanno parte del pacchetto. Sono file **ggml** (`.bin`), per esempio `ggml-large-v3-turbo.bin`, che l’utente copia in `~/.local/share/ruscawhisper/models/` o l’amministratore in `/usr/share/ruscawhisper/models/`. Ogni modello ha la propria licenza.
+I modelli non fanno parte del pacchetto. Sono file **ggml** (`.bin`), per esempio `ggml-large-v3-turbo.bin`, che l’utente importa con RuscaModels in `~/.local/share/ruscalinux/models/whisper/` o l’amministratore copia in `/usr/share/ruscalinux/models/whisper/`. Ogni modello ha la propria licenza.
 
 ## Costruire il pacchetto
 

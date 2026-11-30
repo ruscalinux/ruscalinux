@@ -22,7 +22,6 @@
   "save_md": "Markdown Olarak Kaydet…",
   "save_srt": "Altyazıları Kaydet (SRT)…",
   "preferences": "Tercihler…",
-  "open_models_folder": "Model Klasörünü Aç",
   "engine_log": "Motor Günlüğü",
   "log_empty": "Motor henüz bir şey yazmadı.",
   "empty_title": "Bir Video veya Ses Dosyasını Yazıya Dökün",
@@ -50,7 +49,6 @@
   "discard_body": "Döküm kaydedilmedi: devam ederseniz kaybolacak.",
   "discard": "At",
   "banner_no_engine": "ruscawhisper-engine kurulu değil: RuscaTranscriber'ı kullanmak için kurun.",
-  "banner_no_model": "Model bulunamadı: modeller klasörüne bir model kopyalayın.",
   "no_model": "Model bulunamadı",
   "err_no_engine": "ruscawhisper-engine kurulu değil",
   "err_no_model": "Model dosyası bulunamadı",
@@ -77,5 +75,9 @@
   "font_size_sub": "Ctrl++ ve Ctrl+− değiştirir, Ctrl+0 sistem boyutuna döndürür",
   "zoom_in": "Daha Büyük Metin",
   "zoom_out": "Daha Küçük Metin",
-  "zoom_reset": "Varsayılan Metin Boyutu"
+  "zoom_reset": "Varsayılan Metin Boyutu",
+  "manage_models": "Modelleri Yönet…",
+  "manage_models_sub": "Onları RuscaModels ile içe aktarın ve kaldırın",
+  "no_model_import": "Model yok: RuscaModels ile bir tane içe aktarın.",
+  "err_no_manager": "RuscaModels kurulu değil: ruscamodels paketini kurun."
 }

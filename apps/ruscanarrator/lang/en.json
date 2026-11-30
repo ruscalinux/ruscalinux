@@ -16,7 +16,6 @@
   "open": "Open…",
   "save": "Save",
   "preferences": "Preferences…",
-  "open_models_folder": "Open the Models Folder",
   "engine_log": "Engine Log",
   "log_empty": "The engine has not written anything yet.",
   "all_files": "All files",
@@ -25,7 +24,6 @@
   "open_error": "Could not open the file",
   "save_error": "Could not save the file",
   "discard": "Discard",
-  "banner_no_model": "No model found: copy one into the models folder.",
   "no_model": "No model found",
   "err_no_model": "Model file not found",
   "err_start": "The engine could not start",
@@ -113,5 +111,9 @@
   "normalize": "Adjust the Volume",
   "normalize_sub": "Even volume, as in podcasts (EBU R128)",
   "seed": "Seed",
-  "seed_sub": "The same seed gives the same reading; change it for another performance"
+  "seed_sub": "The same seed gives the same reading; change it for another performance",
+  "manage_models": "Manage Models…",
+  "manage_models_sub": "Import and remove them with RuscaModels",
+  "no_model_import": "No model: import one with RuscaModels.",
+  "err_no_manager": "RuscaModels is not installed: install the ruscamodels package."
 }

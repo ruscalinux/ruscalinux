@@ -108,12 +108,10 @@
   "theme_light": "Jasny",
   "theme_dark": "Ciemny",
   "group_models": "Modele",
-  "models_hint": "RuscaDubbing używa modeli RuscaTranscriber, RuscaTranslator i RuscaNarrator: skopiuj je do ich katalogów.",
   "whisper_model": "Rozpoznawanie mowy (Whisper)",
   "llm_model": "Tłumaczenie (model językowy)",
   "voice_model": "Głos (synteza mowy)",
   "no_model": "Nie znaleziono modelu",
-  "open_models_folder": "Otwórz katalog modeli",
   "group_voice": "Głos",
   "voice_hint": "Z głosem wzorcowym wszystkie kwestie mają ten sam głos. Możesz go utworzyć poleceniem „Utwórz głos” w RuscaNarrator.",
   "speaker_file": "Głos wzorcowy",
@@ -242,5 +240,8 @@
   "burn": "Napisy w obrazie",
   "burn_sub": "Przetłumaczone napisy wtopione w film: dla stron, które nie czytają ścieżek napisów. Obraz jest ponownie kodowany: wolniej",
   "remaining": "zostało około {time}",
-  "stage_burn": "Wtapianie napisów w obraz…"
+  "stage_burn": "Wtapianie napisów w obraz…",
+  "manage_models": "Zarządzaj modelami…",
+  "err_no_manager": "RuscaModels nie jest zainstalowany: zainstaluj pakiet ruscamodels.",
+  "models_hint_shared": "Modele importuje się w RuscaModels: tutaj wybierasz, którego użyć na każdym etapie."
 }

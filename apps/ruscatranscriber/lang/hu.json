@@ -22,7 +22,6 @@
   "save_md": "Mentés Markdownként…",
   "save_srt": "Felirat mentése (SRT)…",
   "preferences": "Beállítások…",
-  "open_models_folder": "A modellek mappájának megnyitása",
   "engine_log": "Motornapló",
   "log_empty": "A motor még nem írt semmit.",
   "empty_title": "Videó vagy hangfájl átírása",
@@ -50,7 +49,6 @@
   "discard_body": "Az átirat nincs elmentve: ha folytatja, elvész.",
   "discard": "Elvetés",
   "banner_no_engine": "A ruscawhisper-engine nincs telepítve: telepítse a RuscaTranscriber használatához.",
-  "banner_no_model": "Nem található modell: másoljon egyet a modellek mappájába.",
   "no_model": "Nem található modell",
   "err_no_engine": "A ruscawhisper-engine nincs telepítve",
   "err_no_model": "A modellfájl nem található",
@@ -77,5 +75,9 @@
   "font_size_sub": "A Ctrl++ és a Ctrl+− módosítja, a Ctrl+0 visszaállítja a rendszer méretére",
   "zoom_in": "Nagyobb szöveg",
   "zoom_out": "Kisebb szöveg",
-  "zoom_reset": "Alapértelmezett szövegméret"
+  "zoom_reset": "Alapértelmezett szövegméret",
+  "manage_models": "Modellek kezelése…",
+  "manage_models_sub": "Importálja és távolítsa el őket a RuscaModels segítségével",
+  "no_model_import": "Nincs modell: importáljon egyet a RuscaModels segítségével.",
+  "err_no_manager": "A RuscaModels nincs telepítve: telepítse a ruscamodels csomagot."
 }

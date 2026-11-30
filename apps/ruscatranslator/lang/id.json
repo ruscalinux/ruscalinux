@@ -50,7 +50,6 @@
   "state_stopped": "Mesin mati",
   "no_model": "Tidak ada model",
   "banner_no_engine": "ruscallama-engine belum terpasang: pasang untuk memakai RuscaTranslator.",
-  "banner_no_model": "Tidak ada model: pilih satu di Preferensi.",
   "banner_starting": "Memuat {model}…",
   "banner_restart": "Pengaturan berubah: mulai ulang mesin untuk menerapkannya.",
   "engine_died": "Mesin berhenti secara tak terduga.",
@@ -70,10 +69,7 @@
   "stopped": "Dihentikan: {done} dari {n} bagian diterjemahkan.",
   "group_model": "Model",
   "model": "Model",
-  "choose_file": "Pilih Berkas…",
   "model_hint": "Disarankan model Gemma 4 MoE",
-  "choose_model_title": "Pilih Model",
-  "gguf_files": "Model GGUF",
   "group_engine": "Mesin",
   "engine_desc": "Perubahan berlaku saat mesin dimulai ulang.",
   "gpu": "Kartu Grafis (Vulkan)",
@@ -97,5 +93,9 @@
   "font_size_sub": "Ctrl++ dan Ctrl+− mengubahnya, Ctrl+0 kembali ke ukuran sistem",
   "zoom_in": "Teks Lebih Besar",
   "zoom_out": "Teks Lebih Kecil",
-  "zoom_reset": "Ukuran Teks Bawaan"
+  "zoom_reset": "Ukuran Teks Bawaan",
+  "manage_models": "Kelola Model…",
+  "manage_models_sub": "Impor dan hapus dengan RuscaModels",
+  "no_model_import": "Tidak ada model: impor satu dengan RuscaModels.",
+  "err_no_manager": "RuscaModels belum terpasang: pasang paket ruscamodels."
 }

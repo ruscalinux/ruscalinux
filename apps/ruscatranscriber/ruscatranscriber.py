@@ -27,6 +27,7 @@ from gi.repository import Adw, Gdk, Gio, GLib, Gtk, Pango  # noqa: E402
 
 BASE_DIR = os.path.dirname(os.path.realpath(__file__))
 sys.path.insert(0, BASE_DIR)
+import rusca_models as models  # noqa: E402
 import rusca_whisper as whisper  # noqa: E402
 
 APP_ID = "org.ruscalinux.RuscaTranscriber"
@@ -154,6 +155,7 @@ def load_settings():
                                       and cfg["language"] != "auto"):
         cfg["language"] = "auto"
     cfg["threads"] = max(1, min(cfg["threads"], os.cpu_count() or 1))
+    cfg["model"] = models.updated_path(cfg["model"])
     return cfg
 
 
@@ -366,7 +368,7 @@ class TranscriberWindow(FontSizeMixin, Adw.ApplicationWindow):
         for name, cb in (("open", self.open_file), ("transcribe", self.transcribe),
                          ("stop", self.stop), ("save-md", self.save_md),
                          ("save-srt", self.save_srt),
-                         ("models-folder", self.open_models_folder),
+                         ("manage-models", self.manage_models),
                          ("preferences", self.show_preferences),
                          ("show-log", self.show_log), ("guide", self.show_guide),
                          ("shortcuts", self.show_shortcuts), ("about", self.show_about)):
@@ -392,7 +394,7 @@ class TranscriberWindow(FontSizeMixin, Adw.ApplicationWindow):
         header.pack_start(self.save_btn)
         menu = Gio.Menu()
         tool = Gio.Menu()
-        tool.append(_("open_models_folder"), "win.models-folder")
+        tool.append(_("manage_models"), "win.manage-models")
         tool.append(_("engine_log"), "win.show-log")
         menu.append_section(None, tool)
         app_menu = Gio.Menu()
@@ -426,7 +428,7 @@ class TranscriberWindow(FontSizeMixin, Adw.ApplicationWindow):
         self.bar.append(self.transcribe_btn)
 
         self.banner = Adw.Banner()
-        self.banner.connect("button-clicked", lambda _b: self.open_models_folder())
+        self.banner.connect("button-clicked", lambda _b: self.manage_models())
 
         # Tre stati: nessun file, file pronto, testo.
         empty = Adw.StatusPage(
@@ -514,8 +516,8 @@ class TranscriberWindow(FontSizeMixin, Adw.ApplicationWindow):
             b.set_button_label(None)
             b.set_revealed(True)
         elif not self.cfg["model"]:
-            b.set_title(_("banner_no_model"))
-            b.set_button_label(_("open_models_folder"))
+            b.set_title(_("no_model_import"))
+            b.set_button_label(_("manage_models"))
             b.set_revealed(True)
         else:
             b.set_revealed(False)
@@ -573,16 +575,16 @@ class TranscriberWindow(FontSizeMixin, Adw.ApplicationWindow):
         row = self.model_row
         if row is None:
             return
-        models = list(self.models)
-        if self.cfg["model"] and self.cfg["model"] not in models:
-            models.insert(0, self.cfg["model"])
-        self._row_models = models
+        found = list(self.models)
+        if self.cfg["model"] and self.cfg["model"] not in found:
+            found.insert(0, self.cfg["model"])
+        self._row_models = found
         self._model_updating = True
-        row.set_model(Gtk.StringList.new([os.path.basename(p) for p in models]
+        row.set_model(Gtk.StringList.new([os.path.basename(p) for p in found]
                                          or [_("no_model")]))
-        row.set_sensitive(bool(models))
-        if self.cfg["model"] in models:
-            row.set_selected(models.index(self.cfg["model"]))
+        row.set_sensitive(bool(found))
+        if self.cfg["model"] in found:
+            row.set_selected(found.index(self.cfg["model"]))
         self._model_updating = False
 
     def _on_model(self, row, _pspec):
@@ -593,13 +595,11 @@ class TranscriberWindow(FontSizeMixin, Adw.ApplicationWindow):
             self._set("model", self._row_models[i])
             self._refresh_banner()
 
-    def open_models_folder(self):
-        try:
-            folder = whisper.ensure_user_model_dir()
-        except OSError as e:
-            self._show_error(_("open_error"), str(e))
-            return
-        Gtk.FileLauncher.new(Gio.File.new_for_path(folder)).launch(self, None, None)
+    def manage_models(self):
+        """I modelli si importano in RuscaModels (specifiche, sezione 1.10):
+        qui si sceglie solo quale usare."""
+        if not models.open_manager("whisper"):
+            self._show_error(_("err_no_manager"))
 
     # ── file ──────────────────────────────────────────────────────────────
     def _guard(self, then):
@@ -840,11 +840,11 @@ class TranscriberWindow(FontSizeMixin, Adw.ApplicationWindow):
         self._fill_model_row()
         self.model_row.connect("notify::selected", self._on_model)
         group.add(self.model_row)
-        folder = Adw.ActionRow(title=_("open_models_folder"), subtitle=whisper.USER_MODEL_DIR,
+        manage = Adw.ActionRow(title=_("manage_models"), subtitle=_("manage_models_sub"),
                                activatable=True)
-        folder.add_suffix(Gtk.Image(icon_name="folder-open-symbolic"))
-        folder.connect("activated", lambda _r: self.open_models_folder())
-        group.add(folder)
+        manage.add_suffix(Gtk.Image(icon_name="adw-external-link-symbolic"))
+        manage.connect("activated", lambda _r: self.manage_models())
+        group.add(manage)
         page.add(group)
 
         eng = Adw.PreferencesGroup(title=_("group_engine"))
@@ -1007,6 +1007,7 @@ class TranscriberApp(Adw.Application):
             Gtk.Widget.set_default_direction(Gtk.TextDirection.RTL)
         if not theme_has_icon():
             ensure_icon()
+        models.migrate()                 # cartelle dei modelli di prima → cartella unica
         if os.path.isfile(STYLE_SRC):
             provider = Gtk.CssProvider()
             provider.load_from_path(STYLE_SRC)

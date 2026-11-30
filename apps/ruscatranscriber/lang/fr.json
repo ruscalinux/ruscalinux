@@ -22,7 +22,6 @@
   "save_md": "Enregistrer en Markdown…",
   "save_srt": "Enregistrer les sous-titres (SRT)…",
   "preferences": "Préférences…",
-  "open_models_folder": "Ouvrir le dossier des modèles",
   "engine_log": "Journal du moteur",
   "log_empty": "Le moteur n’a encore rien écrit.",
   "empty_title": "Transcrire une vidéo ou un fichier audio",
@@ -50,7 +49,6 @@
   "discard_body": "La transcription n’a pas été enregistrée : si vous continuez, elle sera perdue.",
   "discard": "Abandonner",
   "banner_no_engine": "ruscawhisper-engine n’est pas installé : installez-le pour utiliser RuscaTranscriber.",
-  "banner_no_model": "Aucun modèle trouvé : copiez-en un dans le dossier des modèles.",
   "no_model": "Aucun modèle trouvé",
   "err_no_engine": "ruscawhisper-engine n’est pas installé",
   "err_no_model": "Fichier du modèle introuvable",
@@ -77,5 +75,9 @@
   "font_size_sub": "Ctrl++ et Ctrl+− la modifient, Ctrl+0 revient à la taille du système",
   "zoom_in": "Texte plus grand",
   "zoom_out": "Texte plus petit",
-  "zoom_reset": "Taille de texte par défaut"
+  "zoom_reset": "Taille de texte par défaut",
+  "manage_models": "Gérer les modèles…",
+  "manage_models_sub": "Importez-les et retirez-les avec RuscaModels",
+  "no_model_import": "Aucun modèle : importez-en un avec RuscaModels.",
+  "err_no_manager": "RuscaModels n’est pas installé : installez le paquet ruscamodels."
 }

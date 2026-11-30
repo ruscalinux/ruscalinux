@@ -16,7 +16,6 @@
   "open": "Buka…",
   "save": "Simpan",
   "preferences": "Preferensi…",
-  "open_models_folder": "Buka Folder Model",
   "engine_log": "Log Mesin",
   "log_empty": "Mesin belum menulis apa pun.",
   "all_files": "Semua berkas",
@@ -25,7 +24,6 @@
   "open_error": "Berkas tidak dapat dibuka",
   "save_error": "Berkas tidak dapat disimpan",
   "discard": "Buang",
-  "banner_no_model": "Tidak ada model: salin satu ke folder model.",
   "no_model": "Tidak ada model",
   "err_no_model": "Berkas model tidak ditemukan",
   "err_start": "Mesin tidak dapat dimulai",
@@ -113,5 +111,9 @@
   "normalize": "Sesuaikan Volume",
   "normalize_sub": "Volume merata, seperti pada podcast (EBU R128)",
   "seed": "Benih",
-  "seed_sub": "Benih yang sama menghasilkan pembacaan yang sama; ubah untuk interpretasi lain"
+  "seed_sub": "Benih yang sama menghasilkan pembacaan yang sama; ubah untuk interpretasi lain",
+  "manage_models": "Kelola Model…",
+  "manage_models_sub": "Impor dan hapus dengan RuscaModels",
+  "no_model_import": "Tidak ada model: impor satu dengan RuscaModels.",
+  "err_no_manager": "RuscaModels belum terpasang: pasang paket ruscamodels."
 }

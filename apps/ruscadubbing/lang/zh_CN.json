@@ -108,12 +108,10 @@
   "theme_light": "浅色",
   "theme_dark": "深色",
   "group_models": "模型",
-  "models_hint": "RuscaDubbing 使用 RuscaTranscriber、RuscaTranslator 和 RuscaNarrator 的模型：请把模型复制到它们各自的文件夹。",
   "whisper_model": "语音识别（Whisper）",
   "llm_model": "翻译（语言模型）",
   "voice_model": "声音（语音合成）",
   "no_model": "未找到模型",
-  "open_models_folder": "打开模型文件夹",
   "group_voice": "声音",
   "voice_hint": "有了参考声音，每句台词都用同一个声音。你可以在 RuscaNarrator 中用“创建声音”制作一个。",
   "speaker_file": "参考声音",
@@ -242,5 +240,8 @@
   "burn": "字幕嵌入画面",
   "burn_sub": "把翻译后的字幕烧录进视频：用于不读取字幕轨的网站。画面会重新编码：更慢",
   "remaining": "还剩约 {time}",
-  "stage_burn": "正在把字幕烧录进画面…"
+  "stage_burn": "正在把字幕烧录进画面…",
+  "manage_models": "管理模型…",
+  "err_no_manager": "未安装 RuscaModels：请安装 ruscamodels 软件包。",
+  "models_hint_shared": "模型通过 RuscaModels 导入：在这里为每个步骤选择要使用的模型。"
 }

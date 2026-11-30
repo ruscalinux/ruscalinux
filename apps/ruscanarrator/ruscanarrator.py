@@ -30,6 +30,7 @@ from gi.repository import Adw, Gdk, Gio, GLib, Gtk, Pango  # noqa: E402
 
 BASE_DIR = os.path.dirname(os.path.realpath(__file__))
 sys.path.insert(0, BASE_DIR)
+import rusca_models as models  # noqa: E402
 import rusca_tts as tts  # noqa: E402
 
 APP_ID = "org.ruscalinux.RuscaNarrator"
@@ -142,7 +143,7 @@ def migrate_old_name():
     voce di riferimento) si correggono. Se la cartella nuova esiste gia', non
     si tocca niente."""
     old_data = os.path.join(GLib.get_user_data_dir(), OLD_NAME)
-    new_data = os.path.dirname(tts.USER_MODEL_DIR)
+    new_data = os.path.dirname(tts.VOICE_DIR)
     if os.path.isdir(old_data) and not os.path.lexists(new_data):
         try:
             os.rename(old_data, new_data)
@@ -169,6 +170,7 @@ def migrate_old_name():
 def load_settings():
     cfg = dict(DEFAULTS)
     migrate_old_name()
+    models.migrate()                     # cartelle dei modelli di prima → cartella unica
     try:
         with open(CONFIG_FILE, encoding="utf-8") as f:
             data = json.load(f)
@@ -184,6 +186,7 @@ def load_settings():
         cfg["language"] = base if base in CODES else "en"
     cfg["threads"] = max(1, min(cfg["threads"], os.cpu_count() or 1))
     cfg["max_speed"] = min(2.0, max(1.0, cfg["max_speed"]))
+    cfg["model"] = models.updated_path(cfg["model"])
     return cfg
 
 
@@ -429,7 +432,7 @@ class NarratorWindow(FontSizeMixin, Adw.ApplicationWindow):
     # ── azioni ────────────────────────────────────────────────────────────
     def _build_actions(self):
         for name, cb in (("open", self.open_file), ("generate", self.generate),
-                         ("stop", self.stop), ("models-folder", self.open_models_folder),
+                         ("stop", self.stop), ("manage-models", self.manage_models),
                          ("create-voice", self.show_voice_creator),
                          ("voices-folder", self.open_voices_folder),
                          ("preferences", self.show_preferences), ("show-log", self.show_log),
@@ -462,7 +465,7 @@ class NarratorWindow(FontSizeMixin, Adw.ApplicationWindow):
         menu = Gio.Menu()
         tool = Gio.Menu()
         tool.append(_("create_voice"), "win.create-voice")
-        tool.append(_("open_models_folder"), "win.models-folder")
+        tool.append(_("manage_models"), "win.manage-models")
         tool.append(_("engine_log"), "win.show-log")
         menu.append_section(None, tool)
         app_menu = Gio.Menu()
@@ -493,7 +496,7 @@ class NarratorWindow(FontSizeMixin, Adw.ApplicationWindow):
         self.bar.append(self.generate_btn)
 
         self.banner = Adw.Banner()
-        self.banner.connect("button-clicked", lambda _b: self.open_models_folder())
+        self.banner.connect("button-clicked", lambda _b: self.manage_models())
 
         empty = Adw.StatusPage(
             icon_name=APP_ID if theme_has_icon() else "audio-speakers-symbolic",
@@ -584,8 +587,8 @@ class NarratorWindow(FontSizeMixin, Adw.ApplicationWindow):
             b.set_title(_("err_no_ffmpeg"))
             b.set_revealed(True)
         elif not self.voice:
-            b.set_title(_("banner_no_model"))
-            b.set_button_label(_("open_models_folder"))
+            b.set_title(_("no_model_import"))
+            b.set_button_label(_("manage_models"))
             b.set_revealed(True)
         else:
             b.set_revealed(False)
@@ -671,13 +674,11 @@ class NarratorWindow(FontSizeMixin, Adw.ApplicationWindow):
             self._update_model_subtitle()
             self._refresh_banner()
 
-    def open_models_folder(self):
-        try:
-            folder = tts.ensure_user_model_dir()
-        except OSError as e:
-            self._show_error(_("open_error"), str(e))
-            return
-        Gtk.FileLauncher.new(Gio.File.new_for_path(folder)).launch(self, None, None)
+    def manage_models(self):
+        """I modelli si importano in RuscaModels (specifiche, sezione 1.10):
+        qui si sceglie solo quale usare."""
+        if not models.open_manager("tts"):
+            self._show_error(_("err_no_manager"))
 
     # ── file ──────────────────────────────────────────────────────────────
     def _guard(self, then):
@@ -948,11 +949,11 @@ class NarratorWindow(FontSizeMixin, Adw.ApplicationWindow):
         self._fill_model_row()
         self.model_row.connect("notify::selected", self._on_model)
         voice.add(self.model_row)
-        folder = Adw.ActionRow(title=_("open_models_folder"), subtitle=tts.USER_MODEL_DIR,
+        manage = Adw.ActionRow(title=_("manage_models"), subtitle=_("manage_models_sub"),
                                activatable=True)
-        folder.add_suffix(Gtk.Image(icon_name="folder-open-symbolic"))
-        folder.connect("activated", lambda _r: self.open_models_folder())
-        voice.add(folder)
+        manage.add_suffix(Gtk.Image(icon_name="adw-external-link-symbolic"))
+        manage.connect("activated", lambda _r: self.manage_models())
+        voice.add(manage)
         # Voce di riferimento: nessuna, una delle voci salvate, o un file
         # scelto (il pulsante a destra).
         self.speaker_row = Adw.ComboRow(title=_("speaker_file"))

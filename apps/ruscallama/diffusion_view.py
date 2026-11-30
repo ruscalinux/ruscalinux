@@ -65,7 +65,6 @@ class ImagesPage(Adw.Bin):
     # Testi che la vista Video ha in una versione sua (vid_<nome>); gli
     # altri sono gli stessi della vista Immagini (img_<nome>).
     OWN_TEXTS = ()
-    GUIDE = rd.GUIDE
     ICON = "image-x-generic-symbolic"
     LOG_ACTION = "win.show-image-log"
 
@@ -151,32 +150,15 @@ class ImagesPage(Adw.Bin):
         self.empty = Adw.StatusPage(icon_name=self.ICON, title=self.t("empty_title"),
                                     description=self.t("empty_desc"))
 
-        # Senza un modello: che cosa serve e dove va, con i pulsanti per
-        # farlo (specifiche, sezione 3.8: gli stati vuoti hanno un'azione).
-        guide = Gtk.Button(label=_("img_guide_button"), halign=Gtk.Align.CENTER)
-        guide.add_css_class("suggested-action")
-        guide.add_css_class("pill")
-        guide.connect("clicked", lambda _b: self.show_guide())
-        open_dir = Gtk.Button(label=self.t("open_models_folder"), halign=Gtk.Align.CENTER)
-        open_dir.add_css_class("pill")
-        open_dir.connect("clicked", lambda _b: self.open_models_folder())
-        add_dir = Gtk.Button(label=_("img_add_folder"), halign=Gtk.Align.CENTER)
-        add_dir.add_css_class("pill")
-        add_dir.connect("clicked", lambda _b: self.add_folder())
-        buttons = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12,
-                          halign=Gtk.Align.CENTER)
-        for w in (guide, open_dir, add_dir):
-            buttons.append(w)
-        path = Gtk.Label(label=self._shown_path(rd.USER_MODEL_DIR), selectable=True, wrap=True,
-                         justify=Gtk.Justification.CENTER)
-        path.add_css_class("monospace")
-        path.add_css_class("dim-label")
-        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=18)
-        box.append(path)
-        box.append(buttons)
+        # Senza un modello: si importa in RuscaModels, che ha anche la guida
+        # ai file da scaricare (specifiche, sezioni 1.10 e 3.8).
+        manage = Gtk.Button(label=_("manage_models"), halign=Gtk.Align.CENTER)
+        manage.add_css_class("suggested-action")
+        manage.add_css_class("pill")
+        manage.connect("clicked", lambda _b: self.manage_models())
         self.setup = Adw.StatusPage(icon_name="folder-download-symbolic",
                                     title=self.t("setup_title"),
-                                    description=self.t("setup_desc"), child=box)
+                                    description=_("img_setup_models"), child=manage)
 
         # Generazione in corso: anteprima, passo, barra, Ferma.
         self.preview = Gtk.Picture(can_shrink=True, content_fit=Gtk.ContentFit.CONTAIN,
@@ -343,30 +325,11 @@ class ImagesPage(Adw.Bin):
         self.model_row = Adw.ComboRow(title=_("model"), use_subtitle=False)
         self.model_row.connect("notify::selected", self._on_model_selected)
         group.add(self.model_row)
-        add = Adw.ActionRow(title=_("img_add_folder"), subtitle=_("img_add_folder_sub"),
-                            activatable=True)
-        add.add_suffix(Gtk.Image(icon_name="folder-new-symbolic"))
-        add.connect("activated", lambda _r: self.add_folder())
-        group.add(add)
-        guide = Adw.ActionRow(title=_("img_guide_button"), activatable=True)
-        guide.add_suffix(Gtk.Image(icon_name="help-about-symbolic"))
-        guide.connect("activated", lambda _r: self.show_guide())
-        group.add(guide)
-        # Il percorso si vede: la cartella dei modelli per immagini non e'
-        # quella dei modelli della chat (~/.local/share/ruscallama/models).
-        folder = Adw.ActionRow(title=self.t("open_models_folder"),
-                               subtitle=self._shown_path(rd.USER_MODEL_DIR),
-                               tooltip_text=_("img_models_folder_hint"), activatable=True)
-        folder.add_css_class("property")
-        folder.add_suffix(Gtk.Image(icon_name="folder-open-symbolic"))
-        folder.connect("activated", lambda _r: self.open_models_folder())
-        group.add(folder)
-        self.remove_folder_row = Adw.ActionRow(title=_("img_remove_folder"),
-                                               subtitle=_("img_remove_folder_sub"),
-                                               activatable=True, visible=False)
-        self.remove_folder_row.add_suffix(Gtk.Image(icon_name="list-remove-symbolic"))
-        self.remove_folder_row.connect("activated", lambda _r: self.remove_folder())
-        group.add(self.remove_folder_row)
+        manage = Adw.ActionRow(title=_("manage_models"), subtitle=_("manage_models_sub"),
+                               activatable=True)
+        manage.add_suffix(Gtk.Image(icon_name="adw-external-link-symbolic"))
+        manage.connect("activated", lambda _r: self.manage_models())
+        group.add(manage)
         page.add(group)
 
         group = Adw.PreferencesGroup(title=self.t("group_image"),
@@ -536,9 +499,6 @@ class ImagesPage(Adw.Bin):
                                           value=f"{rec['side']} × {rec['side']}"))
 
     # ── modelli ───────────────────────────────────────────────────────────
-    def _folders(self):
-        return [f for f in self.cfg.get("img_folders", []) if isinstance(f, str)]
-
     # Le cartelle dei modelli si guardano con Gio.FileMonitor, come in
     # RuscaTranscriber e RuscaNarrator: un modello copiato mentre RuscaLLama
     # e' aperto compare da solo. Un modello in piu' file e' una
@@ -553,7 +513,8 @@ class ImagesPage(Adw.Bin):
         except OSError:
             pass
         dirs = []
-        for d in tuple(rd.MODEL_DIRS) + tuple(self._folders()) + rd.CHAT_MODEL_DIRS:
+        linked = tuple(rd.models.linked("diffusion"))
+        for d in tuple(rd.MODEL_DIRS) + linked + rd.CHAT_MODEL_DIRS:
             if not os.path.isdir(d):
                 continue
             dirs.append(d)
@@ -564,6 +525,7 @@ class ImagesPage(Adw.Bin):
                          if e.is_dir() and not e.name.startswith(".")]
             except OSError:
                 pass
+        dirs.append(os.path.dirname(rd.models.config_file()))   # cartelle collegate
         for d in dirs:
             try:
                 monitor = Gio.File.new_for_path(d).monitor_directory(
@@ -596,7 +558,7 @@ class ImagesPage(Adw.Bin):
 
     def scan_models(self, select=None):
         self.misplaced = rd.misplaced_files()
-        self.models = self._mine(rd.find_models(self._folders()))
+        self.models = self._mine(rd.find_models())
         self._watch_models()
         keys = [m.key for m in self.models]
         wanted = select or self.cfg[self.P + "model"]
@@ -618,7 +580,7 @@ class ImagesPage(Adw.Bin):
         if key != self.cfg[self.P + "model"]:
             self.window._set(self.P + "model", key)
         if self.model is None:
-            row.set_subtitle(self._("img_no_model_sub"))
+            row.set_subtitle(self._("no_model_import"))
         elif self._unsupported():
             row.set_subtitle(self._("vid_unsupported_sub"))
         elif self.model.missing():
@@ -628,7 +590,6 @@ class ImagesPage(Adw.Bin):
         else:
             row.set_subtitle(self._("img_kind_full"))
         row.set_tooltip_text(self.model.folder or self.model.main if self.model else None)
-        self.remove_folder_row.set_visible(self._added_folder() is not None)
         self._show_recommended()
         self.refresh()
 
@@ -640,48 +601,11 @@ class ImagesPage(Adw.Bin):
         modello scelto."""
         return rd.recommended(self.model)["init"] if self.VIDEO and self.model else ""
 
-    def _added_folder(self):
-        """La cartella aggiunta dall'utente che contiene il modello scelto."""
-        if self.model is None:
-            return None
-        for f in self._folders():
-            root = os.path.join(os.path.realpath(f), "")
-            if os.path.realpath(self.model.main).startswith(root):
-                return f
-        return None
-
-    def add_folder(self):
-        dialog = Gtk.FileDialog(title=self._("img_add_folder_title"))
-
-        def done(d, result):
-            try:
-                path = d.select_folder_finish(result).get_path()
-            except GLib.Error:
-                return
-            if not path:
-                return
-            found = self._mine(rd.scan_folder(path))
-            if not found:
-                self.window.toasts.add_toast(Adw.Toast(title=GLib.markup_escape_text(
-                    self.t("no_model_in_folder", name=os.path.basename(path)))))
-                return
-            folders = self._folders()
-            if path not in folders:
-                folders.append(path)
-                self.window._set("img_folders", folders)
-            self.scan_models(select=found[0].key)
-        dialog.select_folder(self.window, None, done)
-
-    def remove_folder(self):
-        folder = self._added_folder()
-        if folder is None:
-            return
-        self.window._set("img_folders", [f for f in self._folders() if f != folder])
-        self.scan_models()
-
-    def open_models_folder(self):
-        path = rd.ensure_user_model_dir()
-        Gtk.FileLauncher.new(Gio.File.new_for_path(path)).launch(self.window, None, None)
+    def manage_models(self):
+        """I modelli si importano in RuscaModels (specifiche, sezione 1.10):
+        qui si sceglie solo quale usare."""
+        if not rd.models.open_manager("diffusion"):
+            self.window._show_error(self._("err_no_manager"))
 
     # ── schede grafiche ───────────────────────────────────────────────────
     def _load_devices(self):
@@ -759,19 +683,19 @@ class ImagesPage(Adw.Bin):
             b.set_revealed(True)
         elif self._unsupported():
             b.set_title(self._("vid_unsupported", name=self.model.name))
-            b.set_button_label(self._("img_guide_button"))
-            self._banner_action = self.show_guide
+            b.set_button_label(self._("manage_models"))
+            self._banner_action = self.manage_models
             b.set_revealed(True)
         elif self.misplaced:
             b.set_title(self._("img_misplaced", name=os.path.basename(self.misplaced[0])))
-            b.set_button_label(self.t("open_models_folder"))
-            self._banner_action = self.open_models_folder
+            b.set_button_label(self._("manage_models"))
+            self._banner_action = self.manage_models
             b.set_revealed(True)
         elif missing:
             b.set_title(self._("img_banner_incomplete", name=self.model.name,
                                parts=self._parts(missing)))
-            b.set_button_label(self._("img_guide_button"))
-            self._banner_action = self.show_guide
+            b.set_button_label(self._("manage_models"))
+            self._banner_action = self.manage_models
             b.set_revealed(True)
         elif need_start:
             b.set_title(self._("vid_need_image", name=self.model.name))
@@ -789,57 +713,11 @@ class ImagesPage(Adw.Bin):
         if self._banner_action:
             self._banner_action()
 
-    @staticmethod
-    def _shown_path(path):
-        home = os.path.expanduser("~")
-        return "~" + path[len(home):] if path.startswith(home + os.sep) else path
-
     def _parts(self, roles):
         names = {"vae": "VAE", "llm": self._("img_part_te"), "t5xxl": "T5-XXL",
                  "clip_l": "CLIP-L", "clip_g": "CLIP-G", "clip_vision": "CLIP Vision",
                  "high-noise-diffusion-model": "HighNoise"}
         return ", ".join(names.get(r, r) for r in roles)
-
-    # ── guida: quali file scaricare e dove ────────────────────────────────
-    def show_guide(self):
-        _ = self._
-        page = Adw.PreferencesPage(description=self.t("guide_intro"))
-        intro = Adw.PreferencesGroup(description=self.t("guide_versions"))
-        page.add(intro)
-        labels = {"model": _("img_part_model"), "llm": _("img_part_te"),
-                  "t5xxl": _("img_part_te"), "vae": "VAE"}
-        for entry in self.GUIDE:
-            group = Adw.PreferencesGroup(title=entry["name"], description=_(entry["desc"]))
-            for role, hint, url in entry["files"]:
-                row = Adw.ActionRow(title=labels[role], subtitle=hint, activatable=True,
-                                    tooltip_text=url)
-                row.add_css_class("property")
-                row.add_suffix(Gtk.Image(icon_name="web-browser-symbolic",
-                                         tooltip_text=_("img_open_link")))
-                row.connect("activated", lambda _r, u=url: Gtk.UriLauncher.new(u).launch(
-                    self.window, None, None))
-                group.add(row)
-            target = os.path.join(rd.USER_MODEL_DIR, entry["name"])
-            row = Adw.ActionRow(title=_("img_create_folder"), subtitle=self._shown_path(target),
-                                activatable=True)
-            row.add_suffix(Gtk.Image(icon_name="folder-new-symbolic"))
-            row.connect("activated", lambda _r, t=target: self._create_model_folder(t))
-            group.add(row)
-            page.add(group)
-        view = Adw.ToolbarView(content=page)
-        view.add_top_bar(Adw.HeaderBar())
-        Adw.Dialog(title=_("img_guide_title"), content_width=620, content_height=720,
-                   child=view).present(self.window)
-
-    def _create_model_folder(self, path):
-        """Crea la cartella del modello con il nome giusto e la apre: li'
-        dentro vanno i tre file."""
-        try:
-            os.makedirs(path, exist_ok=True)
-        except OSError as e:
-            self.window._show_error(self._("save_error"), str(e))
-            return
-        Gtk.FileLauncher.new(Gio.File.new_for_path(path)).launch(self.window, None, None)
 
     def _on_key(self, _ctrl, keyval, _code, state):
         if keyval in (Gdk.KEY_Return, Gdk.KEY_KP_Enter) and \
@@ -1246,9 +1124,7 @@ class VideoPage(ImagesPage):
     P = "vid_"
     OWN_TEXTS = ("empty_title", "empty_desc", "setup_title", "setup_desc", "working",
                  "input_label", "placeholder", "generate", "decoding", "group_model",
-                 "group_image", "group_engine", "engine_desc", "open_models_folder",
-                 "no_model_in_folder", "banner_no_engine", "guide_intro", "guide_versions",
+                 "group_image", "group_engine", "engine_desc", "banner_no_engine",
                  "log", "removed")
-    GUIDE = rd.VIDEO_GUIDE
     ICON = "camera-video-symbolic"
     LOG_ACTION = "win.show-video-log"

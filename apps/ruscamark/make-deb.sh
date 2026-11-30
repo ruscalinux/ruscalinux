@@ -68,7 +68,7 @@ for f in fonts/Literata-Regular.ttf fonts/Literata-Italic.ttf fonts/Literata-Bol
 done
 # Moduli della voce: rusca_voice.py è di RuscaMark; gli altri sono copie
 # identiche di quelli di RuscaLLisse e RuscaTranscriber (si cambiano lì).
-VOICE_FILES="rusca_voice.py rusca_vosk.py rusca_whisper.py rusca_piper.py speech_text.py"
+VOICE_FILES="rusca_models.py rusca_voice.py rusca_vosk.py rusca_whisper.py rusca_piper.py speech_text.py"
 for f in $VOICE_FILES pronunce.tsv; do
     [ -f "$f" ] || { echo "ERRORE: $f (voce) non trovato."; exit 1; }
 done
@@ -79,6 +79,10 @@ for pair in rusca_vosk.py:ruscallisse rusca_piper.py:ruscallisse speech_text.py:
     [ -f "$other" ] || continue
     cmp -s "$f" "$other" || { echo "ERRORE: $f non è identico a $other (copialo da lì)."; exit 1; }
 done
+# rusca_models.py (dove stanno i modelli) è identico in tutte le app: si
+# cambia in RuscaModels e si copia.
+[ ! -f ../ruscamodels/rusca_models.py ] || cmp -s rusca_models.py ../ruscamodels/rusca_models.py \
+    || { echo "ERRORE: rusca_models.py non è identico a ../ruscamodels/rusca_models.py (copialo da lì)." >&2; exit 1; }
 grep -q "^APP_VERSION = \"${VER}\"" ruscamark.py || { echo "ERRORE: APP_VERSION diversa da ${VER}."; exit 1; }
 # Privacy e sicurezza sono documentate nei manuali docs/Manual_{it,en}.md.
 
@@ -126,7 +130,7 @@ PYCHECK
 
 # Markdown: motore comune rusca_markdown.py, basato su markdown-it-py
 # (CommonMark); python3-markdown non serve.
-RECOMMENDS="gir1.2-spelling-1, gir1.2-gtksource-5, hunspell-it, hunspell-en-gb, ruscavosk-engine, ruscawhisper-engine (>= ${VER}), ruscapiper-engine, pipewire-bin, ffmpeg"
+RECOMMENDS="gir1.2-spelling-1, gir1.2-gtksource-5, hunspell-it, hunspell-en-gb, ruscavosk-engine, ruscawhisper-engine (>= ${VER}), ruscapiper-engine, pipewire-bin, ffmpeg, ruscamodels"
 SUGGESTS="xdg-utils, hunspell-en-us"
 
 rm -rf "$OUT"
@@ -266,14 +270,14 @@ ruscawhisper-engine and ruscapiper-engine.
 .I ~/.config/ruscamark/config.json
 Preferences and window size.
 .TP
-.I ~/.local/share/ruscavosk/models/
-Vosk models (one folder each).
+.I ~/.local/share/ruscalinux/models/vosk/
+Vosk models (one folder each), imported with RuscaModels.
 .TP
-.I ~/.local/share/ruscawhisper/models/
-Whisper models (ggml .bin files).
+.I ~/.local/share/ruscalinux/models/whisper/
+Whisper models (ggml .bin files), imported with RuscaModels.
 .TP
-.I ~/.local/share/ruscapiper/voices/
-Piper voices (.onnx and .onnx.json).
+.I ~/.local/share/ruscalinux/models/piper/
+Piper voices (.onnx and .onnx.json), imported with RuscaModels.
 .SH SEE ALSO
 /usr/share/doc/ruscamark/Manual_en.md
 .SH AUTHOR

@@ -16,7 +16,6 @@
   "open": "Abrir…",
   "save": "Guardar",
   "preferences": "Preferências…",
-  "open_models_folder": "Abrir a pasta de modelos",
   "engine_log": "Registo do motor",
   "log_empty": "O motor ainda não escreveu nada.",
   "all_files": "Todos os ficheiros",
@@ -25,7 +24,6 @@
   "open_error": "Não foi possível abrir o ficheiro",
   "save_error": "Não foi possível guardar o ficheiro",
   "discard": "Descartar",
-  "banner_no_model": "Nenhum modelo encontrado: copie um para a pasta dos modelos.",
   "no_model": "Nenhum modelo encontrado",
   "err_no_model": "Ficheiro do modelo não encontrado",
   "err_start": "Não foi possível iniciar o motor",
@@ -113,5 +111,9 @@
   "normalize": "Ajustar o volume",
   "normalize_sub": "Volume uniforme, como nos podcasts (EBU R128)",
   "seed": "Semente",
-  "seed_sub": "A mesma semente dá a mesma leitura; altere-a para outra interpretação"
+  "seed_sub": "A mesma semente dá a mesma leitura; altere-a para outra interpretação",
+  "manage_models": "Gerir modelos…",
+  "manage_models_sub": "Importe e remova os modelos com o RuscaModels",
+  "no_model_import": "Nenhum modelo: importe um com o RuscaModels.",
+  "err_no_manager": "O RuscaModels não está instalado: instale o pacote ruscamodels."
 }

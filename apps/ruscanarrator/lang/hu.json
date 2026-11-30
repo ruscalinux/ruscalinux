@@ -16,7 +16,6 @@
   "open": "Megnyitás…",
   "save": "Mentés",
   "preferences": "Beállítások…",
-  "open_models_folder": "A modellek mappájának megnyitása",
   "engine_log": "Motornapló",
   "log_empty": "A motor még nem írt semmit.",
   "all_files": "Minden fájl",
@@ -25,7 +24,6 @@
   "open_error": "A fájl nem nyitható meg",
   "save_error": "A fájl nem menthető",
   "discard": "Elvetés",
-  "banner_no_model": "Nem található modell: másoljon egyet a modellek mappájába.",
   "no_model": "Nem található modell",
   "err_no_model": "A modellfájl nem található",
   "err_start": "A motor nem tudott elindulni",
@@ -113,5 +111,9 @@
   "normalize": "Hangerő kiegyenlítése",
   "normalize_sub": "Egyenletes hangerő, mint a podcastokban (EBU R128)",
   "seed": "Mag",
-  "seed_sub": "Ugyanaz a mag ugyanazt a felolvasást adja; változtassa meg másik előadásért"
+  "seed_sub": "Ugyanaz a mag ugyanazt a felolvasást adja; változtassa meg másik előadásért",
+  "manage_models": "Modellek kezelése…",
+  "manage_models_sub": "Importálja és távolítsa el őket a RuscaModels segítségével",
+  "no_model_import": "Nincs modell: importáljon egyet a RuscaModels segítségével.",
+  "err_no_manager": "A RuscaModels nincs telepítve: telepítse a ruscamodels csomagot."
 }

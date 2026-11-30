@@ -27,7 +27,7 @@ HOMEPAGE="https://www.ruscalinux.org/"
 # predefiniti di menu e metainfo).
 LANGS="en $(cd lang && ls -1 -- *.json | sed 's/\.json$//' | grep -vx en | sort | tr '\n' ' ')"
 SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-$(date +%s)}"
-FILES="ruscallama.py rusca_engine.py rusca_markdown.py markdown_it_mark.py
+FILES="rusca_models.py ruscallama.py rusca_engine.py rusca_markdown.py markdown_it_mark.py
        rusca_diffusion.py diffusion_view.py"
 
 die() { echo "ERRORE: $*" >&2; exit 1; }
@@ -35,6 +35,10 @@ for l in en it; do [ -f "lang/$l.json" ] || die "manca lang/$l.json"; done
 for f in $FILES style.css "$PKG.svg" "$PKG-symbolic.svg" docs/MANUAL_it.md docs/MANUAL_en.md; do
     [ -e "$f" ] || die "manca $f"
 done
+# rusca_models.py (dove stanno i modelli) è identico in tutte le app: si
+# cambia in RuscaModels e si copia.
+[ ! -f ../ruscamodels/rusca_models.py ] || cmp -s rusca_models.py ../ruscamodels/rusca_models.py \
+    || { echo "ERRORE: rusca_models.py non è identico a ../ruscamodels/rusca_models.py (copialo da lì)." >&2; exit 1; }
 grep -q "^APP_VERSION = \"$VER\"" "$PKG.py" || die "APP_VERSION in $PKG.py diversa da $VER"
 command -v dpkg-deb >/dev/null || die "serve dpkg-deb (pacchetto dpkg)"
 python3 -m py_compile $(for f in $FILES; do case $f in *.py) echo "$f";; esac; done) \
@@ -164,9 +168,9 @@ $PKG \\- chat with local language models
 .B $PKG
 
 .SH DESCRIPTION
-RuscaLLama is a GNOME chat application for language models in GGUF format that run on this computer through ruscallama-engine (llama.cpp). The engine listens only on 127.0.0.1 with a temporary access key; nothing is sent over the internet. Models are searched in /usr/share/ruscallama/models and ~/.local/share/ruscallama/models.
+RuscaLLama is a GNOME chat application for language models in GGUF format that run on this computer through ruscallama-engine (llama.cpp). The engine listens only on 127.0.0.1 with a temporary access key; nothing is sent over the internet. Models are imported with RuscaModels and searched in /usr/share/ruscalinux/models/llm and ~/.local/share/ruscalinux/models/llm, and in the folders linked in RuscaModels.
 .PP
-The Images view creates pictures from a description with ruscadiffusion-engine (stable-diffusion.cpp), started once per generation, without a server or network ports. Image models (.safetensors, .gguf or .ckpt files, or folders with a model made of several files) are searched in /usr/share/ruscadiffusion/models, ~/.local/share/ruscadiffusion/models and in the folders added from the settings panel.
+The Images view creates pictures from a description with ruscadiffusion-engine (stable-diffusion.cpp), started once per generation, without a server or network ports. Image models (.safetensors, .gguf or .ckpt files, or folders with a model made of several files) are imported with RuscaModels and searched in /usr/share/ruscalinux/models/diffusion, ~/.local/share/ruscalinux/models/diffusion and in the folders linked in RuscaModels.
 .PP
 The Videos view creates short clips (AVI, Motion JPEG) from a description or from a starting image with the same engine and video models such as Wan 2.1 and 2.2, kept in the same folders.
 .SH SEE ALSO
@@ -262,7 +266,7 @@ Section: utils
 Priority: optional
 Architecture: $ARCH
 Depends: python3 (>= 3.10), python3-gi, gir1.2-gtk-4.0 (>= 4.18), gir1.2-adw-1 (>= 1.7), gir1.2-gtksource-5, python3-markdown-it (>= 3.0), python3-mdit-py-plugins (>= 0.4), python3-linkify-it (>= 2.0), ruscallama-engine (>= $VER)
-Recommends: ruscadiffusion-engine (>= $VER), libgtk-4-media-gstreamer, gstreamer1.0-plugins-good
+Recommends: ruscadiffusion-engine (>= $VER), libgtk-4-media-gstreamer, gstreamer1.0-plugins-good, ruscamodels
 Maintainer: $MAINT
 Homepage: $HOMEPAGE
 Installed-Size: $(du -sk "$ROOT/usr" | cut -f1)

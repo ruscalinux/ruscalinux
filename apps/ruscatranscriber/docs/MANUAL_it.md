@@ -15,15 +15,15 @@ RuscaTranscriber trasforma il parlato di un **video** o di un **file audio** in 
 
 ## 2. Il modello
 
-Il modello non fa parte del programma: è un file che si copia una volta sola.
+Il modello non fa parte del programma: è un file che si importa una volta sola, con **RuscaModels**, il pannello unico dei modelli di RuscaLinux.
 
-1. Apri il menu principale → **Apri la cartella dei modelli** (la stessa voce è nelle **Preferenze**). La cartella è `~/.local/share/ruscawhisper/models/`.
-2. Copiaci il modello che preferisci, per esempio `ggml-large-v3-turbo.bin`.
+1. Apri il menu principale → **Gestisci i modelli…** (la stessa voce è nelle **Preferenze**): si apre RuscaModels sulla pagina *Trascrizione (Whisper)*.
+2. **Importa file…** e scegli il modello che preferisci, per esempio `ggml-large-v3-turbo.bin`. Finisce in `~/.local/share/ruscalinux/models/whisper/`.
 3. Torna a RuscaTranscriber: il modello compare da solo, senza riavviare.
 
 I modelli Whisper per whisper.cpp hanno nomi come `ggml-tiny.bin`, `ggml-base.bin`, `ggml-small.bin`, `ggml-medium.bin`, `ggml-large-v3.bin` e `ggml-large-v3-turbo.bin`. I più grandi sono più precisi, più lenti e chiedono più memoria; quelli con `.en` nel nome capiscono solo l'inglese. RuscaTranscriber non scarica nulla: il file si prende da un altro computer o con il browser, e ogni modello ha la propria licenza, che va rispettata.
 
-Con più modelli nella cartella, RuscaTranscriber propone il più grande; si cambia nelle **Preferenze** (Ctrl+,). L'amministratore può mettere modelli per tutti gli utenti in `/usr/share/ruscawhisper/models/`.
+Con più modelli nella cartella, RuscaTranscriber propone il più grande; si cambia nelle **Preferenze** (Ctrl+,). L'amministratore può mettere modelli per tutti gli utenti in `/usr/share/ruscalinux/models/whisper/`.
 
 ## 3. Trascrivere
 
@@ -62,7 +62,7 @@ Video e audio che **FFmpeg** sa leggere: MP4, MKV, WebM, MOV, AVI, MPEG, MP3, WA
 | Tema | Segue il sistema, chiaro o scuro |
 | Dimensione del testo | Dimensione del testo della trascrizione; anche con Ctrl++ e Ctrl+−, Ctrl+0 torna a quella di sistema |
 | Modello | Scelta tra i modelli trovati nelle cartelle dei modelli |
-| Apri la cartella dei modelli | Apre `~/.local/share/ruscawhisper/models/` nel gestore dei file |
+| Gestisci i modelli… | Apre RuscaModels, dove si importano e si tolgono i modelli |
 | Scheda grafica (Vulkan) | Molto più veloce; spenta per impostazione predefinita perché alcuni driver si bloccano |
 | Scheda da usare | Con più schede grafiche (per esempio quella integrata e una NVIDIA o AMD): **Automatica** lascia scegliere al motore, altrimenti si usa la scheda indicata. Se la scheda scelta non c’è più, si torna alla scelta automatica |
 | Thread della CPU | Consigliati tanti quanti i core fisici |
@@ -97,7 +97,7 @@ Le impostazioni sono in `~/.config/ruscatranscriber/settings.json`.
 | Problema | Che cosa fare |
 |---|---|
 | «ruscawhisper-engine non è installato» | `sudo apt install ruscawhisper-engine` (in RuscaLinux c'è già) |
-| «Nessun modello trovato» | Copia un modello nella cartella dei modelli (punto 2) |
+| «Nessun modello: importane uno con RuscaModels» | Importa un modello con **Gestisci i modelli…** (punto 2) |
 | «Impossibile leggere l'audio del file» | Il file non ha una traccia audio, è danneggiato o non è un video o un audio. Il messaggio riporta l'errore di FFmpeg |
 | «Il riconoscimento vocale si è fermato con un errore» | Di solito il modello è incompleto (copia interrotta) o la memoria non basta: prova un modello più piccolo. I dettagli sono nel menu principale → **Registro del motore** |
 | «Nessun parlato riconosciuto» | Nel file non c'è voce, o la lingua scelta non è quella parlata |

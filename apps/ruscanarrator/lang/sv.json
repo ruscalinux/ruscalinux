@@ -16,7 +16,6 @@
   "open": "Öppna…",
   "save": "Spara",
   "preferences": "Inställningar…",
-  "open_models_folder": "Öppna modellmappen",
   "engine_log": "Motorns logg",
   "log_empty": "Motorn har inte skrivit något ännu.",
   "all_files": "Alla filer",
@@ -25,7 +24,6 @@
   "open_error": "Kunde inte öppna filen",
   "save_error": "Kunde inte spara filen",
   "discard": "Kasta",
-  "banner_no_model": "Ingen modell hittades: kopiera en till modellmappen.",
   "no_model": "Ingen modell hittades",
   "err_no_model": "Modellfilen hittades inte",
   "err_start": "Motorn kunde inte starta",
@@ -113,5 +111,9 @@
   "normalize": "Justera volymen",
   "normalize_sub": "Jämn volym, som i poddar (EBU R128)",
   "seed": "Frö",
-  "seed_sub": "Samma frö ger samma uppläsning; ändra det för en annan tolkning"
+  "seed_sub": "Samma frö ger samma uppläsning; ändra det för en annan tolkning",
+  "manage_models": "Hantera modeller…",
+  "manage_models_sub": "Importera och ta bort dem med RuscaModels",
+  "no_model_import": "Ingen modell: importera en med RuscaModels.",
+  "err_no_manager": "RuscaModels är inte installerat: installera paketet ruscamodels."
 }

@@ -16,7 +16,6 @@
   "open": "Aç…",
   "save": "Kaydet",
   "preferences": "Tercihler…",
-  "open_models_folder": "Model Klasörünü Aç",
   "engine_log": "Motor Günlüğü",
   "log_empty": "Motor henüz bir şey yazmadı.",
   "all_files": "Tüm dosyalar",
@@ -25,7 +24,6 @@
   "open_error": "Dosya açılamadı",
   "save_error": "Dosya kaydedilemedi",
   "discard": "At",
-  "banner_no_model": "Model bulunamadı: modeller klasörüne bir model kopyalayın.",
   "no_model": "Model bulunamadı",
   "err_no_model": "Model dosyası bulunamadı",
   "err_start": "Motor başlatılamadı",
@@ -113,5 +111,9 @@
   "normalize": "Ses Düzeyini Ayarla",
   "normalize_sub": "Podcast'lerdeki gibi dengeli ses düzeyi (EBU R128)",
   "seed": "Tohum",
-  "seed_sub": "Aynı tohum aynı okumayı verir; başka bir yorum için değiştirin"
+  "seed_sub": "Aynı tohum aynı okumayı verir; başka bir yorum için değiştirin",
+  "manage_models": "Modelleri Yönet…",
+  "manage_models_sub": "Onları RuscaModels ile içe aktarın ve kaldırın",
+  "no_model_import": "Model yok: RuscaModels ile bir tane içe aktarın.",
+  "err_no_manager": "RuscaModels kurulu değil: ruscamodels paketini kurun."
 }

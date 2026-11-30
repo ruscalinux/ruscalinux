@@ -50,7 +50,6 @@
   "state_stopped": "इंजन बंद है",
   "no_model": "कोई मॉडल नहीं मिला",
   "banner_no_engine": "ruscallama-engine स्थापित नहीं है: RuscaTranslator उपयोग करने के लिए इसे स्थापित करें।",
-  "banner_no_model": "कोई मॉडल नहीं मिला: प्राथमिकताओं में एक चुनें।",
   "banner_starting": "{model} लोड हो रहा है…",
   "banner_restart": "सेटिंग्स बदली गईं: लागू करने के लिए इंजन फिर से शुरू करें।",
   "engine_died": "इंजन अचानक रुक गया।",
@@ -70,10 +69,7 @@
   "stopped": "रोका गया: {n} में से {done} भाग अनूदित।",
   "group_model": "मॉडल",
   "model": "मॉडल",
-  "choose_file": "फ़ाइल चुनें…",
   "model_hint": "Gemma 4 MoE मॉडल की अनुशंसा की जाती है",
-  "choose_model_title": "मॉडल चुनें",
-  "gguf_files": "GGUF मॉडल",
   "group_engine": "इंजन",
   "engine_desc": "बदलाव इंजन फिर से शुरू होने पर लागू होते हैं।",
   "gpu": "ग्राफ़िक्स कार्ड (Vulkan)",
@@ -97,5 +93,9 @@
   "font_size_sub": "Ctrl++ और Ctrl+− से बदलें, Ctrl+0 से सिस्टम आकार पर लौटें",
   "zoom_in": "बड़ा पाठ",
   "zoom_out": "छोटा पाठ",
-  "zoom_reset": "पाठ का डिफ़ॉल्ट आकार"
+  "zoom_reset": "पाठ का डिफ़ॉल्ट आकार",
+  "manage_models": "मॉडल प्रबंधित करें…",
+  "manage_models_sub": "इन्हें RuscaModels से आयात करें और हटाएँ",
+  "no_model_import": "कोई मॉडल नहीं: RuscaModels से एक आयात करें।",
+  "err_no_manager": "RuscaModels स्थापित नहीं है: ruscamodels पैकेज स्थापित करें।"
 }

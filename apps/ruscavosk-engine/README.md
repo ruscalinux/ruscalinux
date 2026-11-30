@@ -13,9 +13,9 @@ Motore di riconoscimento vocale di RuscaLLisse: la libreria `libvosk.so` di **Vo
 | File | A cosa serve |
 |---|---|
 | `/usr/lib/ruscavosk-engine/libvosk.so` | La libreria di Vosk, con Kaldi e OpenFst dentro; RuscaLLisse la carica con `ctypes` |
-| `/usr/share/ruscavosk/models/` | Cartella vuota per i modelli installati dall’amministratore |
+| `/usr/share/ruscavosk/models/` | Cartella vuota delle versioni precedenti, ancora letta; i modelli per tutti ora vanno in `/usr/share/ruscalinux/models/vosk/` |
 
-I modelli non fanno parte del pacchetto: ogni modello è una cartella scaricata da <https://alphacephei.com/vosk/models>, che l’utente importa da RuscaLLisse (finisce in `~/.local/share/ruscavosk/models/`). Ogni modello ha la propria licenza.
+I modelli non fanno parte del pacchetto: ogni modello è una cartella scaricata da <https://alphacephei.com/vosk/models>, che l’utente importa con RuscaModels (finisce in `~/.local/share/ruscalinux/models/vosk/`). Ogni modello ha la propria licenza.
 
 ## Costruire il pacchetto
 
@@ -45,7 +45,7 @@ La compilazione segue la ricetta di Vosk: OpenFst con le estensioni `far`, `ngra
 2. **Impronta.** La prima volta, le impronte SHA-256 dei tre archivi vengono scritte in `checksums/`; le build successive devono trovare gli stessi archivi. I file nuovi vanno aggiunti al repository (`git add checksums/`).
 3. **Niente rete.** La compilazione gira senza rete (`unshare -rn`). La libreria non deve essere collegata a OpenSSL, libcrypto o curl, né richiedere `socket`, `connect`, `bind`, `listen`, `accept`, `getaddrinfo`, `gethostbyname`, `sendto` o `recvfrom`, e non deve avere RUNPATH.
 4. **API.** `libvosk.so` deve esportare le funzioni usate da RuscaLLisse (`SIMBOLI_VOSK`).
-5. **Prova.** La libreria si carica con `ctypes` e rifiuta, senza cadere, un modello che non esiste. Se c’è un modello (`RUSCAVOSK_MODEL`, o il primo in `~/.local/share/ruscavosk/models/`), lo apre e gli fa riconoscere un secondo di silenzio.
+5. **Prova.** La libreria si carica con `ctypes` e rifiuta, senza cadere, un modello che non esiste. Se c’è un modello (`RUSCAVOSK_MODEL`, o il primo in `~/.local/share/ruscalinux/models/vosk/`), lo apre e gli fa riconoscere un secondo di silenzio.
 
 ## Rete, thread e privacy
 

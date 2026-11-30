@@ -50,7 +50,6 @@
   "state_stopped": "Bộ máy đã tắt",
   "no_model": "Không tìm thấy mô hình",
   "banner_no_engine": "ruscallama-engine chưa được cài đặt: hãy cài đặt nó để dùng RuscaTranslator.",
-  "banner_no_model": "Không tìm thấy mô hình: hãy chọn một mô hình trong Tùy thích.",
   "banner_starting": "Đang nạp {model}…",
   "banner_restart": "Cài đặt đã thay đổi: hãy khởi động lại bộ máy để áp dụng.",
   "engine_died": "Bộ máy đã dừng bất ngờ.",
@@ -70,10 +69,7 @@
   "stopped": "Đã dừng: đã dịch {done} trên {n} phần.",
   "group_model": "Mô hình",
   "model": "Mô hình",
-  "choose_file": "Chọn tập tin…",
   "model_hint": "Khuyên dùng một mô hình Gemma 4 MoE",
-  "choose_model_title": "Chọn mô hình",
-  "gguf_files": "Mô hình GGUF",
   "group_engine": "Bộ máy",
   "engine_desc": "Thay đổi có hiệu lực khi bộ máy khởi động lại.",
   "gpu": "Card đồ họa (Vulkan)",
@@ -97,5 +93,9 @@
   "font_size_sub": "Ctrl++ và Ctrl+− để thay đổi, Ctrl+0 để trở về cỡ chữ của hệ thống",
   "zoom_in": "Chữ lớn hơn",
   "zoom_out": "Chữ nhỏ hơn",
-  "zoom_reset": "Cỡ chữ mặc định"
+  "zoom_reset": "Cỡ chữ mặc định",
+  "manage_models": "Quản lý mô hình…",
+  "manage_models_sub": "Nhập và gỡ chúng bằng RuscaModels",
+  "no_model_import": "Chưa có mô hình: hãy nhập một mô hình bằng RuscaModels.",
+  "err_no_manager": "RuscaModels chưa được cài: hãy cài gói ruscamodels."
 }

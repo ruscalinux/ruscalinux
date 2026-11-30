@@ -14,6 +14,7 @@ repository:
 rusca_diffusion.py usa GLib (PyGObject): senza, i test si saltano.
 """
 
+import importlib.util
 import json
 import os
 import stat
@@ -284,9 +285,13 @@ class TestModels(unittest.TestCase):
                           "z_image_turbo-Q4_0.gguf"])
 
     def test_guide_files_are_recognised(self):
-        """I nomi dei file della guida «Quali file scaricare?» danno un
-        modello completo."""
-        for entry in rd.GUIDE + rd.VIDEO_GUIDE:
+        """I nomi dei file della guida «Quali file scaricare?» (in RuscaModels,
+        models_store.DIFFUSION_GUIDE) danno un modello completo."""
+        spec = importlib.util.spec_from_file_location(
+            "models_store", os.path.join(REPO, "apps", "ruscamodels", "models_store.py"))
+        store = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(store)
+        for entry in store.DIFFUSION_GUIDE:
             with self.subTest(entry["name"]):
                 for role, hint, _url in entry["files"]:
                     name = "vae.safetensors" if hint.startswith("vae/") else hint
@@ -294,7 +299,7 @@ class TestModels(unittest.TestCase):
                                size=100 if role == "model" else 10)
                 (m,) = rd.scan_folder(os.path.join(self.dir, entry["name"]))
                 self.assertEqual(m.missing(), [])
-                video = entry in rd.VIDEO_GUIDE
+                video = entry["video"]
                 self.assertEqual(m.video, video)
                 self.assertEqual(rd.recommended(m)["steps"], 20 if video else 8)
 
@@ -838,7 +843,6 @@ class TestTranslations(unittest.TestCase):
             used.add("img_" + name)
             if name in own:
                 used.add("vid_" + name)
-        used |= {e["desc"] for e in rd.GUIDE + rd.VIDEO_GUIDE}
         self.assertFalse(used - set(en), sorted(used - set(en)))
         fields = lambda v: sorted(re.findall(r"{(\w+)}", v))
         for name in sorted(os.listdir(lang)):

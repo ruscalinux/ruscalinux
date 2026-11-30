@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <!-- RuscaModels, icona simbolica: strati impilati e una freccia che li importa. Un solo colore. -->
+  <g fill="#2e3436">
+    <path d="M7.25 0.5h1.5v3.2l1.2-1.2 1.06 1.06L8 6.56 4.99 3.56l1.06-1.06 1.2 1.2z"/>
+    <path d="M8 7 15 9.5 8 12 1 9.5z"/>
+    <path d="M1 11.2 8 13.7 15 11.2v1.6L8 15.3 1 12.8z"/>
+  </g>
+</svg>

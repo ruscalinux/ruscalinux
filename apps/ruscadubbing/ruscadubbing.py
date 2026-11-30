@@ -34,6 +34,7 @@ BASE_DIR = os.path.dirname(os.path.realpath(__file__))
 sys.path.insert(0, BASE_DIR)
 
 import rusca_dubbing as dub  # noqa: E402
+import rusca_models as models  # noqa: E402
 import rusca_voicematch as match  # noqa: E402
 
 tts, whisper, engine = dub.tts, dub.whisper, dub.engine
@@ -204,6 +205,8 @@ def load_settings():
     cfg["threads"] = max(1, min(cfg["threads"], os.cpu_count() or 1))
     cfg["max_speed"] = min(2.0, max(1.0, cfg["max_speed"]))
     cfg["context"] = min(131072, max(2048, cfg["context"]))
+    for key in ("whisper_model", "llm_model", "voice_model"):
+        cfg[key] = models.updated_path(cfg[key])
     return cfg
 
 
@@ -372,7 +375,8 @@ class DubbingWindow(Adw.ApplicationWindow):
                                        primary=True, tooltip_text=_("main_menu")))
 
         self.banner = Adw.Banner()
-        self.banner.connect("button-clicked", lambda _b: self.show_preferences())
+        self.banner.connect("button-clicked", lambda _b: self.manage_models(
+            (self._missing() or ("", None))[1]))
 
         self.stack = Gtk.Stack(transition_type=Gtk.StackTransitionType.CROSSFADE)
         self.stack.add_named(self._empty_page(), "empty")
@@ -614,21 +618,21 @@ class DubbingWindow(Adw.ApplicationWindow):
         return {k[4:] for k in ("out_srt", "out_audio", "out_video") if self.cfg[k]}
 
     def _missing(self):
-        """Il primo problema che impedisce il doppiaggio: (chiave, apre le
-        Preferenze?) oppure None."""
+        """Il primo problema che impedisce il doppiaggio: (chiave, tipo di
+        modello da importare in RuscaModels o None) oppure None."""
         outs = self._outputs()
         if not tts.find_ffmpeg():
-            return "err_no_ffmpeg", False
+            return "err_no_ffmpeg", None
         if not engine.find_binary() or (outs - {"srt"} and not tts.find_binary()):
-            return "banner_no_llm_engine", False
+            return "banner_no_llm_engine", None
         if not self.source_srt and not whisper.find_binary():
-            return "banner_no_whisper_engine", False
+            return "banner_no_whisper_engine", None
         if not self.source_srt and not self.cfg["whisper_model"]:
-            return "banner_no_whisper_model", True
+            return "banner_no_whisper_model", "whisper"
         if not self.cfg["llm_model"]:
-            return "banner_no_llm_model", True
+            return "banner_no_llm_model", "llm"
         if outs - {"srt"} and not self._voice():
-            return "banner_no_voice_model", True
+            return "banner_no_voice_model", "tts"
         return None
 
     def _voice(self):
@@ -641,9 +645,9 @@ class DubbingWindow(Adw.ApplicationWindow):
         missing = self._missing()
         b = self.banner
         if missing:
-            key, prefs = missing
+            key, kind = missing
             b.set_title(_(key))
-            b.set_button_label(_("preferences").rstrip("…") if prefs else None)
+            b.set_button_label(_("manage_models") if kind else None)
             b.set_revealed(True)
         else:
             b.set_revealed(False)
@@ -1117,29 +1121,28 @@ class DubbingWindow(Adw.ApplicationWindow):
         look.add(theme_row)
         page.add(look)
 
-        models = Adw.PreferencesGroup(title=_("group_models"), description=_("models_hint"))
-        for key, paths, folder in (
-                ("whisper_model", self.whisper_models, whisper.USER_MODEL_DIR),
-                ("llm_model", self.llm_models, engine.MODEL_DIRS[-1]),
-                ("voice_model", [v.model for v in self.voices], tts.USER_MODEL_DIR)):
+        group = Adw.PreferencesGroup(title=_("group_models"), description=_("models_hint_shared"))
+        for key, paths, kind in (
+                ("whisper_model", self.whisper_models, "whisper"),
+                ("llm_model", self.llm_models, "llm"),
+                ("voice_model", [v.model for v in self.voices], "tts")):
             row = Adw.ComboRow(title=_(key))
             row.set_model(Gtk.StringList.new([os.path.basename(p) for p in paths]
                                              or [_("no_model")]))
             row.set_sensitive(bool(paths))
             if self.cfg[key] in paths:
                 row.set_selected(paths.index(self.cfg[key]))
-            row.set_subtitle(GLib.markup_escape_text(folder))
             row.connect("notify::selected", lambda r, _p, k=key, ps=list(paths): (
                 0 <= r.get_selected() < len(ps) and self._set(k, ps[r.get_selected()]),
                 self._refresh_banner()))
-            open_dir = Gtk.Button(icon_name="folder-open-symbolic", valign=Gtk.Align.CENTER,
-                                  tooltip_text=_("open_models_folder"))
-            open_dir.add_css_class("flat")
-            open_dir.update_property([Gtk.AccessibleProperty.LABEL], [_("open_models_folder")])
-            open_dir.connect("clicked", lambda _b, d=folder: self._open_dir(d))
-            row.add_suffix(open_dir)
-            models.add(row)
-        page.add(models)
+            manage = Gtk.Button(icon_name="adw-external-link-symbolic", valign=Gtk.Align.CENTER,
+                                tooltip_text=_("manage_models"))
+            manage.add_css_class("flat")
+            manage.update_property([Gtk.AccessibleProperty.LABEL], [_("manage_models")])
+            manage.connect("clicked", lambda _b, k=kind: self.manage_models(k))
+            row.add_suffix(manage)
+            group.add(row)
+        page.add(group)
 
         voice = Adw.PreferencesGroup(title=_("group_voice"), description=_("voice_hint"))
         names, paths = [_("speaker_none")], [""]
@@ -1234,13 +1237,11 @@ class DubbingWindow(Adw.ApplicationWindow):
             return
         self._launch(path)
 
-    def _open_dir(self, folder):
-        try:
-            os.makedirs(folder, exist_ok=True)
-        except OSError as e:
-            self._show_error(_("open_error"), str(e))
-            return
-        Gtk.FileLauncher.new(Gio.File.new_for_path(folder)).launch(self, None, None)
+    def manage_models(self, kind=None):
+        """I modelli si importano in RuscaModels (specifiche, sezione 1.10):
+        qui si sceglie solo quale usare per ogni passo."""
+        if not models.open_manager(kind):
+            self._show_error(_("err_no_manager"))
 
     def _choose_speaker(self, row, names, paths):
         dialog = Gtk.FileDialog(title=_("speaker_choose"), modal=True)
@@ -1613,6 +1614,7 @@ class DubbingApp(Adw.Application):
             Gtk.Widget.set_default_direction(Gtk.TextDirection.RTL)
         if not theme_has_icon():
             ensure_icon()
+        models.migrate()                 # cartelle dei modelli di prima → cartella unica
         if os.path.isfile(STYLE_SRC):
             provider = Gtk.CssProvider()
             provider.load_from_path(STYLE_SRC)

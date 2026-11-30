@@ -37,15 +37,21 @@ import threading
 
 from gi.repository import GLib
 
+try:
+    from . import rusca_models as models
+except ImportError:
+    import rusca_models as models
+
 # RUSCAWHISPER_ENGINE_DIR: per provare un motore compilato a mano.
 ENGINE_DIRS = tuple(filter(None, (os.environ.get("RUSCAWHISPER_ENGINE_DIR"),
                                   "/usr/lib/ruscawhisper-engine")))
 # RUSCATRANSCRIBER_FFMPEG: per provare un ffmpeg diverso da quello di Debian.
 FFMPEG_PATHS = tuple(filter(None, (os.environ.get("RUSCATRANSCRIBER_FFMPEG"),
                                    "/usr/bin/ffmpeg")))
-SYSTEM_MODEL_DIR = "/usr/share/ruscawhisper/models"
-USER_MODEL_DIR = os.path.join(GLib.get_user_data_dir(), "ruscawhisper", "models")
-MODEL_DIRS = (SYSTEM_MODEL_DIR, USER_MODEL_DIR)
+# Modelli Whisper: cartella unica, importati con RuscaModels.
+SYSTEM_MODEL_DIR = models.system_dirs("whisper")[0]
+USER_MODEL_DIR = models.user_dir("whisper")
+MODEL_DIRS = models.dirs("whisper")
 WORK_DIR = os.path.join(GLib.get_user_cache_dir(), "ruscatranscriber")
 
 # Una pausa cosi' lunga nel parlato comincia un paragrafo nuovo; un

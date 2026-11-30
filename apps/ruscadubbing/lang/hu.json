@@ -108,12 +108,10 @@
   "theme_light": "Világos",
   "theme_dark": "Sötét",
   "group_models": "Modellek",
-  "models_hint": "A RuscaDubbing a RuscaTranscriber, a RuscaTranslator és a RuscaNarrator modelljeit használja: másold őket a saját mappáikba.",
   "whisper_model": "Beszédfelismerés (Whisper)",
   "llm_model": "Fordítás (nyelvi modell)",
   "voice_model": "Hang (beszédszintézis)",
   "no_model": "Nem található modell",
-  "open_models_folder": "A modellek mappájának megnyitása",
   "group_voice": "Hang",
   "voice_hint": "Referenciahanggal minden sor ugyanazon a hangon szól. Készíthetsz egyet a RuscaNarrator „Hang létrehozása” parancsával.",
   "speaker_file": "Referenciahang",
@@ -242,5 +240,8 @@
   "burn": "Feliratok a képben",
   "burn_sub": "A lefordított feliratok beégetve a videóba: olyan oldalakhoz, amelyek nem olvassák a feliratsávokat. A kép újrakódolódik: lassabb",
   "remaining": "még kb. {time}",
-  "stage_burn": "Feliratok beégetése a képbe…"
+  "stage_burn": "Feliratok beégetése a képbe…",
+  "manage_models": "Modellek kezelése…",
+  "err_no_manager": "A RuscaModels nincs telepítve: telepítse a ruscamodels csomagot.",
+  "models_hint_shared": "A modelleket a RuscaModels importálja: itt azt választja ki, melyiket használja az egyes lépésekben."
 }

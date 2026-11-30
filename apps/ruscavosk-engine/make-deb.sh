@@ -304,7 +304,7 @@ NON_TROVATE=$(ldd "$BIN/libvosk.so" 2>/dev/null | grep 'not found' | awk '{print
 # riconosce un secondo di silenzio.
 MODELLO="${RUSCAVOSK_MODEL:-}"
 if [ -z "$MODELLO" ]; then
-    MODELLO=$(ls -d "$HOME"/.local/share/ruscavosk/models/*/ /usr/share/ruscavosk/models/*/ 2>/dev/null | head -n1 || true)
+    MODELLO=$(ls -d "$HOME"/.local/share/ruscalinux/models/vosk/*/ "$HOME"/.local/share/ruscavosk/models/*/ /usr/share/ruscavosk/models/*/ 2>/dev/null | head -n1 || true)
 fi
 OPENBLAS_NUM_THREADS=1 python3 -I - "$BIN/libvosk.so" "${MODELLO%/}" <<'PY' || die "libvosk non funziona"
 import ctypes, json, sys
@@ -370,7 +370,7 @@ lunghezze degli argomenti stringa richieste da LAPACK >= 3.9.
 | Calcolo numerico | OpenBLAS di Debian ($BLAS_VERSIONE), collegato dinamicamente |
 | Rete | nessuna: nessun socket nella libreria |
 | Percorso | /$LIBDIR/libvosk.so |
-| Modelli | ~/.local/share/ruscavosk/models/ e /usr/share/ruscavosk/models/ |
+| Modelli | ~/.local/share/ruscalinux/models/vosk/ e /usr/share/ruscalinux/models/vosk/, importati con RuscaModels |
 
 I modelli non fanno parte del pacchetto: sono cartelle scaricate da
 https://alphacephei.com/vosk/models e importate da RuscaLLisse. Ogni modello
