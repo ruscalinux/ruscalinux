@@ -180,6 +180,29 @@ class TestVolto(unittest.TestCase):
             surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, 120, 120)
             face.draw(cairo.Context(surf), 120, 120, m)
 
+    def test_palpebra_strana(self):
+        import face
+        m = face.FaceModel(seed=3)
+        m.start_odd_lid(2.0)
+        for _ in range(90):
+            m.step(1 / 60)
+        self.assertGreater(m.odd, .7)                   # la destra è calata...
+        self.assertLess(m.lid_of(-1), m.lid + 1e-9)     # ...la sinistra no
+        for _ in range(120):
+            m.step(1 / 60)
+        self.assertLess(m.odd, .1)                      # e poi risale
+        m.set_state("thinking")
+        for _ in range(120):
+            m.step(1 / 60)
+        self.assertGreater(m.odd, .9)                   # quando pensa resta giù
+        r = face.FaceModel(reduce_motion=True, seed=3)
+        for _ in range(60 * 30):
+            r.step(1 / 60)
+        self.assertEqual(r.odd, 0.0)                    # animazioni ridotte: mai da sola
+        r.set_state("thinking")
+        r.step(1 / 60)
+        self.assertEqual(r.odd, 1.0)                    # ma pensando sì, senza discesa lenta
+
     def test_animazioni_ridotte(self):
         import face
         m = face.FaceModel(reduce_motion=True)

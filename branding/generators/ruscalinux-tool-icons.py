@@ -92,41 +92,42 @@ GLYPHS = {
   </g>''',
 
 "ruscallisse": f'''
-  <!-- Ellittica: caschetto, frangia di lato, occhiali ovali, matita, orbita -->
+  <!-- Ellittica: diva del muto, ricci biondi, kohl, una palpebra pesante, matita, orbita -->
   <defs>
-    <linearGradient id="ell-hair" x1="0.2" y1="0" x2="0.8" y2="1">
-      <stop offset="0" stop-color="{P500}"/><stop offset="1" stop-color="{P_MID}"/>
-    </linearGradient>
+    <radialGradient id="ell-hair" cx="0.38" cy="0.3" r="0.75">
+      <stop offset="0" stop-color="#f6e7be"/><stop offset="0.6" stop-color="#e8cc8e"/><stop offset="1" stop-color="#b9925a"/>
+    </radialGradient>
     <radialGradient id="ell-skin" cx="0.42" cy="0.38" r="0.7">
-      <stop offset="0" stop-color="{R50}"/><stop offset="1" stop-color="#f3d3e1"/>
+      <stop offset="0" stop-color="#fffaf8"/><stop offset="1" stop-color="#ecd5d7"/>
     </radialGradient>
   </defs>
-  <ellipse cx="50" cy="27" rx="47" ry="11" transform="rotate(-14 50 27)" fill="none" stroke="{R300}" stroke-width="3" stroke-dasharray="74 300" stroke-dashoffset="-148" opacity="0.8"/>
-  <path d="M20 100C22 89 34 84 50 84C66 84 78 89 80 100Z" fill="{P600}"/>
-  <path d="M41 84 50 95 59 84Z" fill="{CREAM}"/>
-  <path d="M12 58C9 28 26 8 50 8C74 8 91 28 88 58C87 72 81 80 70 82H30C19 80 13 72 12 58Z" fill="url(#ell-hair)"/>
-  <ellipse cx="50" cy="52" rx="27" ry="31" fill="url(#ell-skin)"/>
-  <g transform="translate(80 37) rotate(-54)">
+  <ellipse cx="50" cy="24" rx="48" ry="11" transform="rotate(-14 50 24)" fill="none" stroke="{R300}" stroke-width="3" stroke-dasharray="74 300" stroke-dashoffset="-148" opacity="0.8"/>
+  <path d="M16 100C18 88 32 82 50 82C68 82 82 88 84 100Z" fill="#f3e8e2"/>
+  <path d="M42 83 50 100 58 83Q50 87 42 83Z" fill="{P600}"/>
+  <g fill="url(#ell-hair)">
+    <ellipse cx="50" cy="42" rx="40" ry="34"/><circle cx="14.4" cy="55.0" r="8.5"/><circle cx="10.8" cy="46.5" r="9.5"/><circle cx="10.1" cy="37.6" r="10.5"/><circle cx="12.4" cy="28.8" r="8.5"/><circle cx="17.4" cy="20.9" r="9.5"/><circle cx="24.8" cy="14.4" r="10.5"/><circle cx="34.1" cy="9.7" r="8.5"/><circle cx="44.6" cy="7.3" r="9.5"/><circle cx="55.4" cy="7.3" r="10.5"/><circle cx="65.9" cy="9.7" r="8.5"/><circle cx="75.2" cy="14.4" r="9.5"/><circle cx="82.6" cy="20.9" r="10.5"/><circle cx="87.6" cy="28.8" r="8.5"/><circle cx="89.9" cy="37.6" r="9.5"/><circle cx="89.2" cy="46.5" r="10.5"/><circle cx="85.6" cy="55.0" r="8.5"/>
+    <circle cx="20" cy="70" r="8"/><circle cx="80" cy="70" r="8"/>
+  </g>
+  <g fill="none" stroke="#7a582c" stroke-width="1.1" opacity="0.45"><path d="M48.6 33.0a2.6 3 0 1 1 3 2.4"/><path d="M32.7 17.9a2.6 3 0 1 1 3 2.4"/><path d="M63.4 23.6a2.6 3 0 1 1 3 2.4"/><path d="M61.8 29.9a2.6 3 0 1 1 3 2.4"/><path d="M42.2 14.4a2.6 3 0 1 1 3 2.4"/><path d="M20.6 20.3a2.6 3 0 1 1 3 2.4"/><path d="M33.1 33.0a2.6 3 0 1 1 3 2.4"/><path d="M41.7 18.3a2.6 3 0 1 1 3 2.4"/><path d="M60.9 31.8a2.6 3 0 1 1 3 2.4"/><path d="M42.4 27.1a2.6 3 0 1 1 3 2.4"/><path d="M48.9 34.5a2.6 3 0 1 1 3 2.4"/><path d="M28.4 17.8a2.6 3 0 1 1 3 2.4"/><path d="M29.1 10.7a2.6 3 0 1 1 3 2.4"/><path d="M36.5 12.9a2.6 3 0 1 1 3 2.4"/><path d="M75.2 12.9a2.6 3 0 1 1 3 2.4"/><path d="M39.1 18.3a2.6 3 0 1 1 3 2.4"/><path d="M21.8 30.2a2.6 3 0 1 1 3 2.4"/><path d="M37.3 18.5a2.6 3 0 1 1 3 2.4"/><path d="M68.9 17.5a2.6 3 0 1 1 3 2.4"/><path d="M18.3 35.5a2.6 3 0 1 1 3 2.4"/><path d="M67.0 15.5a2.6 3 0 1 1 3 2.4"/><path d="M60.3 23.6a2.6 3 0 1 1 3 2.4"/></g>
+  <ellipse cx="50" cy="56" rx="25" ry="29" fill="url(#ell-skin)"/>
+  <path d="M25 50C27 34 38 28 50 30C62 28 73 34 75 50C70 42 64 39 58 40C54 37 46 37 42 40C36 39 30 42 25 50Z" fill="url(#ell-hair)"/>
+  <g transform="translate(78 37) rotate(-54)">
     <rect x="-3" y="-15" width="6" height="26" fill="#e8b04a"/>
     <rect x="-3" y="-19" width="6" height="4.5" fill="{R300}"/>
     <path d="M-3 11H3L0 17Z" fill="{P900}"/>
   </g>
-  <path d="M21 52C19 28 33 15 52 15C70 15 82 27 80 44C76 37 70 34 63 34C57 38 50 38 43 36C35 38 27 43 21 52Z" fill="url(#ell-hair)"/>
-  <path d="M30 31C38 22 52 19 66 22" fill="none" stroke="{R300}" stroke-width="2.4" stroke-linecap="round" opacity="0.7"/>
-  <ellipse cx="33" cy="66" rx="6" ry="3.6" fill="{R300}" opacity="0.75"/>
-  <ellipse cx="67" cy="66" rx="6" ry="3.6" fill="{R300}" opacity="0.75"/>
-  <circle cx="39" cy="55" r="3.6" fill="{P900}"/>
-  <circle cx="61" cy="55" r="3.6" fill="{P900}"/>
-  <circle cx="40.3" cy="53.6" r="1.3" fill="{CREAM}"/>
-  <circle cx="62.3" cy="53.6" r="1.3" fill="{CREAM}"/>
-  <g fill="{CREAM}" fill-opacity="0.25" stroke="{P900}" stroke-width="2.4">
-    <ellipse cx="39" cy="55" rx="10.5" ry="8.5"/>
-    <ellipse cx="61" cy="55" rx="10.5" ry="8.5"/>
-  </g>
-  <path d="M48 54Q50 51.5 52 54" fill="none" stroke="{P900}" stroke-width="2.2" stroke-linecap="round"/>
-  <path d="M42 70Q50 77 58 70" fill="none" stroke="{P600}" stroke-width="3.2" stroke-linecap="round"/>
-  <ellipse cx="50" cy="27" rx="47" ry="11" transform="rotate(-14 50 27)" fill="none" stroke="{R300}" stroke-width="3" stroke-dasharray="148 300"/>
-  <circle cx="95" cy="16" r="4.2" fill="{P600}" stroke="{CREAM}" stroke-width="1.6"/>''',
+  <ellipse cx="40" cy="55" rx="8.5" ry="6.5" fill="#7a526e" opacity="0.35"/>
+  <ellipse cx="60" cy="55" rx="8.5" ry="6.5" fill="#7a526e" opacity="0.35"/>
+  <ellipse cx="40" cy="56" rx="6" ry="4.8" fill="#ffffff"/>
+  <ellipse cx="60" cy="56" rx="6" ry="4.8" fill="#ffffff"/>
+  <circle cx="40" cy="56" r="3.3" fill="#a396b8"/><circle cx="60" cy="56.5" r="3.3" fill="#a396b8"/>
+  <circle cx="40" cy="56" r="1.6" fill="{P900}"/><circle cx="60" cy="56.5" r="1.6" fill="{P900}"/>
+  <path d="M53.5 51.5H66.5V55.5Q60 54 53.5 54.8Z" fill="#c6a2b8"/>
+  <path d="M34 55.5Q40 49.5 46.5 54.5M53.5 55Q60 54 66.5 56.5" fill="none" stroke="#331428" stroke-width="2" stroke-linecap="round"/>
+  <path d="M33 47Q39 41 46 45M54 48Q60 46 66 49" fill="none" stroke="#4e2a2e" stroke-width="1.3" stroke-linecap="round"/>
+  <path d="M44.5 70Q47.5 67 50 69Q52.5 67 55.5 69.5Q53 73.5 50 73.5Q47 73.5 44.5 70Z" fill="#8e1f48"/>
+  <ellipse cx="50" cy="24" rx="48" ry="11" transform="rotate(-14 50 24)" fill="none" stroke="{R300}" stroke-width="3" stroke-dasharray="148 300"/>
+  <circle cx="95" cy="12.5" r="4.2" fill="{P600}" stroke="{CREAM}" stroke-width="1.6"/>''',
 
 "ruscapinball": f'''
   <!-- il tavolo «Amethyst»: tre funghi, due flipper e la pallina in corsa -->

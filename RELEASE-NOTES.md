@@ -101,7 +101,8 @@
   are not included: copy a GGUF model with its mmproj (for example
   Qwen3-TTS) into `~/.local/share/ruscanarrator/models/`.
 - **A voice conversation.** RuscaLLisse lets you talk aloud with
-  Ellittica, a digital woman with glasses and short hair who explains things
+  Ellittica, a digital woman in the style of a silent-film star (blonde
+  curls, kohl-rimmed eyes, one eyelid that drops in her own odd way) who explains things
   simply and step by step. Only her animated face is on screen: nothing is
   written and nothing is saved, as in a real conversation. She listens with
   **ruscavosk-engine** (Vosk, with Kaldi and OpenFst), thinks with
