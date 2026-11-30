@@ -268,7 +268,7 @@ class TestTestoDettato(unittest.TestCase):
 
     def test_scelta_dei_modelli(self):
         # Una copia nuova di rusca_vosk.model_language: nello stesso processo
-        # un altro test (RuscaPallas) può averla sostituita.
+        # un altro test può averla sostituita.
         import importlib.util
         spec = importlib.util.spec_from_file_location("vosk_fresco", os.path.join(APP, "rusca_vosk.py"))
         fresh = importlib.util.module_from_spec(spec)

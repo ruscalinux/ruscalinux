@@ -72,7 +72,7 @@ VOICE_FILES="rusca_voice.py rusca_vosk.py rusca_whisper.py rusca_piper.py speech
 for f in $VOICE_FILES pronunce.tsv; do
     [ -f "$f" ] || { echo "ERRORE: $f (voce) non trovato."; exit 1; }
 done
-# Nel repository le copie si confrontano con gli originali (come RuscaPallas).
+# Nel repository le copie si confrontano con gli originali.
 for pair in rusca_vosk.py:ruscallisse rusca_piper.py:ruscallisse speech_text.py:ruscallisse \
             pronunce.tsv:ruscallisse rusca_whisper.py:ruscatranscriber; do
     f="${pair%%:*}"; other="../${pair##*:}/$f"
