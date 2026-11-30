@@ -67,15 +67,19 @@ def run_loop(until, timeout=15.0):
 
 # Microfono finto: 0,4 s di silenzio, 1 s di «voce» (onda quadra), 1 s di
 # silenzio, poi aspetta di essere fermato. Formato di pw-record: s16, 16 kHz.
+# FAKE_MIC cambia la sequenza: «blocchi da 20 ms:ampiezza,…».
 FAKE_RECORD = r"""#!/usr/bin/env python3
-import struct, sys, time
+import os, struct, sys, time
 if "--help" in sys.argv:
     print("  --raw   RAW mode"); sys.exit(0)
 out = sys.stdout.buffer
 def frames(n, amp):
     for i in range(n):
         out.write(struct.pack("<320h", *([amp, -amp] * 160)))
-frames(20, 0); frames(50, 6000); frames(50, 0); out.flush()
+for part in os.environ.get("FAKE_MIC", "20:0,50:6000,50:0").split(","):
+    n, amp = part.split(":")
+    frames(int(n), int(amp))
+out.flush()
 time.sleep(30)
 """
 
@@ -115,12 +119,13 @@ else:
 # libvosk.so finta: stessa API in C. Una frase finisce ogni 10 blocchi da
 # 100 ms (dettatura) o a ogni secondo d'audio (file). Con -DNEVER non finisce
 # mai da sola e il testo parziale conta i blocchi ricevuti: serve a vedere
-# che nessun pezzo d'audio si perde.
+# che nessun pezzo d'audio si perde. Con -DNOEND non finisce mai da sola (come
+# con il rumore di fondo) e il risultato finale numera le frasi.
 FAKE_VOSK_C = r"""
 #include <stdio.h>
 #include <stdlib.h>
-static int calls = 0;
-static char partial[64];
+static int calls = 0, finals = 0;
+static char partial[64], final_text[64];
 void vosk_set_log_level(int l) {}
 void *vosk_model_new(const char *p) { return malloc(1); }
 void vosk_model_free(void *m) { free(m); }
@@ -128,7 +133,7 @@ void *vosk_recognizer_new(void *m, float r) { return malloc(1); }
 void vosk_recognizer_free(void *r) { free(r); }
 void vosk_recognizer_set_words(void *r, int w) {}
 int vosk_recognizer_accept_waveform(void *r, const char *d, int n) {
-#ifdef NEVER
+#if defined(NEVER) || defined(NOEND)
   calls += n / 3200; return 0;
 #else
   return ++calls % 10 == 0 || n >= 32000;
@@ -137,7 +142,13 @@ int vosk_recognizer_accept_waveform(void *r, const char *d, int n) {
 const char *vosk_recognizer_result(void *r) {
   return "{\"text\": \"ciao virgola come stai punto interrogativo\", \"result\": "
          "[{\"word\": \"ciao\", \"start\": 0.5, \"end\": 0.9, \"conf\": 1.0}]}"; }
-const char *vosk_recognizer_final_result(void *r) { return "{\"text\": \"\"}"; }
+const char *vosk_recognizer_final_result(void *r) {
+#ifdef NOEND
+  snprintf(final_text, sizeof final_text, "{\"text\": \"frase %d\"}", ++finals); return final_text;
+#else
+  return "{\"text\": \"\"}";
+#endif
+}
 void vosk_recognizer_reset(void *r) { calls = 0; }
 const char *vosk_recognizer_partial_result(void *r) {
 #ifdef NEVER
@@ -307,6 +318,7 @@ class _Fakes(unittest.TestCase):
         rv.whisper.MODEL_DIRS = (os.path.join(self.d, "nessuno"),)       # niente VAD
 
     def tearDown(self):
+        os.environ.pop("FAKE_MIC", None)
         (rv.PW_RECORD, rv.LIVE_DIR, rv.whisper.ENGINE_DIRS, rv.whisper.FFMPEG_PATHS,
          rv.whisper.WORK_DIR, rv.whisper.MODEL_DIRS, rv.vosk.LIB_DIRS, rv.vosk._lib) = self.saved
         os.environ.pop("FAKE_TEXT", None)
@@ -420,17 +432,41 @@ class TestDettaturaVosk(_Fakes):
         """L'audio si legge in un thread a parte e dopo «Ferma» si riconosce
         anche quello rimasto: 2,4 s di audio sono 24 blocchi da 100 ms, e il
         testo finale (qui il parziale, perché il finale arriva vuoto) li ha
-        visti tutti."""
+        visti tutti. Si parla fino a «Ferma», senza pause: la frase non si
+        chiude prima."""
+        os.environ["FAKE_MIC"] = "20:0,100:6000"
         model = self.fake_vosk("-DNEVER")
         texts, partials, states = [], [], []
         d = rv.Dictation(on_state=states.append, on_text=texts.append,
                          on_partial=partials.append)
         d.start("vosk", {"vosk_model": model})
-        self.assertTrue(run_loop(lambda: "blocchi 24" in partials))
-        self.assertEqual(texts, [])           # il parziale cambia: la frase non è finita
+        self.assertTrue(run_loop(lambda: "blocchi 24" in partials), partials)
+        self.assertEqual(texts, [])           # nessuna pausa: la frase non è finita
         d.stop()
         self.assertTrue(run_loop(lambda: "stopped" in states))
         self.assertEqual(texts, ["blocchi 24"])
+        d.close()
+
+    def test_seconda_frase_in_ritardo(self):
+        """Il difetto della 1.99.3: dopo la prima frase non si scriveva più
+        niente. Il riconoscimento resta indietro (il risultato finale costa,
+        l'audio si accumula), in ritardo il testo parziale non si chiede, e
+        Vosk con il rumore di fondo non chiude la frase da solo: la frase
+        non finiva più. Ora la fine si sente dall'energia dell'audio: due
+        frasi, due testi, prima di «Ferma»."""
+        os.environ["FAKE_MIC"] = "20:0,50:6000,60:0,50:6000,60:0"
+        model = self.fake_vosk("-DNOEND")
+        saved = rv.Dictation.backlog
+        rv.Dictation.backlog = lambda self: 5.0            # sempre in ritardo
+        self.addCleanup(setattr, rv.Dictation, "backlog", saved)
+        texts, states, errors = [], [], []
+        d = rv.Dictation(on_state=states.append, on_text=texts.append, on_error=errors.append)
+        d.start("vosk", {"vosk_model": model})
+        self.assertTrue(run_loop(lambda: len(texts) >= 2 or errors))
+        self.assertEqual(errors, [])
+        self.assertEqual(texts[:2], ["frase 1", "frase 2"])
+        d.stop()
+        self.assertTrue(run_loop(lambda: "stopped" in states))
         d.close()
 
     def test_pausa_e_ripresa(self):
@@ -472,6 +508,34 @@ def tone(seconds, level):
     amp = int(level * 32768)
     frame = struct.pack("<320h", *([amp, -amp] * 160))
     return [frame] * int(seconds / 0.02)
+
+
+@NEED
+class TestFineFraseVosk(unittest.TestCase):
+    def feed(self, meter, frames):
+        for i in range(0, len(frames), 5):                 # blocchi da 100 ms, come Vosk
+            meter.feed(b"".join(frames[i:i + 5]))
+
+    def test_voce_poi_pausa(self):
+        m = rv.VoiceMeter()
+        self.feed(m, tone(0.5, 0.002) + tone(0.8, 0.2) + tone(0.5, 0.002))
+        self.assertFalse(m.phrase_ended())                 # la pausa è ancora corta
+        self.feed(m, tone(0.6, 0.002))
+        self.assertTrue(m.phrase_ended())
+        m.new_phrase()
+        self.assertFalse(m.phrase_ended())
+
+    def test_un_colpo_non_e_una_frase(self):
+        m = rv.VoiceMeter()
+        self.feed(m, tone(0.1, 0.2) + tone(1.5, 0.002))   # 100 ms: un rumore
+        self.assertFalse(m.phrase_ended())
+
+    def test_ventola(self):
+        """Una ventola costante si impara come rumore di fondo: né voce né frase."""
+        m = rv.VoiceMeter()
+        self.feed(m, tone(rv.VOSK_IDLE + 1, 0.05))
+        self.assertFalse(m.phrase_ended())
+        self.assertTrue(m.idle())
 
 
 @NEED

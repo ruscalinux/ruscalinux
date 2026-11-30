@@ -54,6 +54,21 @@ PARTIAL_EVERY = 2                    # testo parziale ogni 2 blocchi (200 ms d'a
 # 1.7.3). Si conta l'audio e non l'orologio: se Vosk resta indietro rispetto
 # al parlato, una frase non si chiude mentre si sta ancora parlando.
 VOSK_PAUSE = 1.0
+# La fine della frase si sente anche dall'energia dell'audio (VoiceMeter):
+# almeno VOSK_MIN_SPEECH di voce, poi VOSK_PAUSE di silenzio. Non dipende
+# dal testo parziale, che quando il riconoscimento è in ritardo non si
+# chiede: prima, dopo la prima frase (il risultato finale costa, e intanto
+# l'audio si accumula) il parziale non si chiedeva più, la frase non si
+# chiudeva mai e non si scriveva più niente.
+VOSK_MIN_SPEECH = 0.3
+# Una frase lunga si chiude comunque: più la frase è lunga, più Vosk è lento.
+VOSK_MAX = 20.0
+# Solo rumore per tanto audio: il riconoscitore riparte da capo, così non
+# trascina con sé un'«enunciazione» di rumore sempre più lunga.
+VOSK_IDLE = 10.0
+# In ritardo il testo parziale si chiede lo stesso, ma solo ogni tanto audio:
+# la barra mostra che si sta ascoltando, senza rallentare il recupero.
+PARTIAL_SLOW = 1.0
 # Dopo «Ferma» il microfono resta aperto ancora un poco: l'ultima parola
 # detta arriva da PipeWire con un piccolo ritardo.
 STOP_GRACE = 0.4
@@ -693,6 +708,10 @@ class Dictation:
             self._emit(self.on_state, "listening")
 
     # Vosk: parola per parola mentre si parla.
+    # La frase finisce: quando Vosk la chiude da sé (accept() vero); quando
+    # l'energia dice voce e poi VOSK_PAUSE di silenzio; quando il testo
+    # parziale non cambia per VOSK_PAUSE; dopo VOSK_MAX; alla pausa e allo
+    # stop. Le prime due non dipendono dal ritardo del riconoscimento.
     def _run_vosk(self, options):
         path = options["vosk_model"]
         if self._rec is None or self._rec[0] != path:
@@ -707,44 +726,63 @@ class Dictation:
         rec = self._rec[1]
         rec.reset()
         self._emit(self.on_state, "listening")
-        partial, quiet, count, heard = "", 0.0, 0, 0.0
+        meter = VoiceMeter()
+        partial, quiet, count, heard, since_partial = "", 0.0, 0, 0.0, 0.0
+
+        def new_phrase():
+            nonlocal partial, quiet, heard, since_partial
+            partial, quiet, heard, since_partial = "", 0.0, 0.0, 0.0
+            meter.new_phrase()
+
         for data in self._frames(VOSK_BLOCK):
             if not data:                                 # pausa
-                self._vosk_final(rec, partial, heard)
-                partial, quiet, heard = "", 0.0, 0.0
+                self._vosk_final(rec, partial, heard, "pausa")
+                new_phrase()
                 continue
             seconds = len(data) / (RATE * 2)
             heard += seconds
+            meter.feed(data)
             if rec.accept(data):
                 text = rec.result().get("text", "")
                 _log(f"frase chiusa da Vosk: {heard:.1f} s d'audio, ritardo {self.backlog():.1f} s",
                      f"«{text}»" if DEBUG > 1 else "")
                 self._final(text)
-                partial, quiet, heard = "", 0.0, 0.0
+                new_phrase()
                 continue
             quiet += seconds
+            since_partial += seconds
             count += 1
-            if count % PARTIAL_EVERY:
-                continue
-            if self.backlog() > PARTIAL_MAX_BACKLOG:
-                # In ritardo: niente testo parziale, che è la parte costosa;
-                # la pausa si misura sul parziale, quindi aspetta anche lei.
-                continue
-            text = rec.partial()
-            if text != partial:
-                partial, quiet = text, 0.0
-                self._emit(self.on_partial, text)
-            elif partial and quiet >= VOSK_PAUSE:
-                self._vosk_final(rec, partial, heard)
-                partial, quiet, heard = "", 0.0, 0.0
+            # Il testo parziale: ogni PARTIAL_EVERY blocchi se si è al passo,
+            # ogni PARTIAL_SLOW di audio se si è in ritardo (è la parte che
+            # costa: in ritardo serve tutto il tempo per recuperare).
+            behind = self.backlog() > PARTIAL_MAX_BACKLOG
+            if (not behind and count % PARTIAL_EVERY == 0) or (behind and since_partial >= PARTIAL_SLOW):
+                since_partial = 0.0
+                text = rec.partial()
+                if text != partial:
+                    partial, quiet = text, 0.0
+                    self._emit(self.on_partial, text)
+            if meter.phrase_ended():
+                self._vosk_final(rec, partial, heard, "silenzio")
+                new_phrase()
+            elif partial and quiet >= VOSK_PAUSE and not behind:
+                self._vosk_final(rec, partial, heard, "parziale fermo")
+                new_phrase()
+            elif heard >= VOSK_MAX:
+                self._vosk_final(rec, partial, heard, "frase lunga")
+                new_phrase()
+            elif meter.idle() and not partial:
+                _log(f"solo rumore per {heard:.1f} s: il riconoscitore riparte")
+                rec.reset()
+                new_phrase()
         if not self._cancelled:
-            self._vosk_final(rec, partial, heard)
+            self._vosk_final(rec, partial, heard, "stop")
 
-    def _vosk_final(self, rec, partial, heard):
+    def _vosk_final(self, rec, partial, heard, why=""):
         start = time.monotonic()
         final = rec.final_result().get("text", "")
         text = longer(final, partial)
-        _log(f"frase: {heard:.1f} s d'audio, risultato in {time.monotonic() - start:.2f} s, "
+        _log(f"frase ({why}): {heard:.1f} s d'audio, risultato in {time.monotonic() - start:.2f} s, "
              f"ritardo {self.backlog():.1f} s, parole finale/parziale "
              f"{len(final.split())}/{len(partial.split())}",
              f"«{text}»" if DEBUG > 1 else "")
@@ -840,6 +878,56 @@ class Dictation:
             return " ".join(s.text for s in segments).strip()
         finally:
             shutil.rmtree(run, ignore_errors=True)
+
+
+class VoiceMeter:
+    """Dove c'è voce nell'audio dato a Vosk, dall'energia: la stessa soglia
+    di SpeechCutter (tre volte il rumore di fondo, il livello più basso
+    degli ultimi NOISE_WINDOW secondi). Serve a chiudere la frase anche
+    quando il riconoscimento è in ritardo e il testo parziale non si chiede."""
+
+    NOISE_WINDOW = 5.0
+
+    def __init__(self):
+        self.levels = collections.deque(maxlen=int(self.NOISE_WINDOW / 0.02))
+        self.noise = 0.004
+        self.loud = 0
+        self.voiced = 0.0          # secondi di voce nella frase
+        self.silent = 0.0          # secondi di silenzio dall'ultima voce
+        self.idle_time = 0.0       # secondi senza voce, dall'inizio della frase
+
+    def threshold(self):
+        return max(0.012, self.noise * 3.0)
+
+    def feed(self, data):
+        """Audio a 16 kHz, 16 bit: si guarda a blocchi di 20 ms."""
+        for i in range(0, len(data) - FRAME + 1, FRAME):
+            level = _rms(data[i:i + FRAME])
+            self.levels.append(level)
+            self.noise = min(self.levels)
+            if level > self.threshold():
+                self.loud += 1
+                if self.loud >= 3:                  # 60 ms di fila: voce
+                    self.voiced += 0.06 if self.loud == 3 else 0.02
+                    self.silent = 0.0
+                    continue
+            else:
+                self.loud = 0
+            self.silent += 0.02
+            if self.voiced == 0:
+                self.idle_time += 0.02
+
+    def phrase_ended(self):
+        """Voce sufficiente e poi una pausa: la frase è finita."""
+        return self.voiced >= VOSK_MIN_SPEECH and self.silent >= VOSK_PAUSE
+
+    def idle(self):
+        """Nessuna voce da VOSK_IDLE secondi."""
+        return self.voiced == 0 and self.idle_time >= VOSK_IDLE
+
+    def new_phrase(self):
+        self.loud = 0
+        self.voiced = self.silent = self.idle_time = 0.0
 
 
 class SpeechCutter:
