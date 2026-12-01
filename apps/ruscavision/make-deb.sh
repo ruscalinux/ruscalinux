@@ -27,7 +27,7 @@ HOMEPAGE="https://www.ruscalinux.org/"
 # predefiniti di menu e metainfo).
 LANGS="en $(cd lang && ls -1 -- *.json | sed 's/\.json$//' | grep -vx en | sort | tr '\n' ' ')"
 SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-$(date +%s)}"
-FILES="ruscavision.py tv_store.py tv_net.py rusca_record.py"
+FILES="ruscavision.py tv_store.py tv_net.py rusca_record.py rusca_dvb.py"
 
 die() { echo "ERRORE: $*" >&2; exit 1; }
 for l in en it; do [ -f "lang/$l.json" ] || die "manca lang/$l.json"; done
@@ -38,7 +38,7 @@ done
 [ ! -f ../ruscatranscriber/style.css ] || cmp -s style.css ../ruscatranscriber/style.css \
     || die "style.css non è identico a quello degli altri tool (copialo da ../ruscatranscriber/)"
 # La rete solo in tv_net.py (specifiche, sezione 11).
-for f in ruscavision.py tv_store.py rusca_record.py; do
+for f in ruscavision.py tv_store.py rusca_record.py rusca_dvb.py; do
     ! grep -qE '^\s*(import|from)\s+(urllib|http|socket|requests|ssl)\b' "$f" \
         || die "$f usa un modulo di rete: la rete sta solo in tv_net.py"
 done
@@ -170,7 +170,7 @@ $PKG \\- watch and record free TV channels from all over the world
 .SH SYNOPSIS
 .B $PKG
 .SH DESCRIPTION
-RuscaVision is a GNOME application that plays the free-to-air TV channels that broadcasters stream on the internet (HLS, MPEG-TS over HTTP, RTSP, RTMP), records them with ffmpeg for personal use without re-encoding, and lets the user add other streams by hand or import M3U lists. The default list is Free-TV (https://github.com/Free-TV/IPTV), downloaded only after the user asks for it and kept in ~/.cache/ruscavision for use without network. Playback uses GTK and GStreamer. Recordings go to ~/Videos/RuscaVision unless another folder is chosen; own channels, favourites and scheduled recordings are in ~/.local/share/ruscavision.
+RuscaVision is a GNOME application that plays the free-to-air TV channels that broadcasters stream on the internet (HLS, MPEG-TS over HTTP, RTSP, RTMP), records them with ffmpeg for personal use without re-encoding, and lets the user add other streams by hand or import M3U lists. The default list is Free-TV (https://github.com/Free-TV/IPTV), downloaded only after the user asks for it and kept in ~/.cache/ruscavision for use without network. With a DVB-T or DVB-T2 tuner it also searches digital terrestrial channels with dvbv5-scan and plays and records them with dvbv5-zap (dvb-tools); the channels are kept in ~/.local/share/ruscavision/dvb-channels.conf. Playback uses GTK and GStreamer. Recordings go to ~/Videos/RuscaVision unless another folder is chosen; own channels, favourites and scheduled recordings are in ~/.local/share/ruscavision.
 .SH SEE ALSO
 /usr/share/doc/$PKG/MANUAL_en.md.gz
 .SH AUTHOR
@@ -215,6 +215,9 @@ $PKG ($VER) unstable; urgency=medium
     di Free-TV, scaricato solo quando l'utente lo chiede.
   * Registrazione con ffmpeg, senza ricodifica (MKV o MPEG-TS), subito
     o programmata.
+  * Digitale terrestre (DVB-T e DVB-T2) con un sintonizzatore: ricerca
+    dei canali, visione e registrazione, anche insieme sullo stesso canale.
+  * Loghi dei canali.
   * Canali aggiunti a mano, importati ed esportati in M3U; preferiti.
   * Interfaccia in 26 lingue; icona e icona simbolica.
 
@@ -228,7 +231,7 @@ Section: video
 Priority: optional
 Architecture: $ARCH
 Depends: python3 (>= 3.10), python3-gi, gir1.2-gtk-4.0 (>= 4.18), gir1.2-adw-1 (>= 1.7), gir1.2-gdkpixbuf-2.0, libgtk-4-media-gstreamer, gstreamer1.0-plugins-good, ca-certificates, ffmpeg
-Recommends: gstreamer1.0-plugins-bad, gstreamer1.0-libav, iso-codes
+Recommends: gstreamer1.0-plugins-bad, gstreamer1.0-libav, iso-codes, dvb-tools, dtv-scan-tables
 Maintainer: $MAINT
 Homepage: $HOMEPAGE
 Installed-Size: $(du -sk "$ROOT/usr" | cut -f1)
@@ -237,8 +240,10 @@ Description: watch and record free TV channels from all over the world
  that broadcasters stream on the internet, records them on this computer
  for personal use (the stream is copied, not re-encoded) and lets the user
  add other streams by hand or from M3U lists. The default channel list is
- Free-TV, downloaded only when the user asks for it. No telemetry: the only
- connections are to the channel lists and to the channels being watched or
+ Free-TV, downloaded only when the user asks for it. With a DVB-T or
+ DVB-T2 tuner it also searches, plays and records digital terrestrial
+ channels (dvb-tools). No telemetry: the only connections are to the
+ channel lists, the channel logos and the channels being watched or
  recorded.
 CONTROL
 find "$ROOT" -type d -exec chmod 755 {} +

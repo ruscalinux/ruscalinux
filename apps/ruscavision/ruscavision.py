@@ -4,8 +4,10 @@
 RuscaVision 1.99.3 — la televisione del mondo, per RuscaLinux.
 
 Guarda i canali televisivi gratuiti trasmessi su internet (l'elenco
-predefinito è quello di Free-TV, solo canali in chiaro e legali), li registra
-sul computer per uso personale e permette di aggiungere altri flussi a mano.
+predefinito è quello di Free-TV, solo canali in chiaro e legali) e, con un
+sintonizzatore DVB-T/T2, quelli del digitale terrestre (rusca_dvb.py); li
+registra sul computer per uso personale e permette di aggiungere altri
+flussi a mano.
 La riproduzione è di GTK (Gtk.Video, con GStreamer); la registrazione copia
 il flusso con FFmpeg, senza ricodificarlo.
 
@@ -34,6 +36,7 @@ from gi.repository import Adw, Gdk, GdkPixbuf, Gio, GLib, GObject, Gtk, Pango  #
 
 BASE_DIR = os.path.dirname(os.path.realpath(__file__))
 sys.path.insert(0, BASE_DIR)
+import rusca_dvb as dvb  # noqa: E402
 import tv_net as net  # noqa: E402
 import tv_store as store  # noqa: E402
 import rusca_record as record  # noqa: E402
@@ -60,7 +63,7 @@ DEFAULTS = {
     "playlists": [{"name": store.FREE_TV_NAME, "url": store.FREE_TV_URL,
                    "kind": "url", "enabled": True}],
     "group": "", "last_url": "", "volume": 1.0, "muted": False,
-    "rec_dir": "", "rec_format": "mkv", "show_sidebar": True,
+    "rec_dir": "", "rec_format": "mkv", "show_sidebar": True, "dvb_table": "",
 }
 
 
@@ -373,7 +376,7 @@ class ChannelItem(GObject.Object):
         super().__init__()
         self.ch = ch
         self.group_label = group_label
-        self.search = store.search_key(f"{ch.name} {ch.group} {group_label}")
+        self.search = store.search_key(f"{ch.lcn or ''} {ch.name} {ch.group} {group_label}")
 
 
 # ── Finestra principale ──────────────────────────────────────────────────────
@@ -384,6 +387,10 @@ class VisionWindow(Adw.ApplicationWindow):
         self.data = store.Store()
         self.logos = LogoLoader()
         self.logos.enabled = self.cfg["logos"]
+        self.tuners = dvb.Tuners(store.DVB_CONF)
+        self.adapters = []              # sintonizzatori trovati (rusca_dvb.list_adapters)
+        self.watch = None               # (sessione, FIFO) del canale del digitale guardato
+        self.scanner = None
         self.set_default_size(self.cfg["width"], self.cfg["height"])
         self.set_size_request(360, 294)
         if self.cfg["maximized"]:
@@ -415,6 +422,7 @@ class VisionWindow(Adw.ApplicationWindow):
         self.connect("close-request", self._on_close)
         self.connect("notify::fullscreened", self._on_fullscreen)
         self._scheduler = GLib.timeout_add_seconds(15, self._tick)
+        self._load_adapters()
         self._rec_timer = 0
         self.reload_channels(fetch="auto")
         self._tick()
@@ -429,6 +437,7 @@ class VisionWindow(Adw.ApplicationWindow):
                          ("import-m3u", self.import_m3u),
                          ("export-m3u", self.export_m3u),
                          ("download-list", self.give_consent),
+                         ("dvb-scan", self.dvb_scan_dialog),
                          ("search", self.focus_search),
                          ("next", lambda: self.step_channel(1)),
                          ("previous", lambda: self.step_channel(-1)),
@@ -523,6 +532,9 @@ class VisionWindow(Adw.ApplicationWindow):
         manual.add_css_class("pill")
         wbox.append(download)
         wbox.append(manual)
+        scan = Gtk.Button(label=_("dvb_scan"), action_name="win.dvb-scan")
+        scan.add_css_class("pill")
+        wbox.append(scan)
         welcome.set_child(wbox)
 
         empty = Adw.StatusPage(icon_name="network-offline-symbolic", title=_("no_channels"),
@@ -572,6 +584,7 @@ class VisionWindow(Adw.ApplicationWindow):
         menu.append_section(None, tool)
         chans = Gio.Menu()
         chans.append(_("refresh"), "win.refresh")
+        chans.append(_("dvb_scan"), "win.dvb-scan")
         chans.append(_("add_channel"), "win.add-channel")
         chans.append(_("import_m3u"), "win.import-m3u")
         chans.append(_("export_m3u"), "win.export-m3u")
@@ -694,10 +707,12 @@ class VisionWindow(Adw.ApplicationWindow):
         icon, name, sub, fav, more, playing_icon = item.widgets
         entry = item.get_item()
         ch = entry.ch
-        name.set_label(ch.name)
+        name.set_label(f"{ch.lcn}  {ch.name}" if ch.dvb and ch.lcn else ch.name)
         parts = []
         if self.group_key in ("all", "fav", "mine") and entry.group_label:
             parts.append(entry.group_label)
+        if ch.radio:
+            parts.append(_("radio"))
         if ch.web:
             parts.append(_("flag_web"))
         if store.FLAG_GEO in ch.flags:
@@ -754,6 +769,8 @@ class VisionWindow(Adw.ApplicationWindow):
             return False
         if g == "mine" and not ch.mine:
             return False
+        if g == store.DVB_GROUP and not ch.dvb:
+            return False
         if g.startswith("g:") and ch.group != g[2:]:
             return False
         return all(word in entry.search for word in self.query.split())
@@ -793,25 +810,33 @@ class VisionWindow(Adw.ApplicationWindow):
             self.group_key = self.group_keys[i]
             self._set("group", self.group_key)
             self._refilter()
+            # Il sottotitolo delle righe dipende dal gruppo: si ridisegnano.
+            n = self.store_model.get_n_items()
+            self.store_model.items_changed(0, n, n)
 
     def _fill_groups(self):
         """Gruppi: tutti, preferiti, i miei, poi quelli degli elenchi, con il
         paese dell'utente per primo e gli altri in ordine alfabetico."""
         groups = {}
+        has_dvb = any(ch.dvb for ch in self.channels)
         for ch in self.channels:
-            if ch.group:
+            if ch.group and not ch.dvb:
                 groups.setdefault(ch.group, store.group_label(ch.group, self.group_codes.get(ch.group)))
         mine_country = store.user_country()
         order = sorted(groups.items(), key=lambda kv: (
             self.group_codes.get(kv[0]) != mine_country or not mine_country,
             store.search_key(kv[1].split(" ", 1)[-1] if self.group_codes.get(kv[0]) else kv[1])))
-        keys = ["all", "fav", "mine"] + [f"g:{g}" for g, _l in order]
-        labels = [_("group_all"), _("group_favorites"), _("group_mine")] + [label for _g, label in order]
+        fixed = ["all", "fav"] + ([store.DVB_GROUP] if has_dvb else []) + ["mine"]
+        keys = fixed + [f"g:{g}" for g, _l in order]
+        labels = ([_("group_all"), _("group_favorites")] + ([_("group_dvb")] if has_dvb else [])
+                  + [_("group_mine")] + [label for _g, label in order])
         # La prima volta il gruppo del proprio paese; poi quello scelto.
         wanted = self.cfg["group"] or (self.group_key if self._groups_filled else "")
         if wanted not in keys:
-            home = [k for k, (g, _l) in zip(keys[3:], order)
-                    if mine_country and self.group_codes.get(g) == mine_country]
+            # Con un sintonizzatore il digitale terrestre viene prima di tutto.
+            home = [store.DVB_GROUP] if has_dvb else []
+            home += [k for k, (g, _l) in zip(keys[len(fixed):], order)
+                     if mine_country and self.group_codes.get(g) == mine_country]
             wanted = home[0] if (home and not self._groups_filled) else "all"
         self._groups_filled = True
         self._group_updating = True
@@ -863,7 +888,8 @@ class VisionWindow(Adw.ApplicationWindow):
                 except (OSError, ValueError) as e:
                     errors.append((p["name"], "err_read_list", str(e)))
             codes = store.group_countries(found)
-            GLib.idle_add(self._channels_loaded, found, codes, errors)
+            dvb_found = store.dvb_channels(dvb.parse_conf(store.read_dvb_conf()))
+            GLib.idle_add(self._channels_loaded, dvb_found + found, codes, errors)
         threading.Thread(target=work, daemon=True).start()
 
     def _channels_loaded(self, found, codes, errors):
@@ -878,8 +904,7 @@ class VisionWindow(Adw.ApplicationWindow):
         self.by_url = {c.url: c for c in self.channels}
         self.group_codes = codes
         self.load_errors = errors
-        items = [ChannelItem(c, store.group_label(c.group, codes.get(c.group)) if c.group
-                             else (_("group_mine") if c.mine else "")) for c in self.channels]
+        items = [ChannelItem(c, self._group_label(c)) for c in self.channels]
         self.store_model.splice(0, self.store_model.get_n_items(), items)
         self._fill_groups()
         self._refilter()
@@ -925,7 +950,17 @@ class VisionWindow(Adw.ApplicationWindow):
         self.connecting_label.set_label(_("connecting", name=ch.name))
         self._bind_logo(self.connecting_logo, ch.logo)
         self.video_stack.set_visible_child_name("connecting")
-        stream = Gtk.MediaFile.new_for_file(Gio.File.new_for_uri(ch.url))
+        if ch.dvb:
+            fifo = self._watch_dvb(ch, pid)
+            if fifo is None:
+                self._refresh_actions()
+                self._touch(previous, ch.url)
+                return
+            stream = Gtk.MediaFile.new_for_filename(fifo)
+            stream.connect("notify::ended", lambda s, _p: pid == self.play_id and s.get_ended()
+                           and self._show_play_error(self._dvb_log() or _("err_dvb_tune")))
+        else:
+            stream = Gtk.MediaFile.new_for_file(Gio.File.new_for_uri(ch.url))
         stream.set_volume(self.cfg["volume"])
         stream.set_muted(self.cfg["muted"])
         stream.connect("notify::error", lambda s, _p: pid == self.play_id and self._on_stream_error(s))
@@ -942,6 +977,8 @@ class VisionWindow(Adw.ApplicationWindow):
         self._touch(previous, ch.url)
 
     def _group_label(self, ch):
+        if ch.dvb:
+            return _("group_dvb")
         if ch.group:
             return store.group_label(ch.group, self.group_codes.get(ch.group))
         return _("group_mine") if ch.mine else ""
@@ -954,6 +991,171 @@ class VisionWindow(Adw.ApplicationWindow):
             self.stream.pause()
             self.video.set_media_stream(None)
             self.stream = None
+        if self.watch is not None:
+            session, sink = self.watch
+            self.watch = None
+            session.remove(sink)          # il sintonizzatore si libera se non registra
+            sink.close()
+
+    # ── digitale terrestre ────────────────────────────────────────────────
+    def _runtime_dir(self):
+        path = os.path.join(GLib.get_user_runtime_dir() or GLib.get_tmp_dir(), "ruscavision")
+        os.makedirs(path, mode=0o700, exist_ok=True)
+        return path
+
+    def _watch_dvb(self, ch, pid):
+        """Sintonizza il canale e restituisce la FIFO da cui GStreamer legge
+        il flusso; None (con l'errore mostrato) se non si può."""
+        try:
+            session = self.tuners.session_for(ch.dvb_name)
+        except dvb.Busy as e:
+            self._show_play_error("", _("err_dvb_busy_detail", name=e.channel), _("err_dvb_busy"))
+            return None
+        except dvb.DvbError as e:
+            self._show_play_error(e.detail, _(e.key))
+            return None
+        try:
+            sink = dvb.FifoSink(os.path.join(self._runtime_dir(), f"live-{pid}.ts"))
+        except OSError as e:
+            self._show_play_error(str(e))
+            return None
+        session.add(sink)
+        self.watch = (session, sink)
+        session.on_end.append(lambda s: GLib.idle_add(self._dvb_ended, s, pid))
+        return sink.path
+
+    def _dvb_ended(self, session, pid):
+        if (pid == self.play_id and self.current is not None and self.current.dvb
+                and self.video_stack.get_visible_child_name() in ("connecting", "video")
+                and not session.stopping):
+            self._show_play_error(session.log_tail() or _("err_dvb_tune"))
+        return False
+
+    def _dvb_log(self):
+        return self.watch[0].log_tail() if self.watch else ""
+
+    def _load_adapters(self, then=None):
+        """Cerca i sintonizzatori in un thread (dvb-fe-tool può metterci un
+        secondo per sintonizzatore)."""
+        def work():
+            found = dvb.list_adapters()
+            GLib.idle_add(self._adapters_loaded, found, then)
+        threading.Thread(target=work, daemon=True).start()
+
+    def _adapters_loaded(self, found, then):
+        self.adapters = found
+        self.tuners.adapters = [a["index"] for a in found]
+        if then is not None:
+            then()
+        return False
+
+    def dvb_scan_dialog(self):
+        self._load_adapters(then=self._open_scan_dialog)
+
+    def _open_scan_dialog(self):
+        if not dvb.tools_ok():
+            self._show_error(_("err_no_dvb_tools"))
+            return
+        if not self.adapters:
+            self._show_error(_("err_dvb_no_tuner"), _("dvb_no_tuner_sub"))
+            return
+        page = Adw.PreferencesPage()
+        group = Adw.PreferencesGroup(description=_("dvb_scan_desc"))
+        tuner_row = Adw.ComboRow(title=_("dvb_tuner"), model=Gtk.StringList.new(
+            [a["name"] for a in self.adapters]))
+        tables = dvb.list_tables()
+        table_keys = [t[0] for t in tables] + [dvb.EUROPE]
+        labels = []
+        for name, code, area in tables:
+            country = store.country_name(code) or code
+            labels.append(country if area.lower() == "all" else f"{country} — {area}")
+        labels.append(_("dvb_all_europe"))
+        area_row = Adw.ComboRow(title=_("dvb_area"), model=Gtk.StringList.new(labels),
+                                enable_search=True)
+        area_row.set_expression(Gtk.PropertyExpression.new(Gtk.StringObject, None, "string"))
+        default = self.cfg.get("dvb_table") or dvb.default_table(store.user_country(), tables)
+        area_row.set_selected(table_keys.index(default) if default in table_keys else len(labels) - 1)
+        group.add(tuner_row)
+        group.add(area_row)
+        page.add(group)
+        progress = Gtk.ProgressBar(show_text=True, margin_start=24, margin_end=24, visible=False)
+        status = Gtk.Label(wrap=True, margin_start=24, margin_end=24, margin_bottom=12,
+                           justify=Gtk.Justification.CENTER)
+        status.add_css_class("dim-label")
+        cancel = Gtk.Button(label=_("cancel"))
+        start = Gtk.Button(label=_("dvb_start"))
+        start.add_css_class("suggested-action")
+        header = Adw.HeaderBar(show_start_title_buttons=False, show_end_title_buttons=False)
+        header.pack_start(cancel)
+        header.pack_end(start)
+        body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        body.append(page)
+        body.append(progress)
+        body.append(status)
+        view = Adw.ToolbarView(content=body)
+        view.add_top_bar(header)
+        dialog = Adw.Dialog(title=_("dvb_scan").rstrip("…"), content_width=480, child=view)
+
+        def on_progress(n, total, found):
+            if n is not None:
+                progress.set_fraction(min(1.0, n / max(total, 1)))
+                status.n = n
+            progress.set_text(_("dvb_progress", n=getattr(status, "n", 0), total=total, found=found))
+
+        def on_done(error, services, detail):
+            self.scanner = None
+            progress.set_visible(False)
+            start.set_sensitive(True)
+            for row in (tuner_row, area_row):
+                row.set_sensitive(True)
+            if error == "cancelled":
+                return
+            if error is not None:
+                status.set_label(f"{_(error)}\n{detail}".strip())
+                return
+            try:
+                store.write_dvb_conf(dvb.write_conf(services))
+            except OSError as e:
+                status.set_label(f"{_('save_error')}\n{e}")
+                return
+            dialog.close()
+            self._toast(_("dvb_found", n=len(services)), 6)
+            self.cfg["group"] = store.DVB_GROUP
+            self._set("consent", self.cfg["consent"])
+            self.reload_channels(fetch="none")
+
+        def begin(_b):
+            adapter = self.adapters[tuner_row.get_selected()]
+            busy = self.tuners.sessions.get(adapter["index"])
+            if busy is not None and not busy.ended:
+                status.set_label(_("err_dvb_busy_detail", name=busy.channel))
+                return
+            table = table_keys[area_row.get_selected()]
+            self._set("dvb_table", table)
+            scanner = dvb.Scanner(adapter["index"], table, "DVBT2" in adapter["systems"],
+                                  os.path.join(GLib.get_user_cache_dir(), "ruscavision", "scan"),
+                                  on_progress=on_progress, on_done=on_done)
+            try:
+                scanner.start()
+            except dvb.DvbError as e:
+                status.set_label(f"{_(e.key)}\n{e.detail}".strip())
+                return
+            self.scanner = scanner
+            start.set_sensitive(False)
+            for row in (tuner_row, area_row):
+                row.set_sensitive(False)
+            progress.set_visible(True)
+            progress.set_fraction(0)
+            status.set_label(_("dvb_scanning"))
+            on_progress(0, scanner.total, 0)
+
+        def closing(*_a):
+            if self.scanner is not None:
+                self.scanner.cancel()
+        start.connect("clicked", begin)
+        cancel.connect("clicked", lambda _b: dialog.close())
+        dialog.connect("closed", closing)
+        dialog.present(self)
 
     def _on_prepared(self, stream):
         if stream.is_prepared():
@@ -968,12 +1170,15 @@ class VisionWindow(Adw.ApplicationWindow):
             return
         self._show_play_error(error.message)
 
-    def _show_play_error(self, detail):
+    def _show_play_error(self, detail, hint=None, title=None):
         self._stop_stream()
         low = (detail or "").lower()
-        hint = _("err_play_codec") if ("decoder" in low or "plugin" in low or "codec" in low) \
-            else _("err_play_geo") if (self.current and store.FLAG_GEO in self.current.flags) \
-            else _("err_play_desc")
+        if hint is None:
+            hint = _("err_play_codec") if ("decoder" in low or "plugin" in low or "codec" in low) \
+                else _("err_play_dvb") if (self.current and self.current.dvb) \
+                else _("err_play_geo") if (self.current and store.FLAG_GEO in self.current.flags) \
+                else _("err_play_desc")
+        self.error_page.set_title(title or _("err_play_title"))
         self.error_page.set_description(hint)
         self.error_detail.set_label(detail or "")
         self.video_stack.set_visible_child_name("error")
@@ -1218,19 +1423,40 @@ class VisionWindow(Adw.ApplicationWindow):
 
     def start_recording(self, ch, duration=None, schedule=None):
         entry = {"ch": ch, "schedule": schedule}
-        rec = record.Recorder(
-            ch.name, ch.url, self.rec_folder(), self.cfg["rec_format"], duration,
-            ch.user_agent, ch.referrer,
-            on_progress=lambda s, b: self._on_rec_progress(entry),
-            on_done=lambda err, path, detail: self._on_rec_done(entry, err, path, detail))
+        done = lambda err, path, detail: self._on_rec_done(entry, err, path, detail)  # noqa: E731
+        if ch.dvb:
+            # Dal sintonizzatore: il flusso della sessione del canale, che si
+            # condivide con la visione se si guarda lo stesso canale.
+            rec = dvb.DvbRecorder(self.tuners, ch.dvb_name, self.rec_folder(), duration,
+                                  on_done=done)
+        else:
+            rec = record.Recorder(
+                ch.name, ch.url, self.rec_folder(), self.cfg["rec_format"], duration,
+                ch.user_agent, ch.referrer,
+                on_progress=lambda s, b: self._on_rec_progress(entry), on_done=done)
         entry["rec"] = rec
         try:
-            rec.start()
+            try:
+                rec.start()
+            except record.RecordError as e:
+                # Registrazione programmata e sintonizzatore occupato solo da
+                # ciò che si guarda: la visione cede il posto.
+                if not (e.key == "err_dvb_busy" and schedule is not None and self.watch
+                        and self.watch[0].channel == e.detail and len(self.watch[0].sinks) == 1):
+                    raise
+                watched = self.current.name if self.current else e.detail
+                self._stop_stream()
+                self.video_stack.set_visible_child_name("idle")
+                self._toast(_("dvb_stopped_for_rec", name=watched), 8)
+                rec.start()
         except record.RecordError as e:
             if schedule is not None:
                 schedule.state = "failed"
                 self.data.save_schedules()
-            self._show_error(_(e.key), e.detail)
+            if e.key == "err_dvb_busy":
+                self._show_error(_("err_dvb_busy"), _("err_dvb_busy_detail", name=e.detail))
+            else:
+                self._show_error(_(e.key), e.detail)
             return False
         self.recordings.append(entry)
         self._update_recording_ui()
@@ -1399,7 +1625,8 @@ class VisionWindow(Adw.ApplicationWindow):
                 s.state = "recording"
                 changed = True
                 ch = self.by_url.get(s.url) or store.Channel(
-                    name=s.name, url=s.url, user_agent=s.user_agent, referrer=s.referrer)
+                    name=s.name, url=s.url, user_agent=s.user_agent, referrer=s.referrer,
+                    dvb=store.is_dvb_url(s.url))
                 self.start_recording(ch, duration=s.end - now, schedule=s)
         # Le programmate finite da più di una settimana si dimenticano.
         old = [s for s in self.data.schedules if s.state != "waiting" and s.state != "recording"
@@ -1518,7 +1745,8 @@ class VisionWindow(Adw.ApplicationWindow):
     # ── stato dei comandi ─────────────────────────────────────────────────
     def _refresh_actions(self):
         ch = self.current
-        can_rec = ch is not None and not ch.web and bool(record.find_ffmpeg())
+        can_rec = ch is not None and not ch.web and (
+            dvb.tools_ok() if ch.dvb else bool(record.find_ffmpeg()))
         self.lookup_action("record").set_enabled(can_rec)
         self.lookup_action("schedule").set_enabled(ch is not None and not ch.web)
         self.lookup_action("retry").set_enabled(ch is not None)
@@ -1618,6 +1846,21 @@ class VisionWindow(Adw.ApplicationWindow):
         self._auto_row = auto
         lists.add(auto)
         page.add(lists)
+
+        dvb_group = Adw.PreferencesGroup(title=_("group_dvb"))
+        n_dvb = sum(1 for c in self.channels if c.dvb)
+        if self.adapters:
+            for a in self.adapters:
+                dvb_group.add(Adw.ActionRow(title=GLib.markup_escape_text(a["name"]),
+                                            subtitle=" · ".join(sorted(a["systems"]))))
+        else:
+            dvb_group.add(Adw.ActionRow(title=_("dvb_no_tuner"), subtitle=_("dvb_no_tuner_sub")))
+        scan_row = Adw.ActionRow(title=_("dvb_scan"), subtitle=_("dvb_channels_sub", n=n_dvb),
+                                 activatable=True)
+        scan_row.add_suffix(Gtk.Image(icon_name="go-next-symbolic"))
+        scan_row.connect("activated", lambda _r: self.dvb_scan_dialog())
+        dvb_group.add(scan_row)
+        page.add(dvb_group)
 
         rec = Adw.PreferencesGroup(title=_("group_recording"), description=_("rec_legal"))
         folder = Adw.ActionRow(title=_("rec_folder"), subtitle=GLib.markup_escape_text(self.rec_folder()),
@@ -1891,6 +2134,9 @@ class VisionWindow(Adw.ApplicationWindow):
             r["rec"].stop()
         for r in self.recordings:
             r["rec"].wait(record.STOP_KILL + 2)
+        if self.scanner is not None:
+            self.scanner.cancel()
+        self.tuners.stop_all()
         if self._scheduler:
             GLib.source_remove(self._scheduler)
             self._scheduler = 0

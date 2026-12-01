@@ -184,6 +184,10 @@ iso-codes
 ca-certificates
 # RuscaVision: lettura dei loghi dei canali
 gir1.2-gdkpixbuf-2.0
+# RuscaVision: digitale terrestre (dvbv5-scan, dvbv5-zap, dvb-fe-tool) e
+# tabelle delle frequenze di ogni paese
+dvb-tools
+dtv-scan-tables
 
 # RuscaWriter: sillabazione del PDF (Pyphen) e generatore di copertine (Pillow)
 python3-pyphen

@@ -10,8 +10,12 @@ tv_net.py e che i testi usati esistano. Si lanciano dalla radice del
 repository:
     python3 -m unittest tests/test_ruscavision.py
 
+Il digitale terrestre si prova con un sintonizzatore finto: una cartella
+/dev/dvb finta e tre programmi finti al posto di dvb-fe-tool, dvbv5-scan e
+dvbv5-zap (che scrive pacchetti MPEG-TS al ritmo di un vero multiplex).
+
 Senza PyGObject i test si saltano; senza FFmpeg si saltano quelli della
-registrazione.
+registrazione dei canali internet.
 """
 
 import ast
@@ -41,8 +45,9 @@ try:
     import tv_store as store
     import tv_net as net
     import rusca_record as record
+    import rusca_dvb as dvb
 except (ImportError, ValueError):
-    store = net = record = None
+    store = net = record = dvb = None
 
 FFMPEG = shutil.which("ffmpeg")
 # PNG di 1 × 1 pixel
@@ -486,6 +491,238 @@ class RecordTest(unittest.TestCase):
         finally:
             live.kill()
             live.wait()
+
+
+
+FAKE_FE = """#!/usr/bin/env python3
+print("Device Fake DVB-T2 USB (/dev/dvb/adapter0/frontend0) capabilities:")
+print("DVB API Version 5.11, Current v5 delivery system: DVBT")
+print("Supported delivery systems: \\n    [DVBT]\\n     DVBT2")
+"""
+FAKE_SCAN = """#!/usr/bin/env python3
+import sys
+args = sys.argv[1:]
+out = args[args.index("-o") + 1]
+n = open(args[-1]).read().count("[CHANNEL]")
+print("total", n)
+for i in range(1, 4):
+    print(f"Scanning frequency #{i} {474000000 + i * 8000000}", flush=True)
+print("Service Rai 1, provider Rai: digital television", flush=True)
+open(out, "w").write(open(sys.argv[0] + ".conf").read())
+"""
+FAKE_ZAP = """#!/usr/bin/env python3
+import os, signal, sys, time
+args = sys.argv[1:]
+open(sys.argv[0] + ".log", "a").write(" ".join(args) + "\\n")
+if "[" + args[-1] + "]" not in open(args[args.index("-c") + 1]).read():
+    print("Can't find channel", file=sys.stderr)
+    sys.exit(2)
+signal.signal(signal.SIGINT, lambda *a: sys.exit(0))
+packet = b"\\x47" + b"\\x00" * 187
+try:
+    while True:
+        sys.stdout.buffer.write(packet * 200)
+        sys.stdout.buffer.flush()
+        time.sleep(0.05)
+except BrokenPipeError:
+    pass
+"""
+CONF = """[Rai 2]
+\tSERVICE_ID = 3402
+\tVIDEO_PID = 513
+\tAUDIO_PID = 660
+\tFREQUENCY = 482000000
+\tVCHANNEL = 2
+[Rai 1]
+\tSERVICE_ID = 3401
+\tVIDEO_PID = 512
+\tAUDIO_PID = 650 651
+\tFREQUENCY = 482000000
+\tVCHANNEL = 1
+[Rai 1]
+\tSERVICE_ID = 3501
+\tVIDEO_PID = 612
+\tAUDIO_PID = 750
+\tFREQUENCY = 642000000
+[Radio1]
+\tSERVICE_ID = 3601
+\tAUDIO_PID = 800
+\tFREQUENCY = 482000000
+\tVCHANNEL = 101
+[Dati]
+\tSERVICE_ID = 3701
+\tFREQUENCY = 482000000
+"""
+
+
+@unittest.skipIf(dvb is None, "serve PyGObject")
+class DvbTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        os.makedirs(os.path.join(self.tmp, "dev", "adapter0"))
+        open(os.path.join(self.tmp, "dev", "adapter0", "frontend0"), "w").close()
+        tables = os.path.join(self.tmp, "tables")
+        os.makedirs(tables)
+        with open(os.path.join(tables, "it-All"), "w") as f:
+            f.write("# prova\n[CHANNEL]\n\tDELIVERY_SYSTEM = DVBT\n\tFREQUENCY = 177500000\n"
+                    "\tBANDWIDTH_HZ = 7000000\n[CHANNEL]\n\tDELIVERY_SYSTEM = DVBT\n"
+                    "\tFREQUENCY = 474000000\n\tBANDWIDTH_HZ = 8000000\n[CHANNEL]\n"
+                    "\tDELIVERY_SYSTEM = DVBT\n\tFREQUENCY = 474000000\n\tBANDWIDTH_HZ = 8000000\n")
+        open(os.path.join(tables, "it-Sicilia"), "w").close()
+        open(os.path.join(tables, "uk-CrystalPalace"), "w").close()
+        self.saved = {k: getattr(dvb, k) for k in
+                      ("DVB_DIR", "TABLES_DIR", "DVBV5_SCAN", "DVBV5_ZAP", "DVB_FE_TOOL")}
+        dvb.DVB_DIR = os.path.join(self.tmp, "dev")
+        dvb.TABLES_DIR = tables
+        for attr, name, text in (("DVB_FE_TOOL", "dvb-fe-tool", FAKE_FE),
+                                 ("DVBV5_SCAN", "dvbv5-scan", FAKE_SCAN),
+                                 ("DVBV5_ZAP", "dvbv5-zap", FAKE_ZAP)):
+            path = os.path.join(self.tmp, name)
+            with open(path, "w") as f:
+                f.write(text.replace("#!/usr/bin/env python3", "#!" + sys.executable, 1))
+            os.chmod(path, 0o755)
+            setattr(dvb, attr, path)
+        with open(dvb.DVBV5_SCAN + ".conf", "w") as f:
+            f.write(CONF)
+        self.conf = os.path.join(self.tmp, "channels.conf")
+        with open(self.conf, "w") as f:
+            f.write(dvb.write_conf(dvb.unique_services(dvb.parse_conf(CONF))))
+
+    def tearDown(self):
+        for k, v in self.saved.items():
+            setattr(dvb, k, v)
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def _wait(self, cond, seconds=10):
+        end = time.time() + seconds
+        while not cond() and time.time() < end:
+            time.sleep(0.05)
+        return cond()
+
+    def test_conf(self):
+        services = dvb.unique_services(dvb.parse_conf(CONF))
+        self.assertEqual([(s.name, s.lcn, s.radio) for s in services],
+                         [("Rai 1", 1, False), ("Rai 2", 2, False), ("Radio1", 101, True),
+                          ("Rai 1 (2)", 0, False)])
+        back = dvb.parse_conf(dvb.write_conf(services))
+        self.assertEqual([s.name for s in back], [s.name for s in services])
+        self.assertEqual(back[0].get("AUDIO_PID"), "650 651")
+        self.assertEqual(dvb.clean_name("A[b]\nc"), "A b c")
+        chans = store.dvb_channels(services)
+        self.assertEqual(chans[0].url, "dvb:Rai 1")
+        self.assertTrue(chans[0].dvb and chans[2].radio)
+
+    def test_dvb_addresses(self):
+        self.assertFalse(store.valid_stream_url("dvb:Rai 1"))
+        self.assertTrue(store.valid_channel_url("dvb:Rai 1"))
+        self.assertEqual(store.parse_m3u("#EXTINF:-1,X\ndvb:Rai 1\n"), [])
+        now = time.time()
+        s = store.Schedule.from_dict({"name": "Rai 1", "url": "dvb:Rai 1", "start": now,
+                                      "end": now + 60, "id": "abc"})
+        self.assertIsNotNone(s)
+
+    def test_tables(self):
+        tables = dvb.list_tables()
+        self.assertIn(("uk-CrystalPalace", "GB", "CrystalPalace"), tables)
+        self.assertEqual(dvb.default_table("IT", tables), "it-All")
+        self.assertEqual(dvb.default_table("FR", tables), dvb.EUROPE)
+        self.assertEqual(dvb.read_table("it-All"), [(177500000, 7000000), (474000000, 8000000)])
+        europe = dvb.europe_frequencies()
+        self.assertIn((474000000, 8000000), europe)
+        self.assertIn((177500000, 7000000), europe)
+        self.assertIn((858000000, 8000000), europe)
+        text = dvb.initial_file([(474000000, 8000000)], t2=True)
+        self.assertEqual(text.count("[CHANNEL]"), 2)
+        self.assertIn("DELIVERY_SYSTEM = DVBT2", text)
+        self.assertEqual(dvb.initial_file([(474000000, 8000000)], t2=False).count("[CHANNEL]"), 1)
+
+    def test_adapters(self):
+        self.assertEqual(dvb.list_adapters(),
+                         [{"index": 0, "name": "Fake DVB-T2 USB", "systems": {"DVBT", "DVBT2"}}])
+
+    def test_scan(self):
+        done, progress = [], []
+        scanner = dvb.Scanner(0, "it-All", True, os.path.join(self.tmp, "work"),
+                              on_progress=lambda *a: progress.append(a),
+                              on_done=lambda *a: done.append(a), emit=lambda f: f())
+        scanner.start()
+        self.assertEqual(scanner.total, 4)                # 2 frequenze × DVB-T e DVB-T2
+        self.assertTrue(self._wait(lambda: done))
+        error, services, _detail = done[0]
+        self.assertIsNone(error)
+        self.assertEqual(len(services), 4)
+        self.assertIn((3, 4, 0), progress)
+        self.assertIn((None, 4, 1), progress)
+
+    def test_watch_and_record_one_tuner(self):
+        tuners = dvb.Tuners(self.conf)
+        tuners.adapters = [0]
+        session = tuners.session_for("Rai 1")
+        fifo = dvb.FifoSink(os.path.join(self.tmp, "live.ts"))
+        session.add(fifo)
+        got = []
+
+        def reader():
+            with open(fifo.path, "rb") as f:
+                data = f.read(188 * 400)
+                got.append(data)
+        threading.Thread(target=reader, daemon=True).start()
+        done = []
+        rec = dvb.DvbRecorder(tuners, "Rai 1", os.path.join(self.tmp, "rec"),
+                              on_done=lambda *a: done.append(a), emit=lambda f: f())
+        rec.start()
+        self.assertIs(rec.session, session)               # un solo dvbv5-zap
+        with self.assertRaises(dvb.Busy) as cm:
+            tuners.session_for("Rai 2")
+        self.assertEqual(cm.exception.channel, "Rai 1")
+        self.assertTrue(self._wait(lambda: got and rec.bytes > 188 * 500))
+        self.assertEqual(got[0][:1], b"\x47")
+        session.remove(fifo)
+        fifo.close()
+        self.assertFalse(session.stopping)                # la registrazione la tiene viva
+        rec.stop()
+        self.assertTrue(self._wait(lambda: done))
+        error, path, _detail = done[0]
+        self.assertIsNone(error)
+        self.assertTrue(path.endswith(".ts") and os.path.getsize(path) % 188 == 0)
+        self.assertTrue(self._wait(lambda: session.ended))
+        other = tuners.session_for("Rai 2")               # il sintonizzatore è di nuovo libero
+        self.assertTrue(self._wait(lambda: other.proc is not None))
+        other.stop()
+        self._wait(lambda: other.ended)
+        with open(dvb.DVBV5_ZAP + ".log") as f:
+            calls = f.read().splitlines()
+        self.assertEqual(len(calls), 2)
+        self.assertIn("-p -E -o - Rai 1", calls[0])
+
+    def test_two_tuners(self):
+        os.makedirs(os.path.join(self.tmp, "dev", "adapter1"))
+        open(os.path.join(self.tmp, "dev", "adapter1", "frontend0"), "w").close()
+        tuners = dvb.Tuners(self.conf)
+        tuners.adapters = [a["index"] for a in dvb.list_adapters()]
+        a = tuners.session_for("Rai 1")
+        b = tuners.session_for("Rai 2")
+        self.assertEqual((a.adapter, b.adapter), (0, 1))
+        tuners.stop_all()
+        self.assertTrue(self._wait(lambda: a.ended and b.ended))
+
+    def test_unknown_channel(self):
+        tuners = dvb.Tuners(self.conf)
+        tuners.adapters = [0]
+        done = []
+        rec = dvb.DvbRecorder(tuners, "Non esiste", os.path.join(self.tmp, "rec"),
+                              on_done=lambda *a: done.append(a), emit=lambda f: f())
+        rec.start()
+        self.assertTrue(self._wait(lambda: done))
+        self.assertEqual(done[0][:2], ("err_rec_nothing", ""))
+        self.assertEqual(os.listdir(os.path.join(self.tmp, "rec")), [])
+
+    def test_fifo_never_blocks(self):
+        fifo = dvb.FifoSink(os.path.join(self.tmp, "nessuno.ts"))
+        fifo.write(b"\x47" * 188 * 1000)                  # nessun lettore: si scarta
+        self.assertEqual(fifo.bytes, 0)
+        fifo.close()
+        self.assertFalse(os.path.exists(fifo.path))
 
 
 @unittest.skipIf(store is None, "serve PyGObject")

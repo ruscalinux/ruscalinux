@@ -137,7 +137,9 @@
   channels that broadcasters stream on the internet, starting from the
   Free-TV list (about 2,000 free-to-air channels with their logos, grouped
   by country with flags and your own first), records them for personal use without re-encoding, also
-  on a schedule, and lets you add your own streams or M3U lists. It is the
+  on a schedule, and lets you add your own streams or M3U lists. With a
+  DVB-T or DVB-T2 tuner it also searches and plays digital terrestrial
+  channels, and records the channel you are watching with one tuner. It is the
   only RuscaLinux app that connects to the internet, and only for the
   channel lists and the channels you choose: no telemetry, no account.
 - **A pinball game.** RuscaPinball brings the “Amethyst” table, seen in

@@ -39,6 +39,9 @@ LOGO_RETRY = 7 * 86400          # un logo che non si è scaricato si riprova dop
 CHANNELS_FILE = os.path.join(DATA_DIR, "channels.json")
 FAVORITES_FILE = os.path.join(DATA_DIR, "favorites.json")
 SCHEDULES_FILE = os.path.join(DATA_DIR, "schedules.json")
+DVB_CONF = os.path.join(DATA_DIR, "dvb-channels.conf")   # canali del digitale terrestre (DVBV5)
+DVB_GROUP = "dvb"
+DVB_PREFIX = "dvb:"                 # indirizzo interno di un canale del digitale: «dvb:Rai 1»
 
 # L'elenco predefinito: Free-TV/IPTV, solo canali gratuiti e legali
 # (trasmessi in chiaro via DVB-T, DVB-S, analogico…). Non si include nel
@@ -78,7 +81,14 @@ class Channel:
     logo: str = ""             # tvg-logo: indirizzo http/https di un'immagine
     flags: tuple = ()
     mine: bool = False         # canale aggiunto a mano dall'utente
+    dvb: bool = False          # canale del digitale terrestre (dal sintonizzatore)
+    lcn: int = 0               # numero del canale nel digitale terrestre
+    radio: bool = False        # servizio solo audio del digitale
     source: str = ""           # nome dell'elenco da cui viene
+
+    @property
+    def dvb_name(self):
+        return self.url[len(DVB_PREFIX):] if self.dvb else ""
 
     @property
     def web(self):
@@ -104,6 +114,16 @@ def valid_stream_url(url):
     url = (url or "").strip()
     return (url_scheme(url) in STREAM_SCHEMES and len(url) < 4096
             and not any(c.isspace() or ord(c) < 32 for c in url))
+
+
+def is_dvb_url(url):
+    return (url or "").startswith(DVB_PREFIX) and len(url) > len(DVB_PREFIX)
+
+
+def valid_channel_url(url):
+    """Indirizzo di un canale salvato (preferiti, programmate): un flusso o
+    un canale del digitale. Gli elenchi M3U non possono dare «dvb:»."""
+    return valid_stream_url(url) or is_dvb_url(url)
 
 
 def valid_playlist_url(url):
@@ -341,6 +361,29 @@ def write_cached(url, text):
     os.replace(tmp, path)
 
 
+def dvb_channels(services):
+    """Canali dai servizi del sintonizzatore (rusca_dvb.Service)."""
+    return [Channel(name=s.name, url=DVB_PREFIX + s.name, group=DVB_GROUP, dvb=True,
+                    lcn=s.lcn, radio=s.radio, source="DVB") for s in services]
+
+
+def read_dvb_conf():
+    try:
+        with open(DVB_CONF, encoding="utf-8", errors="replace") as f:
+            return f.read()
+    except OSError:
+        return ""
+
+
+def write_dvb_conf(text):
+    os.makedirs(os.path.dirname(DVB_CONF), mode=0o700, exist_ok=True)
+    tmp = DVB_CONF + ".tmp"
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
+        f.write(text)
+    os.replace(tmp, DVB_CONF)
+
+
 def logo_path(url):
     digest = hashlib.sha256(url.encode("utf-8")).hexdigest()[:32]
     return os.path.join(LOGO_DIR, digest)
@@ -569,7 +612,7 @@ class Schedule:
                          state=str(d.get("state", "waiting")), ident=str(d.get("id", ""))[:24])
         except (KeyError, TypeError, ValueError):
             return None
-        if not valid_stream_url(s.url) or s.end <= s.start or not s.ident:
+        if not valid_channel_url(s.url) or s.end <= s.start or not s.ident:
             return None
         if s.state == "recording":       # il programma si era chiuso a metà
             s.state = "failed"

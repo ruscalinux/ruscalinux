@@ -2,7 +2,7 @@
 
 **Versione** 1.99.3 · **Autore** Nunzio Curcuruto · **Distribuzione** RuscaLinux ([ruscalinux.org](https://www.ruscalinux.org/)) · **Licenza** GNU GPL v3 o successiva
 
-RuscaVision mostra i **canali televisivi gratuiti di tutto il mondo** che le emittenti trasmettono su internet, li **registra** sul computer per uso personale e permette di **aggiungere altri flussi a mano**. L'elenco predefinito è quello di **Free-TV** ([github.com/Free-TV/IPTV](https://github.com/Free-TV/IPTV)), che raccoglie solo canali offerti gratuitamente dalle emittenti (gli stessi del digitale terrestre o del satellite in chiaro).
+RuscaVision mostra i **canali televisivi gratuiti di tutto il mondo** che le emittenti trasmettono su internet, li **registra** sul computer per uso personale e permette di **aggiungere altri flussi a mano**. L'elenco predefinito è quello di **Free-TV** ([github.com/Free-TV/IPTV](https://github.com/Free-TV/IPTV)), che raccoglie solo canali offerti gratuitamente dalle emittenti (gli stessi del digitale terrestre o del satellite in chiaro). Con un sintonizzatore DVB-T o DVB-T2 riceve anche il **digitale terrestre** dall'antenna (capitolo 6).
 
 ---
 
@@ -12,6 +12,7 @@ RuscaVision mostra i **canali televisivi gratuiti di tutto il mondo** che le emi
 - Python ≥ 3.10, GTK ≥ 4.18, libadwaita ≥ 1.7;
 - GStreamer per guardare i canali: `libgtk-4-media-gstreamer`, `gstreamer1.0-plugins-good`, e — per quasi tutti i canali (HLS in MPEG-TS, video H.264, audio AAC) — `gstreamer1.0-plugins-bad` e `gstreamer1.0-libav`. In RuscaLinux ci sono già;
 - `ffmpeg` per registrare;
+- per il digitale terrestre: un sintonizzatore DVB-T o DVB-T2, l'antenna e i pacchetti `dvb-tools` e `dtv-scan-tables`;
 - una connessione a internet.
 
 ## 2. Il primo avvio
@@ -67,18 +68,34 @@ Le registrazioni sono per **uso personale**: i programmi appartengono alle emitt
 
 Usa solo flussi che hai il diritto di guardare.
 
-## 6. Preferenze
+## 6. Il digitale terrestre
+
+Con un **sintonizzatore DVB-T o DVB-T2** (una chiavetta USB o una scheda) e l'antenna, RuscaVision riceve anche i canali del digitale terrestre, senza internet. Servono i pacchetti `dvb-tools` e `dtv-scan-tables`, che in RuscaLinux ci sono già. Molte chiavette chiedono un firmware: se il sintonizzatore non compare, guarda i messaggi di `sudo dmesg` dopo averla collegata.
+
+1. Collega sintonizzatore e antenna, poi menu principale → **Cerca i canali del digitale terrestre…** (la stessa voce è nelle Preferenze e, al primo avvio, nella colonna dei canali).
+2. Scegli il sintonizzatore e la **zona**: quella del tuo paese è già proposta (per l'Italia «Italia», cioè tutte le frequenze italiane). Se il tuo paese non c'è, scegli **Tutte le frequenze (Europa)**.
+3. Premi **Cerca**: la ricerca prova tutte le frequenze, in DVB-T e, se il sintonizzatore lo riceve, in DVB-T2, e dura alcuni minuti.
+4. I canali compaiono nel gruppo **📡 Digitale terrestre**, con il loro numero (1 Rai 1, 2 Rai 2…). Le radio hanno l'indicazione «Radio».
+
+Si guardano, si mettono fra i preferiti e si registrano come gli altri canali. Le registrazioni del digitale sono sempre in **MPEG-TS** (`.ts`): il flusso dell'antenna si salva com'è.
+
+**Un sintonizzatore, un multiplex.** Un sintonizzatore riceve un canale alla volta: puoi **guardare il canale che stai registrando**, ma non un altro canale del digitale mentre registri (la finestra dice quale canale occupa il sintonizzatore). Con due sintonizzatori puoi guardarne uno e registrarne un altro. Una registrazione programmata che trova il sintonizzatore occupato dalla sola visione ferma la visione.
+
+Se un canale dice **Nessun segnale**, controlla l'antenna; se le frequenze sono cambiate (succede quando un'emittente si sposta), rifai la ricerca. La ricerca sostituisce i canali del digitale di prima, non tocca i canali internet né i tuoi.
+
+## 7. Preferenze
 
 | Gruppo | Impostazione |
 |---|---|
 | Aspetto | Tema: segue il sistema, chiaro o scuro |
+| Digitale terrestre | Sintonizzatori trovati; ricerca dei canali |
 | Elenchi di canali | Elenchi usati, aggiunta e rimozione; aggiornamento una volta al giorno |
 | Registrazione | Cartella delle registrazioni; formato MKV o MPEG-TS |
 | Riproduzione | Riprendi l'ultimo canale all'avvio (spento: all'avvio non si collega a nessun canale); loghi dei canali (accesi) |
 
 Le impostazioni sono in `~/.config/ruscavision/settings.json`.
 
-## 7. Privacy e rete
+## 8. Privacy e rete
 
 RuscaVision è **l'unica app di RuscaLinux che si collega a internet**, perché la televisione arriva da lì. Si collega solo:
 
@@ -86,7 +103,7 @@ RuscaVision è **l'unica app di RuscaLinux che si collega a internet**, perché 
 - all'**emittente del canale** che guardi o registri;
 - ai siti dei **loghi dei canali** indicati dall'elenco (per Free-TV soprattutto `i.imgur.com` e `upload.wikimedia.org`), **una volta sola** per logo: poi restano sul computer. Si spengono in **Preferenze → Riproduzione → Loghi dei canali**.
 
-Non manda statistiche, non ha account e non si collega a nessun servizio di guida TV. Come ogni lettore, l'emittente vede l'indirizzo IP del computer. FFmpeg legge solo indirizzi di rete (`-protocol_whitelist`), mai file del computer, anche se un elenco lo chiedesse.
+Non manda statistiche, non ha account e non si collega a nessun servizio di guida TV. Il digitale terrestre non usa internet: tutto passa dall'antenna. Come ogni lettore, l'emittente vede l'indirizzo IP del computer. FFmpeg legge solo indirizzi di rete (`-protocol_whitelist`), mai file del computer, anche se un elenco lo chiedesse.
 
 | Cosa | Dove |
 |---|---|
@@ -94,9 +111,10 @@ Non manda statistiche, non ha account e non si collega a nessun servizio di guid
 | Canali tuoi, preferiti, registrazioni programmate | `~/.local/share/ruscavision/` (file leggibili solo da te) |
 | Ultimo elenco scaricato | `~/.cache/ruscavision/playlists/` |
 | Loghi dei canali | `~/.cache/ruscavision/logos/` |
+| Canali del digitale terrestre | `~/.local/share/ruscavision/dvb-channels.conf` |
 | Registrazioni | `~/Video/RuscaVision/` o la cartella scelta |
 
-## 8. Scorciatoie da tastiera
+## 9. Scorciatoie da tastiera
 
 | Tasti | Azione |
 |---|---|
@@ -112,7 +130,7 @@ Non manda statistiche, non ha account e non si collega a nessun servizio di guid
 | Ctrl+? | Scorciatoie da tastiera |
 | Ctrl+W / Ctrl+Q | Chiudi la finestra / esci |
 
-## 9. Problemi frequenti
+## 10. Problemi frequenti
 
 - **Il canale non parte.** Prova un altro canale: se nessuno parte, controlla la connessione. Se solo quello non va, l'emittente può averlo spostato o limitato al suo paese; l'elenco di Free-TV viene corretto spesso, quindi aggiorna gli elenchi (F5).
 - **Si vede ma non si sente, o il contrario.** Mancano i plugin di GStreamer: `sudo apt install gstreamer1.0-plugins-bad gstreamer1.0-libav`.
@@ -121,7 +139,7 @@ Non manda statistiche, non ha account e non si collega a nessun servizio di guid
 
 Supporto: info@ruscalinux.org
 
-## 10. Licenza
+## 11. Licenza
 
 RuscaVision è software libero, rilasciato sotto la GNU General Public License versione 3 o successiva. L'elenco dei canali non fa parte del programma: è il progetto Free-TV/IPTV, scaricato quando lo chiedi; ogni canale appartiene alla sua emittente.
 
