@@ -227,7 +227,7 @@ Version: $VER
 Section: video
 Priority: optional
 Architecture: $ARCH
-Depends: python3 (>= 3.10), python3-gi, gir1.2-gtk-4.0 (>= 4.18), gir1.2-adw-1 (>= 1.7), libgtk-4-media-gstreamer, gstreamer1.0-plugins-good, ca-certificates, ffmpeg
+Depends: python3 (>= 3.10), python3-gi, gir1.2-gtk-4.0 (>= 4.18), gir1.2-adw-1 (>= 1.7), gir1.2-gdkpixbuf-2.0, libgtk-4-media-gstreamer, gstreamer1.0-plugins-good, ca-certificates, ffmpeg
 Recommends: gstreamer1.0-plugins-bad, gstreamer1.0-libav, iso-codes
 Maintainer: $MAINT
 Homepage: $HOMEPAGE

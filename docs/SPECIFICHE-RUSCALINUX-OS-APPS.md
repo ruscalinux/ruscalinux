@@ -1323,7 +1323,7 @@ Il suffisso `ruscalinux` nel nome del file indica che il pacchetto appartiene al
 3. le librerie di altri autori stanno in `thirdparty/`: la build si ferma se compare un file che non è in `TERZI_DICHIARATI`;
 4. il sorgente non ha un modello di prova: la build controlla che `sd-cli` dica la sua versione, elenchi le schede nel formato `nome<TAB>descrizione`, accetti le opzioni usate da RuscaLLama (`OPZIONI_USATE`, anche quelle dei video) e abbia il modo `vid_gen` con l’uscita `.avi`.
 
-**Il pacchetto `ruscaiptv`** (`Section: video`) aggiunge a `Depends` `libgtk-4-media-gstreamer`, `gstreamer1.0-plugins-good`, `ca-certificates` e `ffmpeg`, e raccomanda `gstreamer1.0-plugins-bad`, `gstreamer1.0-libav` (senza, la maggior parte dei canali HLS non si vede) e `iso-codes` (nomi dei paesi tradotti). Sono tutti nell’elenco dei pacchetti della ISO. Le `Categories` del `.desktop` sono `GNOME;GTK;AudioVideo;Video;TV;Player;X-RuscaLinux-Apps;`.
+**Il pacchetto `ruscaiptv`** (`Section: video`) aggiunge a `Depends` `gir1.2-gdkpixbuf-2.0` (i loghi), `libgtk-4-media-gstreamer`, `gstreamer1.0-plugins-good`, `ca-certificates` e `ffmpeg`, e raccomanda `gstreamer1.0-plugins-bad`, `gstreamer1.0-libav` (senza, la maggior parte dei canali HLS non si vede) e `iso-codes` (nomi dei paesi tradotti). Sono tutti nell’elenco dei pacchetti della ISO. Le `Categories` del `.desktop` sono `GNOME;GTK;AudioVideo;Video;TV;Player;X-RuscaLinux-Apps;`.
 
 **Il pacchetto `ruscallisse`** aggiunge a `Depends`, oltre alle dipendenze comuni:
 

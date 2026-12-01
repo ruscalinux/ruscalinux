@@ -182,6 +182,8 @@ gstreamer1.0-plugins-bad
 gstreamer1.0-libav
 iso-codes
 ca-certificates
+# RuscaIPTV: lettura dei loghi dei canali
+gir1.2-gdkpixbuf-2.0
 
 # RuscaWriter: sillabazione del PDF (Pyphen) e generatore di copertine (Pillow)
 python3-pyphen
