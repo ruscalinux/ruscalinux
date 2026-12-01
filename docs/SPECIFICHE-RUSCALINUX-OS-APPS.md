@@ -68,6 +68,7 @@ Si trova nel repository in `docs/SPECIFICHE-RUSCALINUX-OS-APPS.md`. Durante lo s
 | ruscapiper-engine | Motore di sintesi vocale di RuscaLLisse e RuscaMark: **Piper (piper1-gpl), software esterno** | Componente di sistema, senza interfaccia | — | `ruscapiper-engine` | — |
 | RuscaDubbing | Doppiaggio di un video in un’altra lingua: sottotitoli nelle due lingue, audio doppiato, video con due tracce audio e due di sottotitoli | Doppiaggio video | `org.ruscalinux.RuscaDubbing` | `ruscadubbing` | No |
 | RuscaModels | Il pannello unico in cui si importano i modelli di tutti i motori di intelligenza artificiale | Gestione dei modelli | `org.ruscalinux.RuscaModels` | `ruscamodels` | No |
+| RuscaIPTV | Canali TV gratuiti di tutto il mondo: visione, registrazione per uso personale, canali aggiunti a mano | Televisione via internet | `org.ruscalinux.RuscaIPTV` | `ruscaiptv` | No |
 
 RuscaPallas (Pallasio, il manul che cammina sul desktop) è stato tolto durante lo sviluppo della 1.99.3, prima di essere provato sulle macchine RuscaLinux: il sorgente è conservato fuori dal repository per uno sviluppo futuro.
 
@@ -687,6 +688,53 @@ Menu principale: Apri la cartella, Quali file scaricare?, separatore, Preferenze
 python3 -m unittest tests/test_ruscamodels.py
 ```
 
+### 1.11 La televisione: RuscaIPTV
+
+**Stato: nuovo nella 1.99.3, da provare sulle macchine RuscaLinux.** RuscaIPTV (`apps/ruscaiptv/`, versione 1.99.3) mostra i canali televisivi gratuiti che le emittenti trasmettono su internet, li registra per uso personale e permette di aggiungere altri flussi a mano. È **l’unica RuscaLinux OS App che usa internet**, perché la televisione arriva da lì: l’eccezione alla sezione 11 è scritta qui e nella sezione 11, e il codice la tiene in un modulo solo.
+
+**L’elenco dei canali.** L’elenco predefinito è quello di **Free-TV/IPTV** (<https://github.com/Free-TV/IPTV>, file `playlist.m3u8` su `raw.githubusercontent.com`): circa 2.000 canali, solo quelli che le emittenti offrono gratis (digitale terrestre, satellite in chiaro…), niente canali a pagamento. **Non fa parte del pacchetto** (il progetto non dichiara una licenza): si scarica solo quando l’utente lo chiede (pagina di benvenuto, «Scarica l’elenco dei canali»), poi una volta al giorno all’avvio se l’utente non lo spegne. L’ultimo elenco scaricato resta in `~/.cache/ruscaiptv/playlists/` (0700) e si usa anche senza rete. Nelle Preferenze si aggiungono altri elenchi (indirizzo `http`/`https` o file locale), si spengono o si tolgono; Free-TV si può rimettere.
+
+**Moduli.**
+
+| Modulo | Compito | Rete | GTK |
+|---|---|---|---|
+| `ruscaiptv.py` | Finestra, lista dei canali, lettore, registrazioni, preferenze | No | Sì |
+| `iptv_store.py` | Lettura e scrittura M3U, canali personali, preferiti, registrazioni programmate, cache degli elenchi, nomi dei paesi | No | No (solo GLib) |
+| `iptv_net.py` | Scaricamento degli elenchi, con `urllib` | **Sì, solo qui** | No |
+| `rusca_record.py` | Registrazione con `/usr/bin/ffmpeg` | No (la rete la usa FFmpeg) | No (solo GLib) |
+
+**Regole.**
+
+1. **La rete sta solo in `iptv_net.py`.** `make-deb.sh` si rifiuta di costruire e il test fallisce se un altro modulo importa `urllib`, `http`, `socket`, `ssl` o `requests`. `iptv_net.py` scarica solo da `http`/`https`, segue i reindirizzamenti solo verso `http`/`https`, al massimo 20 MB, 30 s di attesa, user agent `RuscaIPTV/<versione> (RuscaLinux)`; niente cookie, niente identificativi.
+2. **Indirizzi ammessi.** Un canale è un indirizzo `http`, `https`, `rtsp`, `rtmp` o `rtmps` (`valid_stream_url()`): `file:`, `data:`, `javascript:` e gli indirizzi con spazi o caratteri di controllo si scartano, così un elenco scaricato non può far leggere file del computer. YouTube, Twitch e Dailymotion sono **pagine web** (`is_web_page()`): si aprono nel browser e non si registrano. Le righe senza flusso di Free-TV («[NO PUBLIC STREAM]») e gli indirizzi ripetuti si saltano. Il lettore M3U non deve mai fallire, qualunque testo riceva (il test lo prova su testi casuali).
+3. **Segni di Free-TV.** Le lettere cerchiate dopo il nome si tolgono: Ⓖ diventa «Solo nel suo paese», Ⓢ «SD»; le altre (Ⓨ, Ⓣ…) si tolgono e basta. L’indicazione è scritta sotto il nome, non affidata solo a un’icona.
+4. **Gruppi.** Tutti i canali, Preferiti, I miei canali, poi i gruppi degli elenchi. Un gruppo è un paese se almeno l’80 % dei suoi canali ha lo stesso `tvg-country` (`group_countries()`; `UK` vale `GB`): allora si mostra con la bandiera e il nome del paese nella lingua dell’interfaccia, dai dati di `iso-codes` (`/usr/share/iso-codes/json/iso_3166-1.json` e il dominio gettext `iso_3166-1`; senza, resta il nome dell’elenco). Il paese della lingua di sistema (`it_IT` → Italia) è il primo gruppo dopo i tre fissi, e al primo avvio è quello scelto. La ricerca ignora maiuscole e accenti (`search_key()`).
+5. **Riproduzione.** `Gtk.Video` con `Gtk.MediaFile` creato dall’indirizzo (`Gio.File.new_for_uri()`): lo riproduce GStreamer (`libgtk-4-media-gstreamer`), come i video di RuscaLLama. Per HLS e MPEG-TS servono anche `gstreamer1.0-plugins-bad` (`tsdemux`, `h264parse`) e `gstreamer1.0-libav` (H.264, AAC): il pacchetto li raccomanda e sono nella ISO. Finché il flusso non è pronto si mostra «Collegamento a …»; dopo 30 s senza risposta, o a un errore di GStreamer, una pagina d’errore con **Riprova** e una spiegazione (formato non supportato → i due pacchetti; canale Ⓖ → solo nel suo paese). Il video sta su fondo nero (`rusca-video`), su cui non c’è testo.
+6. **Registrazione** (`rusca_record.py`). FFmpeg **copia** il flusso (`-c copy`, nessuna ricodifica) in **MKV** (predefinito) o **MPEG-TS**, che si leggono anche se la registrazione si interrompe; MP4 no, per questo non si offre. Senza shell, con lista di argomenti; `-protocol_whitelist http,https,tcp,tls,crypto,rtsp,rtp,udp,rtmp,rtmps,rtmpt,rtmpts` (mai `file`); per `http`/`https` riconnessione automatica (`-reconnect…`), `-rw_timeout` di 20 s, e user agent e referrer del canale se l’elenco li indica (`#EXTVLCOPT`); per RTSP `-rtsp_transport tcp`. Il file si scrive come `nome.mkv.part` e si rinomina alla fine; nome `Canale — AAAA-MM-GG HH.MM.mkv`, mai sovrascritto («(2)»). «Ferma» manda `q` a FFmpeg; se non risponde, dopo 8 s SIGINT e dopo 15 s SIGKILL al gruppo di processi. Un file vuoto si cancella e si dice «Non è stato registrato nulla». Si possono registrare più canali insieme, anche senza guardarli. Cartella predefinita: `Video/RuscaIPTV` (`GLib.UserDirectory.DIRECTORY_VIDEOS`). Mentre registra, o con una registrazione programmata in attesa, la finestra chiede a GNOME di non sospendere (`Gtk.Application.inhibit`).
+7. **Registrazioni programmate.** Canale, giorno (oggi e i 13 giorni dopo), ora, minuto e durata (1–720 minuti), in `~/.local/share/ruscaiptv/schedules.json`. Un controllo ogni 15 s le fa partire con `-t` uguale al tempo che resta; partono solo se RuscaIPTV è aperto. Chiudendo la finestra con registrazioni in corso o in attesa, un `Adw.AlertDialog` offre **Continua in background** (risposta consigliata: la finestra si nasconde e l’applicazione resta viva con `hold()`; riaprendo RuscaIPTV dalle applicazioni la finestra torna) o **Chiudi** (distruttiva: le registrazioni si fermano, il file si tiene). Una registrazione trovata «in registrazione» all’avvio diventa «non riuscita»; una passata mentre il programma era chiuso diventa «persa» e lo si dice. Quelle finite da più di 7 giorni si dimenticano.
+8. **Canali personali.** «Aggiungi un canale…» (nome, indirizzo, gruppo; in Avanzate user agent e referrer, usati per registrare), modifica ed eliminazione con **Annulla**, «Importa un elenco M3U…» e «Esporta i miei canali…» (M3U). In `~/.local/share/ruscaiptv/channels.json`; i preferiti (per indirizzo) in `favorites.json`. File 0600, cartella 0700; un file rovinato o con indirizzi non ammessi non blocca il programma.
+9. **All’avvio non si contatta nessun canale.** «Riprendi l’ultimo canale» è spento se non cambiato: senza, aprire RuscaIPTV scarica al massimo l’elenco (una volta al giorno), niente altro. I loghi dei canali (`tvg-logo`) e le guide TV (`x-tvg-url`) non si scaricano: sarebbero collegamenti a terzi non chiesti.
+10. **Uso personale.** La finestra delle registrazioni e le Preferenze ricordano che le registrazioni sono per uso personale e che i programmi appartengono alle emittenti; il manuale aggiunge che le regole sulla copia privata cambiano da paese a paese.
+
+**Interfaccia.** `Adw.OverlaySplitView`: a sinistra ricerca, gruppo (`Gtk.DropDown` con ricerca) e canali (`Gtk.ListView` su `Gtk.FilterListModel`, migliaia di righe senza rallentare; per ogni riga stella dei preferiti e menu ⋮ con Guarda, Registra, Programma una registrazione…, Copia l’indirizzo e, per i canali personali, Modifica ed Elimina); a destra il video, con Registra, Schermo intero e il menu principale nella barra del titolo, e in basso la barra delle registrazioni in corso. Sotto i 720 sp la colonna dei canali si sovrappone al video e si chiude scegliendo un canale. Schermo intero con F11 o doppio clic: barre e colonna nascoste, Esc per uscire. Scorciatoie: Ctrl+F, Ctrl+Pag↓/↑ (canale successivo e precedente del gruppo), Ctrl+R (registra), Ctrl+Maiusc+R (registrazioni), F9 (colonna dei canali), Ctrl+N (aggiungi un canale), F5 (aggiorna gli elenchi), più quelle della sezione 3.9.
+
+**Dati.**
+
+| Cosa | Dove |
+|---|---|
+| Impostazioni (elenchi, tema, cartella e formato delle registrazioni, volume) | `~/.config/ruscaiptv/settings.json` |
+| Canali personali, preferiti, registrazioni programmate | `~/.local/share/ruscaiptv/` (0700, file 0600) |
+| Ultimo elenco scaricato | `~/.cache/ruscaiptv/playlists/` (0700) |
+| Registrazioni | `~/Video/RuscaIPTV/` o la cartella scelta |
+
+**Da verificare sulle macchine RuscaLinux:** che `Gtk.MediaFile` con GStreamer 1.26 di trixie riproduca i canali HLS di Free-TV (Rai, France 24…) e dica gli errori dei flussi; il consumo di processore con la scheda grafica integrata e la decodifica di libav; la registrazione di due ore di un canale HLS (dimensione, riconnessione dopo un’interruzione di rete); la ripresa da background con una registrazione programmata.
+
+**Test.** `tests/test_ruscaiptv.py` controlla la lettura M3U (con un pezzo dell’elenco di Free-TV, indirizzi non ammessi, `#EXTVLCOPT`, `#EXTGRP`, virgole fra virgolette, caratteri di controllo, 300 testi casuali), l’andata e ritorno in M3U, gruppi e paesi, canali personali, preferiti e registrazioni programmate (anche con file rovinati), la cache, lo scaricamento da un server HTTP su 127.0.0.1 (errori HTTP, file che non è un elenco, elenco troppo grande, reindirizzamento verso `file:` rifiutato), il comando di FFmpeg, i nomi dei file, la lettura di `-progress` e, con FFmpeg vero, una registrazione HLS di 3 s servita in locale, un canale che non manda nulla (nessun file resta) e «Ferma» su un flusso senza fine; infine che la rete stia solo in `iptv_net.py`, che non ci siano shell, che i testi usati esistano e che `style.css` sia quello comune. Senza PyGObject si salta; senza FFmpeg si saltano le registrazioni.
+
+```bash
+python3 -m unittest tests/test_ruscaiptv.py
+```
+
 Gli identificatori di ogni tool devono coincidere tra loro (vedi sezione 5.2).
 
 Fino alla versione 1.99.1 RuscaMark usava l’App ID `org.ruscalinux.ruscamark`. Dalla 1.99.2 usa `org.ruscalinux.RuscaMark`: l’aggiornamento del pacchetto rimuove il vecchio file `.desktop`, e la metainfo dichiara il vecchio identificativo con `<replaces>` perché GNOME Software riconosca l’applicazione. Le impostazioni restano in `~/.config/ruscamark/`, che prende il nome dal comando e non dall’App ID. Il nome del tool e la parte finale dell’App ID usano la stessa grafia CamelCase: `RuscaMark` → `org.ruscalinux.RuscaMark`.
@@ -1219,7 +1267,9 @@ markdown-it-py, mdit-py-plugins e linkify-it-py (licenza MIT) non sono inclusi: 
 
 I file `copyright` di `ruscallama-engine`, `ruscawhisper-engine` e `ruscadiffusion-engine` riportano tutte queste licenze; solo gli script di costruzione e i profili AppArmor sono di RuscaLinux (GPL-3.0).
 
-FFmpeg non è incluso: RuscaTranscriber e RuscaNarrator usano il comando `ffmpeg` del pacchetto Debian, che è una loro dipendenza.
+FFmpeg non è incluso: RuscaTranscriber, RuscaNarrator e RuscaIPTV usano il comando `ffmpeg` del pacchetto Debian, che è una loro dipendenza.
+
+L’elenco dei canali di Free-TV/IPTV non è incluso né distribuito: RuscaIPTV lo scarica quando l’utente lo chiede (sezione 1.11). La finestra Informazioni di RuscaIPTV lo nomina nel gruppo «Componenti esterni», con il collegamento al progetto.
 
 ONNX Runtime non è incluso: ruscapiper-engine usa la libreria del pacchetto Debian (`libonnxruntime1.21` in trixie, licenza MIT), che è una sua dipendenza. Lo stesso vale per `pw-record` e `pw-play` (`pipewire-bin`), che RuscaLLisse usa come comandi. L’espeak-ng di Piper è compilato dentro `libpiper.so`: è il commit fissato da Piper (sezione 1.8), con i suoi dati in `/usr/lib/ruscapiper-engine/espeak-ng-data/`.
 
@@ -1270,6 +1320,8 @@ Il suffisso `ruscalinux` nel nome del file indica che il pacchetto appartiene al
 2. si compila solo `sd-cli`, con ggml dentro (`BUILD_SHARED_LIBS=OFF`), con `SD_RPC=OFF`, `GGML_RPC=OFF`, `SD_SERVER_BUILD_FRONTEND=OFF`, `SD_WEBP=OFF` e `SD_WEBM=OFF`; stessi controlli di rete sui simboli;
 3. le librerie di altri autori stanno in `thirdparty/`: la build si ferma se compare un file che non è in `TERZI_DICHIARATI`;
 4. il sorgente non ha un modello di prova: la build controlla che `sd-cli` dica la sua versione, elenchi le schede nel formato `nome<TAB>descrizione`, accetti le opzioni usate da RuscaLLama (`OPZIONI_USATE`, anche quelle dei video) e abbia il modo `vid_gen` con l’uscita `.avi`.
+
+**Il pacchetto `ruscaiptv`** (`Section: video`) aggiunge a `Depends` `libgtk-4-media-gstreamer`, `gstreamer1.0-plugins-good`, `ca-certificates` e `ffmpeg`, e raccomanda `gstreamer1.0-plugins-bad`, `gstreamer1.0-libav` (senza, la maggior parte dei canali HLS non si vede) e `iso-codes` (nomi dei paesi tradotti). Sono tutti nell’elenco dei pacchetti della ISO. Le `Categories` del `.desktop` sono `GNOME;GTK;AudioVideo;Video;TV;Player;X-RuscaLinux-Apps;`.
 
 **Il pacchetto `ruscallisse`** aggiunge a `Depends`, oltre alle dipendenze comuni:
 
@@ -1457,7 +1509,7 @@ Tedesco, russo e francese possono essere fino al 40% più lunghi dell’inglese;
 |---|---|
 | RuscaWriter | Sì, sempre (ortografia e sillabazione del PDF) |
 | RuscaMark | Sì, se è presente il controllo ortografico |
-| RuscaCleaner, RuscaHub, RuscaLLama, RuscaTranslator, RuscaTranscriber, RuscaNarrator, RuscaPinball, RuscaLLisse, RuscaModels | No |
+| RuscaCleaner, RuscaHub, RuscaLLama, RuscaTranslator, RuscaTranscriber, RuscaNarrator, RuscaPinball, RuscaLLisse, RuscaModels, RuscaIPTV | No |
 
 Pacchetti: `hunspell-en-gb` (ortografia) e `hyphen-en-gb` (sillabazione, particolarmente consigliato per RuscaWriter, che lo usa con `python3-pyphen`).
 
@@ -1484,7 +1536,7 @@ Recommends: hunspell-en-gb, hyphen-en-gb (RuscaWriter)
 
 Regole tecniche:
 
-1. Nessun modulo di rete nel codice (`urllib`, `http`, `socket`, `requests`, `Gio.SocketClient` e simili). **Unica eccezione:** RuscaLLama, RuscaTranslator e RuscaLLisse parlano con il proprio motore tramite `http.client` e `socket`, solo verso `127.0.0.1`, attraverso `rusca_engine.py` (vedi sotto).
+1. Nessun modulo di rete nel codice (`urllib`, `http`, `socket`, `requests`, `Gio.SocketClient` e simili). **Due eccezioni:** RuscaLLama, RuscaTranslator e RuscaLLisse parlano con il proprio motore tramite `http.client` e `socket`, solo verso `127.0.0.1`, attraverso `rusca_engine.py`; **RuscaIPTV** scarica gli elenchi dei canali scelti dall’utente con `urllib`, solo in `iptv_net.py`, e riceve i canali con GStreamer e FFmpeg (vedi sotto e sezione 1.11).
 2. Nessuna esecuzione di comandi tramite shell (`shell=True`, `os.system`). Se serve un programma esterno, usare `subprocess` con lista di argomenti, percorsi assoluti e nessun input dell’utente non validato.
 3. Nessun privilegio di amministratore, salvo necessità reale documentata; in quel caso usare `pkexec` con una policy polkit dedicata e limitata.
 4. Preferire lo spostamento nel cestino all’eliminazione definitiva.
@@ -1584,12 +1636,25 @@ Regole aggiuntive per il flipper (RuscaPinball):
 | Dati | Solo i record e due impostazioni, in locale; il nome del record lo scrive il giocatore, al massimo 10 caratteri |
 | Suoni | Sintetizzati in memoria all’avvio; se l’audio non c’è il gioco resta muto e non si ferma |
 
+Regole aggiuntive per la televisione via internet (RuscaIPTV, sezione 1.11):
+
+| Regola | Come è applicata |
+|---|---|
+| Rete solo dove serve | Gli elenchi dei canali si scaricano in `iptv_net.py` (il solo modulo con `urllib`; `make-deb.sh` e il test lo controllano), solo dagli indirizzi scritti nelle Preferenze, quando l’utente lo chiede o una volta al giorno se non l’ha spento. I canali li ricevono GStreamer (visione) e FFmpeg (registrazione), collegandosi solo all’emittente scelta |
+| Nessun collegamento non chiesto | Al primo avvio nessun collegamento finché l’utente non sceglie «Scarica l’elenco dei canali»; all’avvio nessun canale parte se non si accende «Riprendi l’ultimo canale»; niente loghi, guide TV, statistiche o account |
+| Cosa vede l’esterno | Il server dell’elenco e l’emittente vedono l’indirizzo IP e lo user agent, come con qualunque lettore; non si manda nient’altro |
+| Indirizzi ammessi | `http`, `https`, `rtsp`, `rtmp`, `rtmps` per i canali, `http`/`https` per gli elenchi; reindirizzamenti solo verso `http`/`https`; mai `file:` |
+| FFmpeg | `/usr/bin/ffmpeg`, senza shell, con `-protocol_whitelist` senza `file`: un elenco non può fargli leggere file del computer |
+| Dati | Canali personali, preferiti e programmate in `~/.local/share/ruscaiptv/` (0700, file 0600); ultimo elenco in `~/.cache/ruscaiptv/` (0700) |
+| Registrazioni | Solo dove sceglie l’utente; la finestra ricorda che sono per uso personale |
+
 Dichiarazione:
 
 Tutti i dati elaborati dalle RuscaLinux OS Apps rimangono in locale.
 Nessun dato o file viene inviato a server remoti.
 Nessun dato o file viene inviato su internet.
 Nessun software contiene comandi pericolosi o dannosi per il sistema operativo.
+RuscaIPTV si collega a internet solo per ricevere gli elenchi dei canali e i canali che l’utente sceglie: non invia dati né file dell’utente.
 
 ---
 
@@ -1642,7 +1707,7 @@ Un tool è pronto quando:
 14. Ha `make-deb.sh` che produce un solo `ruscafoo-ruscalinux_<versione>_all.deb` (o `_amd64.deb` per ruscallama-engine, ruscawhisper-engine, ruscadiffusion-engine, ruscavosk-engine e ruscapiper-engine) e `SHA256SUMS` in `build-deb/`.
 15. Ha la versione uguale a `VERSION` di `release.conf`.
 16. È licenziato GPL-3.0, con componenti esterni dichiarati.
-17. Non usa rete, telemetria o comandi pericolosi (per RuscaLLama, RuscaTranslator e RuscaLLisse: rete solo verso 127.0.0.1, sezione 11, e le viste Immagini e Video di RuscaLLama non la usano in nessun modo; RuscaTranscriber e RuscaNarrator non usano la rete in nessun modo).
+17. Non usa rete, telemetria o comandi pericolosi (per RuscaLLama, RuscaTranslator e RuscaLLisse: rete solo verso 127.0.0.1, sezione 11, e le viste Immagini e Video di RuscaLLama non la usano in nessun modo; RuscaTranscriber e RuscaNarrator non usano la rete in nessun modo; RuscaIPTV la usa solo come dice la sezione 11, con la rete del codice Python solo in `iptv_net.py`).
 18. Se mostra, converte o divide Markdown, usa `rusca_markdown.py` (sezione 1.2), e i test di `tests/` passano.
 19. Per RuscaLLisse: con `RUSCALLISSE_DEBUG=1`, su ciascuno dei due computer di prova, il tempo fra la fine del parlato e il primo campione audio è misurato e scritto nelle note di rilascio, con il modello Vosk, il modello linguistico e la voce usati.
 
@@ -1828,6 +1893,17 @@ Il pannello unico in cui si importano i modelli di intelligenza artificiale di t
 
 I modelli stanno in `~/.local/share/ruscalinux/models/`; le cartelle delle versioni precedenti si spostano lì al primo avvio. RuscaModels non usa la rete. Ogni modello ha la propria licenza.
 
+## 📺 RuscaIPTV
+
+I canali televisivi gratuiti di tutto il mondo, da guardare e registrare.
+
+1. Al primo avvio premere **Scarica l’elenco dei canali**: RuscaIPTV scarica l’elenco di Free-TV (solo canali che le emittenti offrono gratis) e lo tiene sul computer.
+2. A sinistra scegliere un gruppo (il proprio paese è il primo) o cercare un canale (Ctrl+F), poi farci clic: il video parte a destra. F11 per lo schermo intero, la stella per i preferiti.
+3. **Registra** (Ctrl+R) salva il canale nella cartella Video/RuscaIPTV, senza ricodificarlo; dal menu ⋮ di un canale si registra anche un canale che non si guarda, o si **programma una registrazione**.
+4. **Aggiungi un canale…** (Ctrl+N) per un flusso proprio (HLS, MPEG-TS, RTSP, RTMP); si importano ed esportano elenchi M3U.
+
+È l’unica app di RuscaLinux che si collega a internet: solo per gli elenchi dei canali e per i canali che si guardano o registrano. Le registrazioni sono per uso personale.
+
 ## 🎱 RuscaPinball
 
 Flipper con il tavolo «Amethyst», visto in prospettiva come nei flipper per home computer degli anni ’80.
@@ -1853,7 +1929,7 @@ Supporto: info@ruscalinux.org
 
 ## 🔒 Privacy e sicurezza
 
-Tutti i dati elaborati dalle RuscaLinux OS Apps rimangono in locale. Nessun dato o file viene inviato a server remoti o su internet. Nessun tool contiene telemetria o comandi pericolosi per il sistema.
+Tutti i dati elaborati dalle RuscaLinux OS Apps rimangono in locale. Nessun dato o file viene inviato a server remoti o su internet. Nessun tool contiene telemetria o comandi pericolosi per il sistema. RuscaIPTV si collega a internet solo per ricevere gli elenchi dei canali e i canali scelti.
 
 ---
 
@@ -1890,6 +1966,7 @@ Tutti i dati elaborati dalle RuscaLinux OS Apps rimangono in locale. Nessun dato
 | RuscaNarrator | Reading Markdown documents and SRT subtitles (following their timing) aloud |
 | RuscaPinball | 1980s-style pinball, with the “Amethyst” table seen in perspective |
 | RuscaModels | The single panel where the models of every AI engine are imported |
+| RuscaIPTV | Free TV channels from all over the world: watch, record for personal use, add streams by hand |
 | RuscaLLisse | Voice conversation with an animated digital entity whose personality you decide (the first one is Ellittica) |
 | ruscavosk-engine | Real-time speech recognition engine of RuscaLLisse: Vosk, an external component (Apache 2.0) |
 | ruscapiper-engine | Speech synthesis engine of RuscaLLisse: Piper (piper1-gpl), an external component (GPL-3.0) |
@@ -2069,6 +2146,17 @@ The single panel where the AI models of every app are imported: language models,
 
 Models live in `~/.local/share/ruscalinux/models/`; the folders of earlier versions are moved there at the first start. RuscaModels uses no network. Every model has its own license.
 
+## 📺 RuscaIPTV
+
+Free TV channels from all over the world, to watch and record.
+
+1. At the first start press **Download the Channel List**: RuscaIPTV downloads the Free-TV list (only channels that broadcasters provide for free) and keeps it on the computer.
+2. On the left choose a group (your own country comes first) or search for a channel (Ctrl+F), then click it: the video starts on the right. F11 for full screen, the star for favourites.
+3. **Record** (Ctrl+R) saves the channel to the Videos/RuscaIPTV folder, without re-encoding; from the ⋮ menu of a channel you can also record a channel you are not watching, or **schedule a recording**.
+4. **Add a Channel…** (Ctrl+N) for a stream of your own (HLS, MPEG-TS, RTSP, RTMP); M3U lists can be imported and exported.
+
+It is the only RuscaLinux app that connects to the internet: only for the channel lists and for the channels you watch or record. Recordings are for personal use.
+
 ## 🎱 RuscaPinball
 
 Pinball with the “Amethyst” table, seen in perspective like the 1980s home computer pinball games.
@@ -2098,7 +2186,7 @@ Support: info@ruscalinux.org
 
 ## 🔒 Privacy and security
 
-All data processed by RuscaLinux OS Apps remains local. No data or files are sent to remote servers or over the internet. No tool contains telemetry or commands that could harm the system.
+All data processed by RuscaLinux OS Apps remains local. No data or files are sent to remote servers or over the internet. No tool contains telemetry or commands that could harm the system. RuscaIPTV connects to the internet only to receive the channel lists and the chosen channels.
 
 ## 🤖 AI note
 

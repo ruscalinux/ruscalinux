@@ -175,10 +175,26 @@ GLYPHS["ruscamodels"] = f'''
   <path d="M50 4V30" stroke="{P500}" stroke-width="9" stroke-linecap="round"/>
   <path d="M36 20 50 34 64 20" fill="none" stroke="{P500}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>'''
 
+GLYPHS["ruscaiptv"] = f'''
+  <!-- RuscaIPTV: un televisore con l'antenna; sullo schermo il mondo, in basso il punto della registrazione -->
+  <path d="M34 4 50 20 66 4" fill="none" stroke="{P_MID}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="4" y="20" width="92" height="70" rx="12" fill="{P_MID}"/>
+  <rect x="12" y="28" width="62" height="54" rx="7" fill="{P900}"/>
+  <circle cx="43" cy="55" r="19" fill="{R300}"/>
+  <g fill="none" stroke="{P600}" stroke-width="3.2">
+    <ellipse cx="43" cy="55" rx="8.5" ry="19"/>
+    <path d="M24 55H62M27 45H59M27 65H59"/>
+  </g>
+  <circle cx="85" cy="40" r="5" fill="{R200}"/>
+  <circle cx="85" cy="56" r="5" fill="{R200}"/>
+  <circle cx="85" cy="74" r="6.5" fill="{P500}" stroke="{R300}" stroke-width="2.5"/>
+  <path d="M22 90 18 98M78 90 82 98" stroke="{P_MID}" stroke-width="6" stroke-linecap="round"/>'''
+
 TITLES = {"ruscacleaner": "RuscaCleaner", "ruscahub": "RuscaHub", "ruscamark": "RuscaMark",
           "ruscawriter": "RuscaWriter", "ruscallama": "RuscaLLama", "ruscatranslator": "RuscaTranslator",
           "ruscallisse": "RuscaLLisse", "ruscapinball": "RuscaPinball",
-          "ruscadubbing": "RuscaDubbing", "ruscamodels": "RuscaModels"}
+          "ruscadubbing": "RuscaDubbing", "ruscamodels": "RuscaModels",
+          "ruscaiptv": "RuscaIPTV"}
 
 
 def full_icon(tool):

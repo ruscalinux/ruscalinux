@@ -176,6 +176,12 @@ python3-linkify-it
 # "good" di GStreamer)
 libgtk-4-media-gstreamer
 gstreamer1.0-plugins-good
+# RuscaIPTV: i canali HLS (MPEG-TS, H.264, AAC) e i nomi dei paesi tradotti;
+# ffmpeg (registrazione) è già più sopra
+gstreamer1.0-plugins-bad
+gstreamer1.0-libav
+iso-codes
+ca-certificates
 
 # RuscaWriter: sillabazione del PDF (Pyphen) e generatore di copertine (Pillow)
 python3-pyphen

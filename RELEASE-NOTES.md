@@ -133,6 +133,13 @@
   are used only to choose which one to use and on which graphics card.
   Models live in `~/.local/share/ruscalinux/models/`; the folders of earlier
   versions are moved there at the first start.
+- **Television from all over the world.** RuscaIPTV plays the free TV
+  channels that broadcasters stream on the internet, starting from the
+  Free-TV list (about 2,000 free-to-air channels, grouped by country with
+  your own first), records them for personal use without re-encoding, also
+  on a schedule, and lets you add your own streams or M3U lists. It is the
+  only RuscaLinux app that connects to the internet, and only for the
+  channel lists and the channels you choose: no telemetry, no account.
 - **A pinball game.** RuscaPinball brings the “Amethyst” table, seen in
   perspective like the 1980s home computer pinball games: mushroom
   bumpers, a centre target that lights double bumpers, a dome kicker, the
