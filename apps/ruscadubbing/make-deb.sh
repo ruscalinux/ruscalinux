@@ -11,7 +11,7 @@
 # llama-server e llama-tts di ruscallama-engine (llama.cpp), componenti
 # esterni MIT, e il comando ffmpeg di Debian. rusca_whisper.py, rusca_tts.py,
 # rusca_engine.py, rusca_markdown.py e markdown_it_mark.py sono copie
-# identiche di quelli di RuscaTranscriber, RuscaNarrator e RuscaTranslator.
+# identiche di quelli di RuscaVox e RuscaTranslator.
 # ---------------------------------------------------------------------------
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -171,7 +171,7 @@ $PKG \\- dub videos into another language
 .B $PKG
 [\\fIVIDEO\\fR]
 .SH DESCRIPTION
-RuscaDubbing is a GNOME application that dubs a video into another language. It transcribes the speech with whisper-cli from ruscawhisper-engine (whisper.cpp), translates the subtitles with llama-server from ruscallama-engine (llama.cpp, reached only on 127.0.0.1 with a random key), speaks each translated line at its time with llama-tts, and mixes and writes the result with ffmpeg: subtitles in both languages (SRT), the dubbed audio (Opus) and an MKV or MP4 video with the original picture, both audio tracks and both subtitle tracks. If VIDEO is given, it is opened at start. It uses the Whisper, language and speech synthesis models imported with RuscaModels (~/.local/share/ruscalinux/models/whisper, llm and tts) and the voices made with RuscaNarrator.
+RuscaDubbing is a GNOME application that dubs a video into another language. It transcribes the speech with whisper-cli from ruscawhisper-engine (whisper.cpp), translates the subtitles with llama-server from ruscallama-engine (llama.cpp, reached only on 127.0.0.1 with a random key), speaks each translated line at its time with llama-tts, and mixes and writes the result with ffmpeg: subtitles in both languages (SRT), the dubbed audio (Opus) and an MKV or MP4 video with the original picture, both audio tracks and both subtitle tracks. If VIDEO is given, it is opened at start. It uses the Whisper, language and speech synthesis models imported with RuscaModels (~/.local/share/ruscalinux/models/whisper, llm and tts) and the voices made with RuscaVox.
 .SH SEE ALSO
 /usr/share/doc/$PKG/MANUAL_en.md.gz
 .SH AUTHOR

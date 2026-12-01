@@ -2,7 +2,7 @@
 # rusca_whisper.py — RuscaLinux OS Apps 1.99.3 — GPL-3.0-or-later
 #
 # Avvio e sorveglianza di ruscawhisper-engine (whisper-cli, cioe'
-# whisper.cpp: software esterno, licenza MIT) per RuscaTranscriber, e scrittura
+# whisper.cpp: software esterno, licenza MIT) per RuscaVox, e scrittura
 # della trascrizione in Markdown e in SRT.
 #
 # Una trascrizione sono due processi, uno dopo l'altro:
@@ -20,7 +20,7 @@
 #     locali, anche se il file scelto e' una playlist che nomina indirizzi;
 #   * i programmi sono avviati con percorso assoluto e lista di argomenti,
 #     mai tramite shell;
-#   * i file di lavoro stanno in ~/.cache/ruscatranscriber (permessi 0700) e
+#   * i file di lavoro stanno in ~/.cache/ruscavox/trascrizione (permessi 0700) e
 #     sono cancellati alla fine di ogni trascrizione, a ogni avvio e alla
 #     chiusura.
 import collections
@@ -45,14 +45,14 @@ except ImportError:
 # RUSCAWHISPER_ENGINE_DIR: per provare un motore compilato a mano.
 ENGINE_DIRS = tuple(filter(None, (os.environ.get("RUSCAWHISPER_ENGINE_DIR"),
                                   "/usr/lib/ruscawhisper-engine")))
-# RUSCATRANSCRIBER_FFMPEG: per provare un ffmpeg diverso da quello di Debian.
-FFMPEG_PATHS = tuple(filter(None, (os.environ.get("RUSCATRANSCRIBER_FFMPEG"),
+# RUSCAVOX_FFMPEG: per provare un ffmpeg diverso da quello di Debian.
+FFMPEG_PATHS = tuple(filter(None, (os.environ.get("RUSCAVOX_FFMPEG"),
                                    "/usr/bin/ffmpeg")))
 # Modelli Whisper: cartella unica, importati con RuscaModels.
 SYSTEM_MODEL_DIR = models.system_dirs("whisper")[0]
 USER_MODEL_DIR = models.user_dir("whisper")
 MODEL_DIRS = models.dirs("whisper")
-WORK_DIR = os.path.join(GLib.get_user_cache_dir(), "ruscatranscriber")
+WORK_DIR = os.path.join(GLib.get_user_cache_dir(), "ruscavox", "trascrizione")
 
 # Una pausa cosi' lunga nel parlato comincia un paragrafo nuovo; un
 # paragrafo gia' lungo si chiude alla prima frase finita.
@@ -222,9 +222,9 @@ def clean_work_dir():
 #
 # L'elenco si legge in un processo a parte (list_devices): il driver di una
 # scheda puo' bloccarsi o terminare il processo che lo carica, e non deve
-# succedere a RuscaTranscriber.
+# succedere a RuscaVox.
 VK_TYPES = {1: "integrated", 2: "discrete"}        # le altre (CPU, virtuali) no
-# Solo per le prove: RUSCATRANSCRIBER_VK_ALL=1 elenca anche le schede emulate
+# Solo per le prove: RUSCAVOX_VK_ALL=1 elenca anche le schede emulate
 # (come llvmpipe, il driver software di Mesa), che ggml di solito ignora.
 VK_ALL_TYPES = {0: "other", 1: "integrated", 2: "discrete", 3: "virtual", 4: "cpu"}
 
@@ -250,7 +250,7 @@ def _vulkan_devices():
                     ("enabledLayerCount", ctypes.c_uint32), ("ppEnabledLayerNames", p),
                     ("enabledExtensionCount", ctypes.c_uint32), ("ppEnabledExtensionNames", p)]
 
-    app = AppInfo(0, None, b"RuscaTranscriber", 1, None, 0, 1 << 22)      # Vulkan 1.0
+    app = AppInfo(0, None, b"RuscaVox", 1, None, 0, 1 << 22)      # Vulkan 1.0
     info = CreateInfo(1, None, 0, ctypes.pointer(app), 0, None, 0, None)
     instance = p()
     vk.vkCreateInstance.restype = ctypes.c_int
@@ -286,7 +286,7 @@ def _vulkan_devices():
                 flags = int.from_bytes(mem.raw[off + 8:off + 12], "little")
                 if flags & 1:                                # DEVICE_LOCAL
                     local = max(local, size)
-            types = VK_ALL_TYPES if os.environ.get("RUSCATRANSCRIBER_VK_ALL") else VK_TYPES
+            types = VK_ALL_TYPES if os.environ.get("RUSCAVOX_VK_ALL") else VK_TYPES
             if kind in types and name:
                 devices.append({"index": i, "name": name, "type": types[kind],
                                 "mib": local // (1024 * 1024)})
@@ -302,7 +302,7 @@ def list_devices(timeout=20):
     secondo: va chiamata fuori dal thread dell'interfaccia."""
     try:
         # -I: senza le variabili PYTHON* e i moduli della cartella corrente.
-        # RUSCATRANSCRIBER_VK_ALL e le variabili di Vulkan passano comunque.
+        # RUSCAVOX_VK_ALL e le variabili di Vulkan passano comunque.
         r = subprocess.run([sys.executable, "-I", os.path.abspath(__file__), "--list-devices"],
                            stdin=subprocess.DEVNULL, capture_output=True, text=True,
                            timeout=timeout)
@@ -618,7 +618,7 @@ class Transcriber:
             vad = find_vad_model()
             if vad:
                 cmd += ["--vad", "-vm", vad]
-                self._emit(self.on_log, f"ruscatranscriber: rilevamento del parlato con "
+                self._emit(self.on_log, f"rusca_whisper: rilevamento del parlato con "
                                         f"{os.path.basename(vad)}")
             env = os.environ.copy()
             if not gpu:
@@ -630,11 +630,11 @@ class Transcriber:
             elif gpu_device:
                 index = device_index(gpu_device, list_devices())
                 if index is None:
-                    self._emit(self.on_log, f"ruscatranscriber: scheda «{gpu_device}» non trovata, "
+                    self._emit(self.on_log, f"rusca_whisper: scheda «{gpu_device}» non trovata, "
                                             "scelta automatica")
                 else:
                     env["GGML_VK_VISIBLE_DEVICES"] = str(index)
-                    self._emit(self.on_log, f"ruscatranscriber: scheda «{gpu_device}», "
+                    self._emit(self.on_log, f"rusca_whisper: scheda «{gpu_device}», "
                                             f"GGML_VK_VISIBLE_DEVICES={index}")
             found = []
 
@@ -671,7 +671,7 @@ class Transcriber:
                 # Il lavoro è finito e il testo è salvato: l'errore è venuto
                 # dopo, alla chiusura. Succede con alcuni driver Vulkan
                 # (NVIDIA) quando il programma libera la scheda grafica.
-                self._emit(self.on_log, "ruscatranscriber: whisper-cli ha finito la trascrizione "
+                self._emit(self.on_log, "rusca_whisper: whisper-cli ha finito la trascrizione "
                                         f"e poi si è chiuso con un errore ({exit_description(code)}): "
                                         "il testo è completo e si tiene")
             if language != "auto":

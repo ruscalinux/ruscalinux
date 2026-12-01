@@ -43,10 +43,10 @@ THEMES = ("system", "light", "dark")
 # Le pagine, nell'ordine della barra laterale: tipo, icona, app che lo usano.
 PAGES = (
     ("llm", "accessories-dictionary-symbolic", "RuscaLLama, RuscaTranslator, RuscaLLisse, RuscaDubbing"),
-    ("whisper", "audio-x-generic-symbolic", "RuscaTranscriber, RuscaDubbing, RuscaMark"),
+    ("whisper", "audio-x-generic-symbolic", "RuscaVox, RuscaDubbing, RuscaMark"),
     ("vosk", "audio-input-microphone-symbolic", "RuscaLLisse, RuscaMark"),
     ("piper", "audio-speakers-symbolic", "RuscaLLisse, RuscaMark"),
-    ("tts", "media-playback-start-symbolic", "RuscaNarrator, RuscaDubbing"),
+    ("tts", "media-playback-start-symbolic", "RuscaVox, RuscaDubbing"),
     ("diffusion", "image-x-generic-symbolic", "RuscaLLama"),
 )
 KIND_IDS = tuple(k for k, _i, _a in PAGES)

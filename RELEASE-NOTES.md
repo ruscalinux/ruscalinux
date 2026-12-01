@@ -84,21 +84,21 @@
   6 GB graphics card. The result is an AVI video that RuscaLLama plays by
   itself; the time left is shown while it works. Any image of the Images
   view can be animated with "Animate in a Video".
-- **Speech to text.** RuscaTranscriber transcribes a video or audio file with a
-  Whisper model that runs on your own computer and saves the text as
-  Markdown and the subtitles as SRT. Its engine, **ruscawhisper-engine**, is
-  whisper.cpp built from source with Vulkan and without any network code.
-  Models are not included: import a ggml file (for example
-  `ggml-large-v3-turbo.bin`) with RuscaModels.
-  On computers with more than one graphics card you choose which one to use.
-- **Text to speech.** RuscaNarrator reads a Markdown document aloud, or SRT
-  subtitles following their timing, with a speech synthesis model that runs
-  on your own computer, and saves the audio as WAV, FLAC, Opus or MP3. It
-  uses llama-tts from ruscallama-engine and opens no network port. Create a
-  Voice lets you try the model's voices and keep one, so every sentence is
-  read with the same voice. Models
-  are not included: import a GGUF model with its mmproj (for example
-  Qwen3-TTS) with RuscaModels.
+- **Speech to text and text to speech.** RuscaVox has two modes in one
+  window. Transcribe turns a video or audio file into text with a Whisper
+  model that runs on your own computer and saves the text as Markdown and
+  the subtitles as SRT. Its engine, **ruscawhisper-engine**, is whisper.cpp
+  built from source with Vulkan and without any network code. Read Aloud
+  reads a Markdown document, or SRT subtitles following their timing, with
+  a speech synthesis model and llama-tts from ruscallama-engine, and saves
+  the audio as WAV, FLAC, Opus or MP3, without opening any network port.
+  Create a Voice lets you try the model's voices and keep one, so every
+  sentence is read with the same voice. A text you have just transcribed is
+  read aloud with one click, in the language Whisper recognized. On
+  computers with more than one graphics card you choose which one each
+  engine uses. Models are not included: import a ggml file (for example
+  `ggml-large-v3-turbo.bin`) and a GGUF voice model with its mmproj (for
+  example Qwen3-TTS) with RuscaModels.
 - **A voice conversation.** RuscaLLisse lets you talk aloud with
   Ellittica, a digital woman in the style of a silent-film star (blonde
   curls, kohl-rimmed eyes, one eyelid that drops in her own odd way) who explains things
@@ -115,9 +115,9 @@
   makes subtitles in both languages, the dubbed audio and a video with both
   audio tracks and both subtitle tracks. Whisper transcribes the speech, a
   language model translates each line so that it fits its time, and the
-  voice of RuscaNarrator says it at the right moment over the lowered
+  voice of RuscaVox says it at the right moment over the lowered
   original sound. The picture is copied, not re-encoded. It uses the same
-  models as RuscaTranscriber, RuscaTranslator and RuscaNarrator: nothing new
+  models as RuscaVox and RuscaTranslator: nothing new
   to download, and nothing leaves the computer. “Find a Similar Voice” measures
   the original speaker and suggests invented voices in the dubbing language
   with a similar register, so the dubbing keeps a natural accent. It
@@ -163,7 +163,7 @@
   from source with Vulkan for NVIDIA, AMD and Intel graphics. It is built
   without HTTPS support and without its web interface, so it cannot download
   anything: nothing is sent over the internet. It now includes **llama-tts**
-  for speech synthesis, used by RuscaNarrator and from the terminal.
+  for speech synthesis, used by RuscaVox and RuscaDubbing and from the terminal.
 - **SMPlayer** replaces VLC as the video player.
 - **Foliate** reads EPUB and other e-books, with a clean reading view.
 - **Magic wallpaper** redrawn for contrast: a rose-mauve background halfway

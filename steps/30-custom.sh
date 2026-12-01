@@ -5,7 +5,7 @@ set -e
 # adwaita-prugna, ruscalinux-backgrounds-it, ruscalinux-fonts, ruscalinux-theme,
 # ruscalinux-shell-theme e le utility di
 # apps/ (ruscacleaner, ruscahub, ruscamark, ruscawriter, ruscallama-engine, ruscallama,
-# ruscatranslator, ruscawhisper-engine, ruscatranscriber, ruscanarrator,
+# ruscatranslator, ruscawhisper-engine, ruscavox,
 # ruscadiffusion-engine, ruscapinball, ruscavosk-engine, ruscapiper-engine,
 # ruscallisse, ruscadubbing, ruscamodels, ruscavision)
 cp local/extra_debs/*.deb .work/config/packages.chroot/

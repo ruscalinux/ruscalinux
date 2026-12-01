@@ -27,13 +27,13 @@ RuscaDubbing **has no models of its own**: it uses those imported with **RuscaMo
 
 | Step | Model | RuscaModels page | Also used by |
 |---|---|---|---|
-| Transcription | Whisper (`ggml-….bin`) | Transcription (Whisper) | RuscaTranscriber |
+| Transcription | Whisper (`ggml-….bin`) | Transcription (Whisper) | RuscaVox |
 | Translation | GGUF language model | Language Models | RuscaTranslator, RuscaLLama |
-| Voice | Qwen3-TTS GGUF + mmproj | Speech Synthesis | RuscaNarrator |
+| Voice | Qwen3-TTS GGUF + mmproj | Speech Synthesis | RuscaVox |
 
 On first start RuscaDubbing uses the models you chose in the other apps. In **Preferences** you choose which one each step uses; for the voice the **1.7B** model is better: the 0.6B gets Italian stress wrong more often; the button next to it opens RuscaModels on the right page. If one is missing, a bar at the top says so, with **Manage Models…**.
 
-**The voice.** Without a reference voice the model invents a voice for every line. A dubbing needs **one voice**: make one with **Create a Voice** in RuscaNarrator and choose it in Preferences → **Reference Voice**. On first start RuscaDubbing picks the first voice it finds.
+**The voice.** Without a reference voice the model invents a voice for every line. A dubbing needs **one voice**: make one with **Create a Voice** in RuscaVox and choose it in Preferences → **Reference Voice**. On first start RuscaDubbing picks the first voice it finds.
 
 ### A voice similar to the original
 
@@ -45,7 +45,7 @@ To get a voice in the dubbing language that resembles the original, press **Find
 2. **invents** eight voices in the dubbing language;
 3. suggests them **most similar first**, with a similarity percentage and what differs (“higher”, “darker”…).
 
-Listen to them, compare them with the original (the button next to **Listen to the Original**) and press **Use** on the one you prefer: it is saved among the RuscaNarrator voices and becomes the reference voice. **More Voices** makes eight more. The voices found resemble the original in register, not in timbre: they are not a copy of the person.
+Listen to them, compare them with the original (the button next to **Listen to the Original**) and press **Use** on the one you prefer: it is saved among the RuscaVox voices and becomes the reference voice. **More Voices** makes eight more. The voices found resemble the original in register, not in timbre: they are not a copy of the person.
 
 ## 3. Dubbing a video
 
@@ -105,9 +105,9 @@ In the dubbed video the **dubbed track is the default**; the original audio and 
 
 ## 5. Original subtitles from a file
 
-If you already have the original subtitles (the film's own, or RuscaTranscriber's corrected by hand), press the folder button in the **Original Subtitles** row and choose the `.srt` file: transcription is skipped and those are used. Set the **original language**: it cannot be detected from the text. This is also how to dub a video **without audio**.
+If you already have the original subtitles (the film's own, or RuscaVox's corrected by hand), press the folder button in the **Original Subtitles** row and choose the `.srt` file: transcription is skipped and those are used. Set the **original language**: it cannot be detected from the text. This is also how to dub a video **without audio**.
 
-For a careful dubbing: transcribe with RuscaTranscriber, correct the text, then give it to RuscaDubbing.
+For a careful dubbing: transcribe with RuscaVox, correct the text, then give it to RuscaDubbing.
 
 ## 6. Original audio under the voice
 
@@ -122,7 +122,7 @@ For a careful dubbing: transcribe with RuscaTranscriber, correct the text, then 
 | Voice | Reference voice; model voice (for models with named voices); **maximum speed** (how much a line may be sped up, 1.3× by default); **seed** (the same seed gives the same performance) |
 | Engine | Graphics card on/off; **one card for each step** (transcription, translation, voice); CPU threads; translation context |
 
-**Two graphics cards.** Each step can use a different card: for example the language model, the largest, on the card with more memory and the voice on the other. With translation and voice on different cards, the two steps work **together**: the voice starts speaking the sentences already translated while the model translates the next ones, and the dubbing finishes sooner. On first start each step uses the card chosen in the matching app (RuscaTranscriber, RuscaTranslator, RuscaNarrator).
+**Two graphics cards.** Each step can use a different card: for example the language model, the largest, on the card with more memory and the voice on the other. With translation and voice on different cards, the two steps work **together**: the voice starts speaking the sentences already translated while the model translates the next ones, and the dubbing finishes sooner. On first start each step uses the card chosen in the matching app (RuscaVox, RuscaTranslator, RuscaVox).
 
 **Subtitles in the picture.** Some sites and TVs do not read subtitle tracks. With **Subtitles in the Picture** the translated ones are burned into the video: always visible, but they can no longer be turned off, and the picture is re-encoded (slower, still high quality).
 

@@ -16,7 +16,7 @@ Motore di inferenza di RuscaLLama e RuscaTranslator: **llama.cpp**, software est
 | `/usr/lib/ruscallama-engine/llama-server` | Il motore che RuscaLLama e RuscaTranslator avviano, solo su 127.0.0.1 |
 | `/usr/lib/ruscallama-engine/llama-cli` | Chat dal terminale, per diagnosticare |
 | `/usr/lib/ruscallama-engine/llama-bench` | Misura la velocità di un modello |
-| `/usr/lib/ruscallama-engine/llama-tts` | Sintesi vocale con un modello TTS in GGUF e il suo mmproj: la usa RuscaNarrator, una volta per frase, e si può usare dal terminale. La build controlla che accetti le opzioni usate da RuscaNarrator (`OPZIONI_TTS`) |
+| `/usr/lib/ruscallama-engine/llama-tts` | Sintesi vocale con un modello TTS in GGUF e il suo mmproj: la usa RuscaVox, una volta per frase, e si può usare dal terminale. La build controlla che accetti le opzioni usate da RuscaVox (`OPZIONI_TTS`) |
 
 Esempio di sintesi vocale (il motore non scarica modelli, quindi `-hf` non funziona: i file vanno copiati a mano):
 
@@ -58,7 +58,7 @@ Senza rete si usa la versione più recente già scaricata e registrata, con un a
 
 1. **Commit.** Il commit scritto nell’archivio deve essere quello a cui punta il tag su GitHub.
 2. **Impronta.** La prima volta che una versione viene costruita, la sua impronta SHA-256 viene scritta in `checksums/`; le build successive della stessa versione devono trovare lo stesso archivio. Il file nuovo va aggiunto al repository (`git add`): `make-debs.sh` lo ricorda.
-3. **Età.** Una release uscita da meno di 14 giorni viene costruita lo stesso, con un avviso: prova RuscaLLama, RuscaTranslator e RuscaNarrator prima di pubblicare la ISO.
+3. **Età.** Una release uscita da meno di 14 giorni viene costruita lo stesso, con un avviso: prova RuscaLLama, RuscaTranslator e RuscaVox prima di pubblicare la ISO.
 4. **Librerie incluse.** Se llama.cpp aggiunge una cartella in `vendor/` la build si ferma: va dichiarata nel file `copyright` (in `make-deb.sh`), nelle specifiche e in `VENDOR_DICHIARATI`.
 5. **Niente rete.** La compilazione gira senza rete (`unshare -rn`), e i binari non devono essere collegati a OpenSSL, libcrypto o curl.
 6. **Opzioni.** `llama-server --help` deve elencare tutte le opzioni usate dai due programmi (`OPZIONI_USATE` in `make-deb.sh`): se un’opzione sparisce, la build si ferma invece di produrre un motore che non parte. Quando i programmi cominciano a usare un’opzione nuova, va aggiunta all’elenco.

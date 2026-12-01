@@ -67,14 +67,14 @@ for f in fonts/Literata-Regular.ttf fonts/Literata-Italic.ttf fonts/Literata-Bol
     [ -f "$f" ] || { echo "ERRORE: $f (carattere del testo) non trovato."; exit 1; }
 done
 # Moduli della voce: rusca_voice.py è di RuscaMark; gli altri sono copie
-# identiche di quelli di RuscaLLisse e RuscaTranscriber (si cambiano lì).
+# identiche di quelli di RuscaLLisse e RuscaVox (si cambiano lì).
 VOICE_FILES="rusca_models.py rusca_voice.py rusca_vosk.py rusca_whisper.py rusca_piper.py speech_text.py"
 for f in $VOICE_FILES pronunce.tsv; do
     [ -f "$f" ] || { echo "ERRORE: $f (voce) non trovato."; exit 1; }
 done
 # Nel repository le copie si confrontano con gli originali.
 for pair in rusca_vosk.py:ruscallisse rusca_piper.py:ruscallisse speech_text.py:ruscallisse \
-            pronunce.tsv:ruscallisse rusca_whisper.py:ruscatranscriber; do
+            pronunce.tsv:ruscallisse rusca_whisper.py:ruscavox; do
     f="${pair%%:*}"; other="../${pair##*:}/$f"
     [ -f "$other" ] || continue
     cmp -s "$f" "$other" || { echo "ERRORE: $f non è identico a $other (copialo da lì)."; exit 1; }

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <!-- RuscaVox, icona simbolica: onda sonora sopra una riga di testo, con le frecce nei due sensi. Un solo colore. -->
+  <g fill="#2e3436">
+    <rect x="1.5" y="2" width="2" height="2.5" rx="1"/>
+    <rect x="4.5" y="1" width="2" height="4.5" rx="1"/>
+    <rect x="7" y="0.5" width="2" height="5.5" rx="1"/>
+    <rect x="9.5" y="1.25" width="2" height="4" rx="1"/>
+    <rect x="12.5" y="2" width="2" height="2.5" rx="1"/>
+    <path d="M2.5 12.5h11A1.25 1.25 0 0 1 14.75 13.75 1.25 1.25 0 0 1 13.5 15h-11A1.25 1.25 0 0 1 1.25 13.75 1.25 1.25 0 0 1 2.5 12.5z"/>
+  </g>
+  <g fill="none" stroke="#2e3436" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M5.5 7v4M4 9.6l1.5 1.4 1.5-1.4"/>
+    <path d="M10.5 11V7M9 8.4l1.5-1.4 1.5 1.4"/>
+  </g>
+</svg>

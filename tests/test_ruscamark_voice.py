@@ -165,7 +165,7 @@ class TestCopie(unittest.TestCase):
     def test_moduli_comuni_identici(self):
         for name, other in (("rusca_vosk.py", "ruscallisse"), ("rusca_piper.py", "ruscallisse"),
                             ("speech_text.py", "ruscallisse"), ("pronunce.tsv", "ruscallisse"),
-                            ("rusca_whisper.py", "ruscatranscriber")):
+                            ("rusca_whisper.py", "ruscavox")):
             a = open(os.path.join(APP, name), "rb").read()
             b = open(os.path.join(REPO, "apps", other, name), "rb").read()
             self.assertEqual(a, b, name)

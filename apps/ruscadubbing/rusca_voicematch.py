@@ -48,7 +48,7 @@ SHOWN = 4                   # voci da proporre
 
 # Il testo che dicono le voci nuove: una decina di secondi, frasi comuni,
 # niente parole difficili da accentare. Per le altre lingue, la frase di
-# prova di RuscaNarrator.
+# prova di RuscaVox.
 VOICE_TEXT = {
     "it": "Buongiorno a tutti. Oggi parliamo di come si impara una lingua straniera: "
           "con calma, con curiosità e con un po' di pazienza, giorno dopo giorno.",

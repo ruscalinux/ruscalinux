@@ -143,11 +143,10 @@ def ensure_icon():
 # gli stessi modelli, la stessa voce di riferimento e lo stesso seme, invece
 # del primo file in ordine alfabetico (che può essere il modello piccolo).
 SIBLINGS = (
-    ("ruscatranscriber", {"model": "whisper_model", "gpu_device": "whisper_device"}),
+    ("ruscavox", {k: k for k in ("whisper_model", "whisper_device", "voice_model",
+                                 "speaker_file", "voice_name", "seed", "max_speed",
+                                 "tts_device")}),
     ("ruscatranslator", {"model": "llm_model", "gpu_device": "llm_device"}),
-    ("ruscanarrator", {"model": "voice_model", "speaker_file": "speaker_file",
-                       "voice_name": "voice_name", "seed": "seed", "max_speed": "max_speed",
-                       "gpu_device": "tts_device"}),
 )
 
 
@@ -728,7 +727,7 @@ class DubbingWindow(Adw.ApplicationWindow):
                 self._set(key, chosen)
         if not self.cfg["speaker_file"]:
             # Una voce uguale per tutte le battute: quella scelta in
-            # RuscaNarrator, o la prima creata con RuscaNarrator.
+            # RuscaVox, o la prima creata con «Crea una voce».
             theirs = siblings.get("speaker_file", "")
             saved = tts.find_voice_files()
             if theirs and os.path.isfile(theirs):

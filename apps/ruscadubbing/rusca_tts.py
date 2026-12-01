@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 # rusca_tts.py — RuscaLinux OS Apps 1.99.3 — GPL-3.0-or-later
 #
-# Sintesi vocale di RuscaNarrator: divide il testo in pezzi, li fa leggere a
+# Sintesi vocale di RuscaVox: divide il testo in pezzi, li fa leggere a
 # llama-tts (pacchetto ruscallama-engine, cioe' llama.cpp: software esterno,
 # licenza MIT) e monta l'audio:
 #   * documento Markdown: i pezzi uno dopo l'altro, con una pausa che
@@ -19,7 +19,7 @@
 #   * nessun modulo di rete: il motore e FFmpeg sono avviati come programmi,
 #     con percorso assoluto e lista di argomenti, mai tramite shell;
 #   * FFmpeg lavora solo su file locali (-protocol_whitelist file);
-#   * i file di lavoro stanno in ~/.cache/ruscanarrator (permessi 0700) e si
+#   * i file di lavoro stanno in ~/.cache/ruscavox/voce (permessi 0700) e si
 #     cancellano all'avvio, alla chiusura e quando si scarta il risultato.
 import collections
 import os
@@ -41,15 +41,15 @@ except ImportError:
 
 import rusca_markdown as md
 
-# RUSCANARRATOR_ENGINE_DIR: per provare un motore compilato a mano.
-ENGINE_DIRS = tuple(filter(None, (os.environ.get("RUSCANARRATOR_ENGINE_DIR"),
+# RUSCALLAMA_ENGINE_DIR: per provare un motore compilato a mano.
+ENGINE_DIRS = tuple(filter(None, (os.environ.get("RUSCALLAMA_ENGINE_DIR"),
                                   "/usr/lib/ruscallama-engine")))
-FFMPEG_PATHS = tuple(filter(None, (os.environ.get("RUSCANARRATOR_FFMPEG"), "/usr/bin/ffmpeg")))
+FFMPEG_PATHS = tuple(filter(None, (os.environ.get("RUSCAVOX_FFMPEG"), "/usr/bin/ffmpeg")))
 # Modelli di sintesi vocale: cartella unica, importati con RuscaModels.
 SYSTEM_MODEL_DIR = models.system_dirs("tts")[0]
 USER_MODEL_DIR = models.user_dir("tts")
 MODEL_DIRS = models.dirs("tts")
-WORK_DIR = os.path.join(GLib.get_user_cache_dir(), "ruscanarrator")
+WORK_DIR = os.path.join(GLib.get_user_cache_dir(), "ruscavox", "voce")
 # Voci create con «Crea una voce»: file WAV da usare come voce di riferimento.
 # Una cartella comune, come quella dei modelli: le usa anche RuscaDubbing.
 VOICE_DIR = os.path.join(GLib.get_user_data_dir(), "ruscalinux", "voices")
@@ -679,7 +679,7 @@ class Speaker:
             device = None
             if o["gpu"] and o["gpu_device"]:
                 device = device_name(o["gpu_device"], list_devices())
-                self._emit(self.on_log, f"ruscanarrator: scheda «{o['gpu_device']}» -> "
+                self._emit(self.on_log, f"rusca_tts: scheda «{o['gpu_device']}» -> "
                                         f"{device or 'non trovata, scelta automatica'}")
             rate = None
             clips = []                     # (file pulito, durata in ms)
@@ -706,7 +706,7 @@ class Speaker:
                     # L'audio è scritto e completo: l'errore è venuto dopo,
                     # alla chiusura (driver Vulkan NVIDIA: «double free or
                     # corruption» mentre il programma libera la scheda).
-                    self._emit(self.on_log, "ruscanarrator: llama-tts ha scritto l'audio e poi "
+                    self._emit(self.on_log, "rusca_tts: llama-tts ha scritto l'audio e poi "
                                             f"si è chiuso con un errore ({exit_description(code)}): "
                                             "l'audio è completo e si tiene")
                 elif code != 0 or not os.path.isfile(raw) or os.path.getsize(raw) <= 44:

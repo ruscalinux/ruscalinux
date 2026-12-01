@@ -500,7 +500,7 @@ class ImagesPage(Adw.Bin):
 
     # ── modelli ───────────────────────────────────────────────────────────
     # Le cartelle dei modelli si guardano con Gio.FileMonitor, come in
-    # RuscaTranscriber e RuscaNarrator: un modello copiato mentre RuscaLLama
+    # RuscaVox: un modello copiato mentre RuscaLLama
     # e' aperto compare da solo. Un modello in piu' file e' una
     # sottocartella, quindi si guardano anche le sottocartelle (un livello:
     # i monitor si rifanno a ogni nuova lettura).

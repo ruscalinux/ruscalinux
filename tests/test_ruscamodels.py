@@ -29,7 +29,7 @@ except (ImportError, ValueError):
     models = store = None
 
 # Le app che usano i modelli: hanno tutte una copia di rusca_models.py.
-APPS = ("ruscallama", "ruscatranslator", "ruscatranscriber", "ruscanarrator",
+APPS = ("ruscallama", "ruscatranslator", "ruscavox",
         "ruscallisse", "ruscadubbing", "ruscamark")
 
 

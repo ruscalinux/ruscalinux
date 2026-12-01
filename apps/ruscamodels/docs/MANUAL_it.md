@@ -13,10 +13,10 @@ RuscaModels **non scarica niente** e non usa la rete: i file si scaricano con il
 | Pagina | Che cosa si importa | Chi lo usa |
 |---|---|---|
 | **Modelli linguistici** | File `.gguf` (e il loro `mmproj` per la visione) | RuscaLLama, RuscaTranslator, RuscaLLisse, RuscaDubbing |
-| **Trascrizione (Whisper)** | File `.bin` di Whisper, per esempio `ggml-large-v3-turbo.bin`; il modello Silero per il rilevamento del parlato | RuscaTranscriber, RuscaDubbing, RuscaMark |
+| **Trascrizione (Whisper)** | File `.bin` di Whisper, per esempio `ggml-large-v3-turbo.bin`; il modello Silero per il rilevamento del parlato | RuscaVox, RuscaDubbing, RuscaMark |
 | **Ascolto dal vivo (Vosk)** | Lo zip ufficiale di un modello (si estrae da solo) o la sua cartella | RuscaLLisse, RuscaMark |
 | **Voci (Piper)** | Il file `.onnx` di una voce: il `.onnx.json` accanto si copia insieme (e il `MODEL_CARD`, se c’è) | RuscaLLisse, RuscaMark |
-| **Sintesi vocale** | Il modello `.gguf` e il suo `mmproj`, per esempio Qwen3-TTS | RuscaNarrator, RuscaDubbing |
+| **Sintesi vocale** | Il modello `.gguf` e il suo `mmproj`, per esempio Qwen3-TTS | RuscaVox, RuscaDubbing |
 | **Immagini e video** | Un file solo (`.safetensors`, `.gguf`, `.ckpt`) o i tre file di un modello (modello, codificatore di testo, VAE), o una cartella | RuscaLLama |
 
 ## 2. Importare

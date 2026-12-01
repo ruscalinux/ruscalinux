@@ -374,7 +374,7 @@ Examples, with a short pause between sentences:
 
 Line Markdown commands count only at the start of a sentence (that is, after a pause) or after "new line": so "the heading of the page", said in the middle of a sentence, stays text. After a full stop, question mark, exclamation mark, new line and a Markdown marker the next word gets a capital letter. With Vosk "period" always counts as a sign, even inside a sentence: "the period of" becomes "the. Of". If that happens often, use Whisper or turn the commands off. In Italian: *virgola, punto, punto interrogativo, a capo, nuovo paragrafo, titolo uno/due/tre, sottotitolo, elenco, elenco numerato, citazione, inizio/fine grassetto, inizio/fine corsivo*; other languages have no commands.
 
-Speech is text: if you say something Markdown would read as formatting (an asterisk, "1." at the start of a line), RuscaMark protects it with a backslash, as RuscaTranscriber does.
+Speech is text: if you say something Markdown would read as formatting (an asterisk, "1." at the start of a line), RuscaMark protects it with a backslash, as RuscaVox does.
 
 **Spoken language.** *Same as the document* (default) uses the language of the spelling dictionary; you can choose one of the 24 languages of the RuscaLinux OS Apps, or *Automatic* (Whisper only). With Vosk the model decides the language: RuscaMark uses the one chosen in Preferences or, with *Automatic choice*, the largest one for the spoken language.
 
@@ -386,7 +386,7 @@ Main menu → **Import from Audio…** (**Ctrl+Shift+O**): choose an audio or vi
 
 - With *Same as the document* the language of a file is *Automatic*: audio in another language, transcribed as if it were English, would become invented text.
 - With Vosk each sentence gets a capital letter and a final full stop. For long files Whisper is more accurate.
-- If the Whisper models include the speech detection model `ggml-silero-v6.2.0.bin`, Whisper transcribes only the parts with a voice, as in RuscaTranscriber.
+- If the Whisper models include the speech detection model `ggml-silero-v6.2.0.bin`, Whisper transcribes only the parts with a voice, as in RuscaVox.
 
 ### Read Aloud
 

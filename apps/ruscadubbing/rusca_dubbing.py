@@ -5,13 +5,13 @@
 #
 #   1. trascrizione  ruscawhisper-engine (whisper-cli) scrive i sottotitoli
 #                    nella lingua originale (rusca_whisper.py, lo stesso
-#                    modulo di RuscaTranscriber);
+#                    modulo di RuscaVox);
 #   2. traduzione    llama-server di ruscallama-engine traduce i sottotitoli
 #                    a gruppi, sapendo quanto tempo ha ogni battuta
 #                    (rusca_engine.py, lo stesso modulo di RuscaTranslator);
 #   3. doppiaggio    llama-tts di ruscallama-engine dice ogni battuta
 #                    tradotta al suo tempo (rusca_tts.py, lo stesso modulo
-#                    di RuscaNarrator);
+#                    di RuscaVox);
 #   4. missaggio     FFmpeg abbassa l'audio originale mentre parla la voce
 #                    doppiata e scrive il video: immagine copiata, audio
 #                    originale e doppiato, sottotitoli nelle due lingue.
@@ -49,7 +49,7 @@ import rusca_whisper as whisper
 APP_ID = "org.ruscalinux.RuscaDubbing"
 WORK_DIR = os.path.join(GLib.get_user_cache_dir(), "ruscadubbing")
 # I moduli comuni lavorano in sottocartelle di quella di RuscaDubbing, non in
-# quelle di RuscaTranscriber e RuscaNarrator.
+# quelle di RuscaVox.
 whisper.WORK_DIR = os.path.join(WORK_DIR, "whisper")
 # Lavoro salvato: trascrizione e traduzioni di ogni video, per rifare solo
 # voce e missaggio. Testo dell'utente: cartella 0700, file 0600, si

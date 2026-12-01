@@ -56,7 +56,7 @@ VER="1.99.3"                       # = VERSION in release.conf
 # Una release piu' giovane di cosi' viene costruita lo stesso, ma con un
 # avviso: le prime correzioni di una release arrivano di solito nei primi
 # giorni. Prima di pubblicare la ISO, prova RuscaLLama, RuscaTranslator e
-# RuscaNarrator.
+# RuscaVox.
 GIORNI_MINIMI=14
 
 # Opzioni di llama-server usate da RuscaLLama e RuscaTranslator
@@ -86,14 +86,14 @@ SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-$(date +%s)}"
 LIBDIR="usr/lib/${PKG}"            # binari e librerie private
 PROFILE="usr.lib.ruscallama-engine.llama-server"
 
-# Opzioni di llama-tts usate da RuscaNarrator (rusca_tts.py): controllate
+# Opzioni di llama-tts usate da RuscaVox (rusca_tts.py): controllate
 # come quelle di llama-server.
 OPZIONI_TTS="-m -mm -p -o -s -t -c --tts-lang --tts-speaker-file --tts-voice -ngl
   --device --no-mmproj-offload --list-devices"
 
 # Solo questi finiscono nel pacchetto: llama-server per i programmi,
 # llama-cli e llama-bench per diagnosticare e misurare dal terminale,
-# llama-tts per la sintesi vocale (RuscaNarrator, e dal terminale).
+# llama-tts per la sintesi vocale (RuscaVox, e dal terminale).
 # L'elenco fa parte della firma della cache: aggiungere un programma
 # ricompila llama.cpp invece di riusare una compilazione che non lo ha.
 KEEP_BINARIES="llama-server llama-cli llama-bench llama-tts"
@@ -230,7 +230,7 @@ if [ -n "$DATA_RELEASE" ]; then
     say "Release del $DATA_RELEASE ($FA)"
     if [ "$GIORNI" -lt "$GIORNI_MINIMI" ]; then
         avviso "llama.cpp $TAG e' $DA (meno di $GIORNI_MINIMI giorni).
-            Prova RuscaLLama, RuscaTranslator e RuscaNarrator prima di pubblicare la ISO;
+            Prova RuscaLLama, RuscaTranslator e RuscaVox prima di pubblicare la ISO;
             per costruire la versione precedente:
             RUSCALLAMA_LLAMA_VERSION=<versione> ./make-deb.sh"
     fi
@@ -359,7 +359,7 @@ done
         RUSCALLAMA_LLAMA_VERSION=<versione> ./make-deb.sh"
 say "llama-server accetta tutte le opzioni usate dai programmi"
 
-# Lo stesso per llama-tts, che RuscaNarrator avvia una volta per frase.
+# Lo stesso per llama-tts, che RuscaVox avvia una volta per frase.
 AIUTO=$(LD_LIBRARY_PATH="$STAGE_CACHE/bin" VK_ICD_FILENAMES=/dev/null \
         VK_DRIVER_FILES=/dev/null timeout 60 "$STAGE_CACHE/bin/llama-tts" --help 2>&1 || true)
 MANCANO=""
@@ -367,10 +367,10 @@ for o in $OPZIONI_TTS; do
     grep -qE -- "(^|[ ,])$o([ ,=]|\$)" <<< "$AIUTO" || MANCANO="$MANCANO $o"
 done
 [ -z "$MANCANO" ] || die "llama-tts di llama.cpp $TAG non riconosce opzioni usate
-        da RuscaNarrator:$MANCANO
+        da RuscaVox:$MANCANO
         Adatta rusca_tts.py, oppure costruisci la versione precedente:
         RUSCALLAMA_LLAMA_VERSION=<versione> ./make-deb.sh"
-say "llama-tts accetta tutte le opzioni usate da RuscaNarrator"
+say "llama-tts accetta tutte le opzioni usate da RuscaVox"
 # Le librerie si cercano solo nella cartella privata del pacchetto: un
 # percorso della macchina di build nei binari sarebbe un errore.
 if command -v readelf >/dev/null; then
@@ -588,7 +588,7 @@ Description: language model engine for RuscaLLama and RuscaTranslator
  Runs local language models (GGUF files) for the RuscaLinux OS Apps
  RuscaLLama and RuscaTranslator. Contains llama-server, plus llama-cli
  and llama-bench for diagnostics and llama-tts for speech synthesis, used
- by RuscaNarrator.
+ by RuscaVox.
  .
  This is llama.cpp $TAG, an external component (MIT license,
  $UPSTREAM), built from unmodified source with the

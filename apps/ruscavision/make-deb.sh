@@ -35,8 +35,8 @@ for f in $FILES style.css "$PKG.svg" "$PKG-symbolic.svg" docs/MANUAL_it.md docs/
     [ -e "$f" ] || die "manca $f"
 done
 # style.css è identico in tutti i tool: si cambia una volta e si copia.
-[ ! -f ../ruscatranscriber/style.css ] || cmp -s style.css ../ruscatranscriber/style.css \
-    || die "style.css non è identico a quello degli altri tool (copialo da ../ruscatranscriber/)"
+[ ! -f ../ruscavox/style.css ] || cmp -s style.css ../ruscavox/style.css \
+    || die "style.css non è identico a quello degli altri tool (copialo da ../ruscavox/)"
 # La rete solo in tv_net.py (specifiche, sezione 11).
 for f in ruscavision.py tv_store.py rusca_record.py rusca_dvb.py; do
     ! grep -qE '^\s*(import|from)\s+(urllib|http|socket|requests|ssl)\b' "$f" \

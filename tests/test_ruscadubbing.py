@@ -403,10 +403,10 @@ class Source(unittest.TestCase):
 
     def test_shared_copies(self):
         """I moduli comuni sono copie identiche di quelli delle altre app."""
-        for f, other in (("rusca_whisper.py", "ruscatranscriber"), ("rusca_tts.py", "ruscanarrator"),
+        for f, other in (("rusca_whisper.py", "ruscavox"), ("rusca_tts.py", "ruscavox"),
                          ("rusca_engine.py", "ruscatranslator"),
-                         ("rusca_markdown.py", "ruscanarrator"),
-                         ("markdown_it_mark.py", "ruscanarrator"), ("style.css", "ruscanarrator")):
+                         ("rusca_markdown.py", "ruscavox"),
+                         ("markdown_it_mark.py", "ruscavox"), ("style.css", "ruscavox")):
             a = open(os.path.join(APP, f), "rb").read()
             b = open(os.path.join(APP, "..", other, f), "rb").read()
             self.assertEqual(a, b, f)
@@ -735,7 +735,7 @@ class Chain(unittest.TestCase):
 
 @unittest.skipIf(rd is None, "PyGObject (GLib) non disponibile")
 class Siblings(unittest.TestCase):
-    """Alla prima apertura si usano le scelte di RuscaNarrator & co."""
+    """Alla prima apertura si usano le scelte di RuscaVox e RuscaTranslator."""
 
     def test_sibling_settings(self):
         try:
@@ -746,11 +746,12 @@ class Siblings(unittest.TestCase):
         except (ImportError, ValueError):
             self.skipTest("GTK non disponibile")
         with tempfile.TemporaryDirectory() as t:
-            for app, data in (("ruscanarrator", {"model": "/m/1.7B.gguf", "seed": 7,
-                                                 "speaker_file": "/v/a.wav", "max_speed": 1}),
+            for app, data in (("ruscavox", {"voice_model": "/m/1.7B.gguf", "seed": 7,
+                                            "speaker_file": "/v/a.wav", "max_speed": 1,
+                                            "whisper_model": "", "tts_device": 3}),
                               ("ruscatranslator", {"model": "/m/gemma.gguf",
                                                    "gpu_device": "AMD Radeon RX 7900"}),
-                              ("ruscatranscriber", "non json")):
+                              ("ruscanarrator", "non json")):
                 os.makedirs(os.path.join(t, app))
                 with open(os.path.join(t, app, "settings.json"), "w") as f:
                     f.write(json.dumps(data) if isinstance(data, dict) else data)

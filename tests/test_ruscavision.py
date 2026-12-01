@@ -764,7 +764,7 @@ class RulesTest(unittest.TestCase):
 
     def test_identical_style(self):
         a = _read(os.path.join(TOOL, "style.css"))
-        b = _read(os.path.join(REPO, "apps", "ruscatranscriber", "style.css"))
+        b = _read(os.path.join(REPO, "apps", "ruscavox", "style.css"))
         self.assertEqual(a, b)
 
     def test_versions(self):

@@ -27,13 +27,13 @@ RuscaDubbing **non ha modelli propri**: usa quelli importati con **RuscaModels**
 
 | Passo | Modello | Pagina di RuscaModels | Lo usa anche |
 |---|---|---|---|
-| Trascrizione | Whisper (`ggml-….bin`) | Trascrizione (Whisper) | RuscaTranscriber |
+| Trascrizione | Whisper (`ggml-….bin`) | Trascrizione (Whisper) | RuscaVox |
 | Traduzione | modello linguistico GGUF | Modelli linguistici | RuscaTranslator, RuscaLLama |
-| Voce | Qwen3-TTS GGUF + mmproj | Sintesi vocale | RuscaNarrator |
+| Voce | Qwen3-TTS GGUF + mmproj | Sintesi vocale | RuscaVox |
 
 Alla prima apertura RuscaDubbing usa i modelli che hai scelto nelle altre app. Nelle **Preferenze** scegli quale usare per ogni passo; per la voce conviene il modello **1.7B**: lo 0.6B sbaglia più spesso gli accenti dell’italiano; il pulsante accanto apre RuscaModels sulla pagina giusta. Se ne manca uno, una striscia in alto lo dice, con **Gestisci i modelli…**.
 
-**La voce.** Senza voce di riferimento il modello inventa una voce per ogni battuta. Per un doppiaggio serve **una voce sola**: crea una voce con **Crea una voce** di RuscaNarrator e sceglila nelle Preferenze → **Voce di riferimento**. Alla prima apertura RuscaDubbing sceglie la prima voce che trova.
+**La voce.** Senza voce di riferimento il modello inventa una voce per ogni battuta. Per un doppiaggio serve **una voce sola**: crea una voce con **Crea una voce** di RuscaVox e sceglila nelle Preferenze → **Voce di riferimento**. Alla prima apertura RuscaDubbing sceglie la prima voce che trova.
 
 ### Una voce simile all'originale
 
@@ -45,7 +45,7 @@ Per avere una voce italiana che somigli all'originale, nella pagina del video pr
 2. **inventa** otto voci nella lingua del doppiaggio;
 3. te le propone **dalla più simile**, con la percentuale di somiglianza e che cosa cambia («più acuta», «più cupa»…).
 
-Ascoltale, confrontale con l'originale (il pulsante accanto a **Ascolta l'originale**) e premi **Usa** su quella che preferisci: si salva fra le voci di RuscaNarrator e diventa la voce di riferimento. **Altre voci** ne crea altre otto. Le voci trovate somigliano per registro, non per timbro: non sono una copia della persona.
+Ascoltale, confrontale con l'originale (il pulsante accanto a **Ascolta l'originale**) e premi **Usa** su quella che preferisci: si salva fra le voci di RuscaVox e diventa la voce di riferimento. **Altre voci** ne crea altre otto. Le voci trovate somigliano per registro, non per timbro: non sono una copia della persona.
 
 ## 3. Doppiare un video
 
@@ -105,9 +105,9 @@ Nel video doppiato la traccia **doppiata è quella predefinita**; l'audio origin
 
 ## 5. Sottotitoli originali da un file
 
-Se hai già i sottotitoli originali (quelli del film, o quelli di RuscaTranscriber corretti a mano), nella riga **Sottotitoli originali** premi il pulsante con la cartella e scegli il file `.srt`: la trascrizione si salta e si usano quelli. Indica la **lingua originale**: dal testo non si riconosce. È anche il modo per doppiare un video **senza audio**.
+Se hai già i sottotitoli originali (quelli del film, o quelli di RuscaVox corretti a mano), nella riga **Sottotitoli originali** premi il pulsante con la cartella e scegli il file `.srt`: la trascrizione si salta e si usano quelli. Indica la **lingua originale**: dal testo non si riconosce. È anche il modo per doppiare un video **senza audio**.
 
-Per un doppiaggio curato: trascrivi con RuscaTranscriber, correggi il testo, poi dallo a RuscaDubbing.
+Per un doppiaggio curato: trascrivi con RuscaVox, correggi il testo, poi dallo a RuscaDubbing.
 
 ## 6. Audio originale sotto la voce
 
@@ -122,7 +122,7 @@ Per un doppiaggio curato: trascrivi con RuscaTranscriber, correggi il testo, poi
 | Voce | Voce di riferimento; voce del modello (per i modelli con voci con nome); **velocità massima** (quanto può accelerare una battuta, 1,3 volte se non la cambi); **seme** (lo stesso seme dà la stessa interpretazione) |
 | Motore | Scheda grafica sì/no; **una scheda per ogni passo** (trascrizione, traduzione, voce); thread della CPU; contesto della traduzione |
 
-**Due schede grafiche.** Ogni passo può usare una scheda diversa: per esempio il modello linguistico, che è il più grande, sulla scheda con più memoria e la voce sull'altra. Con traduzione e voce su schede diverse, i due passi lavorano **insieme**: la voce comincia a dire le frasi già tradotte mentre il modello traduce le successive, e il doppiaggio finisce prima. Alla prima apertura ogni passo usa la scheda scelta nell'app corrispondente (RuscaTranscriber, RuscaTranslator, RuscaNarrator).
+**Due schede grafiche.** Ogni passo può usare una scheda diversa: per esempio il modello linguistico, che è il più grande, sulla scheda con più memoria e la voce sull'altra. Con traduzione e voce su schede diverse, i due passi lavorano **insieme**: la voce comincia a dire le frasi già tradotte mentre il modello traduce le successive, e il doppiaggio finisce prima. Alla prima apertura ogni passo usa la scheda scelta nell'app corrispondente (RuscaVox, RuscaTranslator, RuscaVox).
 
 **Sottotitoli nell'immagine.** Alcuni siti e alcuni televisori non leggono le tracce di sottotitoli. Con **Sottotitoli nell'immagine** quelli tradotti si imprimono nel video: si vedono sempre, ma non si possono più togliere, e l'immagine si ricodifica (più lento, qualità comunque alta).
 

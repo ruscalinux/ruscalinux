@@ -13,10 +13,10 @@ RuscaModels **downloads nothing** and uses no network: download the files with t
 | Page | What is imported | Used by |
 |---|---|---|
 | **Language Models** | `.gguf` files (and their `mmproj` for vision) | RuscaLLama, RuscaTranslator, RuscaLLisse, RuscaDubbing |
-| **Transcription (Whisper)** | Whisper `.bin` files, for example `ggml-large-v3-turbo.bin`; the Silero model for speech detection | RuscaTranscriber, RuscaDubbing, RuscaMark |
+| **Transcription (Whisper)** | Whisper `.bin` files, for example `ggml-large-v3-turbo.bin`; the Silero model for speech detection | RuscaVox, RuscaDubbing, RuscaMark |
 | **Live Listening (Vosk)** | The official zip of a model (extracted automatically) or its folder | RuscaLLisse, RuscaMark |
 | **Voices (Piper)** | The `.onnx` file of a voice: the `.onnx.json` next to it is copied too (and the `MODEL_CARD`, if present) | RuscaLLisse, RuscaMark |
-| **Speech Synthesis** | The `.gguf` model and its `mmproj`, for example Qwen3-TTS | RuscaNarrator, RuscaDubbing |
+| **Speech Synthesis** | The `.gguf` model and its `mmproj`, for example Qwen3-TTS | RuscaVox, RuscaDubbing |
 | **Images and Video** | A single file (`.safetensors`, `.gguf`, `.ckpt`), the three files of a model (model, text encoder, VAE), or a folder | RuscaLLama |
 
 ## 2. Importing

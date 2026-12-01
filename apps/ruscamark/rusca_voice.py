@@ -12,7 +12,7 @@
 #
 # I moduli comuni (rusca_vosk.py, rusca_whisper.py, rusca_piper.py,
 # speech_text.py) sono copie identiche di quelli di RuscaLLisse e
-# RuscaTranscriber: qui si usano, non si cambiano.
+# RuscaVox: qui si usano, non si cambiano.
 #
 # Privacy (specifiche, sezione 11): nessun modulo di rete, nessuna porta.
 # Con Vosk l'audio del microfono passa solo in memoria. Whisper legge un

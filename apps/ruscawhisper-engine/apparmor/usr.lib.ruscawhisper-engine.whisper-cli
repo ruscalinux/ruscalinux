@@ -39,8 +39,8 @@ profile ruscawhisper-engine /usr/lib/ruscawhisper-engine/whisper-cli {
   # Cartelle di lavoro delle app che usano il motore (WORK_DIR di
   # rusca_whisper.py): l'audio da trascrivere (WAV preparato da FFmpeg) e
   # il risultato in JSON. Sono gli unici posti in cui il motore scrive.
-  owner @{HOME}/.cache/ruscatranscriber/ r,
-  owner @{HOME}/.cache/ruscatranscriber/** rw,
+  owner @{HOME}/.cache/ruscavox/ r,
+  owner @{HOME}/.cache/ruscavox/** rw,
   owner @{HOME}/.cache/ruscadubbing/ r,
   owner @{HOME}/.cache/ruscadubbing/** rw,
   owner @{HOME}/.cache/ruscamark/ r,

@@ -374,7 +374,7 @@ Esempi, facendo una piccola pausa tra una frase e l'altra:
 
 I comandi Markdown di riga valgono solo all'inizio di una frase (cioè dopo una pausa) o dopo «a capo»: così «il titolo del libro», detto in mezzo a una frase, resta testo. Dopo punto, punto interrogativo, punto esclamativo, a capo e un marcatore Markdown la parola che segue prende la maiuscola. Con Vosk «punto» vale sempre come segno, anche dentro una frase: «il punto è» diventa «il. È». Se ti capita spesso, usa Whisper o spegni i comandi. In inglese: *comma, full stop / period, question mark, new line, new paragraph, heading one/two/three, subheading, bullet, numbered list, quote, start/end bold, start/end italic*; nelle altre lingue i comandi non ci sono.
 
-Il parlato è testo: se dici qualcosa che il Markdown leggerebbe come formattazione (un asterisco, «1.» a inizio riga), RuscaMark lo protegge con la barra rovesciata, come fa RuscaTranscriber.
+Il parlato è testo: se dici qualcosa che il Markdown leggerebbe come formattazione (un asterisco, «1.» a inizio riga), RuscaMark lo protegge con la barra rovesciata, come fa RuscaVox.
 
 **Lingua parlata.** *Come il documento* (predefinita) usa la lingua del dizionario ortografico; puoi sceglierne una delle 24 lingue delle RuscaLinux OS Apps, oppure *Automatica* (solo Whisper). Con Vosk la lingua la decide il modello: RuscaMark usa quello scelto nelle Preferenze o, con *Scelta automatica*, il più grande della lingua parlata.
 
@@ -386,7 +386,7 @@ Menu principale → **Importa da audio…** (**Ctrl+Maiusc+O**): scegli un file 
 
 - Con *Come il documento* la lingua di un file è *Automatica*: un audio in un'altra lingua, trascritto come se fosse italiano, diventerebbe un testo inventato.
 - Con Vosk ogni frase prende la maiuscola e il punto finale. Per i file lunghi Whisper è più preciso.
-- Se fra i modelli Whisper c'è il modello di rilevamento del parlato `ggml-silero-v6.2.0.bin`, Whisper trascrive solo i tratti con voce, come in RuscaTranscriber.
+- Se fra i modelli Whisper c'è il modello di rilevamento del parlato `ggml-silero-v6.2.0.bin`, Whisper trascrive solo i tratti con voce, come in RuscaVox.
 
 ### Leggi ad alta voce
 
