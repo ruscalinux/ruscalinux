@@ -14,7 +14,7 @@ Three things are needed, and RuscaLLisse does not download them. They are import
 
 A piece you have just imported appears on its own. In Preferences you choose which one to use and on which graphics card.
 
-Then, from the main menu, "Edit Personality…": write Ellittica's **quid**, the core trait of her character.
+Ellittica already has her identity: a 1920s silent-film actress, born in Trieste and dead in Berlin in 1929, returned as an entity made of words. She has her own memories and a library of notes on the history of artificial intelligence and the theories of consciousness, and uses them when the conversation touches them. To change her: main menu → "Edit Personality…"; memories and notes are added as Markdown files in `~/.local/share/ruscallisse/memories/ellittica/` and `~/.local/share/ruscallisse/libraries/ellittica/`.
 
 ## Talking
 

@@ -7,6 +7,7 @@
 # quid per primo, poi la storia e il resto della personalità, poi i ricordi
 # e i passi della biblioteca trovati per la domanda (knowledge.py), poi le
 # regole del parlato.
+import hashlib
 import os
 import re
 import shutil
@@ -47,13 +48,38 @@ LABELS = {
 }
 
 
+# Impronte (SHA-256) delle versioni predefinite di prima, mai modificate
+# dall'utente: queste copie si sostituiscono con la versione nuova. Fino
+# alla prima 1.99.3 Ellittica aveva il quid da scrivere («Il tratto centrale
+# che decidi tu»); ora ha la sua identità completa.
+OLD_DEFAULTS = {
+    "ellittica.md": {"9b67364470c2e20392a6e345f19e89bb854e77ddcde9fb236891603d999e91d8"},
+}
+
+
+def _sha256(path):
+    try:
+        with open(path, "rb") as f:
+            return hashlib.sha256(f.read()).hexdigest()
+    except OSError:
+        return ""
+
+
 def ensure_default():
     """Al primo avvio le entità del pacchetto si copiano nella cartella
-    dell'utente; da quel momento sono sue e non si sovrascrivono."""
+    dell'utente; da quel momento sono sue e non si sovrascrivono. Fa
+    eccezione una copia identica a una versione predefinita di prima
+    (OLD_DEFAULTS): l'utente non l'ha mai toccata, e si aggiorna."""
     os.makedirs(USER_DIR, exist_ok=True)
     if not os.path.isdir(SYSTEM_DIR):
         return
     for name in os.listdir(SYSTEM_DIR):
+        user = os.path.join(USER_DIR, name)
+        if name.endswith(".md") and _sha256(user) in OLD_DEFAULTS.get(name, ()):
+            try:
+                os.remove(user)
+            except OSError:
+                continue
         if name.endswith(".md") and not os.path.exists(os.path.join(USER_DIR, name)):
             try:
                 shutil.copyfile(os.path.join(SYSTEM_DIR, name), os.path.join(USER_DIR, name))

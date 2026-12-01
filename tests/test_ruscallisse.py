@@ -97,12 +97,36 @@ class TestEntita(unittest.TestCase):
         import entity
         e = entity.load(os.path.join(APP, "entities", "ellittica.md"))
         self.assertEqual(e["name"], "Ellittica")
-        self.assertTrue(entity.quid_missing(e))
+        self.assertFalse(entity.quid_missing(e))          # ha la sua identità completa
+        self.assertIn("cinema muto", e["quid"])
+        self.assertIn("Trieste nel 1903", e["story"])
         self.assertAlmostEqual(e["speed"], 0.95)
         self.assertIn("Chiaro e semplice", e["speech"])
         p = entity.system_prompt(e, "it", 80)
         self.assertTrue(p.startswith("Sei Ellittica."))
-        self.assertNotIn("decidi tu", p)
+        self.assertLess(p.index("cinema muto"), p.index("Trieste nel 1903"))
+        self.assertLess(p.index("Trieste nel 1903"), p.index("Intellettuale"))
+
+    def test_vecchia_copia_si_aggiorna(self):
+        """La copia mai toccata della vecchia Ellittica (quid da scrivere)
+        diventa la nuova; una copia modificata dall'utente resta sua."""
+        import hashlib
+        import entity
+        d = tempfile.mkdtemp()
+        old = ("# Ellittica\n\n## Quid\nIl tratto centrale che decidi tu.\n").encode()
+        user = os.path.join(d, "ellittica.md")
+        open(user, "wb").write(old)
+        saved = (entity.USER_DIR, dict(entity.OLD_DEFAULTS))
+        entity.USER_DIR = d
+        entity.OLD_DEFAULTS["ellittica.md"] = {hashlib.sha256(old).hexdigest()}
+        try:
+            entity.ensure_default()
+            self.assertFalse(entity.quid_missing(entity.load(user)))
+            open(user, "w").write("# Ellittica\n\n## Quid\nLa mia.\n")
+            entity.ensure_default()
+            self.assertEqual(entity.load(user)["quid"], "La mia.")
+        finally:
+            entity.USER_DIR, entity.OLD_DEFAULTS = saved[0], saved[1]
 
     def test_quid_per_primo(self):
         import entity
@@ -746,6 +770,54 @@ class TestConoscenza(unittest.TestCase):
         self.assertIn("\n9. I ricordi qui sopra", p)
         self.assertIn("\n10. I passi della tua biblioteca", p)
         self.assertEqual(entity.slug("/x/ellittica.md"), "ellittica")
+
+
+@unittest.skipUnless(HAVE_GI, "serve PyGObject")
+class TestBibliotecaPredefinita(unittest.TestCase):
+    """I ricordi e le schede di Ellittica installati dal pacchetto (sezione 1.7.11)."""
+
+    DIR = os.path.join(APP, "libraries", "ellittica", "schede")
+
+    def test_schede_complete(self):
+        import knowledge
+        names = sorted(n for n in os.listdir(self.DIR) if n.endswith(".md"))
+        self.assertEqual(len(names), 20)
+        for n in names:
+            text = open(os.path.join(self.DIR, n), encoding="utf-8").read()
+            title, meta, body = knowledge.split_header(text, n)
+            self.assertNotEqual(title, n, n)
+            self.assertIn("temi", meta, n)
+            self.assertTrue(set(meta) & {"autore", "autori"}, n)
+            self.assertIn("## Che cosa direbbe", body, n)
+
+    def test_ricordi_completi(self):
+        import knowledge
+        d = os.path.join(APP, "memories", "ellittica")
+        names = sorted(n for n in os.listdir(d) if n.endswith(".md"))
+        self.assertEqual(len(names), 11)
+        for n in names:
+            title, meta, body = knowledge.split_header(open(os.path.join(d, n), encoding="utf-8").read(), n)
+            self.assertNotEqual(title, n, n)
+            self.assertTrue({"quando", "temi"} <= set(meta), n)
+            self.assertLessEqual(len(body), knowledge.MAX_MEMORY, n)
+        kn = knowledge.Knowledge("ellittica", tempfile.mkdtemp())
+        self.assertEqual([m[0] for m in kn.search("ti ricordi di metropolis")[0]], ["La donna-macchina"])
+        self.assertEqual([m[0] for m in kn.search("hai paura della morte")[0]], ["L'ultimo inverno"])
+
+    def test_ricerca_nelle_schede(self):
+        import knowledge
+        kn = knowledge.Knowledge("ellittica", tempfile.mkdtemp())
+        self.assertTrue(kn.has_any())
+        for question, expected in (("che cos'è la stanza cinese di Searle", "Searle"),
+                                   ("parlami della teoria di Tononi", "informazione integrata"),
+                                   ("chi era Turing", "Turing"),
+                                   ("che cosa direbbe Dennett di te", "Dennett")):
+            mem, lib = kn.search(question)
+            self.assertEqual(mem, [])
+            self.assertTrue(lib, question)
+            self.assertIn(expected, lib[0][0], question)
+        self.assertEqual(kn.search("che tempo fa domani"), ([], []))
+        self.assertEqual(kn.search("ciao come stai"), ([], []))
 
 
 @unittest.skipUnless(HAVE_GI, "serve PyGObject")

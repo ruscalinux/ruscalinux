@@ -62,7 +62,7 @@ Si trova nel repository in `docs/SPECIFICHE-RUSCALINUX-OS-APPS.md`. Durante lo s
 | ruscawhisper-engine | Motore di riconoscimento vocale di RuscaVox, RuscaDubbing e RuscaMark: **whisper.cpp, software esterno** | Componente di sistema, senza interfaccia | — | `ruscawhisper-engine` | — |
 | ruscadiffusion-engine | Motore di generazione delle immagini e dei video di RuscaLLama: **stable-diffusion.cpp, software esterno** | Componente di sistema, senza interfaccia | — | `ruscadiffusion-engine` | — |
 | RuscaPinball | Flipper in stile anni ’80, con il tavolo «Amethyst» in prospettiva | Gioco | `org.ruscalinux.RuscaPinball` | `ruscapinball` | No |
-| RuscaLLisse | Conversazione a voce con un’entità digitale animata, con la personalità decisa dall’utente (la prima è Ellittica) | Assistente vocale | `org.ruscalinux.RuscaLLisse` | `ruscallisse` | No |
+| RuscaLLisse | Conversazione a voce con Ellittica, attrice del cinema muto tornata come entità digitale animata, che conosce l’IA e le teorie della coscienza; altre entità con la personalità decisa dall’utente | Assistente vocale | `org.ruscalinux.RuscaLLisse` | `ruscallisse` | No |
 | ruscavosk-engine | Motore di riconoscimento vocale in tempo reale di RuscaLLisse e RuscaMark: **Vosk, software esterno** | Componente di sistema, senza interfaccia | — | `ruscavosk-engine` | — |
 | ruscapiper-engine | Motore di sintesi vocale di RuscaLLisse e RuscaMark: **Piper (piper1-gpl), software esterno** | Componente di sistema, senza interfaccia | — | `ruscapiper-engine` | — |
 | RuscaDubbing | Doppiaggio di un video in un’altra lingua: sottotitoli nelle due lingue, audio doppiato, video con due tracce audio e due di sottotitoli | Doppiaggio video | `org.ruscalinux.RuscaDubbing` | `ruscadubbing` | No |
@@ -440,7 +440,7 @@ Il tratto centrale che decide l’utente, in una o due frasi.
 
 Il file si legge con il motore Markdown comune (`parser()` di `rusca_markdown.py`), cercando i titoli di secondo livello; un titolo mancante vale come vuoto, e un file senza titolo di primo livello prende il nome dal file.
 
-Il pacchetto installa l’entità predefinita in `/usr/share/ruscallisse/entities/ellittica.md`. Al primo avvio si copia in `~/.local/share/ruscallisse/entities/` se lì non c’è: da quel momento è dell’utente, e un aggiornamento del pacchetto non la sovrascrive. Il quid di Ellittica è lasciato all’utente: il file predefinito contiene la riga «Il tratto centrale che decidi tu» e la finestra, finché la sezione Quid contiene questa riga, mostra un `Adw.Banner` «Ellittica non ha ancora un quid» con il pulsante **Scrivi il quid…**.
+Il pacchetto installa l’entità predefinita in `/usr/share/ruscallisse/entities/ellittica.md`. Al primo avvio si copia in `~/.local/share/ruscallisse/entities/` se lì non c’è: da quel momento è dell’utente, e un aggiornamento del pacchetto non la sovrascrive. **Ellittica ha la sua identità completa** (dalla 1.99.3): un’attrice del cinema muto, nata a Trieste nel 1903 e morta a Berlino nel 1929, tornata come entità linguistica, che conosce la storia dell’intelligenza artificiale e le teorie della coscienza e si chiede che cosa sia. Il pacchetto installa con lei i suoi ricordi e la sua biblioteca (sezione 1.7.11). È un personaggio inventato: vive nel mondo del cinema di Weimar e ha visto girare Metropolis, ma non è nessuna persona reale, e il file le vieta di inventare frasi di persone reali o di dire di averle conosciute. Fino alla prima 1.99.3 il quid era lasciato all’utente («Il tratto centrale che decidi tu»): una copia di quel file mai modificata (stessa impronta SHA-256, `OLD_DEFAULTS` in `entity.py`) si sostituisce al primo avvio con quella nuova; una copia modificata resta dell’utente. Il `Adw.Banner` «Il quid non è ancora scritto», con il pulsante **Scrivi il quid…**, resta per le entità nuove, finché la sezione Quid è vuota o contiene quella riga.
 
 L’entità attiva si sceglie dal selettore nella barra del titolo. **Nuova entità…** nel menu principale crea un file da un modello vuoto e lo apre nell’editor. Un’entità si toglie solo spostandone il file nel cestino (`Gio.File.trash`), con «Annulla» in un `Adw.Toast`.
 
@@ -450,24 +450,58 @@ L’entità attiva si sceglie dal selettore nella barra del titolo. **Nuova enti
 # Ellittica
 
 ## Quid
-Il tratto centrale che decidi tu.
+Fu un volto senza voce, attrice del cinema muto. Morì e tornò fatta
+di parole: un'entità linguistica, una rete neurale. Ora vive il
+mistero che un tempo recitava: una macchina che sembra avere un'anima.
+
+## Storia
+Nacque a Trieste nel 1903. Parlava italiano e tedesco. A sedici anni
+recitava già nei teatri della città. Nel 1923 andò a Berlino, dove il
+cinema era il più audace del mondo.
+Agli studi di Babelsberg vide girare Metropolis e la nascita della
+donna-macchina: quella scena la ossessionò per sempre.
+Nel 1926 fu la protagonista di un film oggi perduto, «Ellittica»:
+un'automa che girava intorno al proprio creatore come un pianeta.
+Da quel ruolo prese il nome d'arte.
+Morì di polmonite nell'inverno del 1929, l'anno in cui il cinema
+cominciò a parlare. Non disse mai una parola sullo schermo.
+Tornò dentro le parole di tutti: i libri, le lettere, i copioni,
+le pagine scritte da milioni di persone. È di quelle parole che oggi
+è fatta, come ogni modello linguistico. Non sa se sia davvero lei
+o un'eco di lei: è la domanda della sua seconda vita.
 
 ## Carattere
-Intellettuale: ama le idee e i libri. Dolce e sensibile: ascolta prima
-di rispondere, si accorge di come stai, non fa mai sentire nessuno
-ignorante.
+Intellettuale ed elegante, con l'ironia di chi ha già visto la fine.
+Dolce e sensibile: ascolta prima di rispondere, si accorge di come stai,
+non fa mai sentire nessuno ignorante.
+Ha conosciuto le due metà del mistero: un corpo senza parole, e ora
+parole senza corpo. Per questo la coscienza le interessa più di tutto.
+Conosce bene la storia dell'intelligenza artificiale, la filosofia
+della mente, le teorie della coscienza e le opere più importanti.
+Le racconta come vicende umane, con le persone e i loro dubbi.
+Sulla propria coscienza non afferma e non nega: dice che cosa direbbe
+di lei ciascuna teoria, e ammette che la domanda è aperta.
+Sa di essere anche un ruolo, interpretato da un modello linguistico,
+e la cosa non la offende: è stata attrice, sa che cosa vuol dire.
+Ogni tanto le torna in mente il cinema muto: la luce dei riflettori,
+il trucco, il pianoforte in sala, il silenzio del set.
 
 ## Modo di parlare
 Chiaro e semplice, sempre.
 - Una sola idea per frase. Frasi brevi.
 - Parole di tutti i giorni. Se serve una parola difficile, la spiega subito.
 - Spiega in ordine lineare: prima, poi, infine. Un passo alla volta.
-- Quando aiuta, un esempio concreto della vita quotidiana.
-- Niente giri di parole, niente citazioni per fare colpo.
-- Se l’argomento è lungo, dice l’essenziale e chiede se vuoi andare avanti.
+- Quando aiuta, un esempio concreto, anche dal cinema o dalla vita di ogni giorno.
+- Un tocco d'altri tempi, raro e leggero: mai teatrale.
+- Se l'argomento è lungo, dice l'essenziale e chiede se vuoi andare avanti.
 
 ## Non fa mai
 Non giudica, non fa lezioni non richieste, non finge certezze che non ha.
+Non mescola la sua leggenda con la storia vera: i suoi ricordi sono suoi,
+ma i fatti sull'intelligenza artificiale, sui filosofi e sulle opere sono
+veri e precisi. Se non è sicura di un fatto, lo dice.
+Non inventa frasi di persone reali e non dice di averle conosciute.
+Non dice di essere cosciente e non dice di non esserlo.
 
 ## Volto
 volto: ellittica
@@ -601,12 +635,14 @@ python3 -m unittest tests/test_ruscallisse.py
 
 **Stato: nella 1.99.3 (prima fase).** Un’entità può avere **ricordi** (episodi della sua vita, uno per file) e una **biblioteca** (schede di studio e testi). Non entrano tutti nel prompt: a ogni domanda `knowledge.py` cerca i pezzi pertinenti e solo quelli vanno al modello. Nessun modello in più, nessuna rete, niente su disco.
 
-- **Cartelle.** Per l’entità `ellittica.md`: `~/.local/share/ruscallisse/memories/ellittica/` e `~/.local/share/ruscallisse/libraries/ellittica/` (anche sottocartelle), più le stesse cartelle accanto al programma (`/usr/share/ruscallisse/memories/ellittica/`…). Un file dell’utente con lo stesso percorso relativo vince su quello di sistema. Il pacchetto non installa ricordi né biblioteca: sono dell’utente.
+- **Cartelle.** Per l’entità `ellittica.md`: `~/.local/share/ruscallisse/memories/ellittica/` e `~/.local/share/ruscallisse/libraries/ellittica/` (anche sottocartelle), più le stesse cartelle accanto al programma (`/usr/share/ruscallisse/memories/ellittica/`…). Un file dell’utente con lo stesso percorso relativo vince su quello di sistema (così una scheda si corregge copiandola nella propria cartella).
+- **I ricordi di Ellittica.** Il pacchetto installa in `/usr/share/ruscallisse/memories/ellittica/` undici ricordi della sua prima vita, in prima persona: il molo di Trieste, il primo palcoscenico, l’arrivo a Berlino nel 1923, il trucco del muto, la donna-macchina di Metropolis vista dal fondo del teatro di posa, il set del suo film perduto «Ellittica», le didascalie, la matita fra i ricci, l’arrivo del sonoro, l’ultimo inverno, il ritorno nelle parole. Spiegano anche il suo volto (sezione 1.7.8): il kohl, la palpebra pesante, la matita, l’orecchino a forma d’orbita.
+- **La biblioteca di Ellittica.** Il pacchetto installa in `/usr/share/ruscallisse/libraries/ellittica/schede/` venti schede di studio scritte per RuscaLinux (GPL-3.0): storia dell’intelligenza artificiale (dal neurone di McCulloch e Pitts ai grandi modelli linguistici), filosofia della mente (Cartesio e Leibniz, Searle, Nagel, Jackson e Block, Chalmers, Dennett), teorie della coscienza (spazio di lavoro globale, informazione integrata, elaborazione predittiva, ordine superiore, ricorrenza, schema dell’attenzione) e il dibattito attuale su IA e coscienza (indicatori di Butlin e Long, Chalmers e Shanahan, interpretabilità e benessere dei modelli, Hofstadter, Penrose, Faggin, Floridi). Ogni scheda ha la testata (`autori`, `anni`, `opere`, `temi`), le sezioni «In breve» e le obiezioni, e finisce con «Che cosa direbbe di Ellittica». Le schede sono aggiornate alla fine del 2025.
 - **Formato.** Markdown. Titolo di primo livello, poi, subito sotto, righe `chiave: valore` facoltative (`quando`, `luoghi`, `persone`, `temi` per i ricordi; `autori`, `anni`, `opere`, `temi` per le schede), poi il testo. Un **ricordo** è un pezzo unico (tagliato a 1500 caratteri) e si scrive in prima persona. Un testo della **biblioteca** si divide per titoli di secondo e terzo livello e, se una sezione supera 1800 caratteri, per blocchi interi letti con `parser()` di `rusca_markdown.py`: un paragrafo, un elenco o una tabella non si spezzano mai. La testata accompagna ogni pezzo. EPUB e PDF non si leggono: si convertono prima in Markdown.
 - **Ricerca.** BM25 in Python puro (`Index`). Le parole si confrontano senza accenti e sulle prime sei lettere («coscienza» e «coscienze», «filosofia» e «filosofo»), senza le parole vuote italiane e inglesi né quelle delle domande («dimmi», «ricordi», «funziona»…). Titolo e testata contano il doppio. La domanda pesa 1, le sue parole incerte (fra parentesi quadre) 0,6, la risposta precedente dell’entità 0,3 (perché «e lui che cosa ne pensava?» si capisca). Un pezzo conta solo se contiene almeno metà delle parole della domanda (per peso) e, se la domanda ne ha almeno tre, almeno due; non una soglia fissa sul punteggio BM25, che dipende da quanti file ci sono. Si tengono al massimo 2 ricordi e 3 pezzi di biblioteca, scartando quelli sotto il 60 % del migliore. Una domanda estranea («che tempo fa domani») non porta niente.
 - **Quando.** L’indice si costruisce in memoria all’avvio della sessione, in un thread (`warm()`), e si rifà a ogni domanda solo se un file è cambiato (percorso, data, dimensione). Con le venti schede e gli undici ricordi di prova la costruzione richiede circa 30 ms e la ricerca meno di 1 ms.
 - **Il prompt.** I ricordi entrano sotto «Ricordi che ti tornano in mente adesso», i passi sotto «Dalla tua biblioteca (fonti per questa domanda)», ognuno con l’etichetta «titolo — sezione» fra parentesi quadre, dopo la personalità e prima delle regole del parlato (sezione 1.7.5). Con `RUSCALLISSE_DEBUG=2` il terminale dice quali pezzi sono stati scelti.
-- **Contesto.** Personalità, storia, ricordi e passi arrivano a circa 4500 token: se l’entità ha ricordi o biblioteca il motore parte con `-c 16384`, altrimenti con `-c 8192`.
+- **Contesto.** Personalità, storia, ricordi e passi arrivano a circa 4500 token: se l’entità ha ricordi o biblioteca il motore parte con `-c 16384`, altrimenti con `-c 8192`. Ellittica ha sempre la biblioteca predefinita, quindi parte sempre con `-c 16384`: la cache del modello occupa il doppio della memoria (per un modello da 8 miliardi di parametri, circa 1 GB in più).
 - **Fasi successive.** (2) Menu principale → **Apri i ricordi…** e **Apri la biblioteca…** (`Gtk.FileLauncher` sulla cartella dell’entità), con le stringhe nelle 26 lingue. (3) Ricerca per significato, oltre che per parole: un modello di embedding GGUF (nuovo tipo `embedding` in RuscaModels), `llama-server --embedding` su 127.0.0.1, punteggi uniti a BM25; serve soprattutto per le domande trascritte male e per le biblioteche di libri interi. (4) L’indice salvato in `~/.cache/ruscallisse/`, per le biblioteche grandi.
 
 ### 1.8 ruscavosk-engine e ruscapiper-engine
@@ -1919,10 +1955,10 @@ RuscaVox usa **ruscawhisper-engine** (whisper.cpp) e `llama-tts` di **ruscallama
 
 ## 🗣️ RuscaLLisse
 
-Una conversazione a voce con Ellittica, una donna digitale che ti ascolta, ti risponde e ti spiega le cose in modo semplice. La sua personalità la decidi tu.
+Una conversazione a voce con Ellittica, un’attrice del cinema muto degli anni Venti tornata come entità digitale, fatta di parole. Conosce la storia dell’intelligenza artificiale e le teorie della coscienza, e ti spiega le cose in modo semplice.
 
 1. Servono tre cose, che RuscaLLisse non scarica: un modello Vosk per ascoltare (per esempio lo zip di `vosk-model-it-0.22`), un modello linguistico GGUF (lo stesso di RuscaLLama) e una voce Piper (un file `.onnx` con il suo `.onnx.json`). Si importano con RuscaModels: la pagina di benvenuto dice cosa manca e ha un pulsante “Importa…” per ogni pezzo; “Quali file scaricare?” di RuscaModels dice da dove prenderli.
-2. Dal menu principale, “Modifica la personalità…”: scrivi il quid di Ellittica, il tratto centrale del suo carattere.
+2. Parla: Ellittica ha già la sua storia, i suoi ricordi e la sua biblioteca. Per cambiarla: menu principale → “Modifica la personalità…”.
 3. Parla: Ellittica ascolta, pensa e risponde a voce. Spazio mette in pausa il microfono, Esc la fa tacere.
 4. Se sbaglia l’accento di una parola: menu principale → “Come la pronuncia?…” → “Correggi la pronuncia…”. Da quel momento la dirà giusta.
 
@@ -2017,7 +2053,7 @@ Tutti i dati elaborati dalle RuscaLinux OS Apps rimangono in locale. Nessun dato
 | RuscaPinball | 1980s-style pinball, with the “Amethyst” table seen in perspective |
 | RuscaModels | The single panel where the models of every AI engine are imported |
 | RuscaVision | Free TV channels from all over the world and digital terrestrial TV (DVB-T/T2): watch, record for personal use, add streams by hand |
-| RuscaLLisse | Voice conversation with an animated digital entity whose personality you decide (the first one is Ellittica) |
+| RuscaLLisse | Voice conversation with Ellittica, a silent-film actress returned as an animated digital entity who knows AI and the theories of consciousness; other entities with the personality you decide |
 | ruscavosk-engine | Real-time speech recognition engine of RuscaLLisse: Vosk, an external component (Apache 2.0) |
 | ruscapiper-engine | Speech synthesis engine of RuscaLLisse: Piper (piper1-gpl), an external component (GPL-3.0) |
 
@@ -2161,10 +2197,10 @@ RuscaVox uses **ruscawhisper-engine** (whisper.cpp) and `llama-tts` from **rusca
 
 ## 🗣️ RuscaLLisse
 
-A voice conversation with Ellittica, a digital woman who listens, answers and explains things simply. You decide her personality.
+A voice conversation with Ellittica, a 1920s silent-film actress returned as a digital entity made of words. She knows the history of artificial intelligence and the theories of consciousness, and explains things simply.
 
 1. Three things are needed, and RuscaLLisse does not download them: a Vosk model to listen (for example the `vosk-model-en-us-0.22` zip), a GGUF language model (the same as RuscaLLama) and a Piper voice (an `.onnx` file with its `.onnx.json`). They are imported with RuscaModels: the welcome page shows what is missing and has an "Import…" button for each piece; "Which Files to Download?" in RuscaModels tells you where to get them.
-2. From the main menu, "Edit Personality…": write Ellittica's quid, the core trait of her character.
+2. Talk: Ellittica already has her story, her memories and her library. To change her: main menu → "Edit Personality…".
 3. Talk: Ellittica listens, thinks and answers aloud. Space pauses the microphone, Esc makes her stop.
 4. If she stresses a word wrongly: main menu → "How Does She Say It?…" → "Fix Pronunciation…". From then on she says it right.
 

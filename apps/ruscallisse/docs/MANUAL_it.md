@@ -14,7 +14,7 @@ Servono tre cose, che RuscaLLisse non scarica. Si importano con **RuscaModels**,
 
 Un pezzo appena importato compare da solo. Nelle Preferenze si sceglie quale usare e su quale scheda grafica.
 
-Poi, dal menu principale, “Modifica la personalità…”: scrivi il **quid** di Ellittica, il tratto centrale del suo carattere.
+Ellittica ha già la sua identità: un’attrice del cinema muto degli anni Venti, nata a Trieste e morta a Berlino nel 1929, tornata come entità fatta di parole. Ha i suoi ricordi e una biblioteca di schede sulla storia dell’intelligenza artificiale e sulle teorie della coscienza, e le usa quando la conversazione le tocca. Per cambiarla: menu principale → “Modifica la personalità…”; i ricordi e le schede si aggiungono come file Markdown in `~/.local/share/ruscallisse/memories/ellittica/` e `~/.local/share/ruscallisse/libraries/ellittica/`.
 
 ## Parlare
 

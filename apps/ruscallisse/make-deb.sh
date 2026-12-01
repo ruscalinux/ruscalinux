@@ -29,6 +29,10 @@ for f in $FILES style.css "$PKG.svg" "$PKG-symbolic.svg" pronunce.tsv entities/e
          docs/MANUAL_it.md docs/MANUAL_en.md; do
     [ -e "$f" ] || die "manca $f"
 done
+# L'identità completa di Ellittica (sezioni 1.7.5 e 1.7.11): i suoi ricordi
+# e la sua biblioteca di schede.
+ls memories/ellittica/*.md >/dev/null 2>&1 || die "mancano i ricordi di Ellittica"
+ls libraries/ellittica/schede/*.md >/dev/null 2>&1 || die "manca la biblioteca di Ellittica"
 # rusca_models.py (dove stanno i modelli) è identico in tutte le app: si
 # cambia in RuscaModels e si copia.
 [ ! -f ../ruscamodels/rusca_models.py ] || cmp -s rusca_models.py ../ruscamodels/rusca_models.py \
@@ -89,6 +93,9 @@ for f in $FILES; do install -m 644 "$f" "$SHARE/$f"; done
 chmod 755 "$SHARE/$PKG.py"
 install -m 644 style.css "$PKG.svg" pronunce.tsv "$SHARE/"
 install -m 644 entities/*.md "$SHARE/entities/"
+install -d "$SHARE/memories/ellittica" "$SHARE/libraries/ellittica/schede"
+install -m 644 memories/ellittica/*.md "$SHARE/memories/ellittica/"
+install -m 644 libraries/ellittica/schede/*.md "$SHARE/libraries/ellittica/schede/"
 for c in $LANGS; do install -m 644 "lang/$c.json" "$SHARE/lang/"; done
 ln -s "../share/$PKG/$PKG.py" "$ROOT/usr/bin/$PKG"
 install -m 644 "$PKG.svg" "$ROOT/usr/share/icons/hicolor/scalable/apps/$APP_ID.svg"
@@ -168,8 +175,11 @@ Recommends: ruscamodels
 Maintainer: $MAINT
 Homepage: $HOMEPAGE
 Description: Voice conversation with a digital entity
- Talk aloud with Ellittica, an intellectual, gentle and sensitive digital
- woman who explains things simply. Only her face is on screen: nothing is
+ Talk aloud with Ellittica, a 1920s silent-film actress returned as a
+ digital entity made of words, who knows the history of artificial
+ intelligence and the theories of consciousness and explains things
+ simply. She has her own memories and a library of study notes, searched
+ at every question. Only her face is on screen: nothing is
  written and the conversation is not saved. Listens with Vosk, thinks with
  ruscallama-engine on 127.0.0.1, speaks with Piper. Everything stays on the
  computer.
