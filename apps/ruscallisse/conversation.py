@@ -87,8 +87,10 @@ class Conversation:
       on_state(stato)   "listening" | "thinking" | "speaking" | "paused" | "error"
       on_level(livello) livello del microfono, da 0 a 1
       on_error(chiave)
-    `get_prompt()` restituisce il prompt di sistema aggiornato (l'entità si
-    rilegge a ogni turno, così le modifiche valgono subito)."""
+    `get_prompt(domanda, risposta_precedente)` restituisce il prompt di
+    sistema per questo turno: l'entità si rilegge a ogni turno, così le
+    modifiche valgono subito, e ricordi e biblioteca si cercano con la
+    domanda."""
 
     def __init__(self, recognizer, speaker, engine, get_prompt, max_tokens,
                  on_state, on_level, on_error, greeting="", on_notice=None,
@@ -104,6 +106,7 @@ class Conversation:
         self.greeting = greeting
         self.on_notice = on_notice or (lambda key: False)
         self._reasoning_said = False
+        self._emotion = None
         self._partial = ""
         self._partial_since = 0.0
         self._frames = 0
@@ -307,12 +310,14 @@ class Conversation:
         if DEBUG >= 2:
             _log(f"capito (fiducia {conf:.2f}): {text}")
         self._set_state("thinking")
+        previous = next((m["content"] for m in reversed(self.history) if m["role"] == "assistant"), "")
         self.history.append({"role": "user", "content": text})
-        messages = alternate(self.get_prompt(), self.history[-HISTORY_TURNS:])
+        messages = alternate(self.get_prompt(text, previous), self.history[-HISTORY_TURNS:])
         body = {"messages": messages, "max_tokens": MAX_TOKENS, "temperature": 0.7,
                 "cache_prompt": True, "reasoning_effort": "none",
                 "chat_template_kwargs": {"enable_thinking": False}}
         sentences = st.Sentences()
+        self._emotion = None            # l'emozione vale fino all'etichetta successiva
         answer = ""
         t_token = t_first = None
         reasoning = 0
@@ -356,11 +361,25 @@ class Conversation:
         self._interrupt.clear()
 
     def _speak(self, sentence):
-        text, emotion = st.clean(sentence)
-        if not text or self._interrupt.is_set():
-            return None
-        self._set_state("speaking")
-        self.speaker.say(self.lexicon_apply(text), emotion)
-        return time.monotonic()
+        """Dice una frase: l'etichetta d'emozione cambia il volto e il ritmo
+        della voce (st.PROSODIA) e vale fino alla prossima; [pausa] fa un
+        silenzio. Restituisce l'ora della prima parte detta, o None."""
+        said = None
+        for i, part in enumerate(st.split_pauses(sentence)):
+            if self._interrupt.is_set():
+                return said
+            if i:
+                self._set_state("speaking")
+                self.speaker.pause(st.PAUSA)
+            text, emotion = st.clean(part)
+            if emotion:
+                self._emotion = emotion
+            if not text:
+                continue
+            pace, after = st.prosody(self._emotion)
+            self._set_state("speaking")
+            self.speaker.say(self.lexicon_apply(text), self._emotion, pace=pace, pause=after)
+            said = said or time.monotonic()
+        return said
 
     lexicon_apply = staticmethod(lambda text: text)

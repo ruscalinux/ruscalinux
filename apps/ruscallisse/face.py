@@ -24,9 +24,21 @@ STATES = ("idle", "listening", "thinking", "speaking", "paused")
 MOUTH = {"A": (.70, 1.0, 0.0), "E": (.86, .52, 0.0), "I": (.92, .30, 0.0),
          "O": (.50, .78, .75), "U": (.36, .46, 1.0), "M": (.62, 0.0, 0.0),
          "F": (.74, .16, 0.0), "C": (.66, .34, 0.0), "": (.64, 0.0, 0.0)}
-# Espressioni: (sopracciglia, occhi socchiusi, sorriso)
+# Espressioni: (sopracciglia, occhi socchiusi, sorriso). Sopracciglia e
+# sorriso possono scendere sotto zero: aggrottate, angoli della bocca in giù.
 EMOTION = {"sorride": (.3, .35, 1.0), "pensierosa": (.6, .1, .2), "commossa": (1.0, .25, .5),
-           "divertita": (.5, .45, 1.3), "perplessa": (.8, 0, 0), "seria": (0, 0, 0)}
+           "divertita": (.5, .45, 1.3), "perplessa": (.8, 0, 0), "seria": (-.25, .08, 0),
+           "stupita": (1.3, 0, .15), "malinconica": (.55, .22, -.3), "ironica": (.35, .25, .75),
+           "curiosa": (.9, .05, .5), "dolce": (.45, .4, .85), "assorta": (.3, .2, .05)}
+# Il resto della posa, facoltativo: sguardo (x, y), inclinazione della testa,
+# la palpebra strana (il gesto di Ellittica), bocca a riposo (come in MOUTH).
+POSE = {"stupita": {"gaze": (0.0, -1.5), "mouth": (.42, .32, .8)},
+        "malinconica": {"gaze": (-1.5, 3.5)},
+        "ironica": {"gaze": (2.5, 0.0), "odd": True},
+        "curiosa": {"tilt": -.05},
+        "dolce": {"gaze": (0.0, 1.0)},
+        "assorta": {"gaze": (-4.0, -4.5)},
+        "perplessa": {"odd": True}, "pensierosa": {"odd": True}}
 
 APPEAR_TIME = 2.8          # secondi della materializzazione
 ODD_EVERY = (6.0, 14.0)    # secondi fra una palpebra strana e l'altra (a riposo)
@@ -112,9 +124,12 @@ class FaceModel:
             gaze = (0.0, 4.0)
         else:
             gaze = (self.saccade[0], self.saccade[1])
+        pose = POSE.get(self.emotion, {}) if s in ("idle", "speaking") else {}
+        if "gaze" in pose:
+            gaze = (pose["gaze"][0] + gaze[0] * .4, pose["gaze"][1] + gaze[1] * .4)
         self.gaze = (_approach(self.gaze[0], gaze[0], .35, dt), _approach(self.gaze[1], gaze[1], .35, dt))
         # testa, sopracciglia, occhi, sorriso
-        tilt = {"listening": -.08, "thinking": .045}.get(s, 0.0)
+        tilt = {"listening": -.08, "thinking": .045}.get(s, pose.get("tilt", 0.0))
         # a riposo e mentre parla la testa ondeggia appena (uno spostamento,
         # non una rotazione: costa molto meno da disegnare)
         sway = 0.0 if rm or s not in ("idle", "speaking") else math.sin(t * .41) * 1.2 + math.sin(t * 1.13) * .5
@@ -136,7 +151,7 @@ class FaceModel:
             if self.next_odd <= 0:
                 self.start_odd_lid()
                 self.next_odd = self._rnd.uniform(*ODD_EVERY)
-        if self.emotion in ("perplessa", "pensierosa") and not rm:
+        if pose.get("odd") and not rm:
             self.odd_until = max(self.odd_until, self.t + .1)
         want = 1.0 if (s == "thinking" or t < self.odd_until) and s != "paused" else 0.0
         if rm:
@@ -154,6 +169,8 @@ class FaceModel:
         amp, vis = self.speech if s == "speaking" else (0.0, "")
         self.amp = _approach(self.amp, min(1.0, amp * 8), .3, dt)
         w, h, rnd = MOUTH.get(vis, MOUTH["C"])
+        if vis == "" and "mouth" in pose:       # bocca a riposo dell'emozione
+            w, h, rnd = pose["mouth"]
         if s == "speaking" and vis not in ("", "M"):
             h *= max(.4, min(1.15, self.amp * 1.3))
         self.mouth_w = _approach(self.mouth_w, w, .35, dt)

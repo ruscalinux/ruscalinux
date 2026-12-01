@@ -16,7 +16,16 @@ except ImportError:
     import rusca_markdown as md
 
 SOGLIA_FIDUCIA = 0.6          # parola incerta: fra parentesi quadre
-EMOZIONI = ("sorride", "pensierosa", "commossa", "divertita", "perplessa", "seria")
+EMOZIONI = ("sorride", "pensierosa", "commossa", "divertita", "perplessa", "seria",
+            "stupita", "malinconica", "ironica", "curiosa", "dolce", "assorta")
+# Il ritmo della voce per emozione: (velocità, silenzio dopo la frase in
+# secondi). La velocità moltiplica quella della voce: commossa e malinconica
+# rallentano, divertita e stupita accelerano appena.
+PROSODIA = {"commossa": (.90, .45), "malinconica": (.90, .45), "assorta": (.92, .40),
+            "pensierosa": (.94, .35), "dolce": (.96, .30), "seria": (.97, .30),
+            "perplessa": (.97, .30), "ironica": (1.0, .30), "sorride": (1.0, None),
+            "curiosa": (1.03, .25), "stupita": (1.04, .30), "divertita": (1.06, .20)}
+PAUSA = .7                    # [pausa]: un silenzio teatrale, in secondi
 QUID_DA_SCRIVERE = "Il tratto centrale che decidi tu."
 
 # Regole del parlato: uguali per tutte le entità (specifiche, sezione 1.7.5).
@@ -38,14 +47,37 @@ REGOLE = {
 6. Never write code, commands or formulas to copy: if asked something technical, explain it aloud, in words, one step at a time.""",
 }
 EMOTION_RULE = {
-    "it": "\n8. Puoi cominciare una frase con un'etichetta d'emozione fra parentesi quadre, che non si pronuncia: " + ", ".join(f"[{e}]" for e in EMOZIONI) + ".",
-    "en": "\n7. You may begin a sentence with an emotion tag in square brackets, which is not spoken: " + ", ".join(f"[{e}]" for e in EMOZIONI) + ".",
+    "it": "Puoi cominciare una frase con un'etichetta d'emozione fra parentesi quadre, che non si pronuncia e cambia il tuo volto e il ritmo della voce: " + ", ".join(f"[{e}]" for e in EMOZIONI) + ". Usala quando l'emozione cambia, non a ogni frase. [pausa] fa un breve silenzio, prima di una cosa importante.",
+    "en": "You may begin a sentence with an emotion tag in square brackets, which is not spoken and changes your face and the pace of your voice: " + ", ".join(f"[{e}]" for e in EMOZIONI) + ". Use one when the emotion changes, not on every sentence. [pausa] makes a short silence, before something important.",
+}
+# Ricordi e biblioteca (knowledge.py): le regole si aggiungono solo quando
+# nel prompt ci sono ricordi o passi della biblioteca.
+MEMORY_RULE = {
+    "it": "I ricordi qui sopra sono tuoi: raccontali con naturalezza, come chi si ricorda, e solo se c'entrano. Se un dettaglio della tua vita non è nella tua storia né nei ricordi, di' che non te lo ricordi bene: non inventarlo.",
+    "en": "The memories above are yours: tell them naturally, as someone who remembers, and only if they are relevant. If a detail of your life is in neither your story nor your memories, say you do not remember it well: do not invent it.",
+}
+LIBRARY_RULE = {
+    "it": "I passi della tua biblioteca sono fonti: usali solo se rispondono alla domanda, di' da quale opera o autore viene ciò che dici e raccontalo con parole tue, senza leggerlo. Se non c'è e hai dubbi, dillo.",
+    "en": "The passages from your library are sources: use them only if they answer the question, say which work or author your words come from and tell it in your own words, without reading it out. If it is not there and you are not sure, say so.",
 }
 
 
-def rules(lang, max_words, emotions=True):
+def rules(lang, max_words, emotions=True, memories=False, library=False):
     base = REGOLE.get(lang, REGOLE["en"]).format(max_words=max_words)
-    return base + (EMOTION_RULE.get(lang, EMOTION_RULE["en"]) if emotions else "")
+    n = base.count("\n")             # le regole sono numerate: si continua da lì
+    extra = []
+    if emotions:
+        extra.append(EMOTION_RULE.get(lang, EMOTION_RULE["en"]))
+    if memories:
+        extra.append(MEMORY_RULE.get(lang, MEMORY_RULE["en"]))
+    if library:
+        extra.append(LIBRARY_RULE.get(lang, LIBRARY_RULE["en"]))
+    return base + "".join(f"\n{n + 1 + i}. {r}" for i, r in enumerate(extra))
+
+
+def prosody(emotion):
+    """(velocità, silenzio dopo la frase o None) di un'emozione."""
+    return PROSODIA.get(emotion, (1.0, None))
 
 
 # ── Dall'ascolto al modello ────────────────────────────────────────────────
@@ -137,6 +169,15 @@ class Sentences:
     def flush(self):
         rest, self.buf = self.buf.strip(), ""
         return [rest] if rest else []
+
+
+_RE_PAUSA = re.compile(r"\s*\[(?:pausa|pause)\]\s*", re.I)
+
+
+def split_pauses(sentence):
+    """La frase divisa dove c'è [pausa]: lista di pezzi, e fra un pezzo e
+    l'altro va un silenzio. Un pezzo vuoto in testa vuol dire pausa prima."""
+    return _RE_PAUSA.split(sentence)
 
 
 def clean(sentence):

@@ -246,13 +246,15 @@ class TestTurno(unittest.TestCase):
                     yield p, ""
 
         class Speaker:
-            def __init__(self): self.said, self.first_audio = [], None
-            def say(self, t, e=None): self.said.append((t, e)); self.first_audio = time.monotonic()
+            def __init__(self): self.said, self.paces, self.first_audio = [], [], None
+            def say(self, t, e=None, pace=1.0, pause=None):
+                self.said.append((t, e)); self.paces.append(pace); self.first_audio = time.monotonic()
+            def pause(self, s): self.said.append(("", "pausa"))
             def wait_idle(self, ev=None): return True
             def stop(self): pass
 
         states, eng, spk = [], Engine(), Speaker()
-        c = cv.Conversation(Rec(), spk, eng, lambda: "SISTEMA", lambda: 160,
+        c = cv.Conversation(Rec(), spk, eng, lambda *q: "SISTEMA", lambda: 160,
                             states.append, lambda l: None, lambda k: None)
         c._set_state = lambda st: states.append(st) if not states or states[-1] != st else None
         c._turn("come [funziona] la luce", 0.7, time.monotonic())
@@ -260,7 +262,7 @@ class TestTurno(unittest.TestCase):
         self.assertEqual(eng.body["messages"][-1]["content"], "come [funziona] la luce")
         self.assertEqual(eng.body["max_tokens"], cv.MAX_TOKENS)
         self.assertEqual(spk.said[0], ("Certo, te lo spiego con calma.", "sorride"))
-        self.assertEqual(spk.said[1], ("Prima una cosa, poi l'altra.", None))
+        self.assertEqual(spk.said[1], ("Prima una cosa, poi l'altra.", "sorride"))   # l'emozione resta
         self.assertEqual(states, ["thinking", "speaking"])
         self.assertEqual(c.history[-1]["role"], "assistant")
         c.restart()
@@ -281,10 +283,11 @@ class TestTurno(unittest.TestCase):
         class Nothing:
             def cancel(self): pass
             def stop(self): pass
-            def say(self, *a): pass
+            def say(self, *a, **k): pass
+            def pause(self, s): pass
             def wait_idle(self, ev=None): return True
 
-        c = cv.Conversation(Rec(), Nothing(), Nothing(), lambda: "", lambda: 10,
+        c = cv.Conversation(Rec(), Nothing(), Nothing(), lambda *q: "", lambda: 10,
                             lambda s: False, lambda l: False, lambda k: False)
         c._start_mic = lambda: setattr(c, "_mic", type("M", (), {
             "poll": lambda self: None,
@@ -398,11 +401,12 @@ class TestFineFrase(unittest.TestCase):
 
         class Speaker:
             first_audio = None
-            def say(self, *a): pass
+            def say(self, *a, **k): pass
+            def pause(self, s): pass
             def wait_idle(self, ev=None): return True
             def stop(self): pass
 
-        c = cv.Conversation(Rec(), Speaker(), Engine(), lambda: "", lambda: 10,
+        c = cv.Conversation(Rec(), Speaker(), Engine(), lambda *q: "", lambda: 10,
                             lambda s: False, lambda l: False, lambda k: False, pause=0.2)
         c._start_mic = lambda: setattr(c, "_mic", type("M", (), {
             "poll": lambda self: None,
@@ -436,11 +440,12 @@ class TestFineFrase(unittest.TestCase):
 
         class Speaker:
             first_audio = None
-            def say(self, *a): pass
+            def say(self, *a, **k): pass
+            def pause(self, s): pass
             def wait_idle(self, ev=None): return True
             def stop(self): pass
 
-        c = cv.Conversation(Rec(), Speaker(), Engine(), lambda: "", lambda: 10,
+        c = cv.Conversation(Rec(), Speaker(), Engine(), lambda *q: "", lambda: 10,
                             lambda s: False, lambda l: False, lambda k: False, pause=0.2)
         c._start_mic = lambda: setattr(c, "_mic", type("M", (), {
             "poll": lambda self: None,
@@ -496,12 +501,13 @@ class TestTurniAlternati(unittest.TestCase):
 
         class Speaker:
             first_audio = None
-            def say(self, *a): pass
+            def say(self, *a, **k): pass
+            def pause(self, s): pass
             def wait_idle(self, ev=None): return True
             def stop(self): pass
 
         eng = Engine()
-        c = cv.Conversation(None, Speaker(), eng, lambda: "S", lambda: 10,
+        c = cv.Conversation(None, Speaker(), eng, lambda *q: "S", lambda: 10,
                             lambda s: False, lambda l: False, lambda k: False)
         c._set_state = lambda st: None
         c.history.append({"role": "assistant", "content": "Ciao, sono Ellittica."})
@@ -592,6 +598,23 @@ class TestRuscapiperStream(unittest.TestCase):
         # 1600 campioni a 16 kHz = 5 blocchi da 20 ms: A A? M O O secondo le durate
         self.assertEqual(vis[:5], ["A", "M", "O", "O", "O"])
 
+    def test_ritmo_e_silenzio(self):
+        """pace cambia la velocità solo per quella frase; pause() è silenzio."""
+        spk = self.rp.Speaker(self.voice, 1.0)
+        scales, synth = [], spk.voice.synthesize
+        spk.voice.synthesize = lambda text, scale: (scales.append(round(scale, 3)), synth(text, scale))[1]
+        spk.say("Ciao.", pace=1.25)
+        spk.pause(0.5)
+        spk.say("Ciao.")
+        deadline = time.monotonic() + 5
+        while spk.busy and time.monotonic() < deadline:
+            time.sleep(0.02)
+        spk.close()
+        time.sleep(0.2)
+        self.assertEqual(scales, [0.8, 1.0])
+        data = open(self.out, "rb").read()
+        self.assertIn(b"\0\0" * int(16000 * 0.65), data)    # 0,2 dopo la frase + 0,5 di pausa
+
     def test_bocca_senza_allineamenti(self):
         """Le voci pubblicate non danno gli allineamenti: la bocca segue lo
         stesso i fonemi, in parti uguali."""
@@ -637,6 +660,161 @@ class TestRuscapiperStream(unittest.TestCase):
         spk.close()
         with self.assertRaises(RuntimeError):
             self.rp.Speaker(os.path.join(self.d, "rotta.onnx"), 1.0)
+
+
+@unittest.skipUnless(HAVE_GI, "serve PyGObject")
+class TestConoscenza(unittest.TestCase):
+    """Storia, ricordi e biblioteca di un'entità (knowledge.py)."""
+
+    RICORDO = "# Il molo\nquando: 1918\ntemi: mare, bora\n\nLa sera andavo sul molo con mia madre.\n"
+    SCHEDA = ("# La stanza cinese di Searle\nautore: John Searle\nanno: 1980\n\n"
+              "## In breve\nUn programma manipola simboli: la sintassi non basta per la semantica.\n\n"
+              "## Le risposte\n- Del sistema: capisce la stanza intera.\n- Del robot: serve un corpo.\n")
+    ALTRA = "# Il percettrone\nautori: Frank Rosenblatt\n\n## In breve\nUn neurone artificiale che impara da esempi.\n"
+
+    def setUp(self):
+        import knowledge
+        self.k = knowledge
+        self.root = tempfile.mkdtemp()
+        for kind, name, text in (("memories", "molo.md", self.RICORDO),
+                                 ("libraries", "schede/searle.md", self.SCHEDA),
+                                 ("libraries", "schede/percettrone.md", self.ALTRA)):
+            path = os.path.join(self.root, kind, "nora", name)
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            open(path, "w", encoding="utf-8").write(text)
+        self.kn = knowledge.Knowledge("nora", self.root)
+
+    def tearDown(self):
+        import shutil
+        shutil.rmtree(self.root, ignore_errors=True)
+
+    def test_testata(self):
+        title, meta, body = self.k.split_header(self.RICORDO, "x")
+        self.assertEqual(title, "Il molo")
+        self.assertEqual(meta, {"quando": "1918", "temi": "mare, bora"})
+        self.assertTrue(body.startswith("La sera"))
+
+    def test_pezzi_senza_spezzare_i_blocchi(self):
+        chunks = self.k.chunks_of(self.SCHEDA, "x", "libraries")
+        self.assertEqual([c[0] for c in chunks], ["La stanza cinese di Searle — In breve",
+                                                   "La stanza cinese di Searle — Le risposte"])
+        self.assertIn("- Del sistema: capisce la stanza intera.\n- Del robot: serve un corpo.", chunks[1][2])
+        self.assertTrue(all("autore: John Searle" in c[2] for c in chunks))
+        self.assertEqual(len(self.k.chunks_of(self.RICORDO, "x", "memories")), 1)
+        lungo = "# T\n\n" + "\n\n".join("Frase numero %d sulla coscienza." % i for i in range(200))
+        for _l, _h, text in self.k.chunks_of(lungo, "x", "libraries"):
+            self.assertLessEqual(len(text), self.k.MAX_CHUNK + 40)
+            self.assertTrue(text.endswith("coscienza."))
+
+    def test_parole(self):
+        self.assertEqual(self.k.terms("La Coscienza, le coscienze e Città"), ["coscie", "coscie", "citta"])
+        w = self.k.query_weights("come [funzica] la stanza cinese", "parlavamo di Searle")
+        self.assertEqual((w["stanza"], w["funzic"], w["searle"]), (1.0, .6, .3))
+
+    def test_ricerca(self):
+        mem, lib = self.kn.search("che cos'è la stanza cinese di Searle")
+        self.assertEqual(mem, [])
+        self.assertTrue(lib and all("Searle" in label for label, _t in lib))
+        mem, lib = self.kn.search("ti ricordi il molo di sera")
+        self.assertEqual([m[0] for m in mem], ["Il molo"])
+        self.assertIn("quando: 1918", mem[0][1])
+        self.assertEqual(self.kn.search("che tempo fa domani"), ([], []))
+        self.assertEqual(self.kn.search(""), ([], []))
+
+    def test_si_aggiorna_e_utente_vince(self):
+        self.kn.warm()
+        path = os.path.join(self.root, "memories", "nora", "molo.md")
+        open(path, "w", encoding="utf-8").write("# Il faro\ntemi: faro\n\nIl faro di notte.\n")
+        os.utime(path, ns=(time.time_ns(), time.time_ns() + 10**9))
+        self.assertEqual([m[0] for m in self.kn.search("il faro")[0]], ["Il faro"])
+        self.assertTrue(self.kn.has_any())
+        self.assertFalse(self.k.Knowledge("nessuno", self.root).has_any())
+
+    def test_storia_e_prompt(self):
+        import entity
+        e = entity.parse("# Nora\n\n## Carattere\nCuriosa.\n\n## Storia\nNata a Trieste.\n\n## Quid\nAma i treni.\n")
+        p = entity.system_prompt(e, "it", 50)
+        self.assertLess(p.index("Ama i treni"), p.index("Nata a Trieste"))
+        self.assertLess(p.index("Nata a Trieste"), p.index("Curiosa"))
+        self.assertNotIn("Ricordi che ti tornano", p)
+        self.assertNotIn("biblioteca", p)
+        mem, lib = self.kn.search("il molo di sera"), self.kn.search("stanza cinese")
+        p = entity.system_prompt(e, "it", 50, True, mem[0], lib[1])
+        self.assertIn("Ricordi che ti tornano in mente adesso:\nIl molo", p)
+        self.assertIn("[La stanza cinese di Searle — In breve]", p)
+        self.assertLess(p.index("La sera andavo"), p.index("Regole del parlato"))
+        self.assertIn("\n9. I ricordi qui sopra", p)
+        self.assertIn("\n10. I passi della tua biblioteca", p)
+        self.assertEqual(entity.slug("/x/ellittica.md"), "ellittica")
+
+
+@unittest.skipUnless(HAVE_GI, "serve PyGObject")
+class TestEspressione(unittest.TestCase):
+    """Le emozioni: volto, ritmo della voce, [pausa]."""
+
+    def test_ogni_emozione_ha_volto_e_ritmo(self):
+        import face
+        import speech_text as st
+        self.assertEqual(set(st.EMOZIONI), set(face.EMOTION))
+        self.assertEqual(set(st.EMOZIONI), set(st.PROSODIA))
+        self.assertTrue(set(face.POSE) <= set(face.EMOTION))
+        for pace, _after in st.PROSODIA.values():
+            self.assertTrue(.85 <= pace <= 1.1)
+        self.assertEqual(st.prosody(None), (1.0, None))
+
+    def test_pausa(self):
+        import speech_text as st
+        self.assertEqual(st.split_pauses("[pausa] Era il 1929. [Pausa] [commossa] Morii."),
+                         ["", "Era il 1929.", "[commossa] Morii."])
+        self.assertEqual(st.clean("[pausa] Ciao."), ("Ciao.", None))   # mai detta ad alta voce
+
+    def test_pose(self):
+        import face
+        m = face.FaceModel(seed=1)
+        m.set_emotion("stupita", 5)
+        for _ in range(90):
+            m.step(1 / 60)
+        self.assertGreater(m.mouth_h, .2)           # bocca socchiusa anche a riposo
+        self.assertLess(m.gaze[1], 0)
+        m.set_emotion("ironica", 5)
+        for _ in range(240):
+            m.step(1 / 60)
+        self.assertGreater(m.odd, .5)               # la palpebra strana
+        m.set_emotion("malinconica", 5)
+        for _ in range(120):
+            m.step(1 / 60)
+        self.assertLess(m.smile, 0)
+        self.assertGreater(m.gaze[1], 2)
+
+    def test_turno_con_ritmo_e_pausa(self):
+        import conversation as cv
+        import speech_text as st
+
+        class Engine:
+            def cancel(self): pass
+            def chat_stream(self, body, stop, timeout=0):
+                for p in ["[malinconica] Morii nel 1929. [pausa] ", "Era inverno. [divertita] Ma eccomi qui."]:
+                    yield p, ""
+
+        class Speaker:
+            def __init__(self): self.log, self.first_audio = [], None
+            def say(self, t, e=None, pace=1.0, pause=None): self.log.append((t, e, pace, pause))
+            def pause(self, s): self.log.append(("", "pausa", s, None))
+            def wait_idle(self, ev=None): return True
+            def stop(self): pass
+
+        asked, spk = [], Speaker()
+        c = cv.Conversation(None, spk, Engine(), lambda q, prev: asked.append((q, prev)) or "S",
+                            lambda: 10, lambda s: None, lambda l: None, lambda k: None)
+        c.history = [{"role": "assistant", "content": "Ciao, sono Nora."}]
+        c._turn("quando sei morta", 1.0, time.monotonic())
+        self.assertEqual(asked, [("quando sei morta", "Ciao, sono Nora.")])
+        slow = st.PROSODIA["malinconica"]
+        self.assertEqual(spk.log, [
+            ("Morii nel 1929.", "malinconica", slow[0], slow[1]),
+            ("", "pausa", st.PAUSA, None),
+            ("Era inverno.", "malinconica", slow[0], slow[1]),
+            ("Ma eccomi qui.", "divertita") + st.PROSODIA["divertita"]])
 
 
 class TestSicurezza(unittest.TestCase):

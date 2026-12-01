@@ -33,6 +33,7 @@ sys.path.insert(0, BASE_DIR)
 import conversation as conv_mod  # noqa: E402
 import entity  # noqa: E402
 import face as face_mod  # noqa: E402
+import knowledge  # noqa: E402
 import rusca_engine as eng  # noqa: E402
 import rusca_models as models  # noqa: E402
 import rusca_piper as piper  # noqa: E402
@@ -260,6 +261,7 @@ class LisseWindow(Adw.ApplicationWindow):
         self.ent = None
         self.lang = "it"
         self.lexicon = {}
+        self.knowledge = None           # ricordi e biblioteca dell'entità (knowledge.py)
         self._loading = False
         self._appeared = False
         self._monitors = []
@@ -495,7 +497,12 @@ class LisseWindow(Adw.ApplicationWindow):
         if self.lang not in st.REGOLE:
             self.lang = "en"
         speed = self.ent.get("speed") or self.cfg["speed"] or 1.0
-        args = ["-c", "8192", "-t", str(eng.physical_cores()),
+        # Con ricordi o biblioteca il prompt cresce di circa 2500 token:
+        # il contesto raddoppia, perché resti spazio per la conversazione.
+        self.knowledge = knowledge.Knowledge(entity.slug(self._entity_path()), DATA_DIR)
+        ctx = "16384" if self.knowledge.has_any() else "8192"
+        threading.Thread(target=self.knowledge.warm, daemon=True).start()
+        args = ["-c", ctx, "-t", str(eng.physical_cores()),
                 "--reasoning-format", "deepseek"]
         if self.cfg["gpu"]:
             if not self.devices and self.cfg["gpu_device"]:
@@ -537,9 +544,18 @@ class LisseWindow(Adw.ApplicationWindow):
         self._set_subtitle("sub_error")
         return False
 
-    def _prompt(self):
+    def _prompt(self, question="", previous=""):
         self.ent = entity.load(self._entity_path())
-        return entity.system_prompt(self.ent, self.lang, self.cfg["max_words"], self.cfg["emotions"])
+        memories, passages = [], []
+        if question and self.knowledge is not None:
+            try:
+                memories, passages = self.knowledge.search(question, previous)
+            except Exception as e:                   # noqa: BLE001
+                print("ruscallisse: ricordi e biblioteca:", e, file=sys.stderr)
+            if conv_mod.DEBUG >= 2:
+                conv_mod._log("ricordi:", [m[0] for m in memories], "· biblioteca:", [p[0] for p in passages])
+        return entity.system_prompt(self.ent, self.lang, self.cfg["max_words"], self.cfg["emotions"],
+                                    memories, passages)
 
     def _session_ready(self, rec, spk):
         self._loading = False

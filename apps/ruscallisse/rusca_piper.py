@@ -392,20 +392,25 @@ class Speaker:
 
     def _work(self):
         while True:
-            gen, text, emotion = self._q.get()
+            gen, text, emotion, pace, pause = self._q.get()
             try:
                 if gen != self._gen:
                     continue
+                if not text:                  # pause(): solo silenzio
+                    self._silence(pause or 0.0, gen)
+                    continue
                 if self.on_sentence:
                     GLib.idle_add(self.on_sentence, emotion)
-                for pcm, vis in self.voice.synthesize(text, self.length_scale):
+                scale = self.length_scale / min(1.3, max(0.7, pace or 1.0))
+                for pcm, vis in self.voice.synthesize(text, scale):
                     if gen != self._gen:
                         continue          # si legge fino in fondo, ma non si suona
                     if self.first_audio is None:
                         self.first_audio = time.monotonic()
                     self._write(pcm, vis, gen)
                 if gen == self._gen:
-                    self._silence(0.35 if text.rstrip().endswith("?") else 0.2, gen)
+                    gap = 0.35 if text.rstrip().endswith("?") else 0.2
+                    self._silence(max(gap, pause or 0.0), gen)
             except Exception as e:                       # noqa: BLE001
                 self._report("err_voice", f"{type(e).__name__}: {e}")
             finally:
@@ -413,12 +418,22 @@ class Speaker:
                     self._pending -= 1
 
     # ── interfaccia ──────────────────────────────────────────────────────
-    def say(self, text, emotion=None):
+    def say(self, text, emotion=None, pace=1.0, pause=None):
+        """Mette una frase in coda. pace moltiplica la velocità della voce
+        solo per questa frase (da 0,7 a 1,3); pause allunga il silenzio dopo."""
         if not text:
             return
         with self._lock:
             self._pending += 1
-        self._q.put((self._gen, text, emotion))
+        self._q.put((self._gen, text, emotion, pace, pause))
+
+    def pause(self, seconds):
+        """Un silenzio in coda, fra due frasi."""
+        if seconds <= 0:
+            return
+        with self._lock:
+            self._pending += 1
+        self._q.put((self._gen, "", None, 1.0, seconds))
 
     @property
     def busy(self):

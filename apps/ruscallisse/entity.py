@@ -2,9 +2,11 @@
 # entity.py — RuscaLinux OS Apps 1.99.3 — GPL-3.0-or-later
 #
 # Le entità di RuscaLLisse: un file Markdown per entità, con titoli fissi
-# (Quid, Carattere, Modo di parlare, Non fa mai, Volto, Voce). Il file si
-# legge con il motore Markdown comune; il prompt di sistema mette il quid
-# per primo, poi il resto della personalità, poi le regole del parlato.
+# (Quid, Storia, Carattere, Modo di parlare, Non fa mai, Volto, Voce). Il
+# file si legge con il motore Markdown comune; il prompt di sistema mette il
+# quid per primo, poi la storia e il resto della personalità, poi i ricordi
+# e i passi della biblioteca trovati per la domanda (knowledge.py), poi le
+# regole del parlato.
 import os
 import re
 import shutil
@@ -24,6 +26,7 @@ USER_DIR = os.path.join(GLib.get_user_data_dir(), "ruscallisse", "entities")
 
 SECTIONS = {
     "quid": ("quid",),
+    "story": ("storia", "story"),
     "character": ("carattere", "character"),
     "speech": ("modo di parlare", "way of speaking"),
     "never": ("non fa mai", "never does"),
@@ -32,11 +35,15 @@ SECTIONS = {
 }
 LABELS = {
     "it": {"quid": "Il tuo quid, il centro della tua personalità",
-           "character": "Carattere", "speech": "Modo di parlare",
-           "never": "Non fai mai", "intro": "Sei {name}."},
+           "story": "La tua storia", "character": "Carattere", "speech": "Modo di parlare",
+           "never": "Non fai mai", "intro": "Sei {name}.",
+           "memories": "Ricordi che ti tornano in mente adesso",
+           "library": "Dalla tua biblioteca (fonti per questa domanda)"},
     "en": {"quid": "Your quid, the core of your personality",
-           "character": "Character", "speech": "Way of speaking",
-           "never": "You never", "intro": "You are {name}."},
+           "story": "Your story", "character": "Character", "speech": "Way of speaking",
+           "never": "You never", "intro": "You are {name}.",
+           "memories": "Memories that come back to you now",
+           "library": "From your library (sources for this question)"},
 }
 
 
@@ -62,7 +69,7 @@ def list_entities():
 
 
 def parse(text, fallback_name="Entità"):
-    """Dizionario: name, quid, character, speech, never, face, voice, speed."""
+    """Dizionario: name, quid, story, character, speech, never, face, voice, speed."""
     lines = text.replace("\r\n", "\n").split("\n")
     tokens = md.parser().parse("\n".join(lines))
     heads = []                    # (livello, riga d'inizio, riga dopo, titolo)
@@ -116,13 +123,24 @@ def quid_missing(ent):
     return not q or q == st.QUID_DA_SCRIVERE or q.startswith("<")
 
 
-def system_prompt(ent, lang, max_words, emotions=True):
+def slug(path):
+    """Il nome dell'entità per le sue cartelle: «ellittica» da ellittica.md."""
+    return os.path.splitext(os.path.basename(path))[0]
+
+
+def system_prompt(ent, lang, max_words, emotions=True, memories=(), passages=()):
+    """memories e passages: liste di (etichetta, testo) trovate da
+    knowledge.Knowledge.search() per la domanda di questo turno."""
     lab = LABELS.get(lang, LABELS["en"])
     parts = [lab["intro"].format(name=ent["name"])]
     if not quid_missing(ent):
         parts.append(f"{lab['quid']}:\n{ent['quid']}")
-    for key in ("character", "speech", "never"):
+    for key in ("story", "character", "speech", "never"):
         if ent.get(key):
             parts.append(f"{lab[key]}:\n{ent[key]}")
-    parts.append(st.rules(lang, max_words, emotions))
+    if memories:
+        parts.append(f"{lab['memories']}:\n" + "\n\n".join(text for _l, text in memories))
+    if passages:
+        parts.append(f"{lab['library']}:\n" + "\n\n".join(f"[{label}]\n{text}" for label, text in passages))
+    parts.append(st.rules(lang, max_words, emotions, bool(memories), bool(passages)))
     return "\n\n".join(parts)
