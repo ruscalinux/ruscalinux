@@ -172,5 +172,11 @@
   "err_fetch_http": "Der Server hat die Liste verweigert",
   "err_fetch_redirect": "Der Server hat die Anfrage an eine nicht erlaubte Adresse weitergeleitet",
   "err_fetch_too_big": "Die Liste ist zu groß",
-  "err_not_playlist": "Die heruntergeladene Datei ist keine M3U-Liste"
+  "err_not_playlist": "Die heruntergeladene Datei ist keine M3U-Liste",
+  "playing": "Wird abgespielt",
+  "logos": "Senderlogos",
+  "logos_sub": "Logos werden einmal von den in der Senderliste genannten Seiten heruntergeladen (meist imgur.com und wikimedia.org) und bleiben auf diesem Computer.",
+  "logo_url": "Logo-Adresse (optional)",
+  "err_logo_url": "Die Logo-Adresse muss mit http:// oder https:// beginnen.",
+  "err_bad_logo": "Das Logo ist kein PNG-, JPEG-, GIF- oder WebP-Bild"
 }

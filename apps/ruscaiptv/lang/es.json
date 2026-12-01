@@ -172,5 +172,11 @@
   "err_fetch_http": "el servidor rechazó la lista",
   "err_fetch_redirect": "el servidor envió la petición a una dirección no permitida",
   "err_fetch_too_big": "la lista es demasiado grande",
-  "err_not_playlist": "el archivo descargado no es una lista M3U"
+  "err_not_playlist": "el archivo descargado no es una lista M3U",
+  "playing": "Reproduciendo",
+  "logos": "Logotipos de los canales",
+  "logos_sub": "Los logotipos se descargan una sola vez de los sitios indicados en la lista de canales (sobre todo imgur.com y wikimedia.org) y se quedan en este ordenador.",
+  "logo_url": "Dirección del logotipo (opcional)",
+  "err_logo_url": "La dirección del logotipo debe empezar por http:// o https://.",
+  "err_bad_logo": "el logotipo no es una imagen PNG, JPEG, GIF o WebP"
 }

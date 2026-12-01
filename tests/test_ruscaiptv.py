@@ -45,6 +45,10 @@ except (ImportError, ValueError):
     store = net = record = None
 
 FFMPEG = shutil.which("ffmpeg")
+# PNG di 1 × 1 pixel
+PNG = (b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x06\x00\x00"
+       b"\x00\x1f\x15\xc4\x89\x00\x00\x00\rIDATx\x9cc\xf8\xff\xff?\x00\x05\xfe\x02\xfe\xa7"
+       b"5\x81\x84\x00\x00\x00\x00IEND\xaeB`\x82")
 
 FREE_TV = """#EXTM3U x-tvg-url="https://example.org/epg.xml.gz"
 #EXTINF:-1 tvg-name="Rai 1" tvg-logo="https://i.imgur.com/x.png" tvg-id="Rai1.it" tvg-chno="1" tvg-country="IT" group-title="Italy",Rai 1
@@ -114,6 +118,14 @@ class M3UTest(unittest.TestCase):
         self.assertEqual(bbc.country, "GB")             # «UK» non è un codice ISO
         self.assertEqual(f24.country, "")
         self.assertTrue(all(c.source == "Free-TV" for c in chans))
+        self.assertEqual(rai.logo, "https://i.imgur.com/x.png")
+        self.assertEqual(rai_geo.logo, "")
+
+    def test_logo_addresses(self):
+        text = ('#EXTINF:-1 tvg-logo="file:///etc/passwd",A\nhttp://a.example/1\n'
+                '#EXTINF:-1 tvg-logo="javascript:x",B\nhttp://a.example/2\n'
+                '#EXTINF:-1 tvg-logo=" https://l.example/b.png ",C\nhttp://a.example/3\n')
+        self.assertEqual([c.logo for c in store.parse_m3u(text)], ["", "", "https://l.example/b.png"])
 
     def test_unsafe_addresses_are_dropped(self):
         text = ("#EXTM3U\n#EXTINF:-1,Locale\nfile:///etc/passwd\n"
@@ -149,11 +161,13 @@ class M3UTest(unittest.TestCase):
 
     def test_round_trip(self):
         chans = [store.Channel(name='Mio "canale", 1', url="http://x.example/a.m3u8", group="Casa",
-                               user_agent="UA", referrer="https://r.example/", mine=True)]
+                               user_agent="UA", referrer="https://r.example/",
+                               logo="https://l.example/a.png", mine=True)]
         back = store.parse_m3u(store.to_m3u(chans))
         self.assertEqual(len(back), 1)
         self.assertEqual((back[0].url, back[0].group, back[0].user_agent, back[0].referrer),
                          ("http://x.example/a.m3u8", "Casa", "UA", "https://r.example/"))
+        self.assertEqual(back[0].logo, "https://l.example/a.png")
         self.assertIn("Mio", back[0].name)
 
     def test_groups_and_search(self):
@@ -178,12 +192,14 @@ class StoreTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.mkdtemp()
         self.saved = {k: getattr(store, k) for k in
-                      ("DATA_DIR", "CHANNELS_FILE", "FAVORITES_FILE", "SCHEDULES_FILE", "CACHE_DIR")}
+                      ("DATA_DIR", "CHANNELS_FILE", "FAVORITES_FILE", "SCHEDULES_FILE", "CACHE_DIR",
+                       "LOGO_DIR")}
         store.DATA_DIR = os.path.join(self.tmp, "data")
         store.CHANNELS_FILE = os.path.join(store.DATA_DIR, "channels.json")
         store.FAVORITES_FILE = os.path.join(store.DATA_DIR, "favorites.json")
         store.SCHEDULES_FILE = os.path.join(store.DATA_DIR, "schedules.json")
         store.CACHE_DIR = os.path.join(self.tmp, "cache")
+        store.LOGO_DIR = os.path.join(self.tmp, "logos")
 
     def tearDown(self):
         for k, v in self.saved.items():
@@ -193,13 +209,16 @@ class StoreTest(unittest.TestCase):
     def test_own_channels(self):
         s = store.Store()
         s.add_mine("Uno", "http://x.example/1.m3u8", "Casa")
-        s.add_mine("Due", "rtsp://cam.example/2")
+        s.add_mine("Due", "rtsp://cam.example/2", logo="https://l.example/2.png")
+        with self.assertRaises(ValueError):
+            s.add_mine("Logo", "http://x.example/9", logo="file:///etc/passwd")
         with self.assertRaises(ValueError):
             s.add_mine("Tre", "file:///etc/passwd")
         with self.assertRaises(ValueError):
             s.add_mine("  ", "http://x.example/3")
         s.add_mine("Uno bis", "http://x.example/1.m3u8")           # stesso indirizzo: aggiorna
         self.assertEqual([c.name for c in store.Store().mine], ["Uno bis", "Due"])
+        self.assertEqual(store.Store().mine[1].logo, "https://l.example/2.png")
         mode = stat.S_IMODE(os.stat(store.CHANNELS_FILE).st_mode)
         self.assertEqual(mode, 0o600)
         s.toggle_favorite("http://x.example/1.m3u8")
@@ -242,6 +261,22 @@ class StoreTest(unittest.TestCase):
         self.assertIsNone(store.Schedule.from_dict({"name": "E", "url": "file:///x", "start": 1, "end": 2}))
         self.assertIsNone(store.Schedule.from_dict({"name": "E", "url": "http://x", "start": 2, "end": 1}))
 
+    def test_logo_cache(self):
+        url = "https://i.example/logo.png"
+        self.assertEqual(store.logo_cached(url), (False, None))
+        store.write_logo(url, PNG)
+        self.assertEqual(store.logo_cached(url), (True, PNG))
+        other = "https://i.example/rotto.png"
+        store.write_logo(other, None)                 # non scaricabile: non si riprova subito
+        self.assertEqual(store.logo_cached(other), (True, None))
+        old = time.time() - store.LOGO_RETRY - 10
+        os.utime(store.logo_path(other) + ".none", (old, old))
+        self.assertEqual(store.logo_cached(other), (False, None))
+        self.assertEqual(stat.S_IMODE(os.stat(store.LOGO_DIR).st_mode), 0o700)
+        self.assertEqual(store.image_kind(PNG), "png")
+        self.assertEqual(store.image_kind(b"<svg xmlns='http://www.w3.org/2000/svg'/>"), "")
+        self.assertEqual(store.image_kind(b"\xff\xd8\xff\xe0rest"), "jpeg")
+
     def test_cache(self):
         url = "https://example.org/list.m3u8"
         self.assertIsNone(store.cache_age(url))
@@ -259,6 +294,10 @@ class NetTest(unittest.TestCase):
             f.write(FREE_TV)
         with open(os.path.join(self.tmp, "page.html"), "w") as f:
             f.write("<html>non un elenco</html>")
+        with open(os.path.join(self.tmp, "logo.png"), "wb") as f:
+            f.write(PNG)
+        with open(os.path.join(self.tmp, "big.png"), "wb") as f:
+            f.write(PNG + b"\0" * (3 * 1024 * 1024))
         self.server = _Server(self.tmp)
 
     def tearDown(self):
@@ -277,6 +316,17 @@ class NetTest(unittest.TestCase):
             with self.subTest(url=url):
                 with self.assertRaises(net.FetchError) as cm:
                     net.fetch_playlist(url)
+                self.assertEqual(cm.exception.key, key)
+
+    def test_logo(self):
+        self.assertEqual(net.fetch_logo(self.server.url("logo.png")), PNG)
+        for url, key in ((self.server.url("page.html"), "err_bad_logo"),
+                         (self.server.url("big.png"), "err_bad_logo"),
+                         (self.server.url("manca.png"), "err_fetch_http"),
+                         ("file:///etc/passwd", "err_bad_logo")):
+            with self.subTest(url=url):
+                with self.assertRaises(net.FetchError) as cm:
+                    net.fetch_logo(url)
                 self.assertEqual(cm.exception.key, key)
 
     def test_too_big(self):

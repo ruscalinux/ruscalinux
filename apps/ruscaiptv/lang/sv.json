@@ -172,5 +172,11 @@
   "err_fetch_http": "servern nekade listan",
   "err_fetch_redirect": "servern skickade begäran vidare till en adress som inte är tillåten",
   "err_fetch_too_big": "listan är för stor",
-  "err_not_playlist": "den hämtade filen är inte en M3U-lista"
+  "err_not_playlist": "den hämtade filen är inte en M3U-lista",
+  "playing": "Spelas upp",
+  "logos": "Kanallogotyper",
+  "logos_sub": "Logotyper hämtas en gång från de webbplatser som står i kanallistan (mest imgur.com och wikimedia.org) och sparas på den här datorn.",
+  "logo_url": "Logotypens adress (valfritt)",
+  "err_logo_url": "Logotypens adress måste börja med http:// eller https://.",
+  "err_bad_logo": "logotypen är inte en PNG-, JPEG-, GIF- eller WebP-bild"
 }

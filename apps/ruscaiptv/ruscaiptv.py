@@ -21,6 +21,7 @@ Requisiti: Python 3.10+, PyGObject, GTK 4.18+, libadwaita 1.7+, GStreamer
 """
 import json
 import os
+import queue
 import sys
 import threading
 import time
@@ -28,7 +29,8 @@ import time
 import gi
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Adw, Gdk, Gio, GLib, GObject, Gtk, Pango  # noqa: E402
+gi.require_version("GdkPixbuf", "2.0")
+from gi.repository import Adw, Gdk, GdkPixbuf, Gio, GLib, GObject, Gtk, Pango  # noqa: E402
 
 BASE_DIR = os.path.dirname(os.path.realpath(__file__))
 sys.path.insert(0, BASE_DIR)
@@ -54,7 +56,7 @@ THEMES = ("system", "light", "dark")
 FORMATS = ("mkv", "ts")
 DEFAULTS = {
     "width": 1100, "height": 680, "maximized": False, "theme": "system",
-    "consent": False, "auto_update": True, "resume": False,
+    "consent": False, "auto_update": True, "resume": False, "logos": True,
     "playlists": [{"name": store.FREE_TV_NAME, "url": store.FREE_TV_URL,
                    "kind": "url", "enabled": True}],
     "group": "", "last_url": "", "volume": 1.0, "muted": False,
@@ -264,6 +266,106 @@ def make_spinner():
     return Gtk.Spinner(spinning=True, width_request=32, height_request=32)
 
 
+class LogoLoader:
+    """Loghi dei canali (tvg-logo). Si scaricano con iptv_net.fetch_logo()
+    in quattro thread, una volta sola: poi restano in ~/.cache/ruscaiptv/
+    logos/. Prima quelli chiesti per ultimi (le righe visibili). In memoria
+    stanno ridotti a SIZE pixel di lato."""
+    SIZE = 80
+    WORKERS = 4
+
+    def __init__(self):
+        self.textures = {}              # indirizzo → Gdk.Texture, o None se non c'è
+        self.waiting = {}               # indirizzo → callback in attesa
+        self.jobs = queue.LifoQueue()
+        self.enabled = True
+        for _ in range(self.WORKERS):
+            threading.Thread(target=self._work, daemon=True).start()
+
+    def get(self, url, callback):
+        """La texture se è già pronta; altrimenti None, e `callback(url,
+        texture)` quando arriva. Solo dal thread principale."""
+        if not url or not self.enabled:
+            return None
+        if url in self.textures:
+            return self.textures[url]
+        if url in self.waiting:
+            self.waiting[url].append(callback)
+        else:
+            self.waiting[url] = [callback]
+            self.jobs.put(url)
+        return None
+
+    def _work(self):
+        while True:
+            url = self.jobs.get()
+            found, data = store.logo_cached(url)
+            if not found and self.enabled:
+                try:
+                    data = net.fetch_logo(url)
+                    store.write_logo(url, data)
+                except net.FetchError as e:
+                    data = None
+                    if e.key != "err_fetch_network":   # senza rete si riprova la prossima volta
+                        try:
+                            store.write_logo(url, None)
+                        except OSError:
+                            pass
+                except OSError:
+                    pass
+            GLib.idle_add(self._done, url, self._decode(data))
+
+    def _decode(self, data):
+        if not data:
+            return None
+        try:
+            loader = GdkPixbuf.PixbufLoader()
+            loader.write(data)
+            loader.close()
+            pixbuf = loader.get_pixbuf()
+        except GLib.Error:
+            return None
+        if pixbuf is None:
+            return None
+        w, h = pixbuf.get_width(), pixbuf.get_height()
+        scale = min(1.0, self.SIZE / max(w, h, 1))
+        if scale < 1.0:
+            pixbuf = pixbuf.scale_simple(max(1, round(w * scale)), max(1, round(h * scale)),
+                                         GdkPixbuf.InterpType.BILINEAR)
+        return pixbuf
+
+    def _done(self, url, pixbuf):
+        texture = Gdk.Texture.new_for_pixbuf(pixbuf) if pixbuf is not None else None
+        self.textures[url] = texture
+        for callback in self.waiting.pop(url, []):
+            callback(url, texture)
+        return False
+
+
+def logo_widget(size):
+    """Riquadro del logo: il logo su una tessera chiara (i loghi sono fatti
+    per il fondo chiaro), o l'icona del televisore se il logo non c'è."""
+    stack = Gtk.Stack(width_request=size, height_request=round(size * 0.75),
+                      valign=Gtk.Align.CENTER)
+    icon = Gtk.Image(icon_name="tv-symbolic", pixel_size=max(16, size // 2))
+    picture = Gtk.Picture(can_shrink=True, content_fit=Gtk.ContentFit.CONTAIN)
+    picture.add_css_class("rusca-logo")
+    stack.add_named(icon, "icon")
+    stack.add_named(picture, "logo")
+    stack.slot = {"url": ""}
+
+    def show(url, texture=None):
+        stack.slot["url"] = url or ""
+        if texture is not None:
+            picture.set_paintable(texture)
+            stack.set_visible_child_name("logo")
+        else:
+            picture.set_paintable(None)
+            stack.set_visible_child_name("icon")
+    stack.show_logo = show
+    return stack
+
+
 class ChannelItem(GObject.Object):
     """Un canale nel modello della lista (Gio.ListStore)."""
 
@@ -280,6 +382,8 @@ class IPTVWindow(Adw.ApplicationWindow):
         super().__init__(application=app, title=APP_NAME)
         self.cfg = load_settings()
         self.data = store.Store()
+        self.logos = LogoLoader()
+        self.logos.enabled = self.cfg["logos"]
         self.set_default_size(self.cfg["width"], self.cfg["height"])
         self.set_size_request(360, 294)
         if self.cfg["maximized"]:
@@ -505,6 +609,9 @@ class IPTVWindow(Adw.ApplicationWindow):
                               description=_("idle_desc"))
         connecting = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12,
                              valign=Gtk.Align.CENTER, halign=Gtk.Align.CENTER)
+        self.connecting_logo = logo_widget(128)
+        self.connecting_logo.set_halign(Gtk.Align.CENTER)
+        connecting.append(self.connecting_logo)
         cspin = make_spinner()
         cspin.set_halign(Gtk.Align.CENTER)
         connecting.append(cspin)
@@ -547,7 +654,7 @@ class IPTVWindow(Adw.ApplicationWindow):
         self.content_view.add_bottom_bar(self.rec_bar)
 
         self.split = Adw.OverlaySplitView(sidebar=side, content=self.content_view,
-                                          min_sidebar_width=280, max_sidebar_width=380,
+                                          min_sidebar_width=300, max_sidebar_width=400,
                                           show_sidebar=self.cfg["show_sidebar"])
         self.split.connect("notify::show-sidebar", self._on_sidebar_shown)
         self.toasts = Adw.ToastOverlay(child=self.split)
@@ -561,7 +668,10 @@ class IPTVWindow(Adw.ApplicationWindow):
     # ── righe della lista ─────────────────────────────────────────────────
     def _row_setup(self, _factory, item):
         box = Gtk.Box(spacing=12, margin_top=4, margin_bottom=4)
-        icon = Gtk.Image(icon_name="tv-symbolic")
+        icon = logo_widget(44)
+        playing = Gtk.Image(icon_name="media-playback-start-symbolic", visible=False,
+                            tooltip_text=_("playing"))
+        playing.update_property([Gtk.AccessibleProperty.LABEL], [_("playing")])
         texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True, valign=Gtk.Align.CENTER)
         name = Gtk.Label(xalign=0, ellipsize=Pango.EllipsizeMode.END)
         sub = Gtk.Label(xalign=0, ellipsize=Pango.EllipsizeMode.END)
@@ -575,13 +685,13 @@ class IPTVWindow(Adw.ApplicationWindow):
                               tooltip_text=_("channel_menu"))
         more.add_css_class("flat")
         more.update_property([Gtk.AccessibleProperty.LABEL], [_("channel_menu")])
-        for w in (icon, texts, fav, more):
+        for w in (icon, texts, playing, fav, more):
             box.append(w)
         item.set_child(box)
-        item.widgets = (icon, name, sub, fav, more)
+        item.widgets = (icon, name, sub, fav, more, playing)
 
     def _row_bind(self, _factory, item):
-        icon, name, sub, fav, more = item.widgets
+        icon, name, sub, fav, more, playing_icon = item.widgets
         entry = item.get_item()
         ch = entry.ch
         name.set_label(ch.name)
@@ -599,8 +709,8 @@ class IPTVWindow(Adw.ApplicationWindow):
         sub.set_label(" · ".join(parts))
         sub.set_visible(bool(parts))
         playing = self.current is not None and self.current.url == ch.url
-        icon.set_from_icon_name("media-playback-start-symbolic" if playing
-                                else "adw-external-link-symbolic" if ch.web else "tv-symbolic")
+        playing_icon.set_visible(playing)
+        self._bind_logo(icon, ch.logo)
         favorite = self.data.is_favorite(ch.url)
         fav.set_icon_name("starred-symbolic" if favorite else "non-starred-symbolic")
         tip = _("favorite_remove" if favorite else "favorite_add")
@@ -624,6 +734,12 @@ class IPTVWindow(Adw.ApplicationWindow):
             second.append_item(self._menu_item(_("delete_channel"), "win.delete-url", target))
         menu.append_section(None, second)
         more.set_menu_model(menu)
+
+    def _bind_logo(self, widget, url):
+        def arrived(logo_url, texture):
+            if widget.slot["url"] == logo_url:
+                widget.show_logo(logo_url, texture)
+        widget.show_logo(url, self.logos.get(url, arrived))
 
     @staticmethod
     def _menu_item(label, action, target):
@@ -807,6 +923,7 @@ class IPTVWindow(Adw.ApplicationWindow):
         self.title.set_title(ch.name)
         self.title.set_subtitle(self._group_label(ch))
         self.connecting_label.set_label(_("connecting", name=ch.name))
+        self._bind_logo(self.connecting_logo, ch.logo)
         self.video_stack.set_visible_child_name("connecting")
         stream = Gtk.MediaFile.new_for_file(Gio.File.new_for_uri(ch.url))
         stream.set_volume(self.cfg["volume"])
@@ -957,6 +1074,9 @@ class IPTVWindow(Adw.ApplicationWindow):
         adv = Adw.PreferencesGroup(title=_("channel_advanced"), description=_("channel_advanced_desc"))
         ua = Adw.EntryRow(title=_("user_agent"), text=ch.user_agent if editing else "")
         ref = Adw.EntryRow(title=_("referrer"), text=ch.referrer if editing else "")
+        logo = Adw.EntryRow(title=_("logo_url"), text=ch.logo if editing else "",
+                            input_purpose=Gtk.InputPurpose.URL)
+        group.add(logo)
         adv.add(ua)
         adv.add(ref)
         page.add(adv)
@@ -989,13 +1109,14 @@ class IPTVWindow(Adw.ApplicationWindow):
             try:
                 if editing:
                     saved = self.data.replace_mine(ch.url, name.get_text(), url.get_text(),
-                                                   grp.get_text(), ua.get_text(), ref.get_text())
+                                                   grp.get_text(), ua.get_text(), ref.get_text(),
+                                                   logo.get_text())
                 else:
                     saved = self.data.add_mine(name.get_text(), url.get_text(), grp.get_text(),
-                                               ua.get_text(), ref.get_text())
+                                               ua.get_text(), ref.get_text(), logo.get_text())
             except (ValueError, KeyError) as e:
                 key = {"url": "err_channel_url", "name": "err_channel_name",
-                       "duplicate": "err_channel_duplicate"}.get(str(e.args[0]) if e.args else "",
+                       "duplicate": "err_channel_duplicate", "logo": "err_logo_url"}.get(str(e.args[0]) if e.args else "",
                                                                  "err_channel_url")
                 error.set_label(_(key))
                 error.set_visible(True)
@@ -1007,7 +1128,7 @@ class IPTVWindow(Adw.ApplicationWindow):
                 self.play(saved)
         cancel.connect("clicked", lambda _b: dialog.close())
         ok.connect("clicked", save)
-        for row in (name, url, grp, ua, ref):
+        for row in (name, url, grp, logo, ua, ref):
             row.connect("entry-activated", save)
         dialog.present(self)
         name.grab_focus()
@@ -1515,6 +1636,9 @@ class IPTVWindow(Adw.ApplicationWindow):
         resume = Adw.SwitchRow(title=_("resume"), subtitle=_("resume_sub"), active=self.cfg["resume"])
         resume.connect("notify::active", lambda r, _p: self._set("resume", r.get_active()))
         play.add(resume)
+        logos = Adw.SwitchRow(title=_("logos"), subtitle=_("logos_sub"), active=self.cfg["logos"])
+        logos.connect("notify::active", self._on_logos)
+        play.add(logos)
         page.add(play)
 
         for name, cb in (("add-list-url", self._add_list_url), ("add-list-file", self._add_list_file)):
@@ -1528,6 +1652,12 @@ class IPTVWindow(Adw.ApplicationWindow):
         self._prefs = dialog
         dialog.connect("closed", self._on_prefs_closed)
         dialog.present(self)
+
+    def _on_logos(self, row, _pspec):
+        self._set("logos", row.get_active())
+        self.logos.enabled = row.get_active()
+        # Ridisegna le righe: compaiono o spariscono i loghi.
+        self.filter.changed(Gtk.FilterChange.DIFFERENT)
 
     def _on_prefs_closed(self, _d):
         self._prefs = None
@@ -1793,8 +1923,13 @@ class IPTVApp(Adw.Application):
                 Gdk.Display.get_default(), provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
         # Il video sta su fondo nero, come in ogni lettore: le bande ai lati
         # non cambiano colore con il tema. Nessun testo è scritto sul nero.
+        # I loghi stanno su una tessera bianca anche nel tema scuro: sono
+        # disegnati per il fondo chiaro, e scritte scure su prugna non si
+        # leggerebbero.
         video_css = Gtk.CssProvider()
-        video_css.load_from_string(".rusca-video { background-color: #000000; }")
+        video_css.load_from_string(
+            ".rusca-video { background-color: #000000; }"
+            ".rusca-logo { background-color: #ffffff; border-radius: 6px; padding: 3px; }")
         Gtk.StyleContext.add_provider_for_display(
             Gdk.Display.get_default(), video_css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
         apply_color_scheme(load_settings().get("theme", "system"))

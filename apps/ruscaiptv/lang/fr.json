@@ -172,5 +172,11 @@
   "err_fetch_http": "le serveur a refusé la liste",
   "err_fetch_redirect": "le serveur a renvoyé la demande vers une adresse non autorisée",
   "err_fetch_too_big": "la liste est trop grande",
-  "err_not_playlist": "le fichier téléchargé n’est pas une liste M3U"
+  "err_not_playlist": "le fichier téléchargé n’est pas une liste M3U",
+  "playing": "En lecture",
+  "logos": "Logos des chaînes",
+  "logos_sub": "Les logos sont téléchargés une seule fois depuis les sites indiqués dans la liste des chaînes (surtout imgur.com et wikimedia.org) et restent sur cet ordinateur.",
+  "logo_url": "Adresse du logo (facultatif)",
+  "err_logo_url": "L’adresse du logo doit commencer par http:// ou https://.",
+  "err_bad_logo": "le logo n’est pas une image PNG, JPEG, GIF ou WebP"
 }

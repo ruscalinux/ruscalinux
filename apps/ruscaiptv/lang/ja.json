@@ -172,5 +172,11 @@
   "err_fetch_http": "サーバーが一覧を拒否しました",
   "err_fetch_redirect": "サーバーが許可されていないアドレスにリクエストを転送しました",
   "err_fetch_too_big": "一覧が大きすぎます",
-  "err_not_playlist": "ダウンロードしたファイルは M3U 一覧ではありません"
+  "err_not_playlist": "ダウンロードしたファイルは M3U 一覧ではありません",
+  "playing": "再生中",
+  "logos": "チャンネルのロゴ",
+  "logos_sub": "ロゴはチャンネル一覧に書かれたサイト（主に imgur.com と wikimedia.org）から一度だけダウンロードされ、このコンピューターに保存されます。",
+  "logo_url": "ロゴのアドレス（任意）",
+  "err_logo_url": "ロゴのアドレスは http:// または https:// で始まる必要があります。",
+  "err_bad_logo": "ロゴが PNG、JPEG、GIF、WebP の画像ではありません"
 }

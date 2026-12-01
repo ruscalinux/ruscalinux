@@ -172,5 +172,11 @@
   "err_fetch_http": "palvelin kieltäytyi antamasta luetteloa",
   "err_fetch_redirect": "palvelin ohjasi pyynnön osoitteeseen, joka ei ole sallittu",
   "err_fetch_too_big": "luettelo on liian suuri",
-  "err_not_playlist": "ladattu tiedosto ei ole M3U-luettelo"
+  "err_not_playlist": "ladattu tiedosto ei ole M3U-luettelo",
+  "playing": "Toistetaan",
+  "logos": "Kanavien logot",
+  "logos_sub": "Logot ladataan kerran kanavaluettelon mainitsemilta sivustoilta (enimmäkseen imgur.com ja wikimedia.org) ja ne jäävät tälle tietokoneelle.",
+  "logo_url": "Logon osoite (valinnainen)",
+  "err_logo_url": "Logon osoitteen on alettava http:// tai https://.",
+  "err_bad_logo": "logo ei ole PNG-, JPEG-, GIF- tai WebP-kuva"
 }

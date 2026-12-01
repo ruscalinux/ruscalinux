@@ -172,5 +172,11 @@
   "err_fetch_http": "máy chủ từ chối danh sách",
   "err_fetch_redirect": "máy chủ chuyển yêu cầu tới một địa chỉ không được phép",
   "err_fetch_too_big": "danh sách quá lớn",
-  "err_not_playlist": "tệp tải về không phải danh sách M3U"
+  "err_not_playlist": "tệp tải về không phải danh sách M3U",
+  "playing": "Đang phát",
+  "logos": "Logo kênh",
+  "logos_sub": "Logo được tải một lần từ các trang ghi trong danh sách kênh (chủ yếu là imgur.com và wikimedia.org) và được giữ trên máy tính này.",
+  "logo_url": "Địa chỉ logo (tùy chọn)",
+  "err_logo_url": "Địa chỉ logo phải bắt đầu bằng http:// hoặc https://.",
+  "err_bad_logo": "logo không phải ảnh PNG, JPEG, GIF hoặc WebP"
 }

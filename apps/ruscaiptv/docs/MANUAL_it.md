@@ -26,7 +26,7 @@ Dopo il primo scaricamento l'elenco si aggiorna **una volta al giorno**, all'avv
 2. Cerca per nome (Ctrl+F): la ricerca non bada a maiuscole e accenti.
 3. Fai clic sul canale: il video parte a destra. I controlli (pausa, volume) compaiono passando sul video.
 
-Sotto il nome di alcuni canali c'è un'indicazione:
+Accanto a ogni canale c'è il suo **logo**, quando l'elenco lo indica (altrimenti l'icona di un televisore), e i paesi hanno la loro **bandiera**. Sotto il nome di alcuni canali c'è un'indicazione:
 
 | Indicazione | Significato |
 |---|---|
@@ -59,7 +59,7 @@ Le registrazioni sono per **uso personale**: i programmi appartengono alle emitt
 
 ## 5. Aggiungere altri canali
 
-- **Aggiungi un canale…** (Ctrl+N, anche dal **+** in alto a sinistra): nome, indirizzo e, se vuoi, un gruppo. Gli indirizzi accettati cominciano con `http://`, `https://`, `rtsp://` o `rtmp://` (flussi HLS `.m3u8`, MPEG-TS via HTTP, RTSP, RTMP). In **Avanzate** si possono indicare user agent e referrer, che alcuni flussi chiedono: valgono per la registrazione.
+- **Aggiungi un canale…** (Ctrl+N, anche dal **+** in alto a sinistra): nome, indirizzo e, se vuoi, un gruppo e l'indirizzo di un logo (immagine PNG, JPEG, GIF o WebP). Gli indirizzi accettati cominciano con `http://`, `https://`, `rtsp://` o `rtmp://` (flussi HLS `.m3u8`, MPEG-TS via HTTP, RTSP, RTMP). In **Avanzate** si possono indicare user agent e referrer, che alcuni flussi chiedono: valgono per la registrazione.
 - **Importa un elenco M3U…**: aggiunge ai tuoi canali quelli di un file `.m3u` o `.m3u8`.
 - **Esporta i miei canali…**: salva i tuoi canali in un file M3U, leggibile da qualunque lettore IPTV.
 - I tuoi canali compaiono nel gruppo **I miei canali**; dal loro menu (⋮) si modificano o si eliminano (con **Annulla**).
@@ -74,7 +74,7 @@ Usa solo flussi che hai il diritto di guardare.
 | Aspetto | Tema: segue il sistema, chiaro o scuro |
 | Elenchi di canali | Elenchi usati, aggiunta e rimozione; aggiornamento una volta al giorno |
 | Registrazione | Cartella delle registrazioni; formato MKV o MPEG-TS |
-| Riproduzione | Riprendi l'ultimo canale all'avvio (spento: all'avvio non si collega a nessun canale) |
+| Riproduzione | Riprendi l'ultimo canale all'avvio (spento: all'avvio non si collega a nessun canale); loghi dei canali (accesi) |
 
 Le impostazioni sono in `~/.config/ruscaiptv/settings.json`.
 
@@ -83,15 +83,17 @@ Le impostazioni sono in `~/.config/ruscaiptv/settings.json`.
 RuscaIPTV è **l'unica app di RuscaLinux che si collega a internet**, perché la televisione arriva da lì. Si collega solo:
 
 - agli **indirizzi degli elenchi** scelti (Free-TV è su `raw.githubusercontent.com`), quando lo chiedi o una volta al giorno se l'hai permesso;
-- all'**emittente del canale** che guardi o registri.
+- all'**emittente del canale** che guardi o registri;
+- ai siti dei **loghi dei canali** indicati dall'elenco (per Free-TV soprattutto `i.imgur.com` e `upload.wikimedia.org`), **una volta sola** per logo: poi restano sul computer. Si spengono in **Preferenze → Riproduzione → Loghi dei canali**.
 
-Non manda statistiche, non ha account, non scarica i loghi dei canali e non si collega a nessun servizio di guida TV. Come ogni lettore, l'emittente vede l'indirizzo IP del computer. FFmpeg legge solo indirizzi di rete (`-protocol_whitelist`), mai file del computer, anche se un elenco lo chiedesse.
+Non manda statistiche, non ha account e non si collega a nessun servizio di guida TV. Come ogni lettore, l'emittente vede l'indirizzo IP del computer. FFmpeg legge solo indirizzi di rete (`-protocol_whitelist`), mai file del computer, anche se un elenco lo chiedesse.
 
 | Cosa | Dove |
 |---|---|
 | Impostazioni | `~/.config/ruscaiptv/settings.json` |
 | Canali tuoi, preferiti, registrazioni programmate | `~/.local/share/ruscaiptv/` (file leggibili solo da te) |
 | Ultimo elenco scaricato | `~/.cache/ruscaiptv/playlists/` |
+| Loghi dei canali | `~/.cache/ruscaiptv/logos/` |
 | Registrazioni | `~/Video/RuscaIPTV/` o la cartella scelta |
 
 ## 8. Scorciatoie da tastiera

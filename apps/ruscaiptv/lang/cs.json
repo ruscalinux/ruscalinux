@@ -172,5 +172,11 @@
   "err_fetch_http": "server seznam odmítl",
   "err_fetch_redirect": "server přesměroval požadavek na nepovolenou adresu",
   "err_fetch_too_big": "seznam je příliš velký",
-  "err_not_playlist": "stažený soubor není seznam M3U"
+  "err_not_playlist": "stažený soubor není seznam M3U",
+  "playing": "Přehrává se",
+  "logos": "Loga kanálů",
+  "logos_sub": "Loga se stahují jen jednou ze stránek uvedených v seznamu kanálů (hlavně imgur.com a wikimedia.org) a zůstávají v tomto počítači.",
+  "logo_url": "Adresa loga (volitelné)",
+  "err_logo_url": "Adresa loga musí začínat http:// nebo https://.",
+  "err_bad_logo": "logo není obrázek PNG, JPEG, GIF ani WebP"
 }

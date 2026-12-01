@@ -172,5 +172,11 @@
   "err_fetch_http": "sunucu listeyi reddetti",
   "err_fetch_redirect": "sunucu isteği izin verilmeyen bir adrese yönlendirdi",
   "err_fetch_too_big": "liste çok büyük",
-  "err_not_playlist": "indirilen dosya bir M3U listesi değil"
+  "err_not_playlist": "indirilen dosya bir M3U listesi değil",
+  "playing": "Oynatılıyor",
+  "logos": "Kanal Logoları",
+  "logos_sub": "Logolar, kanal listesinde belirtilen sitelerden (çoğunlukla imgur.com ve wikimedia.org) bir kez indirilir ve bu bilgisayarda kalır.",
+  "logo_url": "Logo adresi (isteğe bağlı)",
+  "err_logo_url": "Logo adresi http:// veya https:// ile başlamalıdır.",
+  "err_bad_logo": "logo bir PNG, JPEG, GIF veya WebP görseli değil"
 }

@@ -172,5 +172,11 @@
   "err_fetch_http": "o servidor recusou a lista",
   "err_fetch_redirect": "o servidor redirecionou o pedido para um endereço não permitido",
   "err_fetch_too_big": "a lista é grande demais",
-  "err_not_playlist": "o arquivo baixado não é uma lista M3U"
+  "err_not_playlist": "o arquivo baixado não é uma lista M3U",
+  "playing": "Reproduzindo",
+  "logos": "Logotipos dos canais",
+  "logos_sub": "Os logotipos são baixados uma única vez dos sites indicados na lista de canais (sobretudo imgur.com e wikimedia.org) e ficam neste computador.",
+  "logo_url": "Endereço do logotipo (opcional)",
+  "err_logo_url": "O endereço do logotipo deve começar com http:// ou https://.",
+  "err_bad_logo": "o logotipo não é uma imagem PNG, JPEG, GIF ou WebP"
 }

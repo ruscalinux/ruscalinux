@@ -172,5 +172,11 @@
   "err_fetch_http": "serverul a refuzat lista",
   "err_fetch_redirect": "serverul a redirecționat cererea către o adresă nepermisă",
   "err_fetch_too_big": "lista este prea mare",
-  "err_not_playlist": "fișierul descărcat nu este o listă M3U"
+  "err_not_playlist": "fișierul descărcat nu este o listă M3U",
+  "playing": "Se redă",
+  "logos": "Siglele canalelor",
+  "logos_sub": "Siglele se descarcă o singură dată de pe site-urile indicate în lista de canale (mai ales imgur.com și wikimedia.org) și rămân pe acest calculator.",
+  "logo_url": "Adresa siglei (opțional)",
+  "err_logo_url": "Adresa siglei trebuie să înceapă cu http:// sau https://.",
+  "err_bad_logo": "sigla nu este o imagine PNG, JPEG, GIF sau WebP"
 }

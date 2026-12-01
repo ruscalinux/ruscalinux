@@ -172,5 +172,11 @@
   "err_fetch_http": "服务器拒绝了列表请求",
   "err_fetch_redirect": "服务器将请求转向了不允许的地址",
   "err_fetch_too_big": "列表太大",
-  "err_not_playlist": "下载的文件不是 M3U 列表"
+  "err_not_playlist": "下载的文件不是 M3U 列表",
+  "playing": "正在播放",
+  "logos": "频道台标",
+  "logos_sub": "台标只会从频道列表中给出的网站（主要是 imgur.com 和 wikimedia.org）下载一次，并保存在这台电脑上。",
+  "logo_url": "台标地址（可选）",
+  "err_logo_url": "台标地址必须以 http:// 或 https:// 开头。",
+  "err_bad_logo": "台标不是 PNG、JPEG、GIF 或 WebP 图片"
 }

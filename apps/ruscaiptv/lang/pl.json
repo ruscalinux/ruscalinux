@@ -172,5 +172,11 @@
   "err_fetch_http": "serwer odmówił wydania listy",
   "err_fetch_redirect": "serwer przekierował żądanie na niedozwolony adres",
   "err_fetch_too_big": "lista jest za duża",
-  "err_not_playlist": "pobrany plik nie jest listą M3U"
+  "err_not_playlist": "pobrany plik nie jest listą M3U",
+  "playing": "Odtwarzany",
+  "logos": "Logo kanałów",
+  "logos_sub": "Logo są pobierane jeden raz ze stron wskazanych w liście kanałów (głównie imgur.com i wikimedia.org) i zostają na tym komputerze.",
+  "logo_url": "Adres logo (opcjonalnie)",
+  "err_logo_url": "Adres logo musi zaczynać się od http:// lub https://.",
+  "err_bad_logo": "logo nie jest obrazem PNG, JPEG, GIF ani WebP"
 }

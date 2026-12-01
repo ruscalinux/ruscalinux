@@ -15,6 +15,8 @@ soltanto iptv_net.py, per scaricare gli elenchi). Si prova senza interfaccia.
                      in ~/.local/share/ruscaiptv/ (file JSON, permessi 0600);
   * cache_path()     dove si conserva l'ultimo elenco scaricato, per usarlo
                      anche senza rete;
+  * logo_cached()    i loghi dei canali già scaricati (o falliti), che si
+                     scaricano una volta sola;
   * country_name()   il nome di un paese nella lingua dell'interfaccia, con i
                      dati di iso-codes (se ci sono).
 """
@@ -32,6 +34,8 @@ from gi.repository import GLib
 APP = "ruscaiptv"
 DATA_DIR = os.path.join(GLib.get_user_data_dir(), APP)
 CACHE_DIR = os.path.join(GLib.get_user_cache_dir(), APP, "playlists")
+LOGO_DIR = os.path.join(GLib.get_user_cache_dir(), APP, "logos")
+LOGO_RETRY = 7 * 86400          # un logo che non si è scaricato si riprova dopo una settimana
 CHANNELS_FILE = os.path.join(DATA_DIR, "channels.json")
 FAVORITES_FILE = os.path.join(DATA_DIR, "favorites.json")
 SCHEDULES_FILE = os.path.join(DATA_DIR, "schedules.json")
@@ -71,6 +75,7 @@ class Channel:
     tvg_id: str = ""
     user_agent: str = ""       # #EXTVLCOPT:http-user-agent
     referrer: str = ""         # #EXTVLCOPT:http-referrer
+    logo: str = ""             # tvg-logo: indirizzo http/https di un'immagine
     flags: tuple = ()
     mine: bool = False         # canale aggiunto a mano dall'utente
     source: str = ""           # nome dell'elenco da cui viene
@@ -105,6 +110,10 @@ def valid_playlist_url(url):
     url = (url or "").strip()
     return (url_scheme(url) in PLAYLIST_SCHEMES and len(url) < 4096
             and not any(c.isspace() or ord(c) < 32 for c in url))
+
+
+def valid_logo_url(url):
+    return valid_playlist_url(url)
 
 
 def clean_text(text, limit):
@@ -169,6 +178,7 @@ def parse_m3u(text, source=""):
         a = attrs or {}
         name, flags = split_flags(title or a.get("tvg-name", ""))
         name = clean_text(name, MAX_NAME) or clean_text(url.rsplit("/", 1)[-1], MAX_NAME) or url
+        logo = (a.get("tvg-logo", "") or "").strip()
         country = clean_text(a.get("tvg-country", ""), 8).upper().split(";")[0].split(",")[0]
         country = _COUNTRY_FIX.get(country, country)
         channels.append(Channel(
@@ -178,6 +188,7 @@ def parse_m3u(text, source=""):
             tvg_id=clean_text(a.get("tvg-id", ""), 120),
             user_agent=clean_text(opts.get("http-user-agent", ""), 300),
             referrer=clean_text(opts.get("http-referrer", ""), 600),
+            logo=logo if valid_logo_url(logo) else "",
             flags=flags, source=source))
         seen.add(url)
         attrs, title, opts, group_line = None, "", {}, ""
@@ -197,6 +208,8 @@ def to_m3u(channels):
             attrs += f' group-title="{_m3u_value(ch.group)}"'
         if ch.country:
             attrs += f' tvg-country="{ch.country}"'
+        if ch.logo and '"' not in ch.logo:
+            attrs += f' tvg-logo="{ch.logo}"'
         lines.append(f"#EXTINF:-1 {attrs},{clean_text(ch.name, MAX_NAME)}")
         if ch.user_agent:
             lines.append(f"#EXTVLCOPT:http-user-agent={ch.user_agent}")
@@ -328,6 +341,52 @@ def write_cached(url, text):
     os.replace(tmp, path)
 
 
+def logo_path(url):
+    digest = hashlib.sha256(url.encode("utf-8")).hexdigest()[:32]
+    return os.path.join(LOGO_DIR, digest)
+
+
+def logo_cached(url):
+    """(True, byte) se il logo è in cache; (True, None) se di recente non si
+    è potuto scaricare; (False, None) se va scaricato."""
+    path = logo_path(url)
+    try:
+        with open(path + ".img", "rb") as f:
+            return True, f.read()
+    except OSError:
+        pass
+    try:
+        if time.time() - os.path.getmtime(path + ".none") < LOGO_RETRY:
+            return True, None
+    except OSError:
+        pass
+    return False, None
+
+
+def write_logo(url, data):
+    """Salva il logo (byte dell'immagine) o, con data None, il fallimento."""
+    os.makedirs(LOGO_DIR, mode=0o700, exist_ok=True)
+    path = logo_path(url) + (".img" if data else ".none")
+    tmp = path + ".part"
+    with open(tmp, "wb") as f:
+        f.write(data or b"")
+    os.replace(tmp, path)
+
+
+def image_kind(data):
+    """Formato di un'immagine dai primi byte: png, jpeg, gif, webp o "".
+    Altri formati (SVG compreso) non si accettano."""
+    if data[:8] == b"\x89PNG\r\n\x1a\n":
+        return "png"
+    if data[:3] == b"\xff\xd8\xff":
+        return "jpeg"
+    if data[:6] in (b"GIF87a", b"GIF89a"):
+        return "gif"
+    if data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+        return "webp"
+    return ""
+
+
 def read_local_playlist(path, limit=20 * 1024 * 1024):
     """Elenco su disco (scelto dall'utente). Al massimo `limit` byte."""
     with open(path, "rb") as f:
@@ -370,7 +429,9 @@ class Store:
                 self.mine.append(Channel(
                     name=name, url=url, group=clean_text(str(item.get("group", "")), MAX_GROUP),
                     user_agent=clean_text(str(item.get("user_agent", "")), 300),
-                    referrer=clean_text(str(item.get("referrer", "")), 600), mine=True))
+                    referrer=clean_text(str(item.get("referrer", "")), 600),
+                    logo=str(item.get("logo", "")) if valid_logo_url(str(item.get("logo", ""))) else "",
+                    mine=True))
         self.favorites = [u for u in _read_json(FAVORITES_FILE, []) if isinstance(u, str)]
         self.schedules = [s for s in (Schedule.from_dict(d) for d in _read_json(SCHEDULES_FILE, []))
                           if s is not None]
@@ -379,9 +440,10 @@ class Store:
     def save_mine(self):
         _write_json(CHANNELS_FILE, [
             {"name": c.name, "url": c.url, "group": c.group,
-             "user_agent": c.user_agent, "referrer": c.referrer} for c in self.mine])
+             "user_agent": c.user_agent, "referrer": c.referrer, "logo": c.logo}
+            for c in self.mine])
 
-    def add_mine(self, name, url, group="", user_agent="", referrer=""):
+    def add_mine(self, name, url, group="", user_agent="", referrer="", logo=""):
         """Aggiunge (o aggiorna, se l'indirizzo c'è già) un canale personale."""
         url = (url or "").strip()
         name = clean_text(name, MAX_NAME)
@@ -389,9 +451,12 @@ class Store:
             raise ValueError("url")
         if not name:
             raise ValueError("name")
+        logo = (logo or "").strip()
+        if logo and not valid_logo_url(logo):
+            raise ValueError("logo")
         ch = Channel(name=name, url=url, group=clean_text(group, MAX_GROUP),
                      user_agent=clean_text(user_agent, 300),
-                     referrer=clean_text(referrer, 600), mine=True)
+                     referrer=clean_text(referrer, 600), logo=logo, mine=True)
         for i, old in enumerate(self.mine):
             if old.url == url:
                 self.mine[i] = ch
@@ -401,13 +466,16 @@ class Store:
         self.save_mine()
         return ch
 
-    def replace_mine(self, old_url, name, url, group="", user_agent="", referrer=""):
+    def replace_mine(self, old_url, name, url, group="", user_agent="", referrer="", logo=""):
         """Modifica un canale personale (anche l'indirizzo)."""
         url = (url or "").strip()
         if not valid_stream_url(url):
             raise ValueError("url")
         if not clean_text(name, MAX_NAME):
             raise ValueError("name")
+        logo = (logo or "").strip()
+        if logo and not valid_logo_url(logo):
+            raise ValueError("logo")
         if url != old_url and any(c.url == url for c in self.mine):
             raise ValueError("duplicate")
         for i, old in enumerate(self.mine):
@@ -415,7 +483,8 @@ class Store:
                 self.mine[i] = Channel(name=clean_text(name, MAX_NAME), url=url,
                                        group=clean_text(group, MAX_GROUP),
                                        user_agent=clean_text(user_agent, 300),
-                                       referrer=clean_text(referrer, 600), mine=True)
+                                       referrer=clean_text(referrer, 600), logo=logo,
+                                       mine=True)
                 if old_url in self.favorites and url != old_url:
                     self.favorites[self.favorites.index(old_url)] = url
                     self.save_favorites()

@@ -172,5 +172,11 @@
   "err_fetch_http": "il server ha rifiutato l’elenco",
   "err_fetch_redirect": "il server ha mandato la richiesta a un indirizzo non ammesso",
   "err_fetch_too_big": "l’elenco è troppo grande",
-  "err_not_playlist": "il file scaricato non è un elenco M3U"
+  "err_not_playlist": "il file scaricato non è un elenco M3U",
+  "playing": "In riproduzione",
+  "logos": "Loghi dei canali",
+  "logos_sub": "I loghi si scaricano una volta sola dai siti indicati nell’elenco dei canali (soprattutto imgur.com e wikimedia.org) e restano su questo computer.",
+  "logo_url": "Indirizzo del logo (facoltativo)",
+  "err_logo_url": "L’indirizzo del logo deve cominciare con http:// o https://.",
+  "err_bad_logo": "il logo non è un’immagine PNG, JPEG, GIF o WebP"
 }

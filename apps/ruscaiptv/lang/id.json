@@ -172,5 +172,11 @@
   "err_fetch_http": "server menolak daftar",
   "err_fetch_redirect": "server mengalihkan permintaan ke alamat yang tidak diizinkan",
   "err_fetch_too_big": "daftar terlalu besar",
-  "err_not_playlist": "berkas yang diunduh bukan daftar M3U"
+  "err_not_playlist": "berkas yang diunduh bukan daftar M3U",
+  "playing": "Sedang diputar",
+  "logos": "Logo Saluran",
+  "logos_sub": "Logo diunduh sekali dari situs yang disebut dalam daftar saluran (kebanyakan imgur.com dan wikimedia.org) dan disimpan di komputer ini.",
+  "logo_url": "Alamat logo (opsional)",
+  "err_logo_url": "Alamat logo harus diawali http:// atau https://.",
+  "err_bad_logo": "logo bukan gambar PNG, JPEG, GIF, atau WebP"
 }

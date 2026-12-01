@@ -172,5 +172,11 @@
   "err_fetch_http": "서버가 목록을 거부했습니다",
   "err_fetch_redirect": "서버가 허용되지 않은 주소로 요청을 보냈습니다",
   "err_fetch_too_big": "목록이 너무 큽니다",
-  "err_not_playlist": "내려받은 파일이 M3U 목록이 아닙니다"
+  "err_not_playlist": "내려받은 파일이 M3U 목록이 아닙니다",
+  "playing": "재생 중",
+  "logos": "채널 로고",
+  "logos_sub": "로고는 채널 목록에 적힌 사이트(주로 imgur.com과 wikimedia.org)에서 한 번만 내려받아 이 컴퓨터에 보관합니다.",
+  "logo_url": "로고 주소(선택 사항)",
+  "err_logo_url": "로고 주소는 http:// 또는 https://로 시작해야 합니다.",
+  "err_bad_logo": "로고가 PNG, JPEG, GIF 또는 WebP 이미지가 아닙니다"
 }

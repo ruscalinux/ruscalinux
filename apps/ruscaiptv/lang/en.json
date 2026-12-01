@@ -172,5 +172,11 @@
   "err_fetch_http": "the server refused the list",
   "err_fetch_redirect": "the server sent the request to an address that is not allowed",
   "err_fetch_too_big": "the list is too big",
-  "err_not_playlist": "the file downloaded is not an M3U list"
+  "err_not_playlist": "the file downloaded is not an M3U list",
+  "playing": "Playing",
+  "logos": "Channel Logos",
+  "logos_sub": "Logos are downloaded once from the sites named in the channel list (mostly imgur.com and wikimedia.org) and kept on this computer.",
+  "logo_url": "Logo address (optional)",
+  "err_logo_url": "The logo address must start with http:// or https://.",
+  "err_bad_logo": "the logo is not a PNG, JPEG, GIF or WebP image"
 }

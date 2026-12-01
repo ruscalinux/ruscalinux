@@ -172,5 +172,11 @@
   "err_fetch_http": "o servidor recusou a lista",
   "err_fetch_redirect": "o servidor reencaminhou o pedido para um endereço não permitido",
   "err_fetch_too_big": "a lista é demasiado grande",
-  "err_not_playlist": "o ficheiro transferido não é uma lista M3U"
+  "err_not_playlist": "o ficheiro transferido não é uma lista M3U",
+  "playing": "Em reprodução",
+  "logos": "Logótipos dos canais",
+  "logos_sub": "Os logótipos são transferidos uma única vez dos sites indicados na lista de canais (sobretudo imgur.com e wikimedia.org) e ficam neste computador.",
+  "logo_url": "Endereço do logótipo (opcional)",
+  "err_logo_url": "O endereço do logótipo tem de começar por http:// ou https://.",
+  "err_bad_logo": "o logótipo não é uma imagem PNG, JPEG, GIF ou WebP"
 }

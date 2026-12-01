@@ -26,7 +26,7 @@ After the first download the list is updated **once a day**, at start; this can 
 2. Search by name (Ctrl+F): the search ignores capitals and accents.
 3. Click the channel: the video starts on the right. The controls (pause, volume) appear when the pointer is over the video.
 
-Some channels have a note under their name:
+Next to each channel there is its **logo**, when the list gives one (otherwise a TV set icon), and countries have their **flag**. Some channels have a note under their name:
 
 | Note | Meaning |
 |---|---|
@@ -59,7 +59,7 @@ Recordings are for **personal use**: the programmes belong to their broadcasters
 
 ## 5. Adding other channels
 
-- **Add a Channel…** (Ctrl+N, also from the **+** at the top left): name, address and, if you like, a group. Accepted addresses start with `http://`, `https://`, `rtsp://` or `rtmp://` (HLS `.m3u8` streams, MPEG-TS over HTTP, RTSP, RTMP). Under **Advanced** you can set the user agent and referrer that some streams ask for: they are used for recording.
+- **Add a Channel…** (Ctrl+N, also from the **+** at the top left): name, address and, if you like, a group and the address of a logo (PNG, JPEG, GIF or WebP image). Accepted addresses start with `http://`, `https://`, `rtsp://` or `rtmp://` (HLS `.m3u8` streams, MPEG-TS over HTTP, RTSP, RTMP). Under **Advanced** you can set the user agent and referrer that some streams ask for: they are used for recording.
 - **Import an M3U List…** adds the channels of an `.m3u` or `.m3u8` file to yours.
 - **Export My Channels…** saves your channels to an M3U file that any IPTV player can read.
 - Your channels appear in the **My Channels** group; from their menu (⋮) they can be edited or deleted (with **Undo**).
@@ -74,7 +74,7 @@ Only use streams that you have the right to watch.
 | Appearance | Style: follow the system, light or dark |
 | Channel Lists | Lists in use, adding and removing; update once a day |
 | Recording | Recordings folder; MKV or MPEG-TS format |
-| Playback | Resume the last channel at start (off: at start no channel is contacted) |
+| Playback | Resume the last channel at start (off: at start no channel is contacted); channel logos (on) |
 
 Settings are in `~/.config/ruscaiptv/settings.json`.
 
@@ -83,15 +83,17 @@ Settings are in `~/.config/ruscaiptv/settings.json`.
 RuscaIPTV is **the only RuscaLinux app that connects to the internet**, because that is where the television comes from. It connects only:
 
 - to the **addresses of the chosen lists** (Free-TV is on `raw.githubusercontent.com`), when you ask or once a day if you allowed it;
-- to the **broadcaster of the channel** you watch or record.
+- to the **broadcaster of the channel** you watch or record;
+- to the sites of the **channel logos** named by the list (for Free-TV mostly `i.imgur.com` and `upload.wikimedia.org`), **only once** per logo: then they stay on the computer. They can be turned off in **Preferences → Playback → Channel Logos**.
 
-It sends no statistics, has no account, does not download channel logos and does not connect to any TV guide service. As with any player, the broadcaster sees the computer's IP address. FFmpeg reads only network addresses (`-protocol_whitelist`), never files of the computer, even if a list asked for it.
+It sends no statistics, has no account and does not connect to any TV guide service. As with any player, the broadcaster sees the computer's IP address. FFmpeg reads only network addresses (`-protocol_whitelist`), never files of the computer, even if a list asked for it.
 
 | What | Where |
 |---|---|
 | Settings | `~/.config/ruscaiptv/settings.json` |
 | Your channels, favourites, scheduled recordings | `~/.local/share/ruscaiptv/` (files readable by you only) |
 | Last list downloaded | `~/.cache/ruscaiptv/playlists/` |
+| Channel logos | `~/.cache/ruscaiptv/logos/` |
 | Recordings | `~/Videos/RuscaIPTV/` or the chosen folder |
 
 ## 8. Keyboard shortcuts

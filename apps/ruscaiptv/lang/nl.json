@@ -172,5 +172,11 @@
   "err_fetch_http": "de server heeft de lijst geweigerd",
   "err_fetch_redirect": "de server stuurde het verzoek door naar een adres dat niet is toegestaan",
   "err_fetch_too_big": "de lijst is te groot",
-  "err_not_playlist": "het gedownloade bestand is geen M3U-lijst"
+  "err_not_playlist": "het gedownloade bestand is geen M3U-lijst",
+  "playing": "Speelt af",
+  "logos": "Zenderlogo’s",
+  "logos_sub": "Logo’s worden één keer gedownload van de sites die in de zenderlijst staan (meestal imgur.com en wikimedia.org) en blijven op deze computer.",
+  "logo_url": "Logo-adres (optioneel)",
+  "err_logo_url": "Het logo-adres moet beginnen met http:// of https://.",
+  "err_bad_logo": "het logo is geen PNG-, JPEG-, GIF- of WebP-afbeelding"
 }

@@ -172,5 +172,11 @@
   "err_fetch_http": "伺服器拒絕了清單請求",
   "err_fetch_redirect": "伺服器將請求轉向了不允許的網址",
   "err_fetch_too_big": "清單太大",
-  "err_not_playlist": "下載的檔案不是 M3U 清單"
+  "err_not_playlist": "下載的檔案不是 M3U 清單",
+  "playing": "正在播放",
+  "logos": "頻道台標",
+  "logos_sub": "台標只會從頻道清單中列出的網站（主要是 imgur.com 與 wikimedia.org）下載一次，並保存在這台電腦上。",
+  "logo_url": "台標網址（選填）",
+  "err_logo_url": "台標網址必須以 http:// 或 https:// 開頭。",
+  "err_bad_logo": "台標不是 PNG、JPEG、GIF 或 WebP 圖片"
 }
