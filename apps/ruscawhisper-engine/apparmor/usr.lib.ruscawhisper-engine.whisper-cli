@@ -36,11 +36,15 @@ profile ruscawhisper-engine /usr/lib/ruscawhisper-engine/whisper-cli {
   /usr/share/ruscalinux/models/whisper/ r,
   /usr/share/ruscalinux/models/whisper/** r,
 
-  # Cartella di lavoro di RuscaTranscriber: l'audio da trascrivere (WAV
-  # preparato da FFmpeg) e il risultato in JSON. E' l'unico posto in cui
-  # il motore scrive.
+  # Cartelle di lavoro delle app che usano il motore (WORK_DIR di
+  # rusca_whisper.py): l'audio da trascrivere (WAV preparato da FFmpeg) e
+  # il risultato in JSON. Sono gli unici posti in cui il motore scrive.
   owner @{HOME}/.cache/ruscatranscriber/ r,
   owner @{HOME}/.cache/ruscatranscriber/** rw,
+  owner @{HOME}/.cache/ruscadubbing/ r,
+  owner @{HOME}/.cache/ruscadubbing/** rw,
+  owner @{HOME}/.cache/ruscamark/ r,
+  owner @{HOME}/.cache/ruscamark/** rw,
 
   # Dal terminale: audio che whisper-cli sa leggere da solo.
   owner @{HOME}/**/*.wav r,

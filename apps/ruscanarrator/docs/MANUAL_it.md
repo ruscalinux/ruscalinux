@@ -59,7 +59,7 @@ Per stare meglio nei tempi: una lingua più sintetica, una velocità massima un 
 ## 5. Qualità della voce
 
 - **Una voce uguale per tutte le frasi.** I modelli «Base» come Qwen3-TTS, senza una **voce di riferimento**, inventano una voce a ogni frase: il seme non basta, perché cambiando il testo cambia anche la voce. Con una voce di riferimento ogni frase parte dalla stessa voce, dall'inizio alla fine. Ci sono due modi per averne una:
-  - **Crea una voce** (menu principale, o Preferenze → Voce). RuscaNarrator legge una frase di prova con una voce del modello. **Un'altra voce** ne prova un'altra; quando ne trovi una che ti piace, dalle un nome e premi **Tieni questa voce**: viene salvata in `~/.local/share/ruscanarrator/voices/` e diventa la voce di riferimento. La frase di prova è nella lingua della voce scelta nella finestra.
+  - **Crea una voce** (menu principale, o Preferenze → Voce). RuscaNarrator legge una frase di prova con una voce del modello. **Un'altra voce** ne prova un'altra; quando ne trovi una che ti piace, dalle un nome e premi **Tieni questa voce**: viene salvata in `~/.local/share/ruscalinux/voices/` e diventa la voce di riferimento. La frase di prova è nella lingua della voce scelta nella finestra.
   - **Una registrazione**: nelle **Preferenze**, il pulsante accanto a **Voce di riferimento** sceglie un file audio (WAV o MP3) con circa 10 secondi di parlato chiaro, senza musica né rumori. Usa la tua voce, o una voce che hai il permesso di usare.
 
   La riga **Voce di riferimento** elenca le voci salvate: puoi cambiarle quando vuoi, o scegliere **Nessuna**. Per rinominare o eliminare una voce, apri la cartella delle voci.
@@ -83,7 +83,7 @@ Per stare meglio nei tempi: una lingua più sintetica, una velocità massima un 
 | Gestisci i modelli… | Apre RuscaModels, dove si importano e si tolgono i modelli |
 | Voce di riferimento | Nessuna, una delle voci salvate, o un file audio scelto con il pulsante accanto |
 | Crea una voce | Prova le voci del modello e salva quella che ti piace (punto 5) |
-| Apri la cartella delle voci | Apre `~/.local/share/ruscanarrator/voices/` |
+| Apri la cartella delle voci | Apre `~/.local/share/ruscalinux/voices/` |
 | Voce del modello | Nome di una voce già pronta del modello (facoltativo) |
 | Leggi i blocchi di codice / Leggi le note a piè di pagina | Spenti per impostazione predefinita |
 | Velocità massima nei sottotitoli | Da 1 (mai accelerare) a 2 |
@@ -113,7 +113,7 @@ Le impostazioni sono in `~/.config/ruscanarrator/settings.json`.
 
 - Tutto avviene su questo computer. RuscaNarrator non usa la rete in nessun modo: `llama-tts` legge un testo e scrive un file, senza aprire porte.
 - FFmpeg è avviato in modo da leggere solo file locali.
-- Le voci create restano in `~/.local/share/ruscanarrator/voices/` finché non le elimini.
+- Le voci create restano in `~/.local/share/ruscalinux/voices/` finché non le elimini.
 - Durante il lavoro l'audio sta in `~/.cache/ruscanarrator/`, leggibile solo dall'utente; viene cancellato quando scarti il risultato, all'avvio e alla chiusura. Il documento di partenza non viene mai modificato.
 - Niente telemetria.
 

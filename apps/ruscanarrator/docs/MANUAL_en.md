@@ -59,7 +59,7 @@ To fit the timing better: a more concise language, a slightly higher maximum spe
 ## 5. Voice quality
 
 - **The same voice for every sentence.** "Base" models such as Qwen3-TTS, without a **reference voice**, make up a voice for each sentence: the seed is not enough, because a different text gives a different voice. With a reference voice every sentence starts from the same voice, from beginning to end. There are two ways to get one:
-  - **Create a Voice** (main menu, or Preferences → Voice). RuscaNarrator reads a trial sentence with one of the model's voices. **Another Voice** tries another one; when you find one you like, give it a name and press **Keep This Voice**: it is saved in `~/.local/share/ruscanarrator/voices/` and becomes the reference voice. The trial sentence is in the voice language chosen in the window.
+  - **Create a Voice** (main menu, or Preferences → Voice). RuscaNarrator reads a trial sentence with one of the model's voices. **Another Voice** tries another one; when you find one you like, give it a name and press **Keep This Voice**: it is saved in `~/.local/share/ruscalinux/voices/` and becomes the reference voice. The trial sentence is in the voice language chosen in the window.
   - **A recording**: in **Preferences**, the button next to **Reference Voice** chooses an audio file (WAV or MP3) with about 10 seconds of clear speech, without music or noise. Use your own voice, or a voice you have permission to use.
 
   The **Reference Voice** row lists the saved voices: you can change them at any time, or choose **None**. To rename or delete a voice, open the voices folder.
@@ -83,7 +83,7 @@ To fit the timing better: a more concise language, a slightly higher maximum spe
 | Manage Models… | Opens RuscaModels, where models are imported and removed |
 | Reference Voice | None, one of the saved voices, or an audio file chosen with the button next to it |
 | Create a Voice | Try the model’s voices and save the one you like (section 5) |
-| Open the Voices Folder | Opens `~/.local/share/ruscanarrator/voices/` |
+| Open the Voices Folder | Opens `~/.local/share/ruscalinux/voices/` |
 | Model Voice | Name of a ready-made voice of the model (optional) |
 | Read Code Blocks / Read Footnotes | Off by default |
 | Maximum Speed in Subtitles | From 1 (never speed up) to 2 |
@@ -113,7 +113,7 @@ Settings are in `~/.config/ruscanarrator/settings.json`.
 
 - Everything happens on this computer. RuscaNarrator does not use the network in any way: `llama-tts` reads a text and writes a file, without opening ports.
 - FFmpeg is started so that it reads local files only.
-- Created voices stay in `~/.local/share/ruscanarrator/voices/` until you delete them.
+- Created voices stay in `~/.local/share/ruscalinux/voices/` until you delete them.
 - While working, the audio is kept in `~/.cache/ruscanarrator/`, readable by the user only; it is deleted when you discard the result, at start and on closing. The source document is never modified.
 - No telemetry.
 

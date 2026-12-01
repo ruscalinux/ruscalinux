@@ -51,7 +51,8 @@ USER_MODEL_DIR = models.user_dir("tts")
 MODEL_DIRS = models.dirs("tts")
 WORK_DIR = os.path.join(GLib.get_user_cache_dir(), "ruscanarrator")
 # Voci create con «Crea una voce»: file WAV da usare come voce di riferimento.
-VOICE_DIR = os.path.join(GLib.get_user_data_dir(), "ruscanarrator", "voices")
+# Una cartella comune, come quella dei modelli: le usa anche RuscaDubbing.
+VOICE_DIR = os.path.join(GLib.get_user_data_dir(), "ruscalinux", "voices")
 
 # Lingue che llama-tts sa chiedere al modello (--tts-lang): quelle di
 # Qwen3-TTS. Altri modelli (Pocket TTS, Soprano) hanno la lingua nei pesi e

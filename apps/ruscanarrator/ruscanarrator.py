@@ -143,7 +143,7 @@ def migrate_old_name():
     voce di riferimento) si correggono. Se la cartella nuova esiste gia', non
     si tocca niente."""
     old_data = os.path.join(GLib.get_user_data_dir(), OLD_NAME)
-    new_data = os.path.dirname(tts.VOICE_DIR)
+    new_data = os.path.join(GLib.get_user_data_dir(), "ruscanarrator")
     if os.path.isdir(old_data) and not os.path.lexists(new_data):
         try:
             os.rename(old_data, new_data)
