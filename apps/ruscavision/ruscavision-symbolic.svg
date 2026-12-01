@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <!-- RuscaVision, icona simbolica: televisore con l'antenna, lo schermo e due manopole. Un solo colore. -->
+  <g fill="#2e3436">
+    <path d="M4.47 1.03a.75.75 0 0 1 1.06 0L8 3.5l2.47-2.47a.75.75 0 1 1 1.06 1.06L9.62 4H6.38L4.47 2.09a.75.75 0 0 1 0-1.06z"/>
+    <path fill-rule="evenodd" d="M2.5 4.5h11A2.5 2.5 0 0 1 16 7v5.5A2.5 2.5 0 0 1 13.5 15h-11A2.5 2.5 0 0 1 0 12.5V7a2.5 2.5 0 0 1 2.5-2.5zM2.5 6.5a.5.5 0 0 0-.5.5v5.5a.5.5 0 0 0 .5.5h8a.5.5 0 0 0 .5-.5V7a.5.5 0 0 0-.5-.5zM13.5 7a1 1 0 1 0 0 2 1 1 0 0 0 0-2zm0 3.5a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/>
+  </g>
+</svg>

@@ -133,7 +133,7 @@
   are used only to choose which one to use and on which graphics card.
   Models live in `~/.local/share/ruscalinux/models/`; the folders of earlier
   versions are moved there at the first start.
-- **Television from all over the world.** RuscaIPTV plays the free TV
+- **Television from all over the world.** RuscaVision plays the free TV
   channels that broadcasters stream on the internet, starting from the
   Free-TV list (about 2,000 free-to-air channels with their logos, grouped
   by country with flags and your own first), records them for personal use without re-encoding, also

@@ -175,8 +175,8 @@ GLYPHS["ruscamodels"] = f'''
   <path d="M50 4V30" stroke="{P500}" stroke-width="9" stroke-linecap="round"/>
   <path d="M36 20 50 34 64 20" fill="none" stroke="{P500}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>'''
 
-GLYPHS["ruscaiptv"] = f'''
-  <!-- RuscaIPTV: un televisore con l'antenna; sullo schermo il mondo, in basso il punto della registrazione -->
+GLYPHS["ruscavision"] = f'''
+  <!-- RuscaVision: un televisore con l'antenna; sullo schermo il mondo, in basso il punto della registrazione -->
   <path d="M34 4 50 20 66 4" fill="none" stroke="{P_MID}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
   <rect x="4" y="20" width="92" height="70" rx="12" fill="{P_MID}"/>
   <rect x="12" y="28" width="62" height="54" rx="7" fill="{P900}"/>
@@ -194,7 +194,7 @@ TITLES = {"ruscacleaner": "RuscaCleaner", "ruscahub": "RuscaHub", "ruscamark": "
           "ruscawriter": "RuscaWriter", "ruscallama": "RuscaLLama", "ruscatranslator": "RuscaTranslator",
           "ruscallisse": "RuscaLLisse", "ruscapinball": "RuscaPinball",
           "ruscadubbing": "RuscaDubbing", "ruscamodels": "RuscaModels",
-          "ruscaiptv": "RuscaIPTV"}
+          "ruscavision": "RuscaVision"}
 
 
 def full_icon(tool):
