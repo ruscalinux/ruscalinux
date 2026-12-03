@@ -1,7 +1,7 @@
 {
  "app_summary": "A RuscaLinux mesterségesintelligencia-modelljei egy helyen",
- "app_description": "Egyetlen panelen importálhatja az összes mesterségesintelligencia-motor modelljeit: nyelvi modellek, Whisper, Vosk, Piper-hangok, beszédszintézis, képek és videó. A többi alkalmazás magától megtalálja őket: ott csak azt választja ki, melyiket használja és melyik videokártyán. Semmi sem töltődik le, és semmi sem hagyja el a számítógépet.",
- "desktop_keywords": "modellek;mesterséges intelligencia;MI;llm;gguf;whisper;vosk;piper;hang;importálás;",
+ "app_description": "Egyetlen panelen importálhatja az összes mesterségesintelligencia-motor modelljeit: nyelvi modellek, Whisper, beszédszintézis, képek és videó. A többi alkalmazás magától megtalálja őket: ott csak azt választja ki, melyiket használja és melyik videokártyán. Semmi sem töltődik le, és semmi sem hagyja el a számítógépet.",
+ "desktop_keywords": "modellek;mesterséges intelligencia;MI;llm;gguf;whisper;hang;importálás;",
  "about": "A RuscaModels névjegye",
  "appearance": "Megjelenés",
  "close_window": "Ablak bezárása",

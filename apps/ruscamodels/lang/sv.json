@@ -1,7 +1,7 @@
 {
  "app_summary": "RuscaLinux AI-modeller på ett ställe",
- "app_description": "Importera modellerna för alla AI-motorer i en enda panel: språkmodeller, Whisper, Vosk, Piper-röster, talsyntes, bilder och video. De andra apparna hittar dem själva: där väljer du bara vilken som ska användas och på vilket grafikkort. Inget laddas ner och inget lämnar datorn.",
- "desktop_keywords": "modeller;artificiell intelligens;AI;llm;gguf;whisper;vosk;piper;röst;importera;",
+ "app_description": "Importera modellerna för alla AI-motorer i en enda panel: språkmodeller, Whisper, talsyntes, bilder och video. De andra apparna hittar dem själva: där väljer du bara vilken som ska användas och på vilket grafikkort. Inget laddas ner och inget lämnar datorn.",
+ "desktop_keywords": "modeller;artificiell intelligens;AI;llm;gguf;whisper;röst;importera;",
  "about": "Om RuscaModels",
  "appearance": "Utseende",
  "close_window": "Stäng fönstret",

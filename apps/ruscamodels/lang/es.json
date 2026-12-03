@@ -1,7 +1,7 @@
 {
  "app_summary": "Los modelos de inteligencia artificial de RuscaLinux, en un solo lugar",
- "app_description": "Importa en un único panel los modelos de todos los motores de inteligencia artificial: modelos de lenguaje, Whisper, Vosk, voces Piper, síntesis de voz, imágenes y vídeo. Las demás aplicaciones los encuentran solas: allí solo eliges cuál usar y en qué tarjeta gráfica. No se descarga nada y nada sale del ordenador.",
- "desktop_keywords": "modelos;inteligencia artificial;IA;llm;gguf;whisper;vosk;piper;voz;importar;",
+ "app_description": "Importa en un único panel los modelos de todos los motores de inteligencia artificial: modelos de lenguaje, Whisper, síntesis de voz, imágenes y vídeo. Las demás aplicaciones los encuentran solas: allí solo eliges cuál usar y en qué tarjeta gráfica. No se descarga nada y nada sale del ordenador.",
+ "desktop_keywords": "modelos;inteligencia artificial;IA;llm;gguf;whisper;voz;importar;",
  "about": "Acerca de RuscaModels",
  "appearance": "Apariencia",
  "close_window": "Cerrar la ventana",

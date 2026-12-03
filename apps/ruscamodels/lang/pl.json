@@ -1,7 +1,7 @@
 {
  "app_summary": "Modele sztucznej inteligencji RuscaLinux w jednym miejscu",
- "app_description": "Importuj w jednym panelu modele wszystkich silników sztucznej inteligencji: modele językowe, Whisper, Vosk, głosy Piper, syntezę mowy, obrazy i wideo. Pozostałe aplikacje znajdują je same: tam wybierasz tylko, którego użyć i na której karcie graficznej. Nic nie jest pobierane i nic nie opuszcza komputera.",
- "desktop_keywords": "modele;sztuczna inteligencja;SI;llm;gguf;whisper;vosk;piper;głos;importuj;",
+ "app_description": "Importuj w jednym panelu modele wszystkich silników sztucznej inteligencji: modele językowe, Whisper, syntezę mowy, obrazy i wideo. Pozostałe aplikacje znajdują je same: tam wybierasz tylko, którego użyć i na której karcie graficznej. Nic nie jest pobierane i nic nie opuszcza komputera.",
+ "desktop_keywords": "modele;sztuczna inteligencja;SI;llm;gguf;whisper;głos;importuj;",
  "about": "O programie RuscaModels",
  "appearance": "Wygląd",
  "close_window": "Zamknij okno",

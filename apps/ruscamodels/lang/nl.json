@@ -1,7 +1,7 @@
 {
  "app_summary": "De AI-modellen van RuscaLinux, op één plek",
- "app_description": "Importeer in één paneel de modellen van alle AI-engines: taalmodellen, Whisper, Vosk, Piper-stemmen, spraaksynthese, afbeeldingen en video. De andere apps vinden ze zelf: daar kiest u alleen welk model u gebruikt en op welke grafische kaart. Er wordt niets gedownload en niets verlaat de computer.",
- "desktop_keywords": "modellen;kunstmatige intelligentie;AI;llm;gguf;whisper;vosk;piper;stem;importeren;",
+ "app_description": "Importeer in één paneel de modellen van alle AI-engines: taalmodellen, Whisper, spraaksynthese, afbeeldingen en video. De andere apps vinden ze zelf: daar kiest u alleen welk model u gebruikt en op welke grafische kaart. Er wordt niets gedownload en niets verlaat de computer.",
+ "desktop_keywords": "modellen;kunstmatige intelligentie;AI;llm;gguf;whisper;stem;importeren;",
  "about": "Over RuscaModels",
  "appearance": "Uiterlijk",
  "close_window": "Venster sluiten",

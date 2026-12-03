@@ -1,7 +1,7 @@
 {
  "app_summary": "RuscaLinux の AI モデルを一か所に",
- "app_description": "すべての AI エンジンのモデルを一つのパネルでインポートします: 言語モデル、Whisper、Vosk、Piper の音声、音声合成、画像と動画。ほかのアプリはそれらを自動で見つけます。アプリ側では、どのモデルをどのグラフィックカードで使うかを選ぶだけです。何もダウンロードせず、何もコンピューターの外に出ません。",
- "desktop_keywords": "モデル;人工知能;AI;llm;gguf;whisper;vosk;piper;音声;インポート;",
+ "app_description": "すべての AI エンジンのモデルを一つのパネルでインポートします: 言語モデル、Whisper、音声合成、画像と動画。ほかのアプリはそれらを自動で見つけます。アプリ側では、どのモデルをどのグラフィックカードで使うかを選ぶだけです。何もダウンロードせず、何もコンピューターの外に出ません。",
+ "desktop_keywords": "モデル;人工知能;AI;llm;gguf;whisper;音声;インポート;",
  "about": "RuscaModels について",
  "appearance": "外観",
  "close_window": "ウィンドウを閉じる",

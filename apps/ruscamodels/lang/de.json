@@ -1,7 +1,7 @@
 {
  "app_summary": "Die KI-Modelle von RuscaLinux an einem Ort",
- "app_description": "Importieren Sie in einem einzigen Panel die Modelle aller KI-Engines: Sprachmodelle, Whisper, Vosk, Piper-Stimmen, Sprachsynthese, Bilder und Video. Die anderen Apps finden sie von selbst: Dort wählen Sie nur, welches Sie verwenden und auf welcher Grafikkarte. Nichts wird heruntergeladen und nichts verlässt den Computer.",
- "desktop_keywords": "Modelle;künstliche Intelligenz;KI;llm;gguf;whisper;vosk;piper;Stimme;importieren;",
+ "app_description": "Importieren Sie in einem einzigen Panel die Modelle aller KI-Engines: Sprachmodelle, Whisper, Sprachsynthese, Bilder und Video. Die anderen Apps finden sie von selbst: Dort wählen Sie nur, welches Sie verwenden und auf welcher Grafikkarte. Nichts wird heruntergeladen und nichts verlässt den Computer.",
+ "desktop_keywords": "Modelle;künstliche Intelligenz;KI;llm;gguf;whisper;Stimme;importieren;",
  "about": "Über RuscaModels",
  "appearance": "Erscheinungsbild",
  "close_window": "Fenster schließen",

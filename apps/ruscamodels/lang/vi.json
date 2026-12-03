@@ -1,7 +1,7 @@
 {
  "app_summary": "Các mô hình trí tuệ nhân tạo của RuscaLinux, ở một nơi",
- "app_description": "Nhập trong một bảng duy nhất các mô hình của mọi bộ máy trí tuệ nhân tạo: mô hình ngôn ngữ, Whisper, Vosk, giọng Piper, tổng hợp giọng nói, hình ảnh và video. Các ứng dụng khác tự tìm thấy chúng: ở đó bạn chỉ chọn dùng mô hình nào và trên card đồ họa nào. Không tải gì xuống và không có gì rời khỏi máy tính.",
- "desktop_keywords": "mô hình;trí tuệ nhân tạo;AI;llm;gguf;whisper;vosk;piper;giọng nói;nhập;",
+ "app_description": "Nhập trong một bảng duy nhất các mô hình của mọi bộ máy trí tuệ nhân tạo: mô hình ngôn ngữ, Whisper, tổng hợp giọng nói, hình ảnh và video. Các ứng dụng khác tự tìm thấy chúng: ở đó bạn chỉ chọn dùng mô hình nào và trên card đồ họa nào. Không tải gì xuống và không có gì rời khỏi máy tính.",
+ "desktop_keywords": "mô hình;trí tuệ nhân tạo;AI;llm;gguf;whisper;giọng nói;nhập;",
  "about": "Giới thiệu RuscaModels",
  "appearance": "Giao diện",
  "close_window": "Đóng cửa sổ",

@@ -1,7 +1,7 @@
 {
  "app_summary": "Model kecerdasan buatan RuscaLinux di satu tempat",
- "app_description": "Impor model untuk semua mesin kecerdasan buatan dalam satu panel: model bahasa, Whisper, Vosk, suara Piper, sintesis suara, gambar, dan video. Aplikasi lain menemukannya sendiri: di sana Anda hanya memilih model mana yang dipakai dan di kartu grafis mana. Tidak ada yang diunduh dan tidak ada yang keluar dari komputer.",
- "desktop_keywords": "model;kecerdasan buatan;AI;llm;gguf;whisper;vosk;piper;suara;impor;",
+ "app_description": "Impor model untuk semua mesin kecerdasan buatan dalam satu panel: model bahasa, Whisper, sintesis suara, gambar, dan video. Aplikasi lain menemukannya sendiri: di sana Anda hanya memilih model mana yang dipakai dan di kartu grafis mana. Tidak ada yang diunduh dan tidak ada yang keluar dari komputer.",
+ "desktop_keywords": "model;kecerdasan buatan;AI;llm;gguf;whisper;suara;impor;",
  "about": "Tentang RuscaModels",
  "appearance": "Tampilan",
  "close_window": "Tutup Jendela",

@@ -1,7 +1,7 @@
 {
  "app_summary": "RuscaLinux yapay zekâ modelleri tek bir yerde",
- "app_description": "Tüm yapay zekâ motorlarının modellerini tek bir panelde içe aktarın: dil modelleri, Whisper, Vosk, Piper sesleri, konuşma sentezi, görüntü ve video. Diğer uygulamalar onları kendileri bulur: orada yalnızca hangisinin hangi ekran kartında kullanılacağını seçersiniz. Hiçbir şey indirilmez ve hiçbir şey bilgisayardan çıkmaz.",
- "desktop_keywords": "modeller;yapay zekâ;YZ;llm;gguf;whisper;vosk;piper;ses;içe aktar;",
+ "app_description": "Tüm yapay zekâ motorlarının modellerini tek bir panelde içe aktarın: dil modelleri, Whisper, konuşma sentezi, görüntü ve video. Diğer uygulamalar onları kendileri bulur: orada yalnızca hangisinin hangi ekran kartında kullanılacağını seçersiniz. Hiçbir şey indirilmez ve hiçbir şey bilgisayardan çıkmaz.",
+ "desktop_keywords": "modeller;yapay zekâ;YZ;llm;gguf;whisper;ses;içe aktar;",
  "about": "RuscaModels Hakkında",
  "appearance": "Görünüm",
  "close_window": "Pencereyi Kapat",

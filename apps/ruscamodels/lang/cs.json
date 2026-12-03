@@ -1,7 +1,7 @@
 {
  "app_summary": "Modely umělé inteligence RuscaLinux na jednom místě",
- "app_description": "Importujte v jediném panelu modely všech jader umělé inteligence: jazykové modely, Whisper, Vosk, hlasy Piper, syntézu řeči, obrázky a video. Ostatní aplikace si je najdou samy: tam jen vyberete, který použít a na které grafické kartě. Nic se nestahuje a nic neopouští počítač.",
- "desktop_keywords": "modely;umělá inteligence;AI;llm;gguf;whisper;vosk;piper;hlas;import;",
+ "app_description": "Importujte v jediném panelu modely všech jader umělé inteligence: jazykové modely, Whisper, syntézu řeči, obrázky a video. Ostatní aplikace si je najdou samy: tam jen vyberete, který použít a na které grafické kartě. Nic se nestahuje a nic neopouští počítač.",
+ "desktop_keywords": "modely;umělá inteligence;AI;llm;gguf;whisper;hlas;import;",
  "about": "O aplikaci RuscaModels",
  "appearance": "Vzhled",
  "close_window": "Zavřít okno",

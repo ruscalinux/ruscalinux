@@ -12,20 +12,18 @@ RuscaModels **non scarica niente** e non usa la rete: i file si scaricano con il
 
 | Pagina | Che cosa si importa | Chi lo usa |
 |---|---|---|
-| **Modelli linguistici** | File `.gguf` (e il loro `mmproj` per la visione) | RuscaLLama, RuscaTranslator, RuscaLLisse, RuscaDubbing |
-| **Trascrizione (Whisper)** | File `.bin` di Whisper, per esempio `ggml-large-v3-turbo.bin`; il modello Silero per il rilevamento del parlato | RuscaVox, RuscaDubbing, RuscaMark |
-| **Ascolto dal vivo (Vosk)** | Lo zip ufficiale di un modello (si estrae da solo) o la sua cartella | RuscaLLisse, RuscaMark |
-| **Voci (Piper)** | Il file `.onnx` di una voce: il `.onnx.json` accanto si copia insieme (e il `MODEL_CARD`, se c’è) | RuscaLLisse, RuscaMark |
+| **Modelli linguistici** | File `.gguf` (e il loro `mmproj` per la visione) | RuscaLLama, RuscaTranslator, RuscaDubbing |
+| **Trascrizione (Whisper)** | File `.bin` di Whisper, per esempio `ggml-large-v3-turbo.bin`; il modello Silero per il rilevamento del parlato | RuscaVox, RuscaDubbing |
 | **Sintesi vocale** | Il modello `.gguf` e il suo `mmproj`, per esempio Qwen3-TTS | RuscaVox, RuscaDubbing |
 | **Immagini e video** | Un file solo (`.safetensors`, `.gguf`, `.ckpt`) o i tre file di un modello (modello, codificatore di testo, VAE), o una cartella | RuscaLLama |
 
 ## 2. Importare
 
 - **Importa file…** (Ctrl+O, o il pulsante **+**), oppure **trascina** i file sulla finestra: si copiano nella pagina aperta.
-- **Importa una cartella…** (Vosk, Immagini e video): la cartella si copia così com’è.
+- **Importa una cartella…** (Immagini e video): la cartella si copia così com’è.
 - Nella pagina **Immagini e video**, più file scelti insieme diventano **un modello in una cartella**. **Quali file scaricare?** elenca i modelli consigliati, con le pagine dei tre file e **Importa i file di questo modello…**, che crea la cartella con il nome giusto.
 - La copia mostra l’avanzamento in basso e si interrompe con **Annulla**: un file a metà non compare mai nelle app. Se lo spazio non basta, lo si dice prima di cominciare. Niente si sovrascrive: un nome già usato diventa «nome (2)».
-- RuscaModels controlla che il file sia del tipo giusto (per esempio, una voce Piper senza il suo `.onnx.json` non si importa).
+- RuscaModels controlla che il file sia del tipo giusto (per esempio, un file che non è un modello GGUF non va fra i modelli linguistici).
 
 ## 3. Cartelle collegate
 
@@ -33,7 +31,7 @@ I modelli grandi possono restare dove sono, per esempio su un altro disco: **Col
 
 ## 4. Togliere un modello
 
-Il pulsante del cestino sposta il modello nel **cestino**, con **Annulla** per qualche secondo. Una voce Piper va via con il suo `.onnx.json`. I modelli **per tutti** (messi dall’amministratore) sono in sola lettura.
+Il pulsante del cestino sposta il modello nel **cestino**, con **Annulla** per qualche secondo. I modelli **per tutti** (messi dall’amministratore) sono in sola lettura.
 
 ## 5. Dove stanno i modelli
 

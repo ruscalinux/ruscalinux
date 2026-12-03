@@ -142,28 +142,14 @@ wget
 libvulkan-dev
 glslc
 spirv-headers
-# Compilare ruscapiper-engine (Piper con espeak-ng): ONNX Runtime di Debian,
-# e libsonic-dev perche' la configurazione di espeak-ng non scarichi sonic.
-# Vedi apps/ruscapiper-engine/README.md
-libonnxruntime-dev
-libsonic-dev
-# Compilare ruscavosk-engine (Vosk con Kaldi e OpenFst): OpenFst si configura
-# con autotools; calcolo con l'OpenBLAS di Debian senza thread, e lapacke.h.
-# Vedi apps/ruscavosk-engine/README.md
-autoconf
-automake
-libtool
-zlib1g-dev
-libopenblas-serial-dev
-liblapacke-dev
+# Paperplane non ha ruscapiper-engine e ruscavosk-engine (sono in Paperjet):
+# niente ONNX Runtime, sonic, autotools, OpenBLAS e lapacke per compilarli.
 
 # ===========================================================================
 # LIBS SUPPORT
 # ===========================================================================
+# RuscaMark: disegno con Cairo
 python3-gi-cairo
-# RuscaLLisse: pw-record e pw-play (microfono e voce). libonnxruntime1.21 e
-# libopenblas0-serial, che servono ai motori, arrivano con i -dev piu' sotto.
-pipewire-bin
 
 # Motore Markdown comune di RuscaLLama, RuscaMark e RuscaWriter
 # (apps/*/rusca_markdown.py, CommonMark)
@@ -176,29 +162,19 @@ python3-linkify-it
 # "good" di GStreamer)
 libgtk-4-media-gstreamer
 gstreamer1.0-plugins-good
-# RuscaVision: i canali HLS (MPEG-TS, H.264, AAC) e i nomi dei paesi tradotti;
-# ffmpeg (registrazione) è già più sopra
+# Codec di GStreamer (MPEG-TS, H.264, AAC) e nomi dei paesi tradotti: in
+# Paperjet li usa RuscaVision; in Paperplane restano per i video del
+# desktop, come nelle versioni precedenti.
 gstreamer1.0-plugins-bad
 gstreamer1.0-libav
 iso-codes
 ca-certificates
-# RuscaVision: lettura dei loghi dei canali
+# RuscaMark e RuscaWriter: immagini (GdkPixbuf)
 gir1.2-gdkpixbuf-2.0
-# RuscaVision: digitale terrestre (dvbv5-scan, dvbv5-zap, dvb-fe-tool) e
-# tabelle delle frequenze di ogni paese
-dvb-tools
-dtv-scan-tables
 
 # RuscaWriter: sillabazione del PDF (Pyphen) e generatore di copertine (Pillow)
 python3-pyphen
 python3-pil
-
-# RuscaPinball: il flipper (finestra, suoni e gamepad con SDL 2)
-python3-pygame
-# RuscaPinball in arabo: lettere legate e testo da destra a sinistra,
-# che pygame non sa fare da sé
-python3-arabic-reshaper
-python3-bidi
 
 # RuscaDubbing: i numeri in lettere per la voce («16» -> «sedici»)
 python3-num2words

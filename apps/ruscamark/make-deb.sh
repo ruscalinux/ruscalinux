@@ -20,10 +20,6 @@
 #   * Recommends: hunspell-en-gb (ortografia en_GB, controllo presente);
 #   * carattere del testo Literata (SIL OFL 1.1) in /usr/share/ruscamark/fonts,
 #     con il testo della licenza;
-#   * voce: dettatura, trascrizione di file audio e lettura ad alta voce con i
-#     motori delle RuscaLinux OS Apps (ruscavosk-engine, ruscawhisper-engine,
-#     ruscapiper-engine), raccomandati e non obbligatori: senza, RuscaMark
-#     dice che cosa installare;
 #   * GPL-3.0, nota IA nel file copyright (specifiche, sez. 12.2),
 #     elaborazione solo locale (no telemetria).
 #
@@ -66,23 +62,6 @@ for f in fonts/Literata-Regular.ttf fonts/Literata-Italic.ttf fonts/Literata-Bol
          fonts/Literata-BoldItalic.ttf fonts/Literata-OFL.txt; do
     [ -f "$f" ] || { echo "ERRORE: $f (carattere del testo) non trovato."; exit 1; }
 done
-# Moduli della voce: rusca_voice.py è di RuscaMark; gli altri sono copie
-# identiche di quelli di RuscaLLisse e RuscaVox (si cambiano lì).
-VOICE_FILES="rusca_models.py rusca_voice.py rusca_vosk.py rusca_whisper.py rusca_piper.py speech_text.py"
-for f in $VOICE_FILES pronunce.tsv; do
-    [ -f "$f" ] || { echo "ERRORE: $f (voce) non trovato."; exit 1; }
-done
-# Nel repository le copie si confrontano con gli originali.
-for pair in rusca_vosk.py:ruscallisse rusca_piper.py:ruscallisse speech_text.py:ruscallisse \
-            pronunce.tsv:ruscallisse rusca_whisper.py:ruscavox; do
-    f="${pair%%:*}"; other="../${pair##*:}/$f"
-    [ -f "$other" ] || continue
-    cmp -s "$f" "$other" || { echo "ERRORE: $f non è identico a $other (copialo da lì)."; exit 1; }
-done
-# rusca_models.py (dove stanno i modelli) è identico in tutte le app: si
-# cambia in RuscaModels e si copia.
-[ ! -f ../ruscamodels/rusca_models.py ] || cmp -s rusca_models.py ../ruscamodels/rusca_models.py \
-    || { echo "ERRORE: rusca_models.py non è identico a ../ruscamodels/rusca_models.py (copialo da lì)." >&2; exit 1; }
 grep -q "^APP_VERSION = \"${VER}\"" ruscamark.py || { echo "ERRORE: APP_VERSION diversa da ${VER}."; exit 1; }
 # Privacy e sicurezza sono documentate nei manuali docs/Manual_{it,en}.md.
 
@@ -130,7 +109,7 @@ PYCHECK
 
 # Markdown: motore comune rusca_markdown.py, basato su markdown-it-py
 # (CommonMark); python3-markdown non serve.
-RECOMMENDS="gir1.2-spelling-1, gir1.2-gtksource-5, hunspell-it, hunspell-en-gb, ruscavosk-engine, ruscawhisper-engine (>= ${VER}), ruscapiper-engine, pipewire-bin, ffmpeg, ruscamodels"
+RECOMMENDS="gir1.2-spelling-1, gir1.2-gtksource-5, hunspell-it, hunspell-en-gb"
 SUGGESTS="xdg-utils, hunspell-en-us"
 
 rm -rf "$OUT"
@@ -149,9 +128,6 @@ mkdir -p "${ROOT}/DEBIAN" \
 install -m 755 ruscamark.py "${ROOT}/usr/share/${APP}/ruscamark.py"
 install -m 644 rusca_markdown.py "${ROOT}/usr/share/${APP}/rusca_markdown.py"
 install -m 644 markdown_it_mark.py "${ROOT}/usr/share/${APP}/markdown_it_mark.py"   # componente esterno (MIT)
-for f in $VOICE_FILES pronunce.tsv; do
-    install -m 644 "$f" "${ROOT}/usr/share/${APP}/$f"
-done
 # Carattere del testo: Literata (componente esterno, SIL OFL 1.1), registrato
 # solo per RuscaMark: non si installa nelle cartelle dei caratteri di sistema.
 install -d "${ROOT}/usr/share/${APP}/fonts"
@@ -259,25 +235,10 @@ RuscaMark is a GNOME Markdown editor. Formatting is applied while you type,
 the page stays centred, spelling is checked live with local dictionaries,
 and documents can be exported to HTML and PDF. Everything is processed
 locally. If FILE is given, it is opened at start.
-Dictation writes what you say at the cursor (Ctrl+Shift+D), with Vosk
-(word by word) or Whisper (one sentence at a time, on the processor or on
-a graphics card through Vulkan); an audio or video file can be transcribed
-into a new document (Ctrl+Shift+O); Piper reads the document aloud
-(Ctrl+Shift+R). The engines are the separate packages ruscavosk-engine,
-ruscawhisper-engine and ruscapiper-engine.
 .SH FILES
 .TP
 .I ~/.config/ruscamark/config.json
 Preferences and window size.
-.TP
-.I ~/.local/share/ruscalinux/models/vosk/
-Vosk models (one folder each), imported with RuscaModels.
-.TP
-.I ~/.local/share/ruscalinux/models/whisper/
-Whisper models (ggml .bin files), imported with RuscaModels.
-.TP
-.I ~/.local/share/ruscalinux/models/piper/
-Piper voices (.onnx and .onnx.json), imported with RuscaModels.
 .SH SEE ALSO
 /usr/share/doc/ruscamark/Manual_en.md
 .SH AUTHOR
@@ -362,11 +323,6 @@ ${PKG} (${VER}) unstable; urgency=medium
 
   * Carattere del testo predefinito: Literata (SIL OFL 1.1, incluso), per
     l'editor, l'anteprima, il PDF e il tema di export predefinito.
-  * Voce: dettatura con Vosk (in tempo reale) o Whisper (a frasi, su
-    processore o scheda grafica Vulkan, con la scelta della scheda);
-    «Importa da audio» trascrive un file audio o video in un documento
-    Markdown; «Leggi ad alta voce» con Piper. Pagina «Voce» nelle
-    Preferenze.
   * Interfaccia portata su libadwaita secondo le linee guida GNOME e il
     tema comune RuscaLinux (style.css); colori di editor e anteprima dalla
     palette ufficiale, stile chiaro/scuro che segue il sistema.
@@ -451,10 +407,8 @@ SIZE_KB=$(du -sk "${ROOT}/usr" | cut -f1)
     echo " RuscaLinux, controllo ortografico live con suggerimenti nel menu"
     echo " contestuale (libspelling / GSpell 2), interfaccia in $(echo $LANGS | wc -w) lingue"
     echo " ufficiali di RuscaLinux, obiettivo parole, Trova/Sostituisci, export"
-    echo " HTML e PDF, nel carattere Literata. Dettatura con Vosk o Whisper"
-    echo " (processore o scheda grafica Vulkan), trascrizione di file audio e"
-    echo " video in Markdown, lettura ad alta voce con Piper. Tutta"
-    echo " l'elaborazione avviene in locale."
+    echo " HTML e PDF, nel carattere Literata. Tutta l'elaborazione avviene"
+    echo " in locale."
 } > "${ROOT}/DEBIAN/control"
 
 # ---- validazioni opzionali (non bloccanti) -----------------------------------

@@ -37,7 +37,7 @@ def _lang_dirs():
 
 class TranslationsTest(unittest.TestCase):
     def test_there_are_apps(self):
-        self.assertGreaterEqual(len(_lang_dirs()), 11)
+        self.assertGreaterEqual(len(_lang_dirs()), 9)    # Paperplane: senza RuscaLLisse, RuscaPinball, RuscaVision
 
     def test_26_languages_everywhere(self):
         for d in _lang_dirs():

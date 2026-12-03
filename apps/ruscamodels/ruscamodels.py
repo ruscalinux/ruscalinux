@@ -4,7 +4,7 @@
 RuscaModels 1.99.3 — i modelli di intelligenza artificiale, in un posto solo.
 
 Il pannello unico in cui si importano i modelli di tutti i motori di
-RuscaLinux: modelli linguistici (llama.cpp), Whisper, Vosk, voci Piper,
+RuscaLinux: modelli linguistici (llama.cpp), Whisper,
 sintesi vocale e modelli per immagini e video. Le altre app li trovano da
 sole e servono solo a scegliere quale usare e su quale scheda grafica.
 RuscaModels non scarica niente: i file si scaricano dal browser e si
@@ -41,11 +41,12 @@ DEFAULTS = {"theme": "system", "page": "llm", "width": 860, "height": 640, "maxi
 THEMES = ("system", "light", "dark")
 
 # Le pagine, nell'ordine della barra laterale: tipo, icona, app che lo usano.
+# In Paperplane non ci sono Vosk e Piper (li usano RuscaLLisse e la voce di
+# RuscaMark, che sono in Paperjet): rusca_models.py li conosce ancora, ma
+# qui non hanno una pagina.
 PAGES = (
-    ("llm", "accessories-dictionary-symbolic", "RuscaLLama, RuscaTranslator, RuscaLLisse, RuscaDubbing"),
-    ("whisper", "audio-x-generic-symbolic", "RuscaVox, RuscaDubbing, RuscaMark"),
-    ("vosk", "audio-input-microphone-symbolic", "RuscaLLisse, RuscaMark"),
-    ("piper", "audio-speakers-symbolic", "RuscaLLisse, RuscaMark"),
+    ("llm", "accessories-dictionary-symbolic", "RuscaLLama, RuscaTranslator, RuscaDubbing"),
+    ("whisper", "audio-x-generic-symbolic", "RuscaVox, RuscaDubbing"),
     ("tts", "media-playback-start-symbolic", "RuscaVox, RuscaDubbing"),
     ("diffusion", "image-x-generic-symbolic", "RuscaLLama"),
 )

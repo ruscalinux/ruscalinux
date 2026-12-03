@@ -1,7 +1,7 @@
 {
  "app_summary": "RuscaLinuxin tekoälymallit yhdessä paikassa",
- "app_description": "Tuo yhteen paneeliin kaikkien tekoälymoottorien mallit: kielimallit, Whisper, Vosk, Piper-äänet, puhesynteesi, kuvat ja video. Muut sovellukset löytävät ne itse: niissä valitset vain, mitä mallia käytetään ja millä näytönohjaimella. Mitään ei ladata eikä mikään lähde tietokoneelta.",
- "desktop_keywords": "mallit;tekoäly;AI;llm;gguf;whisper;vosk;piper;ääni;tuonti;",
+ "app_description": "Tuo yhteen paneeliin kaikkien tekoälymoottorien mallit: kielimallit, Whisper, puhesynteesi, kuvat ja video. Muut sovellukset löytävät ne itse: niissä valitset vain, mitä mallia käytetään ja millä näytönohjaimella. Mitään ei ladata eikä mikään lähde tietokoneelta.",
+ "desktop_keywords": "mallit;tekoäly;AI;llm;gguf;whisper;ääni;tuonti;",
  "about": "Tietoja: RuscaModels",
  "appearance": "Ulkoasu",
  "close_window": "Sulje ikkuna",

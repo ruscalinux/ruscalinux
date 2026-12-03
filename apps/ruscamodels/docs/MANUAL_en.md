@@ -12,20 +12,18 @@ RuscaModels **downloads nothing** and uses no network: download the files with t
 
 | Page | What is imported | Used by |
 |---|---|---|
-| **Language Models** | `.gguf` files (and their `mmproj` for vision) | RuscaLLama, RuscaTranslator, RuscaLLisse, RuscaDubbing |
-| **Transcription (Whisper)** | Whisper `.bin` files, for example `ggml-large-v3-turbo.bin`; the Silero model for speech detection | RuscaVox, RuscaDubbing, RuscaMark |
-| **Live Listening (Vosk)** | The official zip of a model (extracted automatically) or its folder | RuscaLLisse, RuscaMark |
-| **Voices (Piper)** | The `.onnx` file of a voice: the `.onnx.json` next to it is copied too (and the `MODEL_CARD`, if present) | RuscaLLisse, RuscaMark |
+| **Language Models** | `.gguf` files (and their `mmproj` for vision) | RuscaLLama, RuscaTranslator, RuscaDubbing |
+| **Transcription (Whisper)** | Whisper `.bin` files, for example `ggml-large-v3-turbo.bin`; the Silero model for speech detection | RuscaVox, RuscaDubbing |
 | **Speech Synthesis** | The `.gguf` model and its `mmproj`, for example Qwen3-TTS | RuscaVox, RuscaDubbing |
 | **Images and Video** | A single file (`.safetensors`, `.gguf`, `.ckpt`), the three files of a model (model, text encoder, VAE), or a folder | RuscaLLama |
 
 ## 2. Importing
 
 - **Import Files…** (Ctrl+O, or the **+** button), or **drag** the files onto the window: they are copied into the open page.
-- **Import a Folder…** (Vosk, Images and Video): the folder is copied as it is.
+- **Import a Folder…** (Images and Video): the folder is copied as it is.
 - On the **Images and Video** page, several files chosen together become **one model in a folder**. **Which Files to Download?** lists the recommended models, with the pages of the three files and **Import the Files of This Model…**, which creates the folder with the right name.
 - The copy shows its progress at the bottom and stops with **Cancel**: a half-copied file never appears in the apps. If there is not enough space, you are told before it starts. Nothing is overwritten: a name already in use becomes “name (2)”.
-- RuscaModels checks that the file is of the right kind (for example, a Piper voice without its `.onnx.json` is not imported).
+- RuscaModels checks that the file is of the right kind (for example, a file that is not a GGUF model does not go among the language models).
 
 ## 3. Linked folders
 
@@ -33,7 +31,7 @@ Big models can stay where they are, for example on another disk: **Link a Folder
 
 ## 4. Removing a model
 
-The trash button moves the model to the **trash**, with **Undo** for a few seconds. A Piper voice goes together with its `.onnx.json`. Models **for everyone** (installed by the administrator) are read-only.
+The trash button moves the model to the **trash**, with **Undo** for a few seconds. Models **for everyone** (installed by the administrator) are read-only.
 
 ## 5. Where the models are
 

@@ -164,9 +164,9 @@ cat <<MANPAGE | gzip -9n > "$ROOT/usr/share/man/man1/$PKG.1.gz"
 $PKG \\- import the AI models of RuscaLinux in one place
 .SH SYNOPSIS
 .B $PKG
-[\\fB\\-\\-page\\fR \\fIllm|whisper|vosk|piper|tts|diffusion\\fR]
+[\\fB\\-\\-page\\fR \\fIllm|whisper|tts|diffusion\\fR]
 .SH DESCRIPTION
-RuscaModels is a GNOME application where the models of every AI engine of RuscaLinux are imported: GGUF language models (llama.cpp), Whisper models, Vosk models, Piper voices, GGUF speech synthesis models and image and video models (stable-diffusion.cpp). The other RuscaLinux apps find them on their own and are used only to choose which model to use and on which graphics card. Models are kept in ~/.local/share/ruscalinux/models/KIND/ (and /usr/share/ruscalinux/models/KIND/ for all users); folders with big models can be linked instead of copied. At the first start the model folders of earlier versions are moved there. RuscaModels downloads nothing and uses no network. With \\-\\-page it opens on the page of one kind of model.
+RuscaModels is a GNOME application where the models of every AI engine of RuscaLinux are imported: GGUF language models (llama.cpp), Whisper models, GGUF speech synthesis models and image and video models (stable-diffusion.cpp). The other RuscaLinux apps find them on their own and are used only to choose which model to use and on which graphics card. Models are kept in ~/.local/share/ruscalinux/models/KIND/ (and /usr/share/ruscalinux/models/KIND/ for all users); folders with big models can be linked instead of copied. At the first start the model folders of earlier versions are moved there. RuscaModels downloads nothing and uses no network. With \\-\\-page it opens on the page of one kind of model.
 .SH SEE ALSO
 /usr/share/doc/$PKG/MANUAL_en.md.gz
 .SH AUTHOR
@@ -204,12 +204,12 @@ cat <<CHANGELOG | gzip -9n > "$DOC/changelog.gz"
 $PKG ($VER) unstable; urgency=medium
 
   * Primo rilascio: un pannello unico per importare i modelli di tutti i
-    motori di intelligenza artificiale (modelli linguistici, Whisper, Vosk,
-    voci Piper, sintesi vocale, immagini e video).
+    motori di intelligenza artificiale (modelli linguistici, Whisper,
+    sintesi vocale, immagini e video).
   * Cartella unica ~/.local/share/ruscalinux/models/<tipo>/; le cartelle
     di prima si spostano lì al primo avvio, con un collegamento al loro posto.
   * Cartelle collegate per i modelli grandi su un altro disco.
-  * Copia con avanzamento e interruzione; zip dei modelli Vosk estratti.
+  * Copia con avanzamento e interruzione.
   * Nessun download e nessuna connessione di rete.
   * Interfaccia in 26 lingue; icona e icona simbolica.
 
@@ -228,8 +228,8 @@ Homepage: $HOMEPAGE
 Installed-Size: $(du -sk "$ROOT/usr" | cut -f1)
 Description: import the AI models of RuscaLinux in one place
  RuscaModels is the single panel where the models of every AI engine of
- RuscaLinux are imported: language models, Whisper, Vosk, Piper voices,
- speech synthesis, images and video. The other RuscaLinux apps find them on
+ RuscaLinux are imported: language models, Whisper, speech synthesis,
+ images and video. The other RuscaLinux apps find them on
  their own and only choose which one to use and on which graphics card.
  Nothing is downloaded and nothing leaves the machine.
 CONTROL

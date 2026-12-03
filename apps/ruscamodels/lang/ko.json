@@ -1,7 +1,7 @@
 {
  "app_summary": "RuscaLinux의 인공지능 모델을 한곳에",
- "app_description": "모든 인공지능 엔진의 모델을 하나의 패널에서 가져옵니다: 언어 모델, Whisper, Vosk, Piper 음성, 음성 합성, 이미지와 동영상. 다른 앱은 이를 스스로 찾습니다. 앱에서는 어떤 모델을 어느 그래픽 카드에서 쓸지만 고르면 됩니다. 아무것도 내려받지 않으며 어떤 데이터도 컴퓨터 밖으로 나가지 않습니다.",
- "desktop_keywords": "모델;인공지능;AI;llm;gguf;whisper;vosk;piper;음성;가져오기;",
+ "app_description": "모든 인공지능 엔진의 모델을 하나의 패널에서 가져옵니다: 언어 모델, Whisper, 음성 합성, 이미지와 동영상. 다른 앱은 이를 스스로 찾습니다. 앱에서는 어떤 모델을 어느 그래픽 카드에서 쓸지만 고르면 됩니다. 아무것도 내려받지 않으며 어떤 데이터도 컴퓨터 밖으로 나가지 않습니다.",
+ "desktop_keywords": "모델;인공지능;AI;llm;gguf;whisper;음성;가져오기;",
  "about": "RuscaModels 정보",
  "appearance": "모양",
  "close_window": "창 닫기",

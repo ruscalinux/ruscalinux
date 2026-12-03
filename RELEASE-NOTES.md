@@ -1,14 +1,21 @@
-# RuscaLinux @VERSION@
+# RuscaLinux @VERSION@ Paperplane
 
 <!--
-  Template. @VERSION@, @SUITE@, @ARCH@, @KERNEL@, @DESKTOP@, @ISO@, @SHA256@,
+  Template. @VERSION@, @NOME@, @CODENAME@, @SUITE@, @ARCH@, @KERNEL@, @DESKTOP@, @ISO@, @SHA256@,
   @SIZE@, @DATE@ and @NVIDIA@ (the NVIDIA driver version) are filled in by
   build.sh from release.conf and the image that was actually built. Edit the prose below for each release;
   never type the version, the file name or the checksum by hand.
 -->
 
-> **@VERSION@ is a stable release.** The project uses a `.99` minor to mark a
-> stable milestone — it is not a beta or a pre-release.
+> **@VERSION@ “Paperplane” is a stable release.** The project uses a `.99`
+> minor to mark a stable milestone — it is not a beta or a pre-release.
+>
+> From this version RuscaLinux has two lines. **Paperplane**, the paper
+> plane, is the stable one, on Debian stable (versions X.99.y).
+> **Paperjet**, the supersonic paper plane, is the testing one, on Debian
+> testing: it starts at 2.00.0, carries the newest applications and becomes
+> the next Paperplane at 2.99.0. RuscaLLisse, RuscaVision, RuscaPinball and
+> voice dictation in RuscaMark are in Paperjet.
 
 ## Highlights
 
@@ -18,10 +25,7 @@
   page stays centred like a sheet of paper, spelling is checked live, and
   the preview shows real tables whose cells wrap to the page width, and
   formulas as readable symbols. Text is set in Literata, a typeface made
-  for long reading that also prints well. You can dictate with Vosk (word
-  by word) or Whisper (by sentence, on the processor or on the graphics
-  card you choose), turn an audio or video file into a Markdown document,
-  and have the document read aloud with Piper — all on your computer.
+  for long reading that also prints well.
 - **RuscaHub**, a new AppImage manager: import an AppImage by drag and drop,
   add it to the GNOME menu with its original icon, run it or remove it.
 - **RuscaCleaner** has been rewritten. It removes activity traces from the
@@ -99,18 +103,6 @@
   engine uses. Models are not included: import a ggml file (for example
   `ggml-large-v3-turbo.bin`) and a GGUF voice model with its mmproj (for
   example Qwen3-TTS) with RuscaModels.
-- **A voice conversation.** RuscaLLisse lets you talk aloud with
-  Ellittica, a digital woman in the style of a silent-film star (blonde
-  curls, kohl-rimmed eyes, one eyelid that drops in her own odd way) who explains things
-  simply and step by step. Only her animated face is on screen: nothing is
-  written and nothing is saved, as in a real conversation. She listens with
-  **ruscavosk-engine** (Vosk, with Kaldi and OpenFst), thinks with
-  ruscallama-engine and speaks with **ruscapiper-engine** (Piper with
-  espeak-ng), all three built from source, without network code. Her
-  personality is a text file you can edit. Models and voices are not
-  included: import a Vosk model, a GGUF model and a Piper voice (for example
-  `vosk-model-it-0.22`, a Ministral model and `it_IT-paola-medium`) with
-  RuscaModels.
 - **A dubbing room.** RuscaDubbing takes a video in its own language and
   makes subtitles in both languages, the dubbed audio and a video with both
   audio tracks and both subtitle tracks. Whisper transcribes the speech, a
@@ -126,29 +118,13 @@
   remembers the work done on each video and can try just the first minute.
 - **One place for the AI models.** RuscaModels is the single panel where
   the models of every AI engine are imported: language models, Whisper,
-  Vosk, Piper voices, speech synthesis, images and video. It checks that
-  each file is of the right kind, unpacks the Vosk zips, shows the copy
+  speech synthesis, images and video. It checks that
+  each file is of the right kind, shows the copy
   progress, links folders with big models on another disk and tells you
   which files to download. The other apps find the models on their own and
   are used only to choose which one to use and on which graphics card.
   Models live in `~/.local/share/ruscalinux/models/`; the folders of earlier
   versions are moved there at the first start.
-- **Television from all over the world.** RuscaVision plays the free TV
-  channels that broadcasters stream on the internet, starting from the
-  Free-TV list (about 2,000 free-to-air channels with their logos, grouped
-  by country with flags and your own first), records them for personal use without re-encoding, also
-  on a schedule, and lets you add your own streams or M3U lists. With a
-  DVB-T or DVB-T2 tuner it also searches and plays digital terrestrial
-  channels, and records the channel you are watching with one tuner. It is the
-  only RuscaLinux app that connects to the internet, and only for the
-  channel lists and the channels you choose: no telemetry, no account.
-- **A pinball game.** RuscaPinball brings the “Amethyst” table, seen in
-  perspective like the 1980s home computer pinball games: mushroom
-  bumpers, a centre target that lights double bumpers, a dome kicker, the
-  bonus trap, a ring of bonus lamps that counts down at the
-  end of each ball, the SPECIAL for an extra ball and the R-U-S-C-A
-  letters. Original table, graphics and sounds; keyboard or gamepad. It is
-  in the RuscaLinux Apps folder and in the Games category.
 - **NVIDIA graphics, optional.** The image includes the NVIDIA driver
   @NVIDIA@, with open kernel modules, for GTX 16, RTX 20 and later cards,
   RTX 50 included. RuscaLinux still starts and installs with the free
@@ -203,6 +179,7 @@
 | | |
 |---|---|
 | **File** | `@ISO@` |
+| **Line** | Paperplane (stable) |
 | **Size** | @SIZE@ |
 | **SHA256** | `@SHA256@` |
 | **Base** | Debian @SUITE@, @ARCH@ |

@@ -6,8 +6,7 @@ set -e
 # ruscalinux-shell-theme e le utility di
 # apps/ (ruscacleaner, ruscahub, ruscamark, ruscawriter, ruscallama-engine, ruscallama,
 # ruscatranslator, ruscawhisper-engine, ruscavox,
-# ruscadiffusion-engine, ruscapinball, ruscavosk-engine, ruscapiper-engine,
-# ruscallisse, ruscadubbing, ruscamodels, ruscavision)
+# ruscadiffusion-engine, ruscadubbing, ruscamodels)
 cp local/extra_debs/*.deb .work/config/packages.chroot/
 
 # IMPOSTAZIONE splash.png BINARY

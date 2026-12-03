@@ -24,7 +24,6 @@ import json
 import html
 import signal
 import shutil
-import threading
 import base64
 import mimetypes
 import unicodedata
@@ -78,19 +77,6 @@ if SPELL_BACKEND is None:
     except Exception:
         Gspell = None
 HAVE_SPELL = SPELL_BACKEND is not None
-# Voce: dettatura (Vosk o Whisper), trascrizione di file audio e lettura ad
-# alta voce (Piper). I motori sono pacchetti a parte, raccomandati: senza,
-# i comandi restano e dicono che cosa installare.
-try:
-    import rusca_voice as voice
-    import speech_text as speech_lexicon
-except ImportError:                     # file mancanti: niente voce
-    voice = None
-    speech_lexicon = None
-try:
-    import rusca_models as models       # dove stanno i modelli (RuscaModels)
-except ImportError:
-    models = None
 HAS_FILEDIALOG = hasattr(Gtk, "FileDialog")
 # ----------------------------------------------------------------------------
 # i18n integrato (ex i18n.py): le lingue delle RuscaLinux OS Apps (specifiche,
@@ -211,92 +197,7 @@ _BUILTIN_STRINGS = {
         'spacing_compact': 'Compact',
         'spacing_normal': 'Normal',
         'spacing_airy': 'Airy',
-        'mi_voice_help': 'Voice Commands…',
-        'voice_help_punct': 'Punctuation — Vosk only',
-        'voice_help_lines': 'Lines and paragraphs',
-        'voice_help_blocks': 'Markdown — at the start of a sentence',
-        'voice_help_inline': 'Bold and italic',
-        'voice_help_langs': 'Voice commands exist in English and Italian: dictate in one of these languages to use them.',
-        'voice_help_off': 'Voice commands are off: turn them on in Preferences → Voice.',
-        'btn_pause': 'Pause',
-        'btn_resume': 'Resume',
-        'btn_insert': 'Insert',
-        'btn_discard': 'Discard',
-        'voice_paused': 'Paused, microphone off',
-        'voice_behind': '{s} s behind',
-        'voice_draft_left': 'The draft is waiting: correct it, then Insert',
-        'tip_draft': 'Dictated text: correct it here, then Insert (Ctrl+Enter)',
-        'pref_voice_review': 'Check sentences before inserting',
-        'pref_voice_review_sub': 'Dictated text collects in a draft you can correct; Insert puts it in the document',
-        'draft_close_title': 'Draft not inserted',
-        'draft_close_body': 'The draft holds dictated text that is not in the document yet.',
         'pref_font': 'Text font',
-        'mi_import_audio': 'Import from Audio…',
-        'mi_dictate': 'Dictation',
-        'mi_read_aloud': 'Read Aloud',
-        'tip_dictate': 'Dictation (Ctrl+Shift+D)',
-        'btn_stop': 'Stop',
-        'sc_group_voice': 'Voice',
-        'voice_starting': 'Starting…',
-        'voice_loading': 'Loading the model…',
-        'voice_listening': 'Listening',
-        'voice_writing': 'Writing…',
-        'voice_reading': 'Reading aloud',
-        'read_nothing': 'Nothing to read here',
-        'filter_audio': 'Audio and video',
-        'import_title': 'Transcription',
-        'import_body': '{name}\nwith {engine}. The text becomes a new document, to be saved.',
-        'import_stage_audio': 'Reading the audio…',
-        'import_stage_model': 'Loading the model…',
-        'import_stage_speech': 'Recognising speech…',
-        'import_done': 'Transcription complete: remember to save it',
-        'pref_page_general': 'General',
-        'pref_page_voice': 'Voice',
-        'pref_group_dictation': 'Dictation',
-        'pref_dictation_desc': 'Speak and RuscaMark writes at the cursor (Ctrl+Shift+D). The same engine turns audio and video files into documents (main menu → Import from Audio).',
-        'pref_voice_engine': 'Engine',
-        'engine_vosk': 'Vosk — real time',
-        'engine_whisper': 'Whisper — by sentence',
-        'pref_voice_lang': 'Spoken language',
-        'pref_voice_lang_sub': 'For audio files, “Same as the document” means automatic',
-        'voice_lang_doc': 'Same as the document',
-        'voice_lang_auto': 'Automatic (Whisper only)',
-        'pref_voice_commands': 'Voice commands',
-        'pref_voice_commands_sub': 'Punctuation (Vosk only), headings, lists, bold and italic: the list is in the main menu → Voice Commands',
-        'pref_vosk_desc': 'Recognises while you speak. It always runs on the processor.',
-        'pref_whisper_desc': 'Writes each sentence after a pause, with punctuation. Much faster on the graphics card.',
-        'pref_model': 'Model',
-        'model_auto': 'Automatic choice',
-        'pref_processor': 'Run on',
-        'proc_cpu': 'Processor (CPU)',
-        'proc_vulkan': 'Graphics card (Vulkan)',
-        'gpu_device': 'Card to use',
-        'gpu_device_auto': 'Automatic',
-        'pref_group_reading': 'Read aloud',
-        'pref_reading_desc': 'Piper reads the selection, or the document from the cursor onwards (Ctrl+Shift+R). It runs on the processor.',
-        'pref_tts_voice': 'Voice',
-        'pref_tts_licence': 'Voice licence',
-        'licence_unknown': 'Licence not stated',
-        'pref_tts_speed': 'Speed',
-        'pref_tts_code': 'Read code blocks too',
-        'err_voice_missing': 'The voice modules of RuscaMark are missing: reinstall the package.',
-        'err_voice_internal': 'The voice stopped because of an unexpected error.',
-        'err_no_mic': "PipeWire's recorder (pw-record) is missing: install pipewire-bin.",
-        'err_mic': 'The microphone does not answer: check it in Settings → Sound.',
-        'err_no_vosk': 'ruscavosk-engine is not installed: install it to dictate with Vosk.',
-        'err_no_vosk_model': 'No Vosk model: import one with RuscaModels.',
-        'err_vosk_model': 'The Vosk model cannot be opened: it may be incomplete.',
-        'err_no_whisper': 'ruscawhisper-engine is not installed: install it to use Whisper.',
-        'err_no_whisper_model': 'No Whisper model: import one with RuscaModels.',
-        'err_whisper_start': 'Whisper did not start',
-        'err_whisper': 'Speech recognition stopped with an error. If it happens on the graphics card, try the processor.',
-        'err_no_ffmpeg': 'FFmpeg is not installed: it is needed to read audio and video files.',
-        'err_audio': 'The audio of the file cannot be read',
-        'err_no_piper': 'ruscapiper-engine is not installed: install it to read aloud.',
-        'err_no_voice': 'No voice: import one with RuscaModels.',
-        'err_voice_load': 'The voice cannot be loaded',
-        'err_play': 'Audio playback does not work (pw-play)',
-        'err_voice': 'The voice could not say a sentence',
         'pref_size': 'Size',
         'btn_cancel': 'Cancel',
         'btn_ok': 'OK',
@@ -390,11 +291,6 @@ _BUILTIN_STRINGS = {
         'sc_group_view': 'View',
         'app_summary': 'Write Markdown with live formatting',
         'desktop_keywords': 'Markdown;editor;text;writing;notes;',
-        'manage_models': 'Manage Models…',
-        'manage_models_sub': 'Import and remove them with RuscaModels',
-        'err_no_manager': 'RuscaModels is not installed: install the ruscamodels package.',
-        'no_model_import': 'No model: import one with RuscaModels.',
-        'no_voice_import': 'No voice: import one with RuscaModels.',
     },
     'it': {
         '__lang__': 'it',
@@ -458,92 +354,7 @@ _BUILTIN_STRINGS = {
         'spacing_compact': 'Compatta',
         'spacing_normal': 'Normale',
         'spacing_airy': 'Ariosa',
-        'mi_voice_help': 'Comandi a voce…',
-        'voice_help_punct': 'Punteggiatura — solo Vosk',
-        'voice_help_lines': 'Righe e paragrafi',
-        'voice_help_blocks': 'Markdown — all’inizio della frase',
-        'voice_help_inline': 'Grassetto e corsivo',
-        'voice_help_langs': 'I comandi a voce esistono in italiano e in inglese: detta in una di queste lingue per usarli.',
-        'voice_help_off': 'I comandi a voce sono spenti: accendili in Preferenze → Voce.',
-        'btn_pause': 'Pausa',
-        'btn_resume': 'Riprendi',
-        'btn_insert': 'Inserisci',
-        'btn_discard': 'Scarta',
-        'voice_paused': 'In pausa, microfono chiuso',
-        'voice_behind': '{s} s indietro',
-        'voice_draft_left': 'La bozza aspetta: correggila, poi Inserisci',
-        'tip_draft': 'Testo dettato: correggilo qui, poi Inserisci (Ctrl+Invio)',
-        'pref_voice_review': 'Controlla le frasi prima di inserirle',
-        'pref_voice_review_sub': 'Il testo dettato si raccoglie in una bozza da correggere; Inserisci lo mette nel documento',
-        'draft_close_title': 'Bozza non inserita',
-        'draft_close_body': 'La bozza contiene testo dettato che non è ancora nel documento.',
         'pref_font': 'Carattere del testo',
-        'mi_import_audio': 'Importa da audio…',
-        'mi_dictate': 'Dettatura',
-        'mi_read_aloud': 'Leggi ad alta voce',
-        'tip_dictate': 'Dettatura (Ctrl+Maiusc+D)',
-        'btn_stop': 'Ferma',
-        'sc_group_voice': 'Voce',
-        'voice_starting': 'Avvio…',
-        'voice_loading': 'Caricamento del modello…',
-        'voice_listening': 'In ascolto',
-        'voice_writing': 'Sto scrivendo…',
-        'voice_reading': 'Lettura ad alta voce',
-        'read_nothing': 'Non c’è niente da leggere',
-        'filter_audio': 'Audio e video',
-        'import_title': 'Trascrizione',
-        'import_body': '{name}\ncon {engine}. Il testo diventa un nuovo documento, da salvare.',
-        'import_stage_audio': 'Lettura dell’audio…',
-        'import_stage_model': 'Caricamento del modello…',
-        'import_stage_speech': 'Riconoscimento del parlato…',
-        'import_done': 'Trascrizione completata: ricordati di salvarla',
-        'pref_page_general': 'Generale',
-        'pref_page_voice': 'Voce',
-        'pref_group_dictation': 'Dettatura',
-        'pref_dictation_desc': 'Parla e RuscaMark scrive dove c’è il cursore (Ctrl+Maiusc+D). Lo stesso motore trasforma i file audio e video in documenti (menu principale → Importa da audio).',
-        'pref_voice_engine': 'Motore',
-        'engine_vosk': 'Vosk — in tempo reale',
-        'engine_whisper': 'Whisper — a frasi',
-        'pref_voice_lang': 'Lingua parlata',
-        'pref_voice_lang_sub': 'Per i file audio «Come il documento» vale «Automatica»',
-        'voice_lang_doc': 'Come il documento',
-        'voice_lang_auto': 'Automatica (solo Whisper)',
-        'pref_voice_commands': 'Comandi a voce',
-        'pref_voice_commands_sub': 'Punteggiatura (solo Vosk), titoli, elenchi, grassetto e corsivo: l’elenco è nel menu principale → Comandi a voce',
-        'pref_vosk_desc': 'Riconosce mentre parli. Lavora sempre sul processore.',
-        'pref_whisper_desc': 'Scrive ogni frase dopo una pausa, con la punteggiatura. Molto più veloce sulla scheda grafica.',
-        'pref_model': 'Modello',
-        'model_auto': 'Scelta automatica',
-        'pref_processor': 'Esegui su',
-        'proc_cpu': 'Processore (CPU)',
-        'proc_vulkan': 'Scheda grafica (Vulkan)',
-        'gpu_device': 'Scheda da usare',
-        'gpu_device_auto': 'Automatica',
-        'pref_group_reading': 'Lettura ad alta voce',
-        'pref_reading_desc': 'Piper legge la selezione, o il documento dal cursore in poi (Ctrl+Maiusc+R). Lavora sul processore.',
-        'pref_tts_voice': 'Voce',
-        'pref_tts_licence': 'Licenza della voce',
-        'licence_unknown': 'Licenza non indicata',
-        'pref_tts_speed': 'Velocità',
-        'pref_tts_code': 'Leggi anche i blocchi di codice',
-        'err_voice_missing': 'Mancano i moduli della voce di RuscaMark: reinstalla il pacchetto.',
-        'err_voice_internal': 'La voce si è fermata per un errore imprevisto.',
-        'err_no_mic': 'Manca il registratore di PipeWire (pw-record): installa pipewire-bin.',
-        'err_mic': 'Il microfono non risponde: controllalo in Impostazioni → Audio.',
-        'err_no_vosk': 'ruscavosk-engine non è installato: installalo per dettare con Vosk.',
-        'err_no_vosk_model': 'Nessun modello Vosk: importane uno con RuscaModels.',
-        'err_vosk_model': 'Il modello Vosk non si apre: potrebbe essere incompleto.',
-        'err_no_whisper': 'ruscawhisper-engine non è installato: installalo per usare Whisper.',
-        'err_no_whisper_model': 'Nessun modello Whisper: importane uno con RuscaModels.',
-        'err_whisper_start': 'Whisper non è partito',
-        'err_whisper': 'Il riconoscimento vocale si è fermato con un errore. Se succede con la scheda grafica, prova il processore.',
-        'err_no_ffmpeg': 'FFmpeg non è installato: serve per leggere i file audio e video.',
-        'err_audio': 'Impossibile leggere l’audio del file',
-        'err_no_piper': 'ruscapiper-engine non è installato: installalo per leggere ad alta voce.',
-        'err_no_voice': 'Nessuna voce: importane una con RuscaModels.',
-        'err_voice_load': 'La voce non si carica',
-        'err_play': 'La riproduzione dell’audio non funziona (pw-play)',
-        'err_voice': 'La voce non è riuscita a dire una frase',
         'pref_size': 'Dimensione',
         'btn_cancel': 'Annulla',
         'btn_ok': 'OK',
@@ -637,11 +448,6 @@ _BUILTIN_STRINGS = {
         'sc_group_view': 'Visualizza',
         'app_summary': 'Scrivi in Markdown con la formattazione dal vivo',
         'desktop_keywords': 'Markdown;editor;testo;scrittura;note;',
-        'manage_models': 'Gestisci i modelli…',
-        'manage_models_sub': 'Importali e toglili con RuscaModels',
-        'err_no_manager': 'RuscaModels non è installato: installa il pacchetto ruscamodels.',
-        'no_model_import': 'Nessun modello: importane uno con RuscaModels.',
-        'no_voice_import': 'Nessuna voce: importane una con RuscaModels.',
     },
 }
 
@@ -766,16 +572,6 @@ DEFAULT_CONFIG = {
     "spell_on": True,              # persiste lo stato del controllo ortografico
     "spell_panel_hidden": True,    # primo avvio: pannello nascosto
     "win_w": 1240, "win_h": 800, "paned": 620,
-    # Voce (rusca_voice.py). Modelli e voce: "" = scelta automatica.
-    "voice_engine": "vosk",        # vosk (in tempo reale) | whisper (a frasi, più preciso)
-    "voice_lang": "doc",           # doc (lingua del documento) | auto | codice (it, en…)
-    "voice_commands": True,        # comandi a voce: punteggiatura (Vosk) e Markdown
-    "voice_review": True,          # le frasi vanno in una bozza da controllare
-    "vosk_model": "", "whisper_model": "",
-    "voice_gpu": False,            # Whisper: False = processore, True = scheda grafica (Vulkan)
-    "voice_gpu_device": "",        # nome della scheda (rusca_whisper.list_devices()), "" = automatica
-    "tts_voice": "", "tts_speed": 1.0,
-    "tts_code": False,             # leggi anche i blocchi di codice
 }
 # ----------------------------------------------------------------------------
 # Colori di editor e anteprima, dalla palette ufficiale RuscaLinux
@@ -894,9 +690,6 @@ def load_config():
     # cambiato nelle Preferenze passa a Literata.
     if not cfg.get("font_chosen") and cfg.get("font") == "Sans":
         cfg["font"] = TEXT_FONT
-    if models is not None:
-        for key in ("vosk_model", "whisper_model", "tts_voice"):
-            cfg[key] = models.updated_path(cfg.get(key, ""))
     return cfg
 
 def save_config(cfg):
@@ -3015,13 +2808,6 @@ COMPONENTS = (
     # Carattere del testo, in fonts/ con il testo della licenza
     ("Literata 3.103", "SIL Open Font License 1.1 — The Literata Project Authors",
      "https://github.com/googlefonts/literata"),
-    # Motori della voce: pacchetti a parte, senza interfaccia
-    ("Vosk (ruscavosk-engine)", "Apache 2.0 — Alpha Cephei Inc.",
-     "https://github.com/alphacep/vosk-api"),
-    ("whisper.cpp (ruscawhisper-engine)", "MIT — The ggml authors",
-     "https://github.com/ggml-org/whisper.cpp"),
-    ("Piper (ruscapiper-engine)", "GPL-3.0 — Michael Hansen, Piper authors",
-     "https://github.com/OHF-Voice/piper1-gpl"),
 )
 
 
@@ -3180,14 +2966,6 @@ class RuscaWindow(Adw.ApplicationWindow):
         self._gspell_view = None
         self._spell_on = False
         self._spell_combo_loading = False
-        # Voce (rusca_voice.py): si crea al primo uso.
-        self.dictation = None
-        self.reader = None
-        self._voice_mode = None          # None | "dictation" | "reading"
-        self._suggested_name = None      # nome proposto dopo «Importa da audio»
-        self._import_job = None          # trascrizione di un file in corso
-        if voice is not None:
-            voice.clean_work_dirs()
         self.set_default_size(self.cfg.get("win_w", 1240), self.cfg.get("win_h", 800))
         self.set_size_request(360, 294)
         self._build_actions()
@@ -3202,7 +2980,6 @@ class RuscaWindow(Adw.ApplicationWindow):
         if not self.cfg.get("spell_panel_hidden", True):
             self.spell_revealer.set_reveal_child(True)
         self._sync_spell_ui()
-        self._build_voice_bar()
         self._build_statusbar()
         self._setup_accels()
         self._apply_text_direction()
@@ -3265,11 +3042,6 @@ class RuscaWindow(Adw.ApplicationWindow):
         plain("insert-link", self._insert_link)
         plain("insert-image", self._action_insert_image)
         plain("insert-table", self._table_action)
-        self.dictate_action = stateful("dictate", False, self._set_dictation)
-        plain("read-aloud", self._action_read_aloud)
-        plain("stop-voice", self._stop_voice)
-        plain("import-audio", self._action_import_audio)
-        plain("voice-help", self._action_voice_help)
         hd = Gio.SimpleAction.new("heading", GLib.VariantType.new("i"))
         hd.connect("activate", lambda _a, v: self._set_heading(v.get_int32()))
         self.add_action(hd)
@@ -3286,8 +3058,6 @@ class RuscaWindow(Adw.ApplicationWindow):
             "win.fmt-bold": ["<Primary>b"], "win.fmt-italic": ["<Primary>i"],
             "win.insert-link": ["<Primary>k"], "win.insert-image": ["<Primary><Shift>i"],
             "win.insert-table": ["<Primary><Shift>t"],
-            "win.dictate": ["<Primary><Shift>d"], "win.read-aloud": ["<Primary><Shift>r"],
-            "win.import-audio": ["<Primary><Shift>o"],
             "app.quit": ["<Primary>q"], "window.close": ["<Primary>w"],
             "win.preferences": ["<Primary>comma"], "win.shortcuts": ["<Primary>question"],
         }
@@ -3324,11 +3094,6 @@ class RuscaWindow(Adw.ApplicationWindow):
         self.preview_btn.set_active(self.cfg.get("show_preview", False))
         self.preview_btn.connect("toggled", self._on_preview_btn)
         self.hb.pack_end(self.preview_btn)
-        # Dettatura: il microfono accanto all'anteprima (Ctrl+Maiusc+D).
-        self.mic_btn = Gtk.ToggleButton(icon_name="audio-input-microphone-symbolic",
-                                        action_name="win.dictate")
-        self._hdr_tips.append((self.mic_btn, "tip_dictate"))
-        self.hb.pack_end(self.mic_btn)
         self._retranslate_header()
         self.paned = Gtk.Paned(orientation=Gtk.Orientation.HORIZONTAL)
         self.paned.set_wide_handle(True)
@@ -3437,7 +3202,6 @@ class RuscaWindow(Adw.ApplicationWindow):
         menu = Gio.Menu()
         s1 = Gio.Menu()
         s1.append(self.t("mi_save_as"), "win.save-as")
-        s1.append(self.t("mi_import_audio"), "win.import-audio")
         s1.append(self.t("mi_export_html"), "win.export-html")
         s1.append(self.t("mi_export_pdf"), "win.export-pdf")
         menu.append_section(None, s1)
@@ -3464,11 +3228,6 @@ class RuscaWindow(Adw.ApplicationWindow):
         s3.append(self.t("mi_replace"), "win.replace")
         s3.append(self.t("mi_goal"), "win.goal")
         menu.append_section(None, s3)
-        sv = Gio.Menu()
-        sv.append(self.t("mi_dictate"), "win.dictate")
-        sv.append(self.t("mi_voice_help"), "win.voice-help")
-        sv.append(self.t("mi_read_aloud"), "win.read-aloud")
-        menu.append_section(None, sv)
         s4 = Gio.Menu()
         s4.append(self.t("mi_preferences"), "win.preferences")
         s4.append(self.t("shortcuts"), "win.shortcuts")
@@ -4667,7 +4426,6 @@ class RuscaWindow(Adw.ApplicationWindow):
             return False
         self._set_buffer_text(text)
         self.current_path = path
-        self._suggested_name = None
         self.buffer.set_modified(False)
         self._update_title()
         self._schedule_refresh()
@@ -4677,7 +4435,7 @@ class RuscaWindow(Adw.ApplicationWindow):
         if self.current_path and not as_new:
             return self._write_file(self.current_path)
         base = os.path.basename(self.current_path) if self.current_path \
-            else (self._suggested_name or self.t("default_name") + ".md")
+            else self.t("default_name") + ".md"
         if HAS_FILEDIALOG:
             fd = Gtk.FileDialog()
             fd.set_title(self.t("mi_save"))
@@ -4741,7 +4499,6 @@ class RuscaWindow(Adw.ApplicationWindow):
     def _reset_doc(self):
         self._set_buffer_text("")
         self.current_path = None
-        self._suggested_name = None
         self.buffer.set_modified(False)
         self._update_title(); self._schedule_refresh()
 
@@ -4968,9 +4725,6 @@ class RuscaWindow(Adw.ApplicationWindow):
                                   (t("mi_heading_n", n="1–6"), "<Primary>1"),
                                   (t("mi_paragraph"), "<Primary>0"),
                                   (t("mi_find"), "<Primary>f"), (t("mi_replace"), "<Primary>h"))),
-            (t("sc_group_voice"), ((t("mi_dictate"), "<Primary><Shift>d"),
-                                   (t("mi_read_aloud"), "<Primary><Shift>r"),
-                                   (t("mi_import_audio"), "<Primary><Shift>o"))),
             (t("sc_group_view"), ((t("mi_preview"), "<Primary>p"), (t("mi_live"), "<Primary>l"),
                                   (t("mi_spell"), "F7"), (t("mi_fullscreen"), "F11"),
                                   (t("mi_preferences"), "<Primary>comma"),
@@ -5003,795 +4757,11 @@ class RuscaWindow(Adw.ApplicationWindow):
             pass
         return False
 
-    # ------------------------------------------------------- voce
-    # Dettatura, lettura ad alta voce e trascrizione di file audio: il
-    # lavoro è in rusca_voice.py; qui ci sono i comandi, la barra della voce
-    # sopra la barra di stato e la pagina «Voce» delle Preferenze.
-    def _build_voice_bar(self):
-        """La barra della voce, sopra la barra di stato. Prima riga: stato,
-        testo in corso, ritardo, comandi, Pausa e Ferma. Seconda riga, con
-        «Controlla le frasi prima di inserirle»: la bozza, dove il testo
-        dettato si accumula e si corregge prima di andare nel documento."""
-        outer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4,
-                        margin_start=12, margin_end=6, margin_top=4, margin_bottom=4)
-        box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
-        outer.append(box)
-        self.voice_icon = Gtk.Image(icon_name="audio-input-microphone-symbolic")
-        box.append(self.voice_icon)
-        self.voice_level = Gtk.LevelBar(min_value=0.0, max_value=1.0, valign=Gtk.Align.CENTER)
-        self.voice_level.set_size_request(64, -1)
-        box.append(self.voice_level)
-        self.voice_status = Gtk.Label(xalign=0, ellipsize=Pango.EllipsizeMode.END)
-        box.append(self.voice_status)
-        # Il testo che Vosk sta riconoscendo: si accorcia a sinistra, così
-        # restano visibili le ultime parole.
-        self.voice_partial = Gtk.Label(xalign=0, hexpand=True,
-                                       ellipsize=Pango.EllipsizeMode.START)
-        attrs = Pango.AttrList()
-        attrs.insert(Pango.attr_style_new(Pango.Style.ITALIC))
-        self.voice_partial.set_attributes(attrs)
-        box.append(self.voice_partial)
-        # Ritardo del riconoscimento rispetto al parlato (si vede solo se c'è).
-        self.voice_delay = Gtk.Label(visible=False)
-        self.voice_delay.add_css_class("warning")
-        self.voice_delay.add_css_class("numeric")
-        box.append(self.voice_delay)
-        # «?»: l'elenco dei comandi a voce, mentre si detta.
-        self.voice_help_btn = Gtk.MenuButton(icon_name="help-about-symbolic",
-                                             valign=Gtk.Align.CENTER)
-        self.voice_help_btn.add_css_class("flat")
-        self.voice_help_btn.set_tooltip_text(self.t("mi_voice_help").rstrip("…"))
-        self.voice_help_btn.update_property([Gtk.AccessibleProperty.LABEL],
-                                            [self.t("mi_voice_help").rstrip("…")])
-
-        def help_popover(button):
-            pop = Gtk.Popover()
-            scroller = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER,
-                                          propagate_natural_height=True, max_content_height=460,
-                                          child=self._voice_help_content())
-            pop.set_child(scroller)
-            button.set_popover(pop)
-        self.voice_help_btn.set_create_popup_func(help_popover)
-        box.append(self.voice_help_btn)
-        self.voice_pause_btn = Gtk.Button(label=self.t("btn_pause"), valign=Gtk.Align.CENTER)
-        self.voice_pause_btn.connect("clicked", lambda *_: self._toggle_voice_pause())
-        box.append(self.voice_pause_btn)
-        self.voice_stop_btn = Gtk.Button(label=self.t("btn_stop"), valign=Gtk.Align.CENTER)
-        self.voice_stop_btn.connect("clicked", lambda *_: self._stop_voice())
-        box.append(self.voice_stop_btn)
-
-        # La bozza: testo normale, modificabile anche mentre si detta (le
-        # frasi nuove si aggiungono in fondo, il cursore resta dov'è).
-        draft = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
-        self.draft_buffer = Gtk.TextBuffer()
-        self.draft_view = Gtk.TextView(buffer=self.draft_buffer, wrap_mode=Gtk.WrapMode.WORD_CHAR,
-                                       top_margin=6, bottom_margin=6, left_margin=8,
-                                       right_margin=8)
-        self.draft_view.add_css_class("ruscamark-editor")
-        self.draft_view.update_property([Gtk.AccessibleProperty.LABEL], [self.t("tip_draft")])
-        self.draft_view.set_tooltip_text(self.t("tip_draft"))
-        keys = Gtk.EventControllerKey()
-        keys.set_propagation_phase(Gtk.PropagationPhase.CAPTURE)
-
-        def on_key(_c, keyval, _code, state):
-            if keyval in (Gdk.KEY_Return, Gdk.KEY_KP_Enter) and \
-                    state & Gdk.ModifierType.CONTROL_MASK:
-                self._insert_draft()
-                return True
-            return False
-        keys.connect("key-pressed", on_key)
-        self.draft_view.add_controller(keys)
-        self.draft_buffer.connect("changed", lambda *_: self._sync_draft())
-        self._draft_end = self.draft_buffer.create_mark(None, self.draft_buffer.get_end_iter(),
-                                                        False)
-        draft_sw = Gtk.ScrolledWindow(child=self.draft_view, hexpand=True,
-                                      hscrollbar_policy=Gtk.PolicyType.NEVER,
-                                      min_content_height=64, max_content_height=150,
-                                      propagate_natural_height=True)
-        draft_sw.add_css_class("card")
-        self.draft_scroller = draft_sw
-        draft.append(draft_sw)
-        actions = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6,
-                          valign=Gtk.Align.START)
-        self.draft_insert_btn = Gtk.Button(label=self.t("btn_insert"))
-        self.draft_insert_btn.add_css_class("suggested-action")
-        self.draft_insert_btn.set_tooltip_text("Ctrl+Enter")
-        self.draft_insert_btn.connect("clicked", lambda *_: self._insert_draft())
-        actions.append(self.draft_insert_btn)
-        self.draft_discard_btn = Gtk.Button(label=self.t("btn_discard"))
-        self.draft_discard_btn.connect("clicked", lambda *_: self._discard_draft())
-        actions.append(self.draft_discard_btn)
-        draft.append(actions)
-        self.draft_revealer = Gtk.Revealer(child=draft,
-                                           transition_type=Gtk.RevealerTransitionType.SLIDE_UP)
-        outer.append(self.draft_revealer)
-        self.voice_revealer = Gtk.Revealer(transition_type=Gtk.RevealerTransitionType.SLIDE_UP,
-                                           child=outer)
-        self.toolbar.add_bottom_bar(self.voice_revealer)
-        self._sync_draft()
-
-    def _draft_text(self):
-        b = self.draft_buffer
-        return b.get_text(b.get_start_iter(), b.get_end_iter(), True)
-
-    def _draft_wanted(self):
-        """La bozza si vede durante la dettatura (se è attiva) e finché
-        contiene del testo, anche dopo Ferma."""
-        return bool(self._draft_text().strip()) or (
-            self._voice_mode == "dictation" and bool(self.cfg.get("voice_review", True)))
-
-    def _sync_draft(self):
-        has_text = bool(self._draft_text().strip())
-        self.draft_insert_btn.set_sensitive(has_text)
-        self.draft_discard_btn.set_sensitive(has_text)
-        if self._voice_mode in ("dictation", "draft"):
-            self.draft_revealer.set_reveal_child(self._draft_wanted())
-        if self._voice_mode == "draft" and not has_text:
-            self._voice_mode = None
-            self.voice_revealer.set_reveal_child(False)
-
-    def _show_draft_mode(self):
-        """Dettatura ferma, bozza ancora da inserire."""
-        self._voice_mode = "draft"
-        self.voice_icon.set_from_icon_name("document-edit-symbolic")
-        for w in (self.voice_level, self.voice_help_btn, self.voice_pause_btn,
-                  self.voice_stop_btn, self.voice_delay):
-            w.set_visible(False)
-        self.voice_status.set_label(self.t("voice_draft_left"))
-        self.voice_partial.set_label("")
-        self.draft_revealer.set_reveal_child(True)
-        self.voice_revealer.set_reveal_child(True)
-
-    def _show_voice_bar(self, mode, status, detail=""):
-        self._voice_mode = mode
-        self.voice_icon.set_from_icon_name("audio-input-microphone-symbolic" if mode == "dictation"
-                                           else "audio-speakers-symbolic")
-        dictating = mode == "dictation"
-        for w in (self.voice_level, self.voice_help_btn, self.voice_pause_btn):
-            w.set_visible(dictating)
-        self.voice_stop_btn.set_visible(True)
-        self.voice_delay.set_visible(False)
-        self.voice_pause_btn.set_label(self.t("btn_pause"))
-        self.voice_level.set_value(0.0)
-        self.voice_status.set_label(f"{status} · {detail}" if detail else status)
-        self.voice_partial.set_label("")
-        self.draft_revealer.set_reveal_child(dictating and self._draft_wanted())
-        self.voice_revealer.set_reveal_child(True)
-
-    def _hide_voice_bar(self, mode):
-        if self._voice_mode == mode:
-            if self._draft_text().strip():
-                self._show_draft_mode()           # la bozza aspetta
-                return
-            self._voice_mode = None
-            self.voice_revealer.set_reveal_child(False)
-
-    def _toggle_voice_pause(self):
-        d = self.dictation
-        if d is None or not d.running:
-            return
-        if d.paused:
-            d.resume()
-            self.voice_pause_btn.set_label(self.t("btn_pause"))
-        else:
-            d.pause()
-            self.voice_pause_btn.set_label(self.t("btn_resume"))
-
-    def _on_dictation_delay(self, seconds):
-        if self._voice_mode != "dictation":
-            return
-        late = seconds >= voice.SHOW_BACKLOG
-        self.voice_delay.set_visible(late)
-        if late:
-            self.voice_delay.set_label(self.t("voice_behind", s=int(round(seconds))))
-
-    def _insert_draft(self):
-        """La bozza nel documento, al cursore, in un passo di annullamento."""
-        text = self._draft_text()
-        if not text.strip():
-            return
-        before = self._text_before_cursor(2)
-        text = text.lstrip(" ")
-        if before and before[-1] not in " \t\n" and text[:1] not in ("\n", *".,;:?!)»”"):
-            text = " " + text
-        buf = self.buffer
-        buf.begin_user_action()
-        buf.delete_selection(True, True)
-        buf.insert_at_cursor(text)
-        buf.end_user_action()
-        self.view.scroll_mark_onscreen(buf.get_insert())
-        self.draft_buffer.set_text("")
-        if self._voice_mode != "dictation":
-            self.view.grab_focus()
-
-    def _discard_draft(self):
-        self.draft_buffer.set_text("")
-
-    def _append_draft(self, out):
-        """Una frase nuova in fondo alla bozza; il cursore di chi corregge
-        resta dov'è."""
-        buf = self.draft_buffer
-        buf.insert(buf.get_end_iter(), out)
-        buf.move_mark(self._draft_end, buf.get_end_iter())
-        self.draft_view.scroll_mark_onscreen(self._draft_end)
-
-    def _stop_voice(self):
-        if self.dictation is not None and self.dictation.running:
-            self.dictate_action.change_state(GLib.Variant.new_boolean(False))
-        if self.reader is not None and self.reader.reading:
-            self.reader.stop()
-
-    def _commands_language(self):
-        """La lingua dei comandi a voce: quella della dettatura (con
-        «Automatica», quella del documento)."""
-        lang = self._voice_lang()
-        return voice.base_language(self._current_lang()) if lang == "auto" else lang
-
-    def _voice_help_content(self):
-        """L'elenco dei comandi a voce, nella lingua della dettatura
-        (italiano o inglese, le lingue che hanno i comandi)."""
-        t = self.t
-        lang = self._commands_language()
-        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, margin_top=12,
-                      margin_bottom=12, margin_start=12, margin_end=12)
-        notes = []
-        if not self.cfg.get("voice_commands", True):
-            notes.append(t("voice_help_off"))
-        if lang not in voice.COMMANDS:
-            notes.append(t("voice_help_langs"))
-        for note in notes:
-            label = Gtk.Label(label=note, wrap=True, xalign=0, max_width_chars=44)
-            label.add_css_class("dim-label")
-            box.append(label)
-        titles = {"punct": "voice_help_punct", "lines": "voice_help_lines",
-                  "blocks": "voice_help_blocks", "inline": "voice_help_inline"}
-        for group, rows in voice.command_help(lang):
-            head = Gtk.Label(label=t(titles[group]), xalign=0, margin_top=6, wrap=True)
-            head.add_css_class("heading")
-            box.append(head)
-            grid = Gtk.Grid(column_spacing=18, row_spacing=2)
-            for i, (words, sign) in enumerate(rows):
-                said = Gtk.Label(label=f"«{words}»" if lang == "it" else f"“{words}”",
-                                 xalign=0)
-                grid.attach(said, 0, i, 1, 1)
-                shown = Gtk.Label(label=sign, xalign=0)
-                shown.add_css_class("monospace")
-                grid.attach(shown, 1, i, 1, 1)
-            box.append(grid)
-        return box
-
-    def _action_voice_help(self):
-        if voice is None:
-            self._voice_missing()
-            return
-        scroller = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER,
-                                      propagate_natural_height=True,
-                                      child=self._voice_help_content())
-        view = Adw.ToolbarView(content=scroller)
-        view.add_top_bar(Adw.HeaderBar())
-        Adw.Dialog(title=self.t("mi_voice_help").rstrip("…"), content_width=420,
-                   content_height=560, child=view).present(self)
-
-    def _voice_missing(self):
-        self._message(self.t("err_voice_missing"))
-
-    def _voice_error(self, error):
-        """Errore della voce: il messaggio tradotto e, sotto, il dettaglio
-        del motore (le ultime righe, per chi deve capire che cosa è successo)."""
-        key = getattr(error, "key", "err_voice_internal")
-        text = self.t(key)
-        if text == key:
-            text = self.t("err_voice_internal")
-        detail = (getattr(error, "detail", "") or "").strip()
-        self._message(text, detail[-600:] if detail else None)
-
-    def _voice_lang(self, for_file=False):
-        """Lingua del parlato: quella del documento (il dizionario
-        ortografico) se non è scelta. Per un file da trascrivere «come il
-        documento» vuol dire «Automatica»: un audio in un'altra lingua,
-        trascritto come se fosse nella lingua del documento, diventa un testo
-        inventato (specifiche, sezione 1.3)."""
-        choice = self.cfg.get("voice_lang", "doc")
-        if choice == "doc":
-            return "auto" if for_file else voice.base_language(self._current_lang())
-        return choice if choice == "auto" or choice in voice.SPEECH_LANGUAGES else "auto"
-
-    def _voice_options(self, for_file=False):
-        found = voice.status()
-        lang = self._voice_lang(for_file)
-        model_lang = "" if lang == "auto" else lang
-        return {
-            "vosk_model": voice.pick_vosk_model(found["vosk_models"],
-                                                self.cfg.get("vosk_model", ""), model_lang),
-            "whisper_model": voice.pick_whisper_model(found["whisper_models"],
-                                                      self.cfg.get("whisper_model", "")),
-            "language": lang,
-            "gpu": bool(self.cfg.get("voice_gpu", False)),
-            "gpu_device": self.cfg.get("voice_gpu_device", ""),
-            "threads": None,
-        }
-
-    def _text_before_cursor(self, chars):
-        buf = self.buffer
-        it = buf.get_iter_at_mark(buf.get_insert())
-        start = buf.get_iter_at_offset(max(0, it.get_offset() - chars))
-        return buf.get_text(start, it, True)
-
-    # Dettatura ----------------------------------------------------------
-    def _set_dictation(self, on):
-        if not on:
-            if self.dictation is not None:
-                self.dictation.stop()
-            return
-        if voice is None:
-            self.dictate_action.set_state(GLib.Variant.new_boolean(False))
-            self._voice_missing()
-            return
-        if self.reader is not None and self.reader.reading:
-            self.reader.stop()          # il microfono sentirebbe la voce
-        if self.dictation is None:
-            self.dictation = voice.Dictation(
-                on_state=self._on_dictation_state, on_partial=self._on_dictation_partial,
-                on_text=self._on_dictation_text,
-                on_level=lambda x: self.voice_level.set_value(x),
-                on_error=self._on_dictation_error, on_delay=self._on_dictation_delay)
-        engine = self.cfg.get("voice_engine", "vosk")
-        if engine not in voice.ENGINES:
-            engine = "vosk"
-        opts = self._voice_options()
-        self.dictation.prompt = self._text_before_cursor(voice.PROMPT_CHARS) \
-            if engine == "whisper" else ""
-        try:
-            self.dictation.start(engine, opts)
-        except voice.VoiceError as e:
-            self.dictate_action.set_state(GLib.Variant.new_boolean(False))
-            self._voice_error(e)
-            return
-        model = opts["vosk_model" if engine == "vosk" else "whisper_model"]
-        where = ""
-        if engine == "whisper":
-            where = self.t("proc_vulkan") if opts["gpu"] else self.t("proc_cpu")
-        self._dictation_detail = " · ".join(p for p in (
-            "Vosk" if engine == "vosk" else "Whisper", voice.model_label(model), where) if p)
-        self._show_voice_bar("dictation", self.t("voice_starting"), self._dictation_detail)
-        self.view.grab_focus()
-
-    def _on_dictation_state(self, state):
-        if state == "stopped":
-            if self.dictate_action.get_state().get_boolean():
-                self.dictate_action.set_state(GLib.Variant.new_boolean(False))
-            self._hide_voice_bar("dictation")
-            return
-        if self._voice_mode != "dictation":
-            return
-        label = {"loading": "voice_loading", "listening": "voice_listening",
-                 "writing": "voice_writing", "paused": "voice_paused"}.get(state, "voice_listening")
-        if state == "paused":
-            self.voice_level.set_value(0.0)
-            self.voice_partial.set_label("")
-        self.voice_status.set_label(f"{self.t(label)} · {self._dictation_detail}")
-
-    def _on_dictation_partial(self, text):
-        if self._voice_mode == "dictation":
-            self.voice_partial.set_label(text)
-
-    def _on_dictation_text(self, text):
-        engine = self.dictation.engine if self.dictation else "vosk"
-        on = bool(self.cfg.get("voice_commands", True))
-        # Comandi di punteggiatura solo con Vosk (Whisper scrive i segni da
-        # sé); comandi Markdown con tutti e due i motori.
-        if self.cfg.get("voice_review", True):
-            # Nella bozza: il testo che precede è quello del documento più
-            # quello già nella bozza.
-            before = self._text_before_cursor(400) + self._draft_text()
-            out = voice.dictation_text(text, before, self._commands_language(),
-                                       commands=engine == "vosk" and on, markdown=on)
-            if out:
-                self._append_draft(out)
-            return
-        buf = self.buffer
-        buf.begin_user_action()
-        buf.delete_selection(True, True)
-        out = voice.dictation_text(text, self._text_before_cursor(400),
-                                   self._commands_language(),
-                                   commands=engine == "vosk" and on, markdown=on)
-        if out:
-            buf.insert_at_cursor(out)
-        buf.end_user_action()
-        self.view.scroll_mark_onscreen(buf.get_insert())
-
-    def _on_dictation_error(self, error):
-        if self.dictate_action.get_state().get_boolean():
-            self.dictate_action.set_state(GLib.Variant.new_boolean(False))
-        self._voice_error(error)
-
-    # Lettura ad alta voce ---------------------------------------------
-    def _lexicon(self):
-        """Lessico delle pronunce: quello del pacchetto e quello dell'utente,
-        lo stesso di RuscaLLisse (la voce è la stessa)."""
-        system = next((p for p in (os.path.join(_PROGRAM_DIR, "pronunce.tsv"),
-                                   "/usr/share/ruscamark/pronunce.tsv") if os.path.isfile(p)), "")
-        user = os.path.join(GLib.get_user_data_dir(), "ruscallisse", "pronunce.tsv")
-        return speech_lexicon.load_lexicon(system, user)
-
-    def _action_read_aloud(self):
-        if voice is None:
-            self._voice_missing()
-            return
-        if self.reader is not None and self.reader.reading:
-            self.reader.stop()          # lo stesso comando la ferma
-            return
-        if self.dictation is not None and self.dictation.running:
-            self.dictate_action.change_state(GLib.Variant.new_boolean(False))
-        buf = self.buffer
-        if buf.get_has_selection():
-            start, end = buf.get_selection_bounds()
-        else:
-            # Dal paragrafo del cursore alla fine (all'apertura il cursore è
-            # in cima: tutto il documento).
-            start = buf.get_iter_at_mark(buf.get_insert())
-            start.set_line_offset(0)
-            end = buf.get_end_iter()
-        sentences = voice.reading_sentences(buf.get_text(start, end, True),
-                                            skip_code=not self.cfg.get("tts_code", False),
-                                            lexicon=self._lexicon())
-        if not sentences:
-            self.toasts.add_toast(Adw.Toast(title=self.t("read_nothing"), timeout=3))
-            return
-        voices = voice.status()["voices"]
-        chosen = voice.pick_voice(voices, self.cfg.get("tts_voice", ""),
-                                  voice.base_language(self._current_lang()))
-        if self.reader is None:
-            self.reader = voice.Reader(on_state=self._on_reader_state, on_error=self._voice_error)
-        self._reading_detail = "Piper · " + (voice.model_label(chosen)[:-5]
-                                             if chosen.endswith(".onnx") else chosen)
-        try:
-            self.reader.read(sentences, chosen, float(self.cfg.get("tts_speed", 1.0)))
-        except voice.VoiceError as e:
-            self._voice_error(e)
-
-    def _on_reader_state(self, state):
-        if state == "reading":
-            self._show_voice_bar("reading", self.t("voice_reading"), self._reading_detail)
-        else:
-            self._hide_voice_bar("reading")
-
-    # Importa da audio --------------------------------------------------
-    def _action_import_audio(self):
-        if voice is None:
-            self._voice_missing()
-            return
-
-        def proceed(ok):
-            if not ok:
-                return
-            media = Gtk.FileFilter()
-            media.set_name(self.t("filter_audio"))
-            for mime in ("audio/*", "video/*"):
-                media.add_mime_type(mime)
-            every = Gtk.FileFilter()
-            every.set_name(self.t("filter_all"))
-            every.add_pattern("*")
-            store = Gio.ListStore.new(Gtk.FileFilter)
-            store.append(media)
-            store.append(every)
-            fd = Gtk.FileDialog(title=self.t("mi_import_audio").rstrip("…"), filters=store)
-            fd.open(self, None, self._on_import_audio_chosen, None)
-        self._confirm_discard(proceed)
-
-    def _on_import_audio_chosen(self, fd, result, _user=None):
-        try:
-            gf = fd.open_finish(result)
-        except GLib.Error as e:
-            if not self._dismissed(e):
-                self._message(self.t("err_open", e=e.message))
-            return
-        if gf and gf.get_path():
-            self._start_import(gf.get_path())
-
-    def _start_import(self, path):
-        if self.dictation is not None and self.dictation.running:
-            self.dictate_action.change_state(GLib.Variant.new_boolean(False))
-        engine = self.cfg.get("voice_engine", "vosk")
-        if engine not in voice.ENGINES:
-            engine = "vosk"
-        opts = self._voice_options(for_file=True)
-        name = os.path.basename(path)
-        title = os.path.splitext(name)[0]
-        bar = Gtk.ProgressBar(show_text=True)
-        bar.set_text(self.t("import_stage_model"))
-        dlg = Adw.AlertDialog(heading=self.t("import_title"),
-                              body=self.t("import_body", name=name,
-                                          engine="Vosk" if engine == "vosk" else "Whisper"))
-        dlg.set_extra_child(bar)
-        dlg.add_response("cancel", self.t("btn_cancel"))
-        dlg.set_close_response("cancel")
-        state = {"done": False, "pulse": 0}
-
-        def pulse():
-            bar.pulse()
-            return True
-
-        def progress(fraction, stage):
-            if state["done"]:
-                return
-            bar.set_text(self.t({"audio": "import_stage_audio", "model": "import_stage_model"}
-                                .get(stage, "import_stage_speech")))
-            if fraction is None:
-                if not state["pulse"]:
-                    state["pulse"] = GLib.timeout_add(120, pulse)
-            else:
-                if state["pulse"]:
-                    GLib.source_remove(state["pulse"])
-                    state["pulse"] = 0
-                bar.set_fraction(max(0.0, min(1.0, fraction)))
-
-        def finish(error, markdown):
-            state["done"] = True
-            if state["pulse"]:
-                GLib.source_remove(state["pulse"])
-                state["pulse"] = 0
-            dlg.force_close()
-            if error == "cancelled":
-                return
-            if error is not None:
-                self._voice_error(error)
-                return
-            self._set_buffer_text(markdown)
-            self.current_path = None
-            self._suggested_name = title + ".md"
-            self.buffer.set_modified(True)
-            self._update_title()
-            self._schedule_refresh()
-            self.toasts.add_toast(Adw.Toast(title=self.t("import_done"), timeout=4))
-
-        job = voice.FileTranscriber(on_progress=progress, on_done=finish)
-        self._import_job = job
-        dlg.connect("response", lambda _d, _r: None if state["done"] else job.cancel())
-        borrowed = None
-        if engine == "vosk" and self.dictation is not None:
-            borrowed = self.dictation.borrow_recognizer(opts["vosk_model"])
-        try:
-            job.start(path, engine, opts, title, borrowed)
-        except voice.VoiceError as e:
-            self._voice_error(e)
-            return
-        progress(None, "model" if engine == "whisper" or borrowed is None else "audio")
-        dlg.present(self)
-
-    def _voice_prefs_page(self):
-        """Pagina «Voce» delle Preferenze: dettatura, Vosk, Whisper (con il
-        processore o la scheda grafica), lettura ad alta voce."""
-        t = self.t
-        page = Adw.PreferencesPage(title=t("pref_page_voice"),
-                                   icon_name="audio-input-microphone-symbolic")
-        if voice is None:
-            group = Adw.PreferencesGroup()
-            group.add(Adw.ActionRow(title=t("err_voice_missing")))
-            page.add(group)
-            return page
-        found = voice.status()
-
-        def save():
-            save_config(self.cfg)
-
-        def manage_row(kind):
-            """I modelli si importano in RuscaModels (specifiche, sezione 1.10)."""
-            row = Adw.ActionRow(title=t("manage_models"), subtitle=t("manage_models_sub"),
-                                activatable=True)
-            row.add_suffix(Gtk.Image(icon_name="adw-external-link-symbolic"))
-
-            def open_manager(_r):
-                if models is None or not models.open_manager(kind):
-                    self._message(t("err_no_manager"))
-            row.connect("activated", open_manager)
-            return row
-
-        def missing_row(key):
-            row = Adw.ActionRow(title=t(key))
-            row.add_prefix(Gtk.Image(icon_name="dialog-warning-symbolic"))
-            return row
-
-        def model_row(title, models, key):
-            labels = [t("model_auto")] + [voice.model_label(m) for m in models]
-            row = Adw.ComboRow(title=title, model=Gtk.StringList.new(labels))
-            if not models:
-                row.set_subtitle(t("no_model_import"))
-                row.set_sensitive(False)
-            saved = self.cfg.get(key, "")
-            row.set_selected(models.index(saved) + 1 if saved in models else 0)
-
-            def on_model(r, _p):
-                i = r.get_selected()
-                self.cfg[key] = models[i - 1] if 0 < i <= len(models) else ""
-                save()
-            row.connect("notify::selected", on_model)
-            return row
-
-        # Dettatura
-        dictation = Adw.PreferencesGroup(title=t("pref_group_dictation"),
-                                         description=t("pref_dictation_desc"))
-        engines = list(voice.ENGINES)
-        engine_row = Adw.ComboRow(title=t("pref_voice_engine"), model=Gtk.StringList.new(
-            [t("engine_vosk"), t("engine_whisper")]))
-        current = self.cfg.get("voice_engine", "vosk")
-        engine_row.set_selected(engines.index(current) if current in engines else 0)
-        dictation.add(engine_row)
-        codes = ["doc", "auto"] + list(voice.SPEECH_LANGUAGES)
-        lang_labels = [t("voice_lang_doc"), t("voice_lang_auto")] + [
-            self.NATIVE_NAMES.get(c, c) for c in voice.SPEECH_LANGUAGES]
-        lang_row = Adw.ComboRow(title=t("pref_voice_lang"), subtitle=t("pref_voice_lang_sub"),
-                                model=Gtk.StringList.new(lang_labels), enable_search=True)
-        saved_lang = self.cfg.get("voice_lang", "doc")
-        lang_row.set_selected(codes.index(saved_lang) if saved_lang in codes else 0)
-
-        def on_lang(r, _p):
-            i = r.get_selected()
-            if 0 <= i < len(codes):
-                self.cfg["voice_lang"] = codes[i]
-                save()
-        lang_row.connect("notify::selected", on_lang)
-        dictation.add(lang_row)
-        commands_row = Adw.SwitchRow(title=t("pref_voice_commands"),
-                                     subtitle=t("pref_voice_commands_sub"),
-                                     active=bool(self.cfg.get("voice_commands", True)))
-
-        def on_commands(r, _p):
-            self.cfg["voice_commands"] = r.get_active()
-            save()
-        commands_row.connect("notify::active", on_commands)
-        dictation.add(commands_row)
-        review_row = Adw.SwitchRow(title=t("pref_voice_review"), subtitle=t("pref_voice_review_sub"),
-                                   active=bool(self.cfg.get("voice_review", True)))
-
-        def on_review(r, _p):
-            self.cfg["voice_review"] = r.get_active()
-            save()
-            if self._voice_mode == "dictation":
-                self.draft_revealer.set_reveal_child(self._draft_wanted())
-        review_row.connect("notify::active", on_review)
-        dictation.add(review_row)
-        help_row = Adw.ActionRow(title=t("mi_voice_help").rstrip("…"), activatable=True)
-        help_row.add_suffix(Gtk.Image(icon_name="go-next-symbolic"))
-        help_row.connect("activated", lambda _r: self._action_voice_help())
-        dictation.add(help_row)
-
-        def on_engine(r, _p):
-            i = r.get_selected()
-            if 0 <= i < len(engines):
-                self.cfg["voice_engine"] = engines[i]
-                save()
-        engine_row.connect("notify::selected", on_engine)
-        if not found["mic"]:
-            dictation.add(missing_row("err_no_mic"))
-        page.add(dictation)
-
-        # Vosk
-        vosk_group = Adw.PreferencesGroup(title="Vosk", description=t("pref_vosk_desc"))
-        if not found["vosk"]:
-            vosk_group.add(missing_row("err_no_vosk"))
-        vosk_group.add(model_row(t("pref_model"), found["vosk_models"], "vosk_model"))
-        vosk_group.add(manage_row("vosk"))
-        page.add(vosk_group)
-
-        # Whisper
-        whisper_group = Adw.PreferencesGroup(title="Whisper", description=t("pref_whisper_desc"))
-        if not found["whisper"]:
-            whisper_group.add(missing_row("err_no_whisper"))
-        whisper_group.add(model_row(t("pref_model"), found["whisper_models"], "whisper_model"))
-        proc_row = Adw.ComboRow(title=t("pref_processor"), model=Gtk.StringList.new(
-            [t("proc_cpu"), t("proc_vulkan")]))
-        proc_row.set_selected(1 if self.cfg.get("voice_gpu", False) else 0)
-        whisper_group.add(proc_row)
-        device_row = Adw.ComboRow(title=t("gpu_device"), model=Gtk.StringList.new(
-            [t("gpu_device_auto")]), sensitive=bool(self.cfg.get("voice_gpu", False)))
-        whisper_group.add(device_row)
-        devices, device_labels = [], []
-        filling = [False]
-
-        def fill_devices():
-            labels = [d["label"] for d in devices]
-            saved = self.cfg.get("voice_gpu_device", "")
-            items = [t("gpu_device_auto")] + [
-                f"{d['label']} ({d['mib'] // 1024} GB)" if d.get("mib", 0) >= 1024 else d["label"]
-                for d in devices]
-            if saved and saved not in labels:
-                items.append(saved)            # salvata ma non trovata ora
-                labels.append(saved)
-            filling[0] = True
-            device_row.set_model(Gtk.StringList.new(items))
-            device_row.set_selected(labels.index(saved) + 1 if saved in labels else 0)
-            filling[0] = False
-            device_labels[:] = labels
-
-        def on_device(r, _p):
-            if filling[0]:
-                return
-            i = r.get_selected()
-            labels = device_labels
-            self.cfg["voice_gpu_device"] = labels[i - 1] if 0 < i <= len(labels) else ""
-            save()
-        device_row.connect("notify::selected", on_device)
-
-        def on_proc(r, _p):
-            self.cfg["voice_gpu"] = r.get_selected() == 1
-            device_row.set_sensitive(self.cfg["voice_gpu"])
-            save()
-        proc_row.connect("notify::selected", on_proc)
-
-        def load_devices():
-            # Le schede si chiedono al caricatore Vulkan in un processo a parte
-            # (rusca_whisper.list_devices): può servire un secondo.
-            found_devices = voice.whisper.list_devices()
-
-            def done():
-                devices[:] = found_devices
-                fill_devices()
-                return False
-            GLib.idle_add(done)
-        fill_devices()
-        threading.Thread(target=load_devices, daemon=True).start()
-        whisper_group.add(manage_row("whisper"))
-        page.add(whisper_group)
-
-        # Lettura ad alta voce
-        reading = Adw.PreferencesGroup(title=t("pref_group_reading"),
-                                       description=t("pref_reading_desc"))
-        if not found["piper"]:
-            reading.add(missing_row("err_no_piper"))
-        voices = found["voices"]
-        voice_labels = [t("model_auto")] + [voice.model_label(v)[:-5] for v in voices]
-        voice_row = Adw.ComboRow(title=t("pref_tts_voice"), model=Gtk.StringList.new(voice_labels))
-        if not voices:
-            voice_row.set_subtitle(t("no_voice_import"))
-            voice_row.set_sensitive(False)
-        saved_voice = self.cfg.get("tts_voice", "")
-        voice_row.set_selected(voices.index(saved_voice) + 1 if saved_voice in voices else 0)
-        licence_row = Adw.ActionRow(title=t("pref_tts_licence"))
-
-        def show_licence():
-            chosen = voice.pick_voice(voices, self.cfg.get("tts_voice", ""),
-                                      voice.base_language(self._current_lang()))
-            info = voice.piper.voice_info(chosen) if chosen else {}
-            licence_row.set_subtitle(GLib.markup_escape_text(
-                info.get("licence") or t("licence_unknown")))
-
-        def on_voice(r, _p):
-            i = r.get_selected()
-            self.cfg["tts_voice"] = voices[i - 1] if 0 < i <= len(voices) else ""
-            show_licence()
-            save()
-        voice_row.connect("notify::selected", on_voice)
-        reading.add(voice_row)
-        show_licence()
-        reading.add(licence_row)
-        speed_row = Adw.SpinRow.new_with_range(0.7, 1.3, 0.05)
-        speed_row.set_digits(2)
-        speed_row.set_title(t("pref_tts_speed"))
-        speed_row.set_value(float(self.cfg.get("tts_speed", 1.0)))
-
-        def on_speed(r, _p):
-            self.cfg["tts_speed"] = round(r.get_value(), 2)
-            save()
-        speed_row.connect("notify::value", on_speed)
-        reading.add(speed_row)
-        code_row = Adw.SwitchRow(title=t("pref_tts_code"), active=bool(self.cfg.get("tts_code", False)))
-
-        def on_code(r, _p):
-            self.cfg["tts_code"] = r.get_active()
-            save()
-        code_row.connect("notify::active", on_code)
-        reading.add(code_row)
-        reading.add(manage_row("piper"))
-        page.add(reading)
-        return page
-
     # ------------------------------------------------------- preferenze
     def _action_preferences(self):
         """Preferenze nello stile GNOME: ogni modifica vale subito."""
         t = self.t
-        page = Adw.PreferencesPage(title=t("pref_page_general"),
-                                   icon_name="preferences-system-symbolic")
+        page = Adw.PreferencesPage()
 
         def changed():
             self._apply_theme()
@@ -5927,7 +4897,6 @@ class RuscaWindow(Adw.ApplicationWindow):
 
         dialog = Adw.PreferencesDialog(title=t("mi_preferences").rstrip("…"))
         dialog.add(page)
-        dialog.add(self._voice_prefs_page())
         dialog.present(self)
 
     def _apply_default_direction(self):
@@ -5961,10 +4930,6 @@ class RuscaWindow(Adw.ApplicationWindow):
         self.spell_title_label.set_label(self.t('spell_title'))
         self.spell_toggle_btn.set_tooltip_text(self.t("spell_toggle_tip"))
         self._spell_hide_btn.set_tooltip_text(self.t("spell_hide_tip"))
-        self.voice_stop_btn.set_label(self.t("btn_stop"))
-        self.draft_insert_btn.set_label(self.t("btn_insert"))
-        self.draft_discard_btn.set_label(self.t("btn_discard"))
-        self.voice_help_btn.set_tooltip_text(self.t("mi_voice_help").rstrip("…"))
         self._update_counts()
         self._update_title()
         self._sync_spell_ui()
@@ -6355,29 +5320,6 @@ class RuscaWindow(Adw.ApplicationWindow):
     def _on_close_request(self, *_):
         if self._closing:
             return False
-        if self._draft_text().strip():
-            # Il testo dettato e non ancora inserito non si perde in silenzio.
-            dlg = Adw.AlertDialog(heading=self.t("draft_close_title"),
-                                  body=self.t("draft_close_body"))
-            dlg.add_response("cancel", self.t("btn_cancel"))
-            dlg.add_response("discard", self.t("btn_discard"))
-            dlg.add_response("insert", self.t("btn_insert"))
-            dlg.set_response_appearance("discard", Adw.ResponseAppearance.DESTRUCTIVE)
-            dlg.set_response_appearance("insert", Adw.ResponseAppearance.SUGGESTED)
-            dlg.set_default_response("insert")
-            dlg.set_close_response("cancel")
-
-            def answer(_d, response):
-                if response == "insert":
-                    self._insert_draft()
-                elif response == "discard":
-                    self._discard_draft()
-                else:
-                    return
-                self.close()
-            dlg.connect("response", answer)
-            dlg.present(self)
-            return True
         if self.buffer.get_modified():
             self._confirm_discard_close()
             return True
@@ -6395,13 +5337,6 @@ class RuscaWindow(Adw.ApplicationWindow):
         self._ask_unsaved(self.t("unsaved_close"), self.t("btn_save_exit"), save, close)
 
     def _finalize(self):
-        # La voce si ferma prima di chiudere: microfono, motori e riproduzione.
-        if self.dictation is not None:
-            self.dictation.close()
-        if self.reader is not None:
-            self.reader.close()
-        if self._import_job is not None:
-            self._import_job.cancel()
         try:
             self.cfg["win_w"], self.cfg["win_h"] = self.get_width(), self.get_height()
             self.cfg["paned"] = self.paned.get_position()
@@ -6459,8 +5394,6 @@ class RuscaApplication(Adw.Application):
         Adw.Application.do_startup(self)
         if not theme_has_icon():
             ensure_icon()
-        if models is not None:
-            models.migrate()             # cartelle dei modelli di prima → cartella unica
         # Stile chiaro/scuro scelto nelle preferenze (predefinito: sistema).
         style = load_config().get("style", "system")
         manager = Adw.StyleManager.get_default()

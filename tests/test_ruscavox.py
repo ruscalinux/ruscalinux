@@ -58,11 +58,11 @@ class Files(unittest.TestCase):
 
     def test_shared_copies(self):
         """rusca_models.py è quello di RuscaModels; gli altri moduli comuni
-        sono gli originali, copiati in RuscaDubbing e RuscaMark."""
+        sono gli originali, copiati in RuscaDubbing."""
         pairs = (("rusca_models.py", "ruscamodels"), ("rusca_whisper.py", "ruscadubbing"),
-                 ("rusca_whisper.py", "ruscamark"), ("rusca_tts.py", "ruscadubbing"),
+                 ("rusca_tts.py", "ruscadubbing"),
                  ("rusca_markdown.py", "ruscadubbing"), ("markdown_it_mark.py", "ruscadubbing"),
-                 ("style.css", "ruscadubbing"), ("style.css", "ruscavision"))
+                 ("style.css", "ruscadubbing"))
         for name, other in pairs:
             with self.subTest(file=name, app=other):
                 self.assertEqual(_read(os.path.join(APP, name), "rb"),

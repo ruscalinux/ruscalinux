@@ -1,7 +1,7 @@
 {
  "app_summary": "RuscaLinux 的人工智慧模型，集中在一處",
- "app_description": "在單一面板中匯入所有人工智慧引擎的模型：語言模型、Whisper、Vosk、Piper 語音、語音合成、影像和影片。其他應用程式會自動找到它們：在那裡你只需選擇使用哪個模型，以及在哪張顯示卡上執行。不會下載任何東西，也不會有任何資料離開電腦。",
- "desktop_keywords": "模型;人工智慧;AI;llm;gguf;whisper;vosk;piper;語音;匯入;",
+ "app_description": "在單一面板中匯入所有人工智慧引擎的模型：語言模型、Whisper、語音合成、影像和影片。其他應用程式會自動找到它們：在那裡你只需選擇使用哪個模型，以及在哪張顯示卡上執行。不會下載任何東西，也不會有任何資料離開電腦。",
+ "desktop_keywords": "模型;人工智慧;AI;llm;gguf;whisper;語音;匯入;",
  "about": "關於 RuscaModels",
  "appearance": "外觀",
  "close_window": "關閉視窗",

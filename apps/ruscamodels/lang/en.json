@@ -1,7 +1,7 @@
 {
  "app_summary": "RuscaLinux AI models, in one place",
- "app_description": "Import the models of every AI engine in a single panel: language models, Whisper, Vosk, Piper voices, speech synthesis, images and video. The other apps find them on their own: there you only choose which one to use and on which graphics card. Nothing is downloaded and nothing leaves the computer.",
- "desktop_keywords": "models;artificial intelligence;AI;llm;gguf;whisper;vosk;piper;voice;import;",
+ "app_description": "Import the models of every AI engine in a single panel: language models, Whisper, speech synthesis, images and video. The other apps find them on their own: there you only choose which one to use and on which graphics card. Nothing is downloaded and nothing leaves the computer.",
+ "desktop_keywords": "models;artificial intelligence;AI;llm;gguf;whisper;voice;import;",
  "about": "About RuscaModels",
  "appearance": "Appearance",
  "close_window": "Close Window",

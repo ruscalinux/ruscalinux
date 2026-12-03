@@ -1,7 +1,7 @@
 {
  "app_summary": "Les modèles d’intelligence artificielle de RuscaLinux, au même endroit",
- "app_description": "Importez dans un panneau unique les modèles de tous les moteurs d’intelligence artificielle : modèles de langage, Whisper, Vosk, voix Piper, synthèse vocale, images et vidéo. Les autres applications les trouvent toutes seules : vous y choisissez seulement lequel utiliser et sur quelle carte graphique. Rien n’est téléchargé et rien ne quitte l’ordinateur.",
- "desktop_keywords": "modèles;intelligence artificielle;IA;llm;gguf;whisper;vosk;piper;voix;importer;",
+ "app_description": "Importez dans un panneau unique les modèles de tous les moteurs d’intelligence artificielle : modèles de langage, Whisper, synthèse vocale, images et vidéo. Les autres applications les trouvent toutes seules : vous y choisissez seulement lequel utiliser et sur quelle carte graphique. Rien n’est téléchargé et rien ne quitte l’ordinateur.",
+ "desktop_keywords": "modèles;intelligence artificielle;IA;llm;gguf;whisper;voix;importer;",
  "about": "À propos de RuscaModels",
  "appearance": "Apparence",
  "close_window": "Fermer la fenêtre",
