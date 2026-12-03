@@ -41,8 +41,10 @@ RuscaLinux ha due linee, ognuna nel suo ramo git:
 | | Ramo | Debian | Versioni |
 |---|---|---|---|
 | **Paperplane**, l'aeroplanino di carta: la stabile | `paperplane` | stable | X.99.y (1.99.3) |
-| **Paperjet**, l'aeroplanino supersonico: la testing | `main` | testing | (X+1).00.0 … (X+1).98.y |
+| **Paperjet**, l'aeroplanino supersonico: la testing | `main` | testing | (X+1).00.y (2.00.0, 2.00.1 …) |
 
+- Il numero in mezzo dice la linea: **00** è la testing, **99** la stabile.
+  Paperjet cambia solo l'ultimo numero (2.00.0, 2.00.1, 2.00.2 …).
 - Ogni ramo ha il suo `release.conf`: `VERSION`, `CODENAME` e `SUITE`
   sono diversi, e le applicazioni di `apps/` hanno la versione del loro ramo.
 - Il lavoro nuovo va su `main`. Su `paperplane` vanno solo correzioni; una

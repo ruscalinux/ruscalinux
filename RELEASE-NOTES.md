@@ -16,8 +16,9 @@
 > security updates from the Debian security team.
 >
 > RuscaLinux has two lines. **Paperplane**, the paper plane, is the stable
-> one, on Debian stable (versions X.99.y, now 1.99.3). **Paperjet** goes
-> from 2.00.0 to 2.98.y, and becomes the next Paperplane at 2.99.0.
+> one, on Debian stable (versions X.99.y, now 1.99.3). **Paperjet** has
+> versions 2.00.y — `00` marks testing, as `99` marks stable — and becomes
+> the next Paperplane at 2.99.0.
 
 ## Highlights
 
