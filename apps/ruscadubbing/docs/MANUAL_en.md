@@ -1,6 +1,6 @@
-# RuscaDubbing 1.99.3 — User Guide
+# RuscaDubbing 2.00.0 — User Guide
 
-**Version** 1.99.3 · **Author** Nunzio Curcuruto · **Distribution** RuscaLinux ([ruscalinux.org](https://www.ruscalinux.org/)) · **License** GNU GPL v3 or later
+**Version** 2.00.0 · **Author** Nunzio Curcuruto · **Distribution** RuscaLinux ([ruscalinux.org](https://www.ruscalinux.org/)) · **License** GNU GPL v3 or later
 
 RuscaDubbing is the RuscaLinux **dubbing room**. From a video in its own language it makes:
 

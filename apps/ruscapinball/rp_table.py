@@ -1,4 +1,4 @@
-# RuscaPinball — rp_table.py — 1.99.3 — GPL-3.0-or-later
+# RuscaPinball — rp_table.py — 2.00.0 — GPL-3.0-or-later
 # Copyright (C) 2026 Nunzio Curcuruto <info@ruscalinux.org>
 #
 # Il tavolo «Amethyst»: tutte le coordinate in px, sul piano del tavolo visto

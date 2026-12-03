@@ -1,6 +1,6 @@
-# RuscaDubbing 1.99.3 — Manuale
+# RuscaDubbing 2.00.0 — Manuale
 
-**Versione** 1.99.3 · **Autore** Nunzio Curcuruto · **Distribuzione** RuscaLinux ([ruscalinux.org](https://www.ruscalinux.org/)) · **Licenza** GNU GPL v3 o successiva
+**Versione** 2.00.0 · **Autore** Nunzio Curcuruto · **Distribuzione** RuscaLinux ([ruscalinux.org](https://www.ruscalinux.org/)) · **Licenza** GNU GPL v3 o successiva
 
 RuscaDubbing è la **sala di doppiaggio** di RuscaLinux. Da un video nella sua lingua ottiene:
 

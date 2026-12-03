@@ -1,4 +1,4 @@
-# RuscaPinball — rp_sound.py — 1.99.3 — GPL-3.0-or-later
+# RuscaPinball — rp_sound.py — 2.00.0 — GPL-3.0-or-later
 # Copyright (C) 2026 Nunzio Curcuruto <info@ruscalinux.org>
 #
 # Effetti sonori sintetizzati all'avvio, in stile "beeper" degli anni '80:

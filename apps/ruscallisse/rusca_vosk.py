@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-# rusca_vosk.py — RuscaLinux OS Apps 1.99.3 — GPL-3.0-or-later
+# rusca_vosk.py — RuscaLinux OS Apps 2.00.0 — GPL-3.0-or-later
 #
 # Riconoscimento vocale in tempo reale con Vosk (libvosk.so: software esterno,
 # licenza Apache 2.0, copyright Alpha Cephei Inc.), usato direttamente con

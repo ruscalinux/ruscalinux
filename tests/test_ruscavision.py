@@ -1,4 +1,4 @@
-"""RuscaLinux OS Apps — test di RuscaVision — 1.99.3 — GPL-3.0
+"""RuscaLinux OS Apps — test di RuscaVision — 2.00.0 — GPL-3.0
 
 Si controllano, senza interfaccia: la lettura degli elenchi M3U (anche quello
 di Free-TV, con i suoi segni e le righe senza flusso), gli indirizzi

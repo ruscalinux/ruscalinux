@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-RuscaLLisse 1.99.3 — una conversazione a voce con un'entità digitale.
+RuscaLLisse 2.00.0 — una conversazione a voce con un'entità digitale.
 
 La prima entità è Ellittica, una donna digitale intellettuale, dolce e
 sensibile, che spiega le cose in modo semplice. Si parla a voce, come nella
@@ -42,7 +42,7 @@ import speech_text as st  # noqa: E402
 
 APP_ID = "org.ruscalinux.RuscaLLisse"
 APP_NAME = "RuscaLLisse"
-APP_VERSION = "1.99.3"
+APP_VERSION = "2.00.0"
 STYLE_SRC = os.path.join(BASE_DIR, "style.css")
 ICON_SRC = os.path.join(BASE_DIR, "ruscallisse.svg")
 LANG_DIR = os.path.join(BASE_DIR, "lang")

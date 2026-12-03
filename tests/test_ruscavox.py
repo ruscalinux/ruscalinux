@@ -1,4 +1,4 @@
-"""RuscaLinux OS Apps — test di RuscaVox (la finestra) — 1.99.3 — GPL-3.0
+"""RuscaLinux OS Apps — test di RuscaVox (la finestra) — 2.00.0 — GPL-3.0
 
 RuscaVox unisce la trascrizione (rusca_whisper.py, provato in
 test_ruscavox_whisper.py) e la lettura ad alta voce (rusca_tts.py, provato

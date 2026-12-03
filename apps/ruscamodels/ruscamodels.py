@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-RuscaModels 1.99.3 — i modelli di intelligenza artificiale, in un posto solo.
+RuscaModels 2.00.0 — i modelli di intelligenza artificiale, in un posto solo.
 
 Il pannello unico in cui si importano i modelli di tutti i motori di
 RuscaLinux: modelli linguistici (llama.cpp), Whisper, Vosk, voci Piper,
@@ -31,7 +31,7 @@ import rusca_models as models  # noqa: E402
 
 APP_ID = "org.ruscalinux.RuscaModels"
 APP_NAME = "RuscaModels"
-APP_VERSION = "1.99.3"
+APP_VERSION = "2.00.0"
 STYLE_SRC = os.path.join(BASE_DIR, "style.css")
 ICON_SRC = os.path.join(BASE_DIR, "ruscamodels.svg")
 LANG_DIR = os.path.join(BASE_DIR, "lang")

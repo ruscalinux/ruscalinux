@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-# models_store.py — RuscaModels 1.99.3 — GPL-3.0-or-later
+# models_store.py — RuscaModels 2.00.0 — GPL-3.0-or-later
 #
 # Il lavoro di RuscaModels senza interfaccia (si prova da solo): che cosa c'è
 # nelle cartelle dei modelli, che cosa si può importare in ogni tipo, la copia

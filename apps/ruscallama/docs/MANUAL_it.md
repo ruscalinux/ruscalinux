@@ -1,6 +1,6 @@
-# RuscaLLama 1.99.3 — Manuale
+# RuscaLLama 2.00.0 — Manuale
 
-**Versione** 1.99.3 · **Autore** Nunzio Curcuruto · **Distribuzione** RuscaLinux ([ruscalinux.org](https://www.ruscalinux.org/)) · **Licenza** GNU GPL v3 o successiva
+**Versione** 2.00.0 · **Autore** Nunzio Curcuruto · **Distribuzione** RuscaLinux ([ruscalinux.org](https://www.ruscalinux.org/)) · **Licenza** GNU GPL v3 o successiva
 
 RuscaLLama è una chat con modelli linguistici che girano **interamente su questo computer**. Il modello viene eseguito da **ruscallama-engine**, cioè llama.cpp: un componente esterno con licenza MIT, compilato per RuscaLinux. La vista **Immagini** crea immagini da una descrizione con **ruscadiffusion-engine**, cioè stable-diffusion.cpp, anch’esso con licenza MIT (sezione 7); la vista **Video** crea brevi video con lo stesso motore (sezione 8).
 

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-# rusca_voice.py — RuscaMark 1.99.3 — GPL-3.0-or-later
+# rusca_voice.py — RuscaMark 2.00.0 — GPL-3.0-or-later
 #
 # La voce di RuscaMark, con i motori delle RuscaLinux OS Apps:
 #   * dettatura: il microfono (pw-record, PipeWire) scrive nel documento,

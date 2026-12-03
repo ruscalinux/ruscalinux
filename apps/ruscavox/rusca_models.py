@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-# rusca_models.py — RuscaLinux OS Apps 1.99.3 — GPL-3.0-or-later
+# rusca_models.py — RuscaLinux OS Apps 2.00.0 — GPL-3.0-or-later
 #
 # Dove stanno i modelli dei motori di intelligenza artificiale (specifiche,
 # sezione 1.10). Una cartella sola per tutti, divisa per tipo:

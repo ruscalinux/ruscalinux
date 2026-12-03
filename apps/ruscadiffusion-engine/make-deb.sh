@@ -64,7 +64,7 @@ cd "$(dirname "$0")"
 SRC_DIR="$(pwd)"
 
 # ── Versioni ────────────────────────────────────────────────────────────────
-VER="1.99.3"                       # = VERSION in release.conf
+VER="2.00.0"                       # = VERSION in release.conf
 # La versione di stable-diffusion.cpp non e' scritta qui: e' l'ultima
 # release, o quella di RUSCADIFFUSION_SD_VERSION (vedi ultima-versione.sh).
 

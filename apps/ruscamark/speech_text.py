@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-# speech_text.py — RuscaLinux OS Apps 1.99.3 — GPL-3.0-or-later
+# speech_text.py — RuscaLinux OS Apps 2.00.0 — GPL-3.0-or-later
 #
 # Il testo della conversazione, che non si mostra mai:
 #   * dall'ascolto al modello: il filtro che segna le parole incerte di Vosk;

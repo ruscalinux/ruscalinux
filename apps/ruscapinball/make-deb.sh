@@ -4,7 +4,7 @@
 # Si lancia dalla cartella del tool, senza argomenti.
 set -euo pipefail
 
-VER="1.99.3"
+VER="2.00.0"
 PKG="ruscapinball"
 APP_ID="org.ruscalinux.RuscaPinball"
 APP_NAME="RuscaPinball"

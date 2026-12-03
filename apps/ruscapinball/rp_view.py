@@ -1,4 +1,4 @@
-# RuscaPinball — rp_view.py — 1.99.3 — GPL-3.0-or-later
+# RuscaPinball — rp_view.py — 2.00.0 — GPL-3.0-or-later
 # Copyright (C) 2026 Nunzio Curcuruto <info@ruscalinux.org>
 #
 # Vista del tavolo «Amethyst» in prospettiva, come nei flipper per home

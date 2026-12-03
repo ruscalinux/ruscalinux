@@ -1,5 +1,5 @@
 """RuscaLinux OS Apps — test della generazione di immagini di RuscaLLama —
-1.99.3 — GPL-3.0
+2.00.0 — GPL-3.0
 
 rusca_diffusion.py riconosce i modelli per immagini e per video (un file
 solo o una cartella di file), sceglie i valori consigliati, prepara il comando di

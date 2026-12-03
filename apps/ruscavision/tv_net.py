@@ -26,7 +26,7 @@ TIMEOUT = 30
 MAX_LOGO_BYTES = 2 * 1024 * 1024
 LOGO_TIMEOUT = 15
 # Wikimedia, da cui vengono molti loghi, chiede uno user agent con un contatto.
-USER_AGENT = "RuscaVision/1.99.3 (RuscaLinux; https://www.ruscalinux.org/)"
+USER_AGENT = "RuscaVision/2.00.0 (RuscaLinux; https://www.ruscalinux.org/)"
 
 
 class FetchError(Exception):

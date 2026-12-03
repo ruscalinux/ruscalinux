@@ -12,7 +12,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-VER="1.99.3"
+VER="2.00.0"
 PKG="ruscatranslator"
 NAME="RuscaTranslator"
 APP_ID="org.ruscalinux.RuscaTranslator"

@@ -1,4 +1,4 @@
-# RuscaPinball — rp_physics.py — 1.99.3 — GPL-3.0-or-later
+# RuscaPinball — rp_physics.py — 2.00.0 — GPL-3.0-or-later
 # Copyright (C) 2026 Nunzio Curcuruto <info@ruscalinux.org>
 #
 # Fisica 2D del flipper: pallina, pareti (segmenti con spessore), bumper

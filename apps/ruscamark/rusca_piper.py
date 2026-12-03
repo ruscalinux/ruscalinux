@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-# rusca_piper.py — RuscaLinux OS Apps 1.99.3 — GPL-3.0-or-later
+# rusca_piper.py — RuscaLinux OS Apps 2.00.0 — GPL-3.0-or-later
 #
 # La voce: Piper (piper1-gpl, software esterno, licenza GPL-3.0, con
 # espeak-ng) caricato una volta sola, e pw-play (PipeWire, pacchetto Debian

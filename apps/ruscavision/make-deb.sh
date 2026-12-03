@@ -15,7 +15,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-VER="1.99.3"
+VER="2.00.0"
 PKG="ruscavision"
 NAME="RuscaVision"
 APP_ID="org.ruscalinux.RuscaVision"

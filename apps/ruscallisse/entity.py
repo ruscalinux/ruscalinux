@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-# entity.py — RuscaLinux OS Apps 1.99.3 — GPL-3.0-or-later
+# entity.py — RuscaLinux OS Apps 2.00.0 — GPL-3.0-or-later
 #
 # Le entità di RuscaLLisse: un file Markdown per entità, con titoli fissi
 # (Quid, Storia, Carattere, Modo di parlare, Non fa mai, Volto, Voce). Il

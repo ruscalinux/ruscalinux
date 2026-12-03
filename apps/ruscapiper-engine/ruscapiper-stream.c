@@ -1,5 +1,5 @@
 /*
- * ruscapiper-stream — RuscaLinux OS Apps 1.99.3 — GPL-3.0-or-later
+ * ruscapiper-stream — RuscaLinux OS Apps 2.00.0 — GPL-3.0-or-later
  * Copyright (C) 2026 Nunzio Curcuruto — https://www.ruscalinux.org
  *
  * Voce sempre caricata per RuscaLLisse. Apre una voce Piper una volta sola
@@ -48,7 +48,7 @@
 #define RUSCAPIPER_ESPEAK_DATA "/usr/lib/ruscapiper-engine/espeak-ng-data"
 #endif
 #ifndef RUSCAPIPER_VERSION
-#define RUSCAPIPER_VERSION "1.99.3"
+#define RUSCAPIPER_VERSION "2.00.0"
 #endif
 
 #define FLAG_LAST 1u

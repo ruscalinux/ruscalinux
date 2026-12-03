@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# RuscaPinball — ruscapinball.py — 1.99.3 — GPL-3.0-or-later
+# RuscaPinball — ruscapinball.py — 2.00.0 — GPL-3.0-or-later
 # Copyright (C) 2026 Nunzio Curcuruto <info@ruscalinux.org>
 #
 # Flipper in stile anni '80 per RuscaLinux. Tavolo, grafica e suoni originali.
@@ -17,7 +17,7 @@ import sys
 
 APP_ID = "org.ruscalinux.RuscaPinball"
 APP_NAME = "RuscaPinball"
-APP_VERSION = "1.99.3"
+APP_VERSION = "2.00.0"
 BASE_DIR = os.path.dirname(os.path.realpath(__file__))   # /usr/share/ruscapinball
 LANG_DIR = os.path.join(BASE_DIR, "lang")
 sys.path.insert(0, BASE_DIR)

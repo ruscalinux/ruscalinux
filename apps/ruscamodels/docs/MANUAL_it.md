@@ -1,6 +1,6 @@
-# RuscaModels 1.99.3 — Manuale
+# RuscaModels 2.00.0 — Manuale
 
-**Versione** 1.99.3 · **Autore** Nunzio Curcuruto · **Distribuzione** RuscaLinux ([ruscalinux.org](https://www.ruscalinux.org/)) · **Licenza** GNU GPL v3 o successiva
+**Versione** 2.00.0 · **Autore** Nunzio Curcuruto · **Distribuzione** RuscaLinux ([ruscalinux.org](https://www.ruscalinux.org/)) · **Licenza** GNU GPL v3 o successiva
 
 RuscaModels è il **pannello unico dei modelli di intelligenza artificiale** di RuscaLinux. Qui si importano i modelli di tutti i motori; le altre app li trovano da sole e servono solo a scegliere **quale modello usare** e **su quale scheda grafica** (o sul processore).
 

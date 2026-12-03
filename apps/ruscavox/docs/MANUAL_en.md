@@ -1,6 +1,6 @@
-# RuscaVox 1.99.3 — Manual
+# RuscaVox 2.00.0 — Manual
 
-**Version** 1.99.3 · **Author** Nunzio Curcuruto · **Distribution** RuscaLinux ([ruscalinux.org](https://www.ruscalinux.org/)) · **License** GNU GPL v3 or later
+**Version** 2.00.0 · **Author** Nunzio Curcuruto · **Distribution** RuscaLinux ([ruscalinux.org](https://www.ruscalinux.org/)) · **License** GNU GPL v3 or later
 
 RuscaVox turns speech into text and text into speech, **on this computer**. It has two modes:
 

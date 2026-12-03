@@ -57,7 +57,7 @@ cd "$(dirname "$0")"
 SRC_DIR="$(pwd)"
 
 # ── Versioni ────────────────────────────────────────────────────────────────
-VER="1.99.3"                       # = VERSION in release.conf
+VER="2.00.0"                       # = VERSION in release.conf
 GIORNI_MINIMI=14                   # release piu' giovani: costruite, con avviso
 
 # Funzioni di libpiper usate da ruscapiper-stream: la libreria compilata le

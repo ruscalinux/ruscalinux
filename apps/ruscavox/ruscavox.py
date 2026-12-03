@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-RuscaVox 1.99.3 — dalla voce al testo e dal testo alla voce, per RuscaLinux.
+RuscaVox 2.00.0 — dalla voce al testo e dal testo alla voce, per RuscaLinux.
 
 Due modalità nella stessa finestra:
   * Trascrivi: un video o un file audio diventa testo (Markdown) e
@@ -42,7 +42,7 @@ import rusca_whisper as whisper  # noqa: E402
 
 APP_ID = "org.ruscalinux.RuscaVox"
 APP_NAME = "RuscaVox"
-APP_VERSION = "1.99.3"
+APP_VERSION = "2.00.0"
 STYLE_SRC = os.path.join(BASE_DIR, "style.css")
 ICON_SRC = os.path.join(BASE_DIR, "ruscavox.svg")
 LANG_DIR = os.path.join(BASE_DIR, "lang")

@@ -1,6 +1,6 @@
-# RuscaVision 1.99.3 — Manuale
+# RuscaVision 2.00.0 — Manuale
 
-**Versione** 1.99.3 · **Autore** Nunzio Curcuruto · **Distribuzione** RuscaLinux ([ruscalinux.org](https://www.ruscalinux.org/)) · **Licenza** GNU GPL v3 o successiva
+**Versione** 2.00.0 · **Autore** Nunzio Curcuruto · **Distribuzione** RuscaLinux ([ruscalinux.org](https://www.ruscalinux.org/)) · **Licenza** GNU GPL v3 o successiva
 
 RuscaVision mostra i **canali televisivi gratuiti di tutto il mondo** che le emittenti trasmettono su internet, li **registra** sul computer per uso personale e permette di **aggiungere altri flussi a mano**. L'elenco predefinito è quello di **Free-TV** ([github.com/Free-TV/IPTV](https://github.com/Free-TV/IPTV)), che raccoglie solo canali offerti gratuitamente dalle emittenti (gli stessi del digitale terrestre o del satellite in chiaro). Con un sintonizzatore DVB-T o DVB-T2 riceve anche il **digitale terrestre** dall'antenna (capitolo 6).
 

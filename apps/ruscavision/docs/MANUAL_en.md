@@ -1,6 +1,6 @@
-# RuscaVision 1.99.3 — Manual
+# RuscaVision 2.00.0 — Manual
 
-**Version** 1.99.3 · **Author** Nunzio Curcuruto · **Distribution** RuscaLinux ([ruscalinux.org](https://www.ruscalinux.org/)) · **License** GNU GPL v3 or later
+**Version** 2.00.0 · **Author** Nunzio Curcuruto · **Distribution** RuscaLinux ([ruscalinux.org](https://www.ruscalinux.org/)) · **License** GNU GPL v3 or later
 
 RuscaVision plays the **free TV channels from all over the world** that broadcasters stream on the internet, **records** them on this computer for personal use and lets you **add other streams by hand**. The default list is **Free-TV** ([github.com/Free-TV/IPTV](https://github.com/Free-TV/IPTV)), which only collects channels that broadcasters provide for free (the same as on free-to-air terrestrial or satellite TV). With a DVB-T or DVB-T2 tuner it also receives **digital terrestrial TV** from the antenna (chapter 6).
 

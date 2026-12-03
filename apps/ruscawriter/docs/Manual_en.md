@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Program | RuscaWriter |
-| Version | 1.99.3 |
+| Version | 2.00.0 |
 | Project | RuscaLinux OS Apps |
 | Website | https://www.ruscalinux.org |
 | Source | https://github.com/ruscalinux/ruscalinux (folder `apps/ruscawriter`) |
@@ -29,7 +29,7 @@ Check the package integrity, then install it:
 
 ```bash
 sha256sum -c SHA256SUMS
-sudo apt install ./ruscawriter-ruscalinux_1.99.3_all.deb
+sudo apt install ./ruscawriter-ruscalinux_2.00.0_all.deb
 ```
 
 Alternatively, use `sudo dpkg -i` followed by `sudo apt -f install` to pull in any missing dependencies.

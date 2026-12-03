@@ -1,4 +1,4 @@
-"""RuscaLinux OS Apps — test della voce di RuscaMark — 1.99.3 — GPL-3.0
+"""RuscaLinux OS Apps — test della voce di RuscaMark — 2.00.0 — GPL-3.0
 
 rusca_voice.py (apps/ruscamark/) detta nel documento con Vosk o Whisper,
 trascrive un file audio in Markdown e legge ad alta voce con Piper. Qui si

@@ -17,11 +17,11 @@ Si trova nel repository in `docs/SPECIFICHE-RUSCALINUX-OS-APPS.md`. Durante lo s
 | Repository | https://github.com/ruscalinux/ruscalinux |
 | Download | https://sourceforge.net/projects/ruscalinux/ |
 | Email | info@ruscalinux.org |
-| Distro base | Debian Stable (attualmente Debian 13 “trixie”) |
+| Distro base | Paperjet: Debian testing (attualmente «forky»); Paperplane: Debian stable (Debian 13 «trixie») |
 | Desktop | GNOME 48 (Wayland) |
 | OS di riferimento | Debian - The universal operating system (debian.org) |
 | Autore | Nunzio Curcuruto (ruscalinux-dev) |
-| Versione attuale | 1.99.3 |
+| Versione attuale | 2.00.0 Paperjet (Paperplane: 1.99.3) |
 | Licenza codice | GPL-3.0 — https://www.gnu.org/licenses/gpl-3.0.html |
 | Prefisso App ID | `org.ruscalinux.` |
 
@@ -68,6 +68,8 @@ Si trova nel repository in `docs/SPECIFICHE-RUSCALINUX-OS-APPS.md`. Durante lo s
 | RuscaDubbing | Doppiaggio di un video in un’altra lingua: sottotitoli nelle due lingue, audio doppiato, video con due tracce audio e due di sottotitoli | Doppiaggio video | `org.ruscalinux.RuscaDubbing` | `ruscadubbing` | No |
 | RuscaModels | Il pannello unico in cui si importano i modelli di tutti i motori di intelligenza artificiale | Gestione dei modelli | `org.ruscalinux.RuscaModels` | `ruscamodels` | No |
 | RuscaVision | Canali TV gratuiti di tutto il mondo e digitale terrestre (DVB-T/T2): visione, registrazione per uso personale, canali aggiunti a mano | Televisione | `org.ruscalinux.RuscaVision` | `ruscavision` | No |
+
+**Paperplane e Paperjet.** RuscaLinux ha due linee (vedi `COME-FUNZIONA.md`): **Paperplane**, la stabile su Debian stable (versioni X.99.y, ramo `paperplane`), e **Paperjet**, la testing su Debian testing (versioni da (X+1).00.0, ramo `main`). La tabella e le sezioni di questo documento descrivono tutte le app, come sono in Paperjet. **Paperplane 1.99.x non contiene** RuscaPinball (sezione 1.5), RuscaLLisse (1.7), ruscavosk-engine e ruscapiper-engine (1.8) e RuscaVision (1.11); RuscaMark non ha la voce (1.3.1: dettatura, «Importa da audio», «Leggi ad alta voce») ma ha il carattere Literata; RuscaModels non ha le pagine Vosk e Piper.
 
 RuscaPallas (Pallasio, il manul che cammina sul desktop) è stato tolto durante lo sviluppo della 1.99.3, prima di essere provato sulle macchine RuscaLinux: il sorgente è conservato fuori dal repository per uno sviluppo futuro.
 
@@ -848,7 +850,7 @@ Fino alla versione 1.99.1 RuscaMark usava l’App ID `org.ruscalinux.ruscamark`.
 | Markdown | CommonMark 0.30 con le estensioni della sezione 1.2, tramite `python3-markdown-it` (>= 3.0), `python3-mdit-py-plugins` (>= 0.4) e `python3-linkify-it` (>= 2.0) |
 | Distro base | Debian Stable |
 | Formato pacchetti | deb, `Architecture: all` (`amd64` per ruscallama-engine, ruscawhisper-engine, ruscadiffusion-engine, ruscavosk-engine e ruscapiper-engine, che sono compilati) |
-| Versione tool | 1.99.3 |
+| Versione tool | 2.00.0 (Paperplane: 1.99.3) |
 
 Regole tecniche:
 
@@ -1503,7 +1505,8 @@ La versione di tutte le RuscaLinux OS Apps è identica alla versione di RuscaLin
 Versione attuale:
 
 ```text
-1.99.3
+2.00.0   (Paperjet, ramo main)
+1.99.3   (Paperplane, ramo paperplane)
 ```
 
 ---

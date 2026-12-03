@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-# face.py — RuscaLinux OS Apps 1.99.3 — GPL-3.0-or-later
+# face.py — RuscaLinux OS Apps 2.00.0 — GPL-3.0-or-later
 #
 # Il volto di Ellittica, disegnato con Cairo (specifiche, sezione 1.7.8).
 # Una diva del cinema muto: nuvola di ricci biondi in controluce, pelle di

@@ -57,7 +57,7 @@ cd "$(dirname "$0")"
 SRC_DIR="$(pwd)"
 
 # ── Versioni ────────────────────────────────────────────────────────────────
-VER="1.99.3"                       # = VERSION in release.conf
+VER="2.00.0"                       # = VERSION in release.conf
 VOSK_TAG="v0.3.50"
 VOSK_COMMIT="a7bf6a51e299152a8fb496b928a21eb79a1d7bea"
 KALDI_COMMIT="bc5baf14231660bd50b7d05788865b4ac6c34481"     # ramo vosk, 2024-08-23

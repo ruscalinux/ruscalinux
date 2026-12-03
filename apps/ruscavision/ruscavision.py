@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-RuscaVision 1.99.3 — la televisione del mondo, per RuscaLinux.
+RuscaVision 2.00.0 — la televisione del mondo, per RuscaLinux.
 
 Guarda i canali televisivi gratuiti trasmessi su internet (l'elenco
 predefinito è quello di Free-TV, solo canali in chiaro e legali) e, con un
@@ -43,7 +43,7 @@ import rusca_record as record  # noqa: E402
 
 APP_ID = "org.ruscalinux.RuscaVision"
 APP_NAME = "RuscaVision"
-APP_VERSION = "1.99.3"
+APP_VERSION = "2.00.0"
 STYLE_SRC = os.path.join(BASE_DIR, "style.css")
 ICON_SRC = os.path.join(BASE_DIR, "ruscavision.svg")
 LANG_DIR = os.path.join(BASE_DIR, "lang")

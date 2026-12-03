@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-RuscaDubbing 1.99.3 — la sala di doppiaggio di RuscaLinux.
+RuscaDubbing 2.00.0 — la sala di doppiaggio di RuscaLinux.
 
 Da un video nella sua lingua a un video doppiato: i sottotitoli nelle due
 lingue, l'audio doppiato e il video con le due tracce audio e le due tracce
@@ -41,7 +41,7 @@ tts, whisper, engine = dub.tts, dub.whisper, dub.engine
 
 APP_ID = dub.APP_ID
 APP_NAME = "RuscaDubbing"
-APP_VERSION = "1.99.3"
+APP_VERSION = "2.00.0"
 STYLE_SRC = os.path.join(BASE_DIR, "style.css")
 ICON_SRC = os.path.join(BASE_DIR, "ruscadubbing.svg")
 LANG_DIR = os.path.join(BASE_DIR, "lang")

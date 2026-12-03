@@ -1,6 +1,6 @@
-# RuscaVox 1.99.3 — Manuale
+# RuscaVox 2.00.0 — Manuale
 
-**Versione** 1.99.3 · **Autore** Nunzio Curcuruto · **Distribuzione** RuscaLinux ([ruscalinux.org](https://www.ruscalinux.org/)) · **Licenza** GNU GPL v3 o successiva
+**Versione** 2.00.0 · **Autore** Nunzio Curcuruto · **Distribuzione** RuscaLinux ([ruscalinux.org](https://www.ruscalinux.org/)) · **Licenza** GNU GPL v3 o successiva
 
 RuscaVox va dalla voce al testo e dal testo alla voce, **su questo computer**. Ha due modalità:
 

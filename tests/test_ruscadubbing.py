@@ -1,4 +1,4 @@
-"""RuscaLinux OS Apps — test di RuscaDubbing — 1.99.3 — GPL-3.0
+"""RuscaLinux OS Apps — test di RuscaDubbing — 2.00.0 — GPL-3.0
 
 rusca_dubbing.py porta un video dalla lingua originale a quella doppiata:
 whisper-cli trascrive, llama-server traduce, llama-tts doppia, FFmpeg

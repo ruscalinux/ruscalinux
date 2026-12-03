@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-# rusca_whisper.py — RuscaLinux OS Apps 1.99.3 — GPL-3.0-or-later
+# rusca_whisper.py — RuscaLinux OS Apps 2.00.0 — GPL-3.0-or-later
 #
 # Avvio e sorveglianza di ruscawhisper-engine (whisper-cli, cioe'
 # whisper.cpp: software esterno, licenza MIT) per RuscaVox, e scrittura
