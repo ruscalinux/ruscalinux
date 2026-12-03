@@ -1,32 +1,50 @@
 # RuscaLinux
 
 A Debian-based desktop distribution — free, complete, and ready to go.
-GNOME on Debian trixie, amd64, built with `live-build`.
+GNOME on Debian 13 (trixie), amd64, built with `live-build`.
+
+**This is Paperplane, the stable line.** The testing line, **Paperjet**, is
+in the [`main`](https://github.com/ruscalinux/ruscalinux/tree/main) branch.
 
 Website: <https://www.ruscalinux.org/> · Downloads: [SourceForge](https://sourceforge.net/projects/ruscalinux/)
 
 ---
 
+## Two lines
+
+| | Branch | Based on | Versions |
+|---|---|---|---|
+| **Paperplane** — the paper plane: stable | `paperplane` | Debian stable (trixie) | X.99.y — now 1.99.3 |
+| **Paperjet** — the supersonic paper plane: testing | `main` | Debian testing (forky) | from 2.00.0 to 2.98.y |
+
+New work goes into Paperjet; Paperplane only gets fixes. When Paperjet
+reaches 2.99.0 it becomes the next Paperplane, and `main` starts again as
+Paperjet 3.00.0. Paperplane does not include RuscaLLisse, RuscaPinball,
+RuscaVision or voice dictation in RuscaMark: they are in Paperjet.
+
 ## Build it
 
 ```sh
 sudo apt install live-build python3 python3-pil openssl squashfs-tools qemu-system-x86 qemu-utils ovmf
-./build.sh          # produces .work/ruscalinux-<version>-amd64.iso
+./build.sh          # produces .work/ruscalinux-<codename>-<version>-amd64.iso
 ./test.sh           # boots it in QEMU
 ```
 
 Needs a Debian trixie amd64 machine and about 25 GB of free space. Run it as
-a normal user, not root.
+a normal user, not root. Each line is built on its own Debian: the bundled
+AI engines are compiled against the libraries of the machine that builds
+them, and `make-debs.sh` stops on any other Debian.
 
-The version is written in `release.conf` and nowhere else. Changing that one
-line propagates it to the ISO name, the volume label, `/etc/os-release`,
-`/etc/issue`, the installer title and the release notes.
+The version, the codename and the Debian release are written in
+`release.conf` and nowhere else. They propagate to the ISO name, the volume
+label, `/etc/os-release`, `/etc/issue`, the installer title, the boot menu
+and the release notes.
 
 ## Layout
 
 | Path | What it is |
 |------|------------|
-| `release.conf` | Settings. **The only place the version is written.** |
+| `release.conf` | Settings. **The only place the version and the codename are written.** |
 | `build.sh` | Builds the ISO. |
 | `make-debs.sh` | Builds the bundled `.deb` packages. Called by `build.sh`. |
 | `test.sh` | Boots the built ISO in QEMU. |
