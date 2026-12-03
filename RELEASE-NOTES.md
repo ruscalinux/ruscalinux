@@ -13,8 +13,9 @@
 > From this version RuscaLinux has two lines. **Paperplane**, the paper
 > plane, is the stable one, on Debian stable (versions X.99.y).
 > **Paperjet**, the supersonic paper plane, is the testing one, on Debian
-> testing: it starts at 2.00.0, carries the newest applications and becomes
-> the next Paperplane at 2.99.0. RuscaLLisse, RuscaVision, RuscaPinball and
+> testing: its versions are 2.00.y (`00` marks testing, as `99` marks
+> stable), it carries the newest applications and becomes the next
+> Paperplane at 2.99.0. RuscaLLisse, RuscaVision, RuscaPinball and
 > voice dictation in RuscaMark are in Paperjet.
 
 ## Highlights

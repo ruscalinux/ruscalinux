@@ -15,8 +15,9 @@ Website: <https://www.ruscalinux.org/> · Downloads: [SourceForge](https://sourc
 | | Branch | Based on | Versions |
 |---|---|---|---|
 | **Paperplane** — the paper plane: stable | `paperplane` | Debian stable (trixie) | X.99.y — now 1.99.3 |
-| **Paperjet** — the supersonic paper plane: testing | `main` | Debian testing (forky) | from 2.00.0 to 2.98.y |
+| **Paperjet** — the supersonic paper plane: testing | `main` | Debian testing (forky) | 2.00.y — now 2.00.0 |
 
+The middle number tells the lines apart: `00` is testing, `99` is stable.
 New work goes into Paperjet; Paperplane only gets fixes. When Paperjet
 reaches 2.99.0 it becomes the next Paperplane, and `main` starts again as
 Paperjet 3.00.0. Paperplane does not include RuscaLLisse, RuscaPinball,
