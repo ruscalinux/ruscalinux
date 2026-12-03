@@ -13,7 +13,9 @@ set -e
 cd "$(dirname "$0")"
 . ./release.conf
 
-ISO=".work/ruscalinux-$VERSION-$ARCH.iso"
+# In .work/ c'e' una sola ISO, quella dell'ultima build: il nome dipende
+# da versione e nome in codice (ruscalinux-paperplane-1.99.3-amd64.iso).
+ISO=$(ls -t .work/ruscalinux-*-"$ARCH".iso 2> /dev/null | head -n 1)
 DISCO=".work/disco-di-prova.qcow2"
 MEMORIA_UEFI=".work/uefi-vars.fd"
 
@@ -31,7 +33,7 @@ for opzione in "$@"; do
 done
 
 if [ "$CON_ISO" = "si" ] && [ ! -f "$ISO" ]; then
-    echo "ERRORE: non trovo $ISO — lancia prima ./build.sh"
+    echo "ERRORE: non trovo la ISO in .work/ — lancia prima ./build.sh"
     exit 1
 fi
 

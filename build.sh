@@ -14,9 +14,6 @@ set -e
 cd "$(dirname "$0")"
 RADICE=$PWD
 
-# Carica VERSION, SUITE, ARCH e le altre impostazioni.
-. ./release.conf
-
 
 # --- Opzioni ---------------------------------------------------------------
 
@@ -32,7 +29,35 @@ if [ "$1" = "--config" ]; then
     SOLO_CONFIG=si
 fi
 
-echo "RuscaLinux $VERSION — $SUITE/$ARCH"
+# Carica VERSION, CODENAME, SUITE, ARCH e le altre impostazioni.
+. ./release.conf
+
+
+# --- Nomi di questa build ----------------------------------------------------
+#
+#   NOME       come la vede chi la usa      RuscaLinux 1.99.3 Paperplane
+#   BASE       nome dei file della build    ruscalinux-paperplane-1.99.3
+#   ETICHETTA  etichetta del volume ISO     RuscaLinux 1.99.3 Paperplane amd64
+#
+# Senza CODENAME i nomi sono quelli di prima: RuscaLinux 1.99.3,
+# ruscalinux-1.99.3.
+
+CODENAME_ID=$(printf '%s' "$CODENAME" | tr 'A-Z' 'a-z')
+NOME="RuscaLinux $VERSION${CODENAME:+ $CODENAME}"
+BASE="ruscalinux-${CODENAME_ID:+$CODENAME_ID-}$VERSION"
+
+# L'etichetta di un volume ISO 9660 ha al massimo 32 caratteri: se con
+# l'architettura non ci sta, si toglie l'architettura.
+ETICHETTA="$NOME $ARCH"
+if [ ${#ETICHETTA} -gt 32 ]; then
+    ETICHETTA="$NOME"
+fi
+if [ ${#ETICHETTA} -gt 32 ]; then
+    echo "ERRORE: \"$ETICHETTA\" e' troppo lungo per l'etichetta della ISO (massimo 32 caratteri)."
+    exit 1
+fi
+
+echo "$NOME — $SUITE/$ARCH"
 
 
 
@@ -117,7 +142,18 @@ fi
 echo
 echo "==> Pacchetti"
 
+# I motori sono compilati con le librerie di una Debian precisa:
+# make-debs.sh scrive in local/extra_debs/.suite per quale. Se SUITE cambia
+# (per esempio quando main passa a una nuova Debian testing), i pacchetti
+# si rifanno. Pacchetti di prima di questo controllo (senza .suite) valgono
+# per la Debian di questo computer.
+OSPITE=$( . /etc/os-release 2> /dev/null; echo "${VERSION_CODENAME:-}" )
+PACCHETTI_PER=$(cat local/extra_debs/.suite 2> /dev/null || echo "$OSPITE")
+
 if [ ! -d local/extra_debs ]; then
+    ./make-debs.sh
+elif [ "$PACCHETTI_PER" != "$SUITE" ]; then
+    echo "    i pacchetti sono per Debian ${PACCHETTI_PER:-?}, RuscaLinux e' su $SUITE: li ricostruisco"
     ./make-debs.sh
 elif [ -n "$(find branding apps -name build-deb -prune -o \
              -type f -newer local/extra_debs -print -quit)" ]; then
@@ -176,16 +212,23 @@ done
 #
 # Gli script in steps/ contengono @VERSION@ al posto del numero. Qui vengono
 # copiati in .gen/ con il numero vero. Cosi' la versione e' scritta in un
-# posto solo: release.conf.
+# posto solo: release.conf. Allo stesso modo @NOME@, @BASE@ ed @ETICHETTA@
+# (i nomi qui sopra), @CODENAME@ e @CODENAME_ID@ (Paperplane, paperplane) e
+# @SUITE@, la Debian di partenza.
 
 echo
-echo "==> Versione $VERSION"
+echo "==> Versione $VERSION${CODENAME:+ $CODENAME}"
 
 rm -rf .gen
 mkdir .gen
 
 for file in steps/*.sh; do
     sed -e "s|@VERSION@|$VERSION|g" \
+        -e "s|@NOME@|$NOME|g" \
+        -e "s|@BASE@|$BASE|g" \
+        -e "s|@ETICHETTA@|$ETICHETTA|g" \
+        -e "s|@CODENAME@|$CODENAME|g" \
+        -e "s|@CODENAME_ID@|$CODENAME_ID|g" \
         -e "s|@NVIDIA_PIN@|$NVIDIA_PIN|g" \
         -e "s|@NVIDIA_CUDA@|${NVIDIA_CUDA:-si}|g" \
         -e "s|@NVIDIA_REPO@|$NVIDIA_REPO|g" \
@@ -195,9 +238,9 @@ for file in steps/*.sh; do
         "$file" > ".gen/$(basename "$file")"
 done
 
-# Banner dell'installer grafico, con questa versione: .gen/banner.png.
-# Lo usa steps/30-custom.sh.
-python3 branding/generators/ruscalinux-banner.py "$VERSION" .gen/banner.png
+# Banner dell'installer grafico, con la versione e il nome in codice:
+# .gen/banner.png. Lo usa steps/30-custom.sh.
+python3 branding/generators/ruscalinux-banner.py "$VERSION${CODENAME:+ $CODENAME}" .gen/banner.png
 
 
 # --- 4. Prepara la configurazione di live-build ----------------------------
@@ -252,8 +295,10 @@ cd ..
 # live-build aggiunge da solo "-amd64.hybrid" al nome che gli abbiamo dato.
 # La ISO resta ibrida (si scrive tale e quale su una chiavetta), ma nel nome
 # ".hybrid" non serve a chi scarica: si toglie.
-ISO="ruscalinux-$VERSION-$ARCH.iso"
-ISO_LB="ruscalinux-$VERSION-$ARCH.hybrid.iso"
+ISO="$BASE-$ARCH.iso"
+ISO_LB="$BASE-$ARCH.hybrid.iso"
+ELENCO="$BASE-$ARCH.packages"       # lo scrive live-build accanto alla ISO
+NOTE="RELEASE-NOTES-${BASE#ruscalinux-}.md"
 
 if [ ! -f ".work/$ISO_LB" ]; then
     echo "ERRORE: la ISO non e' stata prodotta. Guarda i messaggi qui sopra."
@@ -345,13 +390,13 @@ SHA=$(cut -d ' ' -f 1 .work/SHA256SUMS)
 # Il numero di pacchetti lo conta live-build, nel file .packages che scrive
 # accanto alla ISO: e' l'unico modo di averlo giusto.
 
-PACCHETTI=$(wc -l < ".work/ruscalinux-$VERSION-$ARCH.packages" 2> /dev/null || echo "?")
+PACCHETTI=$(wc -l < ".work/$ELENCO" 2> /dev/null || echo "?")
 
 # Versione del driver NVIDIA davvero installato nella ISO (senza epoca e
 # revisione Debian): finisce nelle note di rilascio, cosi' chi legge un
 # bollettino di sicurezza NVIDIA sa se lo riguarda.
 NVIDIA=$(awk '{ p = $1; sub(/:.*/, "", p) } p == "nvidia-driver" { print $2; exit }' \
-             ".work/ruscalinux-$VERSION-$ARCH.packages" 2> /dev/null \
+             ".work/$ELENCO" 2> /dev/null \
          | sed -e 's/^[0-9]*://' -e 's/-[^-]*$//')
 if [ -z "$NVIDIA" ]; then
     echo "ATTENZIONE: versione del driver NVIDIA non trovata nel file .packages"
@@ -359,8 +404,29 @@ if [ -z "$NVIDIA" ]; then
 fi
 OGGI=$(date +%Y-%m-%d)
 
+# Kernel e GNOME. Paperplane li scrive in release.conf; Paperjet, su Debian
+# testing, li lascia vuoti perche' cambiano da una build all'altra: si
+# leggono dal file .packages (linux-image-amd64 6.17.8-1 -> "6.17",
+# gnome-shell 49.2-1 -> "GNOME 49").
+versione_di() {                   # versione_di  PACCHETTO
+    awk -v nome="$1" '{ p = $1; sub(/:.*/, "", p) } p == nome { print $2; exit }' \
+        ".work/$ELENCO" 2> /dev/null | sed -e 's/^[0-9]*://'
+}
+if [ -z "$KERNEL" ]; then
+    KERNEL=$(versione_di "linux-image-$ARCH" | cut -d . -f 1,2)
+    KERNEL=${KERNEL:-?}
+fi
+if [ -z "$DESKTOP" ]; then
+    GNOME=$(versione_di gnome-shell | cut -d . -f 1)
+    DESKTOP="GNOME ${GNOME:-?}"
+fi
+
 riempi() {                        # riempi  MODELLO  DESTINAZIONE
     sed -e "s|@VERSION@|$VERSION|g" \
+        -e "s|@NOME@|$NOME|g" \
+        -e "s|@BASE@|$BASE|g" \
+        -e "s|@CODENAME@|$CODENAME|g" \
+        -e "s|@CODENAME_ID@|$CODENAME_ID|g" \
         -e "s|@SUITE@|$SUITE|g" \
         -e "s|@ARCH@|$ARCH|g" \
         -e "s|@KERNEL@|$KERNEL|g" \
@@ -374,13 +440,13 @@ riempi() {                        # riempi  MODELLO  DESTINAZIONE
         "$1" > "$2"
 }
 
-riempi RELEASE-NOTES.md "RELEASE-NOTES-$VERSION.md"
+riempi RELEASE-NOTES.md "$NOTE"
 riempi dist/README.md   .work/README.md
 riempi dist/INSTALL.md  .work/INSTALL.md
 
 
 echo
-echo "Fatto: RuscaLinux $VERSION"
+echo "Fatto: $NOME"
 echo "  file       .work/$ISO"
 echo "  peso       $PESO"
 echo "  sha256     $SHA"
@@ -390,10 +456,10 @@ echo
 echo "Da caricare su SourceForge, tutti in .work/ :"
 echo "  $ISO"
 echo "  SHA256SUMS"
-echo "  ruscalinux-$VERSION-$ARCH.packages"
+echo "  $ELENCO"
 echo "  README.md   INSTALL.md"
 echo
-echo "Per la release GitHub:  RELEASE-NOTES-$VERSION.md"
+echo "Per la release GitHub:  $NOTE"
 echo
 echo "Adesso:  ./test.sh    provala in QEMU"
 echo "         poi pubblica a mano — la lista dei passi e' in COME-FUNZIONA.md"

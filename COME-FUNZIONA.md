@@ -29,10 +29,46 @@ note di rilascio e nei documenti per chi scarica (`@NVIDIA@`).
 
 Poi si pubblica a mano: vedi più sotto.
 
-Il numero di versione si scrive una volta sola. Da `release.conf` finisce nel
-nome della ISO, nell'etichetta del volume, in `/etc/os-release`, in
-`/etc/issue`, nel titolo dell'installer e nella sua immagine: sono i diciassette
-punti dove prima andava scritto a mano.
+Il numero di versione si scrive una volta sola. Da `release.conf`, con il
+nome in codice, finisce nel nome della ISO, nell'etichetta del volume, in
+`/etc/os-release`, in `/etc/issue`, nel titolo dell'installer e nella sua
+immagine: sono i diciassette punti dove prima andava scritto a mano.
+
+## Paperplane e Paperjet
+
+RuscaLinux ha due linee, ognuna nel suo ramo git:
+
+| | Ramo | Debian | Versioni |
+|---|---|---|---|
+| **Paperplane**, l'aeroplanino di carta: la stabile | `paperplane` | stable | X.99.y (1.99.3) |
+| **Paperjet**, l'aeroplanino supersonico: la testing | `main` | testing | (X+1).00.0 … (X+1).98.y |
+
+- Ogni ramo ha il suo `release.conf`: `VERSION`, `CODENAME` e `SUITE`
+  sono diversi, e le applicazioni di `apps/` hanno la versione del loro ramo.
+- Il lavoro nuovo va su `main`. Su `paperplane` vanno solo correzioni; una
+  correzione che serve a tutte e due si applica su un ramo e si porta
+  sull'altro con `git cherry-pick`.
+- Le due linee si tengono in due cartelle dello stesso repository:
+
+  ```sh
+  cd ~/ruscalinux                                   # main, Paperjet
+  git worktree add ~/ruscalinux-paperplane paperplane
+  ```
+
+- Il nome in codice compare accanto alla versione («RuscaLinux 1.99.3
+  Paperplane») in `/etc/os-release` (con `VARIANT` e `VARIANT_ID`), in
+  `/etc/issue`, nell'installer, nel banner e in GRUB, e nel nome della ISO:
+  `ruscalinux-paperplane-1.99.3-amd64.iso`.
+- **Ogni linea si costruisce sulla sua Debian.** I motori (i pacchetti
+  `_amd64`) si compilano con le librerie del computer: `make-debs.sh` si
+  ferma se il computer non è la Debian di `SUITE`. Paperjet si costruisce
+  quindi su un Debian testing (una macchina virtuale va benissimo).
+  `local/extra_debs/.suite` dice per quale Debian sono i pacchetti pronti.
+- Su Debian testing kernel e GNOME cambiano spesso: con `KERNEL` e
+  `DESKTOP` vuoti, `build.sh` li legge dalla ISO costruita.
+- Quando Paperjet arriva alla (X+1).99.0 diventa la nuova Paperplane: il
+  ramo `paperplane` riparte da `main`, e `main` passa alla (X+2).00.0 sulla
+  Debian testing successiva.
 
 ## Il driver NVIDIA
 
@@ -73,7 +109,7 @@ La rete non serve più per preparare i pacchetti: si costruisce tutto qui.
 6. Lancia `lb build` e calcola lo sha256 della ISO.
 
 7. Riempie i documenti del rilascio col nome del file, il peso, lo sha256 e il
-   numero di pacchetti veri: `RELEASE-NOTES-<versione>.md` dal modello
+   numero di pacchetti veri: `RELEASE-NOTES-<nome>-<versione>.md` dal modello
    `RELEASE-NOTES.md`, e `README.md` e `INSTALL.md` dai modelli in `dist/`.
 
 `./build.sh --config` si ferma dopo il punto 5: utile per controllare la

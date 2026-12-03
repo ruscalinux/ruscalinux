@@ -14,6 +14,21 @@ set -e
 cd "$(dirname "$0")"
 . ./release.conf
 
+# I motori (i pacchetti _amd64: ruscallama-engine, ruscawhisper-engine e gli
+# altri) si compilano con le librerie di questo computer e funzionano solo
+# sulla stessa Debian: Paperplane si costruisce su un Debian stable,
+# Paperjet su un Debian testing (va benissimo una macchina virtuale).
+OSPITE=$( . /etc/os-release 2> /dev/null; echo "${VERSION_CODENAME:-}" )
+if [ -z "$OSPITE" ]; then
+    echo "ATTENZIONE: non so quale Debian sia questo computer (VERSION_CODENAME"
+    echo "            in /etc/os-release): i motori vanno compilati su Debian $SUITE."
+elif [ "$OSPITE" != "$SUITE" ]; then
+    echo "ERRORE: questo computer e' Debian $OSPITE, ma RuscaLinux${CODENAME:+ $CODENAME} e' su Debian $SUITE."
+    echo "        I motori si compilano con le librerie del computer e su un'altra"
+    echo "        Debian non partirebbero: costruisci su un Debian $SUITE."
+    exit 1
+fi
+
 QUI="$(pwd)"
 FUORI="$QUI/local/extra_debs"
 
@@ -145,6 +160,9 @@ done
 
 
 # --- Fine ------------------------------------------------------------------
+
+# Per quale Debian sono questi pacchetti: build.sh li rifa' se cambia.
+echo "$SUITE" > "$LAVORO/.suite"
 
 rm -rf "$FUORI"
 mv "$LAVORO" "$FUORI"

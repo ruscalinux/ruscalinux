@@ -1,4 +1,4 @@
-# INSTALL — RuscaLinux @VERSION@
+# INSTALL — @NOME@
 
 **English** | [Italiano](#installazione-italiano)
 

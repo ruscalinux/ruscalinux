@@ -8,21 +8,21 @@ lb config \
   --iso-application "RuscaLinux" \
   --iso-preparer "Nunzio Curcuruto" \
   --iso-publisher "RuscaLinux" \
-  --iso-volume "RuscaLinux @VERSION@ amd64" \
+  --iso-volume "@ETICHETTA@" \
   --checksums sha256 \
-  --image-name "ruscalinux-@VERSION@" \
-  --distribution "trixie" \
-  --architectures "amd64" \
+  --image-name "@BASE@" \
+  --distribution "@SUITE@" \
+  --architectures "@ARCH@" \
   --archive-areas "main non-free-firmware" \
   --firmware-chroot "true" \
-  --mirror-bootstrap "http://ftp.fr.debian.org/debian/" \
-  --mirror-binary "http://ftp.fr.debian.org/debian/" \
+  --mirror-bootstrap "@MIRROR@" \
+  --mirror-binary "@MIRROR@" \
   --binary-images "iso-hybrid" \
   --bootappend-live "boot=live components quiet splash timezone=UTC locales=en_US.UTF-8 keyboard-layouts=us hostname=ruscalinux username=user autologin noeject" \
   --bootappend-install "file=/cdrom/preseed.cfg" \
   --debian-installer "live" \
   --debian-installer-gui "true" \
-  --debian-installer-distribution "trixie" \
+  --debian-installer-distribution "@SUITE@" \
   --loadlin "false" \
   --cache "true" \
   --cache-indices "true"

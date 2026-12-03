@@ -30,7 +30,7 @@ for dest in .work/config/includes.binary/boot/grub/themes/ruscalinux \
             .work/config/includes.chroot_after_packages/boot/grub/themes/ruscalinux; do
     mkdir -p "$dest"
     cp "$TEMA_GRUB"/* "$dest"/
-    sed -i "s|{{VERSION}}|@VERSION@|" "$dest/theme.txt"
+    sed -i -e "s|RuscaLinux {{VERSION}}|@NOME@|" -e "s|{{VERSION}}|@VERSION@|" "$dest/theme.txt"
 done
 
 # Hook binario: gira quando live-build ha gia' scritto i file di GRUB.
@@ -93,11 +93,11 @@ chmod +x .work/config/hooks/normal/9010-ruscalinux-grub-theme.hook.binary
 # Lo leggono GDM, gnome-shell, gnome-initial-setup, fastfetch, lsb_release.
 mkdir -p .work/config/includes.chroot_after_packages/usr/lib/
 cat <<EOF > .work/config/includes.chroot_after_packages/usr/lib/os-release
-PRETTY_NAME="RuscaLinux @VERSION@"
+PRETTY_NAME="@NOME@"
 NAME="RuscaLinux"
 VERSION_ID="@VERSION@"
 VERSION="@VERSION@"
-VERSION_CODENAME=trixie
+VERSION_CODENAME=@SUITE@
 ID=ruscalinux
 ID_LIKE=debian
 LOGO="ruscalinux-logo"
@@ -106,6 +106,17 @@ SUPPORT_URL="https://www.ruscalinux.org/support"
 BUG_REPORT_URL="https://bugs.ruscalinux.org/"
 EOF
 
+# Il nome in codice (Paperplane, Paperjet) va in VARIANT e VARIANT_ID, i
+# campi di os-release fatti per questo. VERSION_CODENAME resta quello di
+# Debian: gli script di installazione di terze parti lo usano per scegliere
+# il repository giusto.
+if [ -n "@CODENAME_ID@" ]; then
+    cat <<EOF >> .work/config/includes.chroot_after_packages/usr/lib/os-release
+VARIANT="@CODENAME@"
+VARIANT_ID=@CODENAME_ID@
+EOF
+fi
+
 # ---------------------------------------------------------------------------
 # FIX: NOME UTENTE E PASSWORD NELLA SCHERMATA DI LOGIN
 mkdir -p .work/config/includes.chroot_after_packages/etc/live/config.conf.d/
@@ -113,8 +124,8 @@ echo 'LIVE_USER_FULLNAME="RuscaLinux Live user"
 LIVE_USER_DEFAULT_PASSWORD="live"' > .work/config/includes.chroot_after_packages/etc/live/config.conf.d/99-ruscalinux-user.conf
 
 # Sovrascrive i banner testuali di sistema usati da GDM come fallback
-echo "RuscaLinux @VERSION@  \n \l" > .work/config/includes.chroot_after_packages/etc/issue
-echo "RuscaLinux @VERSION@ " > .work/config/includes.chroot_after_packages/etc/issue.net
+echo "@NOME@  \n \l" > .work/config/includes.chroot_after_packages/etc/issue
+echo "@NOME@ " > .work/config/includes.chroot_after_packages/etc/issue.net
 
 # COPIA DEL LOGO PER GNOME-INITIAL-SETUP E PANNELLO INFO
 mkdir -p .work/config/includes.chroot_after_packages/usr/share/icons/hicolor/scalable/apps/
@@ -1899,7 +1910,7 @@ d-i grub-installer/bootdev string default
 d-i grub-installer/force-efi-extra-removable boolean true
 
 # --- Branding installer ---
-d-i debian-installer/title string RuscaLinux @VERSION@ 
+d-i debian-installer/title string @NOME@ 
 
 # ---------------------------------------------------------------------------
 # late_command

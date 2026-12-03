@@ -16,7 +16,7 @@ moment it boots.
 
 ---
 
-## What's inside RuscaLinux @VERSION@
+## What's inside @NOME@
 
 - **Base** — Debian 13 stable, Linux 6.12 long-term kernel
 - **Desktop** — GNOME 48.7 on Wayland with custom Adwaita-Prugna icons and Plymouth boot splash
@@ -39,7 +39,7 @@ moment it boots.
 |------|---------|
 | `@ISO@` | The system image (live + installer) |
 | `SHA256SUMS` | Official SHA256 checksum for verification |
-| `ruscalinux-@VERSION@-@ARCH@.packages` | Full list of installed packages with versions |
+| `@BASE@-@ARCH@.packages` | Full list of installed packages with versions |
 
 ---
 
