@@ -35,12 +35,12 @@ fi
 
 # --- Nomi di questa build ----------------------------------------------------
 #
-#   NOME       come la vede chi la usa      RuscaLinux 1.99.3 Paperplane
-#   BASE       nome dei file della build    ruscalinux-paperplane-1.99.3
-#   ETICHETTA  etichetta del volume ISO     RuscaLinux 1.99.3 Paperplane amd64
+#   NOME       come la vede chi la usa      RuscaLinux 2.00.0 Paperjet
+#   BASE       nome dei file della build    ruscalinux-paperjet-2.00.0
+#   ETICHETTA  etichetta del volume ISO     RuscaLinux 2.00.0 Paperjet amd64
 #
-# Senza CODENAME i nomi sono quelli di prima: RuscaLinux 1.99.3,
-# ruscalinux-1.99.3.
+# Senza CODENAME (la stabile) i nomi sono quelli di sempre: RuscaLinux
+# 1.99.3, ruscalinux-1.99.3.
 
 CODENAME_ID=$(printf '%s' "$CODENAME" | tr 'A-Z' 'a-z')
 NOME="RuscaLinux $VERSION${CODENAME:+ $CODENAME}"
@@ -213,7 +213,7 @@ done
 # Gli script in steps/ contengono @VERSION@ al posto del numero. Qui vengono
 # copiati in .gen/ con il numero vero. Cosi' la versione e' scritta in un
 # posto solo: release.conf. Allo stesso modo @NOME@, @BASE@ ed @ETICHETTA@
-# (i nomi qui sopra), @CODENAME@ e @CODENAME_ID@ (Paperplane, paperplane) e
+# (i nomi qui sopra), @CODENAME@ e @CODENAME_ID@ (Paperjet, paperjet; vuoti nella stabile) e
 # @SUITE@, la Debian di partenza.
 
 echo
@@ -404,7 +404,7 @@ if [ -z "$NVIDIA" ]; then
 fi
 OGGI=$(date +%Y-%m-%d)
 
-# Kernel e GNOME. Paperplane li scrive in release.conf; Paperjet, su Debian
+# Kernel e GNOME. La stabile li scrive in release.conf; Paperjet, su Debian
 # testing, li lascia vuoti perche' cambiano da una build all'altra: si
 # leggono dal file .packages (linux-image-amd64 6.17.8-1 -> "6.17",
 # gnome-shell 49.2-1 -> "GNOME 49").

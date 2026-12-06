@@ -15,16 +15,16 @@
 > not use it on a computer you depend on. Debian testing does not get
 > security updates from the Debian security team.
 >
-> RuscaLinux has two lines. **Paperplane**, the paper plane, is the stable
-> one, on Debian stable (versions X.99.y, now 1.99.3). **Paperjet** has
-> versions 2.00.y — `00` marks testing, as `99` marks stable — and becomes
-> the next Paperplane at 2.99.0.
+> RuscaLinux has two lines. The **stable** one, on Debian stable, is the
+> one that is released (versions X.99.y, now 1.99.3). **Paperjet** is a work
+> in progress, not released: its versions are 2.00.y — `00` marks testing,
+> as `99` marks stable — and it becomes the next stable release at 2.99.0.
 
 ## Highlights
 
 <!-- Rewrite this section for each release. Everything else is automatic. -->
 
-Everything in Paperplane 1.99.3, plus:
+Everything in RuscaLinux 1.99.3, plus:
 
 - **Debian testing** (@SUITE@) instead of Debian stable, with @DESKTOP@ and
   Linux @KERNEL@.

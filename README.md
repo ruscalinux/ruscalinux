@@ -3,8 +3,9 @@
 A Debian-based desktop distribution — free, complete, and ready to go.
 GNOME on Debian testing (forky), amd64, built with `live-build`.
 
-**This is Paperjet, the testing line.** The stable line, **Paperplane**, is
-in the [`paperplane`](https://github.com/ruscalinux/ruscalinux/tree/paperplane)
+**This is Paperjet, the testing line:** a work in progress that is not
+released. The stable release of RuscaLinux, the one you can download, is in
+the [`paperplane`](https://github.com/ruscalinux/ruscalinux/tree/paperplane)
 branch.
 
 Website: <https://www.ruscalinux.org/> · Downloads: [SourceForge](https://sourceforge.net/projects/ruscalinux/)
@@ -15,20 +16,21 @@ Website: <https://www.ruscalinux.org/> · Downloads: [SourceForge](https://sourc
 
 | | Branch | Based on | Versions |
 |---|---|---|---|
-| **Paperplane** — the paper plane: stable | `paperplane` | Debian stable (trixie) | X.99.y — now 1.99.3 |
-| **Paperjet** — the supersonic paper plane: testing | `main` | Debian testing (forky) | 2.00.y — now 2.00.0 |
+| **Stable** — the release you can download | `paperplane` | Debian stable (trixie) | X.99.y — now 1.99.3 |
+| **Paperjet** — the supersonic paper plane: testing, work in progress, not released | `main` | Debian testing (forky) | 2.00.y — now 2.00.0 |
 
 The middle number tells the lines apart: `00` is testing, `99` is stable.
-New work goes into Paperjet; Paperplane only gets fixes. When Paperjet
-reaches 2.99.0 it becomes the next Paperplane, and `main` starts again as
-Paperjet 3.00.0. Paperplane does not include RuscaLLisse, RuscaPinball,
-RuscaVision or voice dictation in RuscaMark: they are in Paperjet.
+New work goes into Paperjet; the stable release only gets fixes. When
+Paperjet reaches 2.99.0 it becomes the next stable release, and `main`
+starts again as Paperjet 3.00.0. The stable release does not include
+RuscaLLisse, RuscaPinball, RuscaVision or voice dictation in RuscaMark: they
+are in Paperjet.
 
 ## Build it
 
 ```sh
 sudo apt install live-build python3 python3-pil openssl squashfs-tools qemu-system-x86 qemu-utils ovmf
-./build.sh          # produces .work/ruscalinux-<codename>-<version>-amd64.iso
+./build.sh          # produces .work/ruscalinux-<version>-amd64.iso (Paperjet: ruscalinux-paperjet-<version>-amd64.iso)
 ./test.sh           # boots it in QEMU
 ```
 
