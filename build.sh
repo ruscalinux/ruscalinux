@@ -144,7 +144,7 @@ echo "==> Pacchetti"
 
 # I motori sono compilati con le librerie di una Debian precisa:
 # make-debs.sh scrive in local/extra_debs/.suite per quale. Se SUITE cambia
-# (per esempio quando main passa a una nuova Debian testing), i pacchetti
+# (per esempio quando paperjet passa a una nuova Debian testing), i pacchetti
 # si rifanno. Pacchetti di prima di questo controllo (senza .suite) valgono
 # per la Debian di questo computer.
 OSPITE=$( . /etc/os-release 2> /dev/null; echo "${VERSION_CODENAME:-}" )

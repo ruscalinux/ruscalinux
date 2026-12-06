@@ -17,11 +17,11 @@ Website: <https://www.ruscalinux.org/> · Downloads: [SourceForge](https://sourc
 | | Branch | Based on | Versions |
 |---|---|---|---|
 | **Stable** — the release you can download | `paperplane` | Debian stable (trixie) | X.99.y — now 1.99.3 |
-| **Paperjet** — the supersonic paper plane: testing, work in progress, not released | `main` | Debian testing (forky) | 2.00.y — now 2.00.0 |
+| **Paperjet** — the supersonic paper plane: testing, work in progress, not released | `paperjet` | Debian testing (forky) | 2.00.y — now 2.00.0 |
 
 The middle number tells the lines apart: `00` is testing, `99` is stable.
 New work goes into Paperjet; the stable release only gets fixes. When
-Paperjet reaches 2.99.0 it becomes the next stable release, and `main`
+Paperjet reaches 2.99.0 it becomes the next stable release, and `paperjet`
 starts again as Paperjet 3.00.0. The stable release does not include
 RuscaLLisse, RuscaPinball, RuscaVision or voice dictation in RuscaMark: they
 are in Paperjet.
