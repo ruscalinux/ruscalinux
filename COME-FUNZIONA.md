@@ -51,10 +51,12 @@ RuscaLinux ha due linee, ognuna nel suo ramo git:
 - Il lavoro nuovo va su `paperjet`. Su `paperplane` vanno solo correzioni; una
   correzione che serve a tutte e due si applica su un ramo e si porta
   sull'altro con `git cherry-pick`.
-- Le due linee si tengono in due cartelle dello stesso repository:
+- Le due linee si tengono in due cartelle dello stesso repository, con i
+  nomi dei rami: `~/ruscalinux-paperjet` (dove sta `.git`) e
+  `~/ruscalinux-paperplane`:
 
   ```sh
-  cd ~/ruscalinux                                   # ramo paperjet
+  cd ~/ruscalinux-paperjet                          # ramo paperjet
   git worktree add ~/ruscalinux-paperplane paperplane
   ```
 
