@@ -16,7 +16,7 @@ cd "$(dirname "$0")"
 
 # I motori (i pacchetti _amd64: ruscallama-engine, ruscawhisper-engine e gli
 # altri) si compilano con le librerie di questo computer e funzionano solo
-# sulla stessa Debian: Paperplane si costruisce su un Debian stable,
+# sulla stessa Debian: la stabile si costruisce su un Debian stable,
 # Paperjet su un Debian testing (va benissimo una macchina virtuale).
 OSPITE=$( . /etc/os-release 2> /dev/null; echo "${VERSION_CODENAME:-}" )
 if [ -z "$OSPITE" ]; then

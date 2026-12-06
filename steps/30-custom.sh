@@ -105,7 +105,7 @@ SUPPORT_URL="https://www.ruscalinux.org/support"
 BUG_REPORT_URL="https://bugs.ruscalinux.org/"
 EOF
 
-# Il nome in codice (Paperplane, Paperjet) va in VARIANT e VARIANT_ID, i
+# Il nome in codice (Paperjet; la stabile non ne ha) va in VARIANT e VARIANT_ID, i
 # campi di os-release fatti per questo. VERSION_CODENAME resta quello di
 # Debian: gli script di installazione di terze parti lo usano per scegliere
 # il repository giusto.

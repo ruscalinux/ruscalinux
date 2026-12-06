@@ -1,22 +1,14 @@
-# RuscaLinux @VERSION@ Paperplane
+# RuscaLinux @VERSION@
 
 <!--
-  Template. @VERSION@, @NOME@, @CODENAME@, @SUITE@, @ARCH@, @KERNEL@, @DESKTOP@, @ISO@, @SHA256@,
+  Template. @VERSION@, @SUITE@, @ARCH@, @KERNEL@, @DESKTOP@, @ISO@, @SHA256@,
   @SIZE@, @DATE@ and @NVIDIA@ (the NVIDIA driver version) are filled in by
   build.sh from release.conf and the image that was actually built. Edit the prose below for each release;
   never type the version, the file name or the checksum by hand.
 -->
 
-> **@VERSION@ “Paperplane” is a stable release.** The project uses a `.99`
-> minor to mark a stable milestone — it is not a beta or a pre-release.
->
-> From this version RuscaLinux has two lines. **Paperplane**, the paper
-> plane, is the stable one, on Debian stable (versions X.99.y).
-> **Paperjet**, the supersonic paper plane, is the testing one, on Debian
-> testing: its versions are 2.00.y (`00` marks testing, as `99` marks
-> stable), it carries the newest applications and becomes the next
-> Paperplane at 2.99.0. RuscaLLisse, RuscaVision, RuscaPinball and
-> voice dictation in RuscaMark are in Paperjet.
+> **@VERSION@ is a stable release.** The project uses a `.99` minor to mark a
+> stable milestone — it is not a beta or a pre-release.
 
 ## Highlights
 
@@ -180,7 +172,6 @@
 | | |
 |---|---|
 | **File** | `@ISO@` |
-| **Line** | Paperplane (stable) |
 | **Size** | @SIZE@ |
 | **SHA256** | `@SHA256@` |
 | **Base** | Debian @SUITE@, @ARCH@ |

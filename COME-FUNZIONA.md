@@ -34,17 +34,18 @@ nome in codice, finisce nel nome della ISO, nell'etichetta del volume, in
 `/etc/os-release`, in `/etc/issue`, nel titolo dell'installer e nella sua
 immagine: sono i diciassette punti dove prima andava scritto a mano.
 
-## Paperplane e Paperjet
+## La stabile e Paperjet
 
 RuscaLinux ha due linee, ognuna nel suo ramo git:
 
-| | Ramo | Debian | Versioni |
-|---|---|---|---|
-| **Paperplane**, l'aeroplanino di carta: la stabile | `paperplane` | stable | X.99.y (1.99.3) |
-| **Paperjet**, l'aeroplanino supersonico: la testing | `main` | testing | (X+1).00.y (2.00.0, 2.00.1 …) |
+| | Ramo | Debian | Versioni | Nome |
+|---|---|---|---|---|
+| **la stabile**, quella che si pubblica | `paperplane` | stable | X.99.y (1.99.3) | nessuno: «RuscaLinux 1.99.3» |
+| **Paperjet**, l'aeroplanino supersonico: la testing, un progetto di lavoro | `main` | testing | (X+1).00.y (2.00.0, 2.00.1 …) | «RuscaLinux 2.00.0 Paperjet» |
 
 - Il numero in mezzo dice la linea: **00** è la testing, **99** la stabile.
   Paperjet cambia solo l'ultimo numero (2.00.0, 2.00.1, 2.00.2 …).
+- Paperjet **non si pubblica**: serve a preparare la prossima stabile.
 - Ogni ramo ha il suo `release.conf`: `VERSION`, `CODENAME` e `SUITE`
   sono diversi, e le applicazioni di `apps/` hanno la versione del loro ramo.
 - Il lavoro nuovo va su `main`. Su `paperplane` vanno solo correzioni; una
@@ -57,10 +58,12 @@ RuscaLinux ha due linee, ognuna nel suo ramo git:
   git worktree add ~/ruscalinux-paperplane paperplane
   ```
 
-- Il nome in codice compare accanto alla versione («RuscaLinux 1.99.3
-  Paperplane») in `/etc/os-release` (con `VARIANT` e `VARIANT_ID`), in
-  `/etc/issue`, nell'installer, nel banner e in GRUB, e nel nome della ISO:
-  `ruscalinux-paperplane-1.99.3-amd64.iso`.
+- Solo Paperjet ha un nome in codice. Compare accanto alla versione
+  («RuscaLinux 2.00.0 Paperjet») in `/etc/os-release` (con `VARIANT` e
+  `VARIANT_ID`), in `/etc/issue`, nell'installer, nel banner e in GRUB, e nel
+  nome della ISO: `ruscalinux-paperjet-2.00.0-amd64.iso`. La stabile ha
+  `CODENAME` vuoto: nomi e file sono quelli di sempre
+  (`ruscalinux-1.99.3-amd64.iso`).
 - **Ogni linea si costruisce sulla sua Debian.** I motori (i pacchetti
   `_amd64`) si compilano con le librerie del computer: `make-debs.sh` si
   ferma se il computer non è la Debian di `SUITE`. Paperjet si costruisce
@@ -68,9 +71,9 @@ RuscaLinux ha due linee, ognuna nel suo ramo git:
   `local/extra_debs/.suite` dice per quale Debian sono i pacchetti pronti.
 - Su Debian testing kernel e GNOME cambiano spesso: con `KERNEL` e
   `DESKTOP` vuoti, `build.sh` li legge dalla ISO costruita.
-- Quando Paperjet arriva alla (X+1).99.0 diventa la nuova Paperplane: il
-  ramo `paperplane` riparte da `main`, e `main` passa alla (X+2).00.0 sulla
-  Debian testing successiva.
+- Quando Paperjet arriva alla (X+1).99.0 diventa la nuova stabile, con
+  `CODENAME` vuoto: il ramo `paperplane` riparte da `main`, e `main` passa
+  alla (X+2).00.0 sulla Debian testing successiva.
 
 ## Il driver NVIDIA
 

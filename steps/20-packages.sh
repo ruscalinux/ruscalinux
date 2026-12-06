@@ -142,7 +142,7 @@ wget
 libvulkan-dev
 glslc
 spirv-headers
-# Paperplane non ha ruscapiper-engine e ruscavosk-engine (sono in Paperjet):
+# La stabile non ha ruscapiper-engine e ruscavosk-engine (sono in Paperjet):
 # niente ONNX Runtime, sonic, autotools, OpenBLAS e lapacke per compilarli.
 
 # ===========================================================================
@@ -163,7 +163,7 @@ python3-linkify-it
 libgtk-4-media-gstreamer
 gstreamer1.0-plugins-good
 # Codec di GStreamer (MPEG-TS, H.264, AAC) e nomi dei paesi tradotti: in
-# Paperjet li usa RuscaVision; in Paperplane restano per i video del
+# Paperjet li usa RuscaVision; nella stabile restano per i video del
 # desktop, come nelle versioni precedenti.
 gstreamer1.0-plugins-bad
 gstreamer1.0-libav
