@@ -41,20 +41,20 @@ RuscaLinux ha due linee, ognuna nel suo ramo git:
 | | Ramo | Debian | Versioni | Nome |
 |---|---|---|---|---|
 | **la stabile**, quella che si pubblica | `paperplane` | stable | X.99.y (1.99.3) | nessuno: «RuscaLinux 1.99.3» |
-| **Paperjet**, l'aeroplanino supersonico: la testing, un progetto di lavoro | `main` | testing | (X+1).00.y (2.00.0, 2.00.1 …) | «RuscaLinux 2.00.0 Paperjet» |
+| **Paperjet**, l'aeroplanino supersonico: la testing, un progetto di lavoro | `paperjet` | testing | (X+1).00.y (2.00.0, 2.00.1 …) | «RuscaLinux 2.00.0 Paperjet» |
 
 - Il numero in mezzo dice la linea: **00** è la testing, **99** la stabile.
   Paperjet cambia solo l'ultimo numero (2.00.0, 2.00.1, 2.00.2 …).
 - Paperjet **non si pubblica**: serve a preparare la prossima stabile.
 - Ogni ramo ha il suo `release.conf`: `VERSION`, `CODENAME` e `SUITE`
   sono diversi, e le applicazioni di `apps/` hanno la versione del loro ramo.
-- Il lavoro nuovo va su `main`. Su `paperplane` vanno solo correzioni; una
+- Il lavoro nuovo va su `paperjet`. Su `paperplane` vanno solo correzioni; una
   correzione che serve a tutte e due si applica su un ramo e si porta
   sull'altro con `git cherry-pick`.
 - Le due linee si tengono in due cartelle dello stesso repository:
 
   ```sh
-  cd ~/ruscalinux                                   # main, Paperjet
+  cd ~/ruscalinux                                   # ramo paperjet
   git worktree add ~/ruscalinux-paperplane paperplane
   ```
 
@@ -72,7 +72,7 @@ RuscaLinux ha due linee, ognuna nel suo ramo git:
 - Su Debian testing kernel e GNOME cambiano spesso: con `KERNEL` e
   `DESKTOP` vuoti, `build.sh` li legge dalla ISO costruita.
 - Quando Paperjet arriva alla (X+1).99.0 diventa la nuova stabile, con
-  `CODENAME` vuoto: il ramo `paperplane` riparte da `main`, e `main` passa
+  `CODENAME` vuoto: il ramo `paperplane` riparte da `paperjet`, e `paperjet` passa
   alla (X+2).00.0 sulla Debian testing successiva.
 
 ## Il driver NVIDIA
@@ -166,23 +166,22 @@ Crea la cartella con il numero di versione e caricaci dentro i cinque file che
 
 Poi imposta la ISO come download predefinito per Linux.
 
-**2. Git**
+**2. Git** — il tag va sul ramo della stabile, `paperplane`:
 
 ```sh
-git add -A
-git commit -m "Release 2.0"
-git tag -a v2.0 -m "RuscaLinux 2.0"
-git push origin main --tags
+cd ~/ruscalinux-paperplane
+git tag -a v1.99.3 -m "RuscaLinux 1.99.3"
+git push origin paperplane v1.99.3
 ```
 
 **3. GitHub** — <https://github.com/ruscalinux/ruscalinux/releases/new>
-Tag `v2.0`, titolo `RuscaLinux 2.0`, e nel testo incolla il contenuto di
-`RELEASE-NOTES-2.0.md`. Allega `SHA256SUMS`, non la ISO: quella sta su
+Tag `v1.99.3`, titolo `RuscaLinux 1.99.3`, e nel testo incolla il contenuto di
+`RELEASE-NOTES-1.99.3.md`. Allega `SHA256SUMS`, non la ISO: quella sta su
 SourceForge.
 
 **4. Sito** — aggiorna versione, nome del file e sha256 nella pagina download.
 
-Il checksum **copialo**, non riscriverlo: sta in `RELEASE-NOTES-2.0.md` ed è
+Il checksum **copialo**, non riscriverlo: sta in `RELEASE-NOTES-1.99.3.md` ed è
 lungo 64 caratteri. Se lo sbagli, la verifica fallisce a chiunque scarichi e
 non ricevi alcun segnale — te lo dice solo qualcuno che scrive per lamentarsi.
 
