@@ -128,7 +128,7 @@
   graphics and use the NVIDIA card for the programs that ask for it.
 - **NVIDIA driver 620.** The optional NVIDIA driver moves from the 595
   branch to the new 620 branch.
-- **ruscallama-engine** is llama.cpp 1.0.0, the latest stable release, built
+- **ruscallama-engine** is llama.cpp 1.1.1, the latest stable release, built
   from source with Vulkan for NVIDIA, AMD and Intel graphics. It is built
   without HTTPS support and without its web interface, so it cannot download
   anything: nothing is sent over the internet. It now includes **llama-tts**
