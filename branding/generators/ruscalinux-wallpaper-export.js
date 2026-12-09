@@ -7,8 +7,8 @@
 // Usa il motore di ruscalinux-wallpaper-generator.html (la parte fra
 // "MOTORE: inizio" e "MOTORE: fine"), con le impostazioni predefinite della
 // pagina: 6 aeroplanini, opacita' 75%, testo 54, "ruscalinux" e "Free,
-// complete, and ready to go.", mondo neuronale acceso. Crea i tre sfondi
-// della distribuzione (mid, dark, magic) in 3840x2160:
+// complete, and ready to go.", mondo neuronale acceso. Crea i due sfondi
+// della distribuzione, la coppia chiaro e scuro (light, dark), in 3840x2160:
 //
 //   <cartella>/ruscalinux-wallpaper-<tema>-<seme>-3840x2160.png
 //
@@ -33,7 +33,7 @@ const pos = args.filter(a => !a.startsWith('--'));
 const seme = parseInt(pos[0] || '4526880', 10) >>> 0;
 const cartella = path.resolve(pos[1] || 'ruscalinux-backgrounds');
 const W = 3840, H = 2160;
-const TEMI = ['mid', 'dark', 'magic'];
+const TEMI = ['light', 'dark'];
 
 const pagina = fs.readFileSync(path.join(__dirname, 'ruscalinux-wallpaper-generator.html'), 'utf8');
 const fonti = pagina.slice(pagina.indexOf('const FONTS = {'), pagina.indexOf('if (typeof document'));

@@ -510,9 +510,11 @@
 <script>
 const SVG_NS = "http://www.w3.org/2000/svg";
 const THEME_ORDER = ['light','mid','dark','magic'];
-// Gli sfondi installati da RuscaLinux (branding/backgrounds): Colorful (mid)
-// predefinito per il tema chiaro, Dark per il tema scuro, Magic come terzo.
-const DISTRO_SET = ['mid','dark','magic'];
+// Gli sfondi installati da RuscaLinux (branding/backgrounds): una coppia,
+// Light per lo stile chiaro e Dark per lo stile scuro. GNOME li mostra come
+// uno sfondo solo, che cambia da se' con lo stile. Colorful (mid) e Magic
+// restano nella pagina, ma non nella distribuzione.
+const DISTRO_SET = ['light','dark'];
 let currentTheme = 'dark';
 let layout = null;
 

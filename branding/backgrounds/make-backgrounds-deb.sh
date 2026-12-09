@@ -146,8 +146,36 @@ cat > "$BUILD_DIR/usr/share/gnome-background-properties/$PACKAGE_NAME.xml" << 'X
 <wallpapers>
 XML_START
 
-# Aggiungi ogni sfondo al file XML
-for wallpaper in "$BUILD_DIR/usr/share/backgrounds/$PACKAGE_NAME"/*; do
+# La coppia chiaro/scuro (ruscalinux-wallpaper-light-* e -dark-*) diventa una
+# voce sola: in Impostazioni -> Aspetto si vede uno sfondo "RuscaLinux" che
+# cambia da se' con lo stile chiaro o scuro (filename-dark, GNOME 42 e
+# successivi). Gli altri sfondi, se ce ne sono, restano voci a parte.
+WP_DIR="$BUILD_DIR/usr/share/backgrounds/$PACKAGE_NAME"
+COPPIA_CHIARO=$(ls -1 "$WP_DIR"/ruscalinux-wallpaper-light-* 2> /dev/null | sort | tail -n 1)
+COPPIA_SCURO=$(ls -1 "$WP_DIR"/ruscalinux-wallpaper-dark-* 2> /dev/null | sort | tail -n 1)
+if [ -n "$COPPIA_CHIARO" ] && [ -n "$COPPIA_SCURO" ]; then
+    echo "==> Coppia chiaro/scuro: $(basename "$COPPIA_CHIARO") + $(basename "$COPPIA_SCURO")"
+    cat >> "$BUILD_DIR/usr/share/gnome-background-properties/$PACKAGE_NAME.xml" << EOF
+  <wallpaper deleted="false">
+    <name>RuscaLinux</name>
+    <filename>/usr/share/backgrounds/$PACKAGE_NAME/$(basename "$COPPIA_CHIARO")</filename>
+    <filename-dark>/usr/share/backgrounds/$PACKAGE_NAME/$(basename "$COPPIA_SCURO")</filename-dark>
+    <options>zoom</options>
+    <shade_type>solid</shade_type>
+    <pcolor>#000000</pcolor>
+    <scolor>#000000</scolor>
+  </wallpaper>
+EOF
+else
+    COPPIA_CHIARO=""
+    COPPIA_SCURO=""
+fi
+
+# Aggiungi ogni altro sfondo al file XML
+for wallpaper in "$WP_DIR"/*; do
+    if [ "$wallpaper" = "$COPPIA_CHIARO" ] || [ "$wallpaper" = "$COPPIA_SCURO" ]; then
+        continue
+    fi
     if [ -f "$wallpaper" ]; then
         BASENAME=$(basename "$wallpaper")
         FILENAME="${BASENAME%.*}"
