@@ -232,6 +232,11 @@ find "$STAGE/usr/share" -type f -exec chmod 644 {} +
 
 # ------------------------------------------------------------------ control + md5sums
 INSTALLED_SIZE="$(du -sk --exclude=DEBIAN "$STAGE" | cut -f1)"
+# Paperjet: niente FUSE 2 nei Recommends. Debian l'ha tolto da testing (fuse,
+# 30 dicembre 2025) e forky avra' solo FUSE 3: "libfuse2t64 | libfuse2" non
+# si puo' soddisfare, e live-build, che installa anche i Recommends, si ferma.
+# Le AppImage recenti non usano FUSE 2; quelle vecchie vanno estratte invece
+# che montate (--appimage-extract-and-run).
 cat > "$STAGE/DEBIAN/control" <<EOF
 Package: $PKG
 Version: $VER
@@ -240,7 +245,7 @@ Priority: optional
 Architecture: $ARCH
 Installed-Size: $INSTALLED_SIZE
 Depends: python3 (>= 3.10), python3-gi, gir1.2-gtk-4.0 (>= 4.18), gir1.2-adw-1 (>= 1.7), librsvg2-common
-Recommends: squashfs-tools, libfuse2t64 | libfuse2
+Recommends: squashfs-tools
 Suggests: fonts-noto-core, fonts-noto-cjk
 Maintainer: $MAINT
 Homepage: $HOMEPAGE
