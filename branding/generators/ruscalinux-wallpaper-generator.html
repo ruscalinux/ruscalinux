@@ -796,7 +796,7 @@ ${nn.defs}
 
   const stars = ['','',''].map((_,d)=>{
     const set = lay.stars.filter(s=>s.depth===d);
-    const starK = opts.neural ? 0.35 : 1;   // con la rete, il cielo resta quieto
+    const starK = opts.neural ? 0.2 : 1;    // con la rete, il cielo resta quieto
     const body = set.map(s=>`<circle cx="${s.x.toFixed(1)}" cy="${s.y.toFixed(1)}" r="${s.r.toFixed(2)}" opacity="${(s.op*p.starAlpha*alpha*starK).toFixed(3)}"/>`).join('');
     return `<g fill="${p.elementFill}"${d===0?' filter="url(#starblur)"':''}>${body}</g>`;
   }).join('\n');
@@ -1005,13 +1005,14 @@ ${lights.join('\n')}
 // MONDO NEURONALE — Paperjet
 // =============================================================================
 // Il legame tra la realta' umana e il mondo neuronale. A sinistra restano le
-// onde e la luce calda (il lato umano); a destra c'e' una rete neurale ordinata,
-// a strati, come nei diagrammi delle reti: quattro colonne di neuroni,
-// leggermente curve, con i collegamenti fra strati vicini. Gli aeroplanini
+// onde e la luce calda (il lato umano); fra il centro e la destra c'e' una
+// rete neurale essenziale, a strati: tre colonne di neuroni (4, 3, 2), ognuno
+// collegato ai due piu' vicini dello strato dopo. Gli aeroplanini
 // sono il legame: volano dal lato umano verso la rete, e ognuno ha come meta
 // un neurone del primo strato; davanti all'aereo una linea tratteggiata lo
 // collega al suo neurone, e da li' il segnale prosegue acceso attraverso gli
-// strati fino all'uscita. Pochi aeroplanini, netti: niente sfocatura.
+// strati fino all'uscita. Tre aeroplanini, netti: niente sfocatura. La scena
+// sta attorno al centro, in equilibrio con il nome.
 // La composizione e' fissa nella forma e prende dal seme solo piccole
 // variazioni, cosi' resta ordinata con qualunque seme.
 const NEURAL = {
@@ -1025,19 +1026,18 @@ const NEURAL = {
 function neuralNet(seed) {
   const rnd = makeRng((seed ^ 0x9e3779b9) >>> 0);
   const R = (a,b) => a + rnd()*(b-a);
-  const cy = H*0.37 + R(-12, 12);
+  const cy = H*0.38 + R(-8, 8);
   const strati = [
-    { x: W*0.640, n: 6, gap: 92 },
-    { x: W*0.735, n: 5, gap: 100 },
-    { x: W*0.830, n: 5, gap: 100 },
-    { x: W*0.920, n: 3, gap: 122 },
+    { x: W*0.525, n: 4, gap: 104 },
+    { x: W*0.630, n: 3, gap: 118 },
+    { x: W*0.730, n: 2, gap: 132 },
   ];
   const layers = strati.map((L, li) => {
     const nodi = [];
     for (let i = 0; i < L.n; i++) {
       const y = cy + (i - (L.n-1)/2) * L.gap;
       // colonne appena curve: la rete ha profondita', non e' una griglia
-      const x = L.x - Math.pow((y - cy)/H, 2) * 260;
+      const x = L.x - Math.pow((y - cy)/H, 2) * 180;
       nodi.push({ x, y, l: li, i });
     }
     return nodi;
@@ -1053,11 +1053,9 @@ function neuralScene(lay) {
   const ingresso = layers[0];
   // indice del neurone di arrivo, profondita', posizione lungo l'arco
   const voli = [
-    { meta: 2, depth: 2, t: 0.64, x0: W*0.04, rise: 230, hero: true },
-    { meta: 0, depth: 1, t: 0.60, x0: W*0.10, rise: 150 },
-    { meta: 4, depth: 1, t: 0.52, x0: W*0.02, rise: 190 },
-    { meta: 1, depth: 0, t: 0.70, x0: W*0.22, rise: 110 },
-    { meta: 5, depth: 0, t: 0.46, x0: W*0.16, rise: 140 },
+    { meta: 1, depth: 2, t: 0.66, x0: -W*0.02, rise: 210, hero: true },
+    { meta: 0, depth: 1, t: 0.60, x0: W*0.06, rise: 120 },
+    { meta: 3, depth: 1, t: 0.56, x0: W*0.01, rise: 150 },
   ];
   const planes = voli.map(v => {
     const p3 = ingresso[v.meta];
@@ -1098,14 +1096,15 @@ function neuralLayer(lay, th, key, alpha) {
   };
   let tenui = '', vivi = '';
   for (let l = 0; l + 1 < layers.length; l++)
-    for (const a of layers[l]) for (const b of layers[l+1]) {
+    for (const a of layers[l]) for (const b of [...layers[l+1]]
+        .sort((u, v) => Math.abs(u.y - a.y) - Math.abs(v.y - a.y)).slice(0, 2)) {
       const d = arco(a, b);
       if (accesi.has(a.l + ':' + a.i + '>' + b.i))
         vivi += `<path d="${d}" stroke="${c.signal}" stroke-width="1.6" stroke-opacity="${f3(0.55*Math.min(1, nodiAccesi.get(a) || 0.6))}"/>`;
       else tenui += `<path d="${d}"/>`;
     }
 
-  const R0 = 7.5;
+  const R0 = 8.5;
   const nodi = layers.flat().map(n => {
     const acc = nodiAccesi.get(n) || 0;
     const r = n.l === layers.length-1 ? R0*1.25 : R0;
