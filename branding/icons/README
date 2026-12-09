@@ -1,2 +1,25 @@
-# Debian 13
-apt download adwaita-icon-theme
+# Paperjet (Debian testing, forky): Adwaita 51.0
+#
+# Adwaita-Prugna.tar.xz viene da adwaita-icon-theme 51.0, la versione di
+# forky (51.0-1), convertito con adwaita-converter-prugna.py. Da qui non si
+# raggiungeva l'archivio Debian: il sorgente e' il tag 51.0 di GNOME
+# (https://github.com/GNOME/adwaita-icon-theme), installato con meson.
+# Controllo: con lo stesso procedimento la 48.1 di GNOME da' icone
+# identiche a quelle del pacchetto Debian 48.1-1 (che usava la stabile), e
+# il convertitore riproduce il tema della stabile.
+#
+#   git clone --depth 1 -b 51.0 https://github.com/GNOME/adwaita-icon-theme.git
+#   cd adwaita-icon-theme && meson setup _b --prefix=/usr
+#   DESTDIR=/tmp/adw51 meson install -C _b
+#   python3 adwaita-converter-prugna.py /tmp/adw51 /tmp/out/Adwaita-Prugna
+#   cd /tmp/out && tar --sort=name --owner=0 --group=0 --numeric-owner \
+#       -cJf Adwaita-Prugna.tar.xz Adwaita-Prugna
+#
+# In alternativa, dentro forky (Debian testing):
+#   apt download adwaita-icon-theme
+#   dpkg-deb -x adwaita-icon-theme_*_all.deb /tmp/adw
+#   python3 adwaita-converter-prugna.py /tmp/adw /tmp/out/Adwaita-Prugna
+#
+# Novita' rispetto alla 48: c'e' folder-projects, l'icona della cartella
+# Progetti (xdg-user-dirs 0.20); non c'e' piu' symbolic/apps. I colori blu
+# usati sono gli stessi della 48: nessuna tonalita' nuova da convertire.
