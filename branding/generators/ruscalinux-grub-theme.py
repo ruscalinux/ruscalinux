@@ -22,8 +22,8 @@
 # Font: Syne e DM Sans da branding/fonts/DM_Sans,Syne.zip (OFL).
 #
 # Idea grafica: a sinistra, su fondo prugna scuro e uniforme, logo e menu, per
-# la massima leggibilita'; a destra, la scena degli aeroplanini di carta del
-# marchio, in volo verso l'alto. Il fondo scuro e' una scelta di leggibilita':
+# la massima leggibilita'; a destra, la scena dello sfondo scuro di Paperjet:
+# gli aeroplanini di carta del marchio che entrano nel mondo neuronale. Il fondo scuro e' una scelta di leggibilita':
 # GRUB non ha antialiasing sui bordi delle finestre e un fondo chiaro
 # metterebbe in evidenza ogni imperfezione dei font bitmap.
 #
@@ -138,74 +138,122 @@ def scia(d, larghezza, opacita):
             f'stroke-linecap="round" opacity="{opacita}"/>')
 
 
-def fondo_svg(w=W, h=H, dx=0):
-    """Fondo con la scena degli aeroplanini. w, h: dimensioni; dx sposta la
-    scena (onde, puntini, scie, aerei) in orizzontale, per i formati piu'
-    stretti come il 4:3 di isolinux."""
-    # Le rotte salgono da sinistra in basso verso destra in alto: lo stesso
-    # verso del generatore di sfondi. Nessun elemento entra nella zona del
-    # menu (x < 0.55 W): li' il fondo resta uniforme.
-    rotte = [
-        # (curva della scia, posizione e angolo dell'aereo, scala, opacita', sfocatura)
-        ("M 1060,840 C 1220,700 1290,520 1400,430", (1420, 418, -34, 1.75, 0.96, 0)),
-        ("M 1500,560 C 1580,440 1640,330 1690,270", (1702, 258, -42, 0.95, 0.62, 1)),
-        ("M 1240,960 C 1330,860 1390,790 1450,745", (1462, 737, -32, 0.62, 0.38, 2)),
-        ("M 1700,520 C 1745,470 1775,430 1805,405", (1814, 398, -36, 0.45, 0.30, 2)),
-    ]
-    scie = "\n".join(scia(d, 2.2 if i == 0 else 1.6, 0.55 if i == 0 else 0.35)
-                     for i, (d, _) in enumerate(rotte))
-    aerei = "\n".join(aeroplanino(x, y, a, s, o, b) for _, (x, y, a, s, o, b) in rotte)
+# --- Paperjet: il mondo neuronale degli sfondi -------------------------------
+# La stessa scena dello sfondo scuro di Paperjet (generatore di sfondi, tema
+# Dark con il mondo neuronale), ridisegnata a destra del menu: tre strati di
+# neuroni (4, 3, 2), ogni neurone legato ai due piu' vicini dello strato
+# dopo, e tre aeroplanini color crema che arrivano da sinistra in basso e
+# puntano ai neuroni del primo strato, con un tratteggio fra la punta e il
+# neurone. Il secondo neurone dall'alto non ha aereo: la rete non e' piena.
+# Colori solo della palette: nodi crema su Prugna 850, fili Rosa 300.
+PRUGNA_850 = "#230716"   # interno dei neuroni
 
+
+def rete_neuronale(cx, cy, scala=1.0):
+    """I neuroni: lista di strati, ognuno lista di (x, y). cx e' la x del
+    primo strato, cy il centro verticale."""
+    strati = [(0, 4, 100), (196, 3, 114), (380, 2, 128)]
+    rete = []
+    for dx, n, passo in strati:
+        nodi = []
+        for i in range(n):
+            y = cy + (i - (n - 1) / 2) * passo * scala
+            x = cx + dx * scala - ((y - cy) / H) ** 2 * 170 * scala
+            nodi.append((x, y))
+        rete.append(nodi)
+    return rete
+
+
+def scena_neuronale(cx, cy, scala=1.0):
+    rete = rete_neuronale(cx, cy, scala)
+    fili, nodi, aloni = [], [], []
+    # Ogni neurone si lega ai due piu' vicini dello strato dopo: curve con
+    # tangenti orizzontali, come nello sfondo.
+    for a, b in zip(rete, rete[1:]):
+        for (x0, y0) in a:
+            vicini = sorted(b, key=lambda q: abs(q[1] - y0))[:2]
+            for (x1, y1) in vicini:
+                m = (x1 - x0) * 0.5
+                fili.append(f'<path d="M {x0:.1f},{y0:.1f} C {x0 + m:.1f},{y0:.1f} '
+                            f'{x1 - m:.1f},{y1:.1f} {x1:.1f},{y1:.1f}" fill="none" '
+                            f'stroke="{ROSA_300}" stroke-opacity="0.34" stroke-width="{1.6 * scala:.2f}"/>')
+    attivi = {0, 2, 3}                    # neuroni del primo strato con un aereo
+    for li, strato in enumerate(rete):
+        for i, (x, y) in enumerate(strato):
+            spento = li == 0 and i not in attivi
+            r = 8.5 * scala
+            if not spento:
+                aloni.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r * 2.6:.1f}" fill="{ROSA_300}" '
+                             f'opacity="0.30" filter="url(#alone)"/>')
+            nodi.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r:.1f}" fill="{PRUGNA_850}" '
+                        f'stroke="{CREMA}" stroke-width="{2 * scala:.2f}" '
+                        f'stroke-opacity="{0.35 if spento else 0.95}"/>')
+            if not spento:
+                nodi.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{3 * scala:.1f}" fill="{CREMA}"/>')
+
+    # Gli aeroplanini: (neurone d'arrivo, quanto piu' in basso parte la scia,
+    # scala, opacita', sfocatura). Il primo e' il protagonista.
+    voli = [(2, 170, 1.00, 0.98, 0), (0, 110, 0.70, 0.80, 0), (3, 120, 0.58, 0.62, 1)]
+    scie, tratti, aerei = [], [], []
+    for meta, sale, sc, op, sf in voli:
+        nx, ny = rete[0][meta]
+        px, py = nx - 150 * scala, ny + 4 * scala          # dove sta l'aereo
+        x0, y0 = px - 330 * scala, py + sale * scala         # da dove arriva
+        d = (f"M {x0:.1f},{y0:.1f} C {x0 + 140 * scala:.1f},{y0 - sale * 0.45 * scala:.1f} "
+             f"{px - 120 * scala:.1f},{py + 6 * scala:.1f} {px - 30 * scala:.1f},{py:.1f}")
+        scie.append(scia(d, 2.2 * sc * scala, 0.55 * op))
+        tratti.append(f'<line x1="{px + 34 * sc * scala:.1f}" y1="{py:.1f}" x2="{nx - 14 * scala:.1f}" '
+                      f'y2="{ny:.1f}" stroke="{CREMA}" stroke-opacity="{0.55 * op:.2f}" '
+                      f'stroke-width="{1.4 * scala:.2f}" stroke-dasharray="{3 * scala:.1f} {6 * scala:.1f}"/>')
+        angolo = -6 if meta != 0 else -3
+        aerei.append(aeroplanino(px, py, angolo, sc * scala, op, sf))
+    return "\n".join(fili + aloni + nodi + scie + tratti + aerei)
+
+
+def fondo_svg(w=W, h=H, dx=0, scala=1.0):
+    """Fondo con il mondo neuronale a destra. w, h: dimensioni; dx sposta la
+    scena in orizzontale e scala la rimpicciolisce, per i formati piu'
+    stretti come il 4:3 di isolinux. Nessun elemento entra nella zona del
+    menu (x < 0.56 W): li' il fondo resta uniforme, per leggere bene."""
     # Puntini di luce: solo a destra, piu' fitti verso il bordo.
     import random
     rnd = random.Random(1992)
     stelle = []
-    for _ in range(170):
-        x = W * (0.56 + 0.44 * rnd.random() ** 0.7)
+    for _ in range(110):
+        x = W * (0.60 + 0.40 * rnd.random() ** 0.7)
         y = H * rnd.random()
         r = rnd.choice([0.7, 0.9, 1.2, 1.6])
-        o = round(rnd.uniform(0.10, 0.45) * (x / W), 3)
+        o = round(rnd.uniform(0.08, 0.32) * (x / W), 3)
         stelle.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r}" fill="{CREMA}" opacity="{o}"/>')
 
+    # Il gradiente hero del marchio (Prugna 500 -> Prugna 900), come lo
+    # sfondo scuro: la luce sta dietro la rete, a destra; a sinistra il fondo
+    # e' Prugna 900 pieno.
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}">
 <defs>
-  <linearGradient id="base" x1="0" y1="0" x2="1" y2="0">
-    <stop offset="0%" stop-color="{PRUGNA_900}"/>
-    <stop offset="52%" stop-color="{PRUGNA_900}"/>
-    <stop offset="100%" stop-color="#3a0d26"/>
-  </linearGradient>
-  <radialGradient id="luce" cx="78%" cy="58%" r="48%">
-    <stop offset="0%" stop-color="#b2477f" stop-opacity="0.55"/>
-    <stop offset="100%" stop-color="#b2477f" stop-opacity="0"/>
+  <radialGradient id="luce" gradientUnits="userSpaceOnUse" cx="{1480 + dx}" cy="560" r="620">
+    <stop offset="0%" stop-color="{PRUGNA_500}" stop-opacity="0.80"/>
+    <stop offset="55%" stop-color="{PRUGNA_500}" stop-opacity="0.28"/>
+    <stop offset="100%" stop-color="{PRUGNA_500}" stop-opacity="0"/>
   </radialGradient>
   <radialGradient id="vignetta" cx="40%" cy="45%" r="85%">
     <stop offset="60%" stop-color="{PRUGNA_950}" stop-opacity="0"/>
     <stop offset="100%" stop-color="{PRUGNA_950}" stop-opacity="0.85"/>
   </radialGradient>
-  <linearGradient id="onda" gradientUnits="userSpaceOnUse" x1="1000" y1="1000" x2="1920" y2="150">
-    <stop offset="0%" stop-color="{PRUGNA_500}" stop-opacity="0"/>
-    <stop offset="40%" stop-color="#c4568c" stop-opacity="0.9"/>
-    <stop offset="100%" stop-color="{PRUGNA_500}" stop-opacity="0"/>
-  </linearGradient>
-  <linearGradient id="scia" gradientUnits="userSpaceOnUse" x1="1050" y1="960" x2="1820" y2="380">
+  <linearGradient id="scia" gradientUnits="userSpaceOnUse" x1="{900 + dx}" y1="0" x2="{1300 + dx}" y2="0">
     <stop offset="0%" stop-color="{CREMA}" stop-opacity="0"/>
     <stop offset="100%" stop-color="{CREMA}" stop-opacity="0.85"/>
   </linearGradient>
-  <filter id="nebbia" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="46"/></filter>
+  <filter id="alone" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="{7 * scala:.1f}"/></filter>
   <filter id="sfoca1" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="0.8"/></filter>
   <filter id="sfoca2" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="1.6"/></filter>
 </defs>
-<rect width="{w}" height="{h}" fill="url(#base)"/>
+<rect width="{w}" height="{h}" fill="{PRUGNA_900}"/>
 <rect width="{w}" height="{h}" fill="url(#luce)"/>
 <g transform="translate({dx},0)">
-<g filter="url(#nebbia)" opacity="0.55">
-  <path d="M 980,1140 C 1260,900 1500,620 2040,240" fill="none" stroke="url(#onda)" stroke-width="210" stroke-linecap="round"/>
-  <path d="M 1180,1160 C 1420,980 1640,760 2060,520" fill="none" stroke="url(#onda)" stroke-width="120" stroke-linecap="round"/>
-</g>
 {"".join(stelle)}
-{scie}
-{aerei}
 </g>
+{scena_neuronale(1360 + dx, 560, scala)}
 <rect width="{w}" height="{h}" fill="url(#vignetta)"/>
 </svg>'''
 
@@ -255,7 +303,7 @@ ISO_RIGA_FILO = 7        # il filo sta sotto la riga 7 (y = 128 px)
 def isolinux_splash(font, png):
     k = 1080 / ISO_H                       # si disegna a 1440x1080 e si riduce
     gw, gh = round(ISO_W * k), 1080
-    rsvg(fondo_svg(gw, gh, dx=-300), png, gw, gh)
+    rsvg(fondo_svg(gw, gh, dx=-250, scala=0.72), png, gw, gh)
     img = Image.open(png).convert("RGBA")
 
     with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as f:
