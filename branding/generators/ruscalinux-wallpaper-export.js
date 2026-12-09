@@ -12,6 +12,10 @@
 //
 //   <cartella>/ruscalinux-wallpaper-<tema>-<seme>-3840x2160.png
 //
+// e, con ruscalinux-wallpaper-jolly.py, lo sfondo speciale "Jolly":
+//
+//   <cartella>/ruscalinux-wallpaper-jolly-3840x2160.png
+//
 // I PNG li disegna librsvg (rsvg-convert, pacchetto librsvg2-bin), il motore
 // SVG di GNOME: calcola le sfocature grandi tutte insieme, mentre
 // l'esportazione del browser senza scheda grafica le calcola a riquadri, e i
@@ -76,4 +80,9 @@ for (const tema of TEMI) {
   fs.unlinkSync(tmp);
   console.log('==> ' + out);
 }
+// Lo sfondo speciale "Jolly" (la cameretta con l'aeroplanino e il trenino)
+// ha un generatore suo, in Python: si mette nella stessa cartella.
+execFileSync('python3', [path.join(__dirname, 'ruscalinux-wallpaper-jolly.py'), cartella],
+             { stdio: 'inherit' });
+
 console.log(`\nPer il pacchetto:\n  tar --sort=name --owner=0 --group=0 -cJf ruscalinux-backgrounds.tar.xz ${path.basename(cartella)}`);
