@@ -77,7 +77,10 @@ dolphin-emu
 
 # Strumenti
 sudo
-brasero
+# Masterizzazione di CD e DVD: in Paperjet xfburn al posto di brasero, che
+# Debian ha segnato per la rimozione automatica da testing il 20 dicembre 2026
+# (bug #1153213). xfburn (Xfce, GTK) e' in testing senza avvisi.
+xfburn
 qemu-system-x86
 adb
 unrar-free
