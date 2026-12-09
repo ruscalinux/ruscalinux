@@ -574,6 +574,50 @@ const MAGIC_MALVA = {
     bg1:'#AB708E', bg2:'#A46585', bg3:'#955877',
     wave1:'#AA6F8D', wave2:'#9A5B7B' };
 
+// Paperjet: la coppia della distribuzione (Light e Dark) usa SOLO i colori
+// della palette ufficiale (specifiche, sezione 4.1) e loro miscele, cosi'
+// desktop, finestre e app hanno gli stessi colori.
+//  - Light: fondo fra Rosa 50 e Rosa 200, un gradino sotto le finestre
+//    chiare (#fbf4f7), che cosi' si staccano dal desktop; onde di luce in
+//    Rosa 300 e bianco (onde scure, su un fondo chiaro, sembrerebbero
+//    sporco); velatura ai bordi e rete in Prugna 600, l'accento chiaro;
+//    aeroplanini e nome in Prugna 900.
+//  - Dark: il gradiente hero del marchio, da Prugna 500 (#8a2b5f) a Prugna
+//    900 (#2d0a1d) e Prugna 850 (#230716): l'unico su cui le specifiche
+//    ammettono testo crema; onde in Prugna 500 e Prugna 800; aeroplanini e
+//    nome crema, rete in Rosa 300.
+// Contrasto del nome e della frase, misurato sugli sfondi esportati: almeno
+// 7:1 (specifiche, sezione 4.2), nel punto peggiore dietro le lettere.
+const PALETTE_MARCHIO = {
+  light: {
+    bg1:'#F9EEF3', bg2:'#F4DEE8', bg3:'#E4BCD0',
+    wave1:'#F2A7C8', wave2:'#FFFFFF',
+    elementFill:'#2D0A1D', elementAlpha:0.94,
+    textMain:'#2D0A1D', textSub:'rgba(45,10,29,0.86)', divider:'rgba(45,10,29,0.18)',
+    glowColor:'rgba(251,244,247,0.60)', vignette:'rgba(122,35,87,0.14)',
+    noiseOpacity:0.012, waveAlpha:0.35, starAlpha:0,
+  },
+  dark: {
+    bg1:'#5A1A3E', bg2:'#2D0A1D', bg3:'#1A0510',
+    wave1:'#8A2B5F', wave2:'#3A1028',
+    elementFill:'#FFF7F0', elementAlpha:0.94,
+    textMain:'#FFF7F0', textSub:'rgba(255,247,240,0.86)', divider:'rgba(255,247,240,0.22)',
+    glowColor:'rgba(138,43,95,0.34)', vignette:'rgba(35,7,22,0.66)',
+    noiseOpacity:0.035, waveAlpha:0.72, starAlpha:0.8,
+  },
+};
+const NEURAL_MARCHIO = {
+  light: { line:'#7A2357', lineOp:0.17, node:'#7A2357', fill:'#FFFFFF', glow:'#F2A7C8', signal:'#7A2357' },
+  dark:  { line:'#F2A7C8', lineOp:0.13, node:'#FFF7F0', fill:'#230716', glow:'#F2A7C8', signal:'#F5B8D3' },
+};
+// I colori di un tema: con il mondo neuronale (Paperjet) Light e Dark
+// prendono la palette del marchio e Magic il malva; senza, quelli di sempre.
+function tavolozza(th, neurale) {
+  if (!neurale) return THEMES[th];
+  if (th === 'magic') return { ...THEMES.magic, ...MAGIC_MALVA };
+  return { ...THEMES[th], ...(PALETTE_MARCHIO[th] || {}), ondeMorbide: true };
+}
+
 // ---- RNG deterministico, così una composizione si può riprodurre -----------
 function makeRng(seed) {
   let s = seed >>> 0;
@@ -682,8 +726,7 @@ function planePath(s) {
            tail:  '0,44 11,22 6,33' };
 }
 
-function drawPlane(pl, th, alpha) {
-  const p = THEMES[th];
+function drawPlane(pl, p, alpha) {
   const pt = bez(pl.path, pl.t);
   const ang = bezAngle(pl.path, pl.t);
   const g = planePath();
@@ -699,10 +742,9 @@ function drawPlane(pl, th, alpha) {
 </g>`;
 }
 
-function drawTrail(pl, th, alpha, key, i) {
+function drawTrail(pl, p, alpha, key, i) {
   // La scia è l'arco realmente percorso, non una riga dritta: si assottiglia
   // e svanisce all'indietro.
-  const p = THEMES[th];
   const [a,b,c,d] = pl.path;
   const end = bez(pl.path, pl.t);
   // Sotto-cammino da 0 a t, approssimato campionando l'arco.
@@ -714,8 +756,7 @@ function drawTrail(pl, th, alpha, key, i) {
   return `<path d="${dPath}" fill="none" stroke="url(#trail-${key}-${i})" stroke-width="${w}" stroke-linecap="round" opacity="${op}"/>`;
 }
 
-function trailGradient(pl, th, key, i) {
-  const p = THEMES[th];
+function trailGradient(pl, p, key, i) {
   const [a,,,d] = pl.path;
   return `<linearGradient id="trail-${key}-${i}" gradientUnits="userSpaceOnUse" x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${d.x.toFixed(1)}" y2="${d.y.toFixed(1)}">
   <stop offset="0%"   stop-color="${p.elementFill}" stop-opacity="0"/>
@@ -730,8 +771,7 @@ function trailGradient(pl, th, key, i) {
 // fortemente sfocati: senza la sfocatura si leggerebbero come forme ritagliate
 // con un bordo netto, che e' esattamente cio' che le fa sembrare un adesivo
 // incollato sopra lo sfondo invece che luce dentro di esso.
-function drawWaves(lay, th, key) {
-  const p = THEMES[th];
+function drawWaves(lay, p, key) {
   const { phase, lift, tilt } = lay.waves;
 
   // Le due correnti non attraversano la scena: sgorgano dal punto luminoso e
@@ -748,21 +788,49 @@ function drawWaves(lay, th, key) {
   const b = `M ${fx-260},${fy+30} C ${W*0.44},${fy-90+Math.cos(phase)*40} `
           + `${W*0.66},${fy-280} ${W+180},${fy-470-tilt*6}`;
 
-  return `<g filter="url(#waveblur-${key})" opacity="${p.waveAlpha}">
+  if (!p.ondeMorbide)
+    return `<g filter="url(#waveblur-${key})" opacity="${p.waveAlpha}">
   <path d="${a}" fill="none" stroke="url(#wave-a-${key})" stroke-width="230" stroke-linecap="round"/>
   <path d="${b}" fill="none" stroke="url(#wave-b-${key})" stroke-width="130" stroke-linecap="round"/>
+</g>`;
+
+  // Paperjet: stesse onde, disegnate in un altro modo. La sfocatura si fa
+  // su una maschera bianca a piena intensita', e il colore si mette dopo.
+  // Sfocando direttamente i colori scuri e poco opachi, i programmi che
+  // lavorano a 8 bit (librsvg, i browser senza scheda grafica) arrotondano a
+  // ogni passaggio e nelle onde compaiono gradini e riquadri; sulla maschera
+  // bianca gli arrotondamenti sono 255 volte piu' piccoli e non si vedono.
+  const zona = `maskUnits="userSpaceOnUse" x="-500" y="-500" width="${W+1000}" height="${H+1000}"`;
+  return `<mask id="wm-a-${key}" ${zona}><g filter="url(#waveblur-${key})">
+  <path d="${a}" fill="none" stroke="url(#wave-am-${key})" stroke-width="230" stroke-linecap="round"/></g></mask>
+<mask id="wm-b-${key}" ${zona}><g filter="url(#waveblur-${key})">
+  <path d="${b}" fill="none" stroke="url(#wave-bm-${key})" stroke-width="130" stroke-linecap="round"/></g></mask>
+<linearGradient id="wave-am-${key}" gradientUnits="userSpaceOnUse" x1="${W*0.20}" y1="${H*0.55}" x2="${W}" y2="${H*0.18}">
+  <stop offset="0%" stop-color="#fff" stop-opacity="0"/><stop offset="30%" stop-color="#fff" stop-opacity="1"/>
+  <stop offset="72%" stop-color="#fff" stop-opacity="0.55"/><stop offset="100%" stop-color="#fff" stop-opacity="0"/>
+</linearGradient>
+<linearGradient id="wave-bm-${key}" gradientUnits="userSpaceOnUse" x1="${W*0.20}" y1="${H*0.50}" x2="${W}" y2="${H*0.05}">
+  <stop offset="0%" stop-color="#fff" stop-opacity="0"/><stop offset="35%" stop-color="#fff" stop-opacity="0.95"/>
+  <stop offset="100%" stop-color="#fff" stop-opacity="0"/>
+</linearGradient>
+<linearGradient id="wave-ac-${key}" gradientUnits="userSpaceOnUse" x1="${W*0.20}" y1="${H*0.55}" x2="${W}" y2="${H*0.18}">
+  <stop offset="30%" stop-color="${p.wave1}"/><stop offset="72%" stop-color="${p.wave2}"/>
+</linearGradient>
+<g opacity="${p.waveAlpha}">
+  <rect x="-500" y="-500" width="${W+1000}" height="${H+1000}" fill="url(#wave-ac-${key})" mask="url(#wm-a-${key})"/>
+  <rect x="-500" y="-500" width="${W+1000}" height="${H+1000}" fill="${p.wave1}" mask="url(#wm-b-${key})"/>
 </g>`;
 }
 
 function render(lay, th, key, opts={}) {
-  const p = (opts.neural && th === 'magic') ? { ...THEMES.magic, ...MAGIC_MALVA } : THEMES[th];
+  const p = tavolozza(th, opts.neural);
   const alpha = opts.alpha ?? 1;
   const mainText = opts.mainText ?? 'ruscalinux';
   const subText  = opts.subText  ?? '';
   const textSize = opts.textSize ?? 54;
 
-  if (opts.neural) lay = neuralScene(lay);   // Paperjet: la scena neuronale
-  const trailGrads = lay.planes.map((pl,i)=>trailGradient(pl,th,key,i)).join('\n');
+  if (opts.neural) lay = { ...neuralScene(lay), paperjet: true };   // Paperjet: la scena neuronale
+  const trailGrads = lay.planes.map((pl,i)=>trailGradient(pl,p,key,i)).join('\n');
   const mg = p.magic ? magicLayer(lay, key, alpha, !!opts.neural) : { defs:'', under:'', over:'' };
   const nn = opts.neural ? neuralLayer(lay, th, key, alpha) : { defs:'', back:'', front:'' };
 
@@ -813,7 +881,7 @@ ${nn.defs}
 
   const far  = lay.planes.filter(p=>p.depth<2);
   const near = lay.planes.filter(p=>p.depth===2);
-  const draw = arr => arr.map((pl,i)=>drawTrail(pl,th,alpha,key,lay.planes.indexOf(pl))+'\n'+drawPlane(pl,th,alpha)).join('\n');
+  const draw = arr => arr.map((pl,i)=>drawTrail(pl,p,alpha,key,lay.planes.indexOf(pl))+'\n'+drawPlane(pl,p,alpha)).join('\n');
 
   // Testo. Nome in Syne ExtraBold, frase in DM Sans Medium: sono i due font
   // del marchio. Le misure sono proporzioni dell'altezza, quindi uguali a
@@ -834,7 +902,7 @@ ${sub}</g>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">
 ${defs}
 <rect width="${W}" height="${H}" fill="url(#bg-${key})"/>
-${drawWaves(lay, th, key)}
+${drawWaves(lay, p, key)}
 <rect width="${W}" height="${H}" fill="url(#glow-${key})"/>
 ${stars}
 ${nn.back}
@@ -1084,7 +1152,7 @@ function neuralScene(lay) {
 }
 
 function neuralLayer(lay, th, key, alpha) {
-  const c = NEURAL[th] || NEURAL.dark;
+  const c = { ...(NEURAL[th] || NEURAL.dark), ...((lay.paperjet && NEURAL_MARCHIO[th]) || {}) };
   const f1 = v => v.toFixed(1), f3 = v => v.toFixed(3);
   const layers = lay.net;
 
