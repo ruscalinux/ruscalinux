@@ -187,6 +187,39 @@ Il checksum **copialo**, non riscriverlo: sta in `RELEASE-NOTES-1.99.3.md` ed è
 lungo 64 caratteri. Se lo sbagli, la verifica fallisce a chiunque scarichi e
 non ricevi alcun segnale — te lo dice solo qualcuno che scrive per lamentarsi.
 
+### Se pubblichi Paperjet
+
+Paperjet è un progetto di lavoro e normalmente non si pubblica. Se un giorno
+lo fai, i quattro passi sono gli stessi, con queste differenze, perché chi
+scarica RuscaLinux deve continuare a trovare la stabile:
+
+- **SourceForge**: la cartella si chiama come la versione (`2.00.1`), ma la
+  ISO **non** va impostata come download predefinito.
+- **Git**: il tag va sul ramo `paperjet`, non su `paperplane`. Basta il
+  numero: le versioni con `00` sono solo di Paperjet, quelle con `99` solo
+  della stabile, e non si scontrano mai.
+
+  ```sh
+  cd ~/ruscalinux-paperjet
+  git tag -a v2.00.1 -m "RuscaLinux 2.00.1 Paperjet"
+  git push origin paperjet v2.00.1
+  ```
+
+- **GitHub**: titolo `RuscaLinux 2.00.1 Paperjet`, testo da
+  `RELEASE-NOTES-2.00.1-paperjet.md`, e spunta **Set as a pre-release**.
+  Senza la spunta GitHub mostrerebbe la 2.00.1 come ultima versione, perché
+  ha un numero più alto della stabile 1.99.y.
+- **Sito**: una sezione a parte, che dica chiaramente che è la testing. La
+  pagina download della stabile non cambia.
+
+Prima della prima pubblicazione va decisa una cosa: gli aggiornamenti. Una
+Paperjet installata resta su Debian testing, che senza aggiornamenti invecchia
+in fretta e perde le correzioni di sicurezza. O la si presenta solo come
+versione di prova, o le si lasciano gli aggiornamenti accesi.
+
+Quando la stabile passerà a 2.99.0 avrà di nuovo il numero più alto, e il
+problema della spunta su GitHub sparirà da solo.
+
 ## I documenti per chi scarica
 
 `dist/README.md` e `dist/INSTALL.md` sono i due file pubblicati su SourceForge
