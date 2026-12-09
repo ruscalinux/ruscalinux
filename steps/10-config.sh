@@ -22,7 +22,7 @@ lb config \
   --bootappend-install "file=/cdrom/preseed.cfg" \
   --debian-installer "live" \
   --debian-installer-gui "true" \
-  --debian-installer-distribution "@SUITE@" \
+  --debian-installer-distribution "@DI_SUITE@" \
   --loadlin "false" \
   --cache "true" \
   --cache-indices "true"

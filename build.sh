@@ -214,10 +214,13 @@ done
 # copiati in .gen/ con il numero vero. Cosi' la versione e' scritta in un
 # posto solo: release.conf. Allo stesso modo @NOME@, @BASE@ ed @ETICHETTA@
 # (i nomi qui sopra), @CODENAME@ e @CODENAME_ID@ (Paperjet, paperjet; vuoti nella stabile) e
-# @SUITE@, la Debian di partenza.
+# @SUITE@, la Debian di partenza, e @DI_SUITE@, da dove viene l'installer
+# (DI_SUITE in release.conf; vuoto = SUITE).
 
 echo
 echo "==> Versione $VERSION${CODENAME:+ $CODENAME}"
+
+DI_SUITE=${DI_SUITE:-$SUITE}
 
 rm -rf .gen
 mkdir .gen
@@ -233,6 +236,7 @@ for file in steps/*.sh; do
         -e "s|@NVIDIA_CUDA@|${NVIDIA_CUDA:-si}|g" \
         -e "s|@NVIDIA_REPO@|$NVIDIA_REPO|g" \
         -e "s|@SUITE@|$SUITE|g" \
+        -e "s|@DI_SUITE@|$DI_SUITE|g" \
         -e "s|@ARCH@|$ARCH|g" \
         -e "s|@MIRROR@|$MIRROR|g" \
         "$file" > ".gen/$(basename "$file")"
@@ -315,6 +319,36 @@ if sudo unsquashfs -l .work/binary/live/filesystem.squashfs \
     exit 1
 fi
 echo "    Controllo chiave privata: assente dalla ISO"
+
+# L'installer funziona solo se nella ISO ci sono i moduli (udeb) del suo
+# kernel. Se Debian ha pubblicato un kernel nuovo e l'installer scelto in
+# DI_SUITE e' rimasto a quello vecchio, l'installer si ferma con "Non e' stato
+# trovato alcun modulo del kernel". Meglio scoprirlo qui che dalla chiavetta.
+# La versione si legge dall'intestazione del kernel (bzImage: all'offset
+# 0x20E c'e' dove trovare la stringa della versione, a partire da 0x200).
+KERNEL_DI=$(sudo cat .work/binary/install/vmlinuz 2> /dev/null | python3 -c '
+import struct, sys
+k = sys.stdin.buffer.read()
+if len(k) > 0x210 and k[0x202:0x206] == b"HdrS":
+    i = struct.unpack_from("<H", k, 0x20E)[0] + 0x200
+    print(k[i:k.index(b"\0", i)].split(b" ")[0].decode())
+' 2> /dev/null || true)
+if [ -z "$KERNEL_DI" ] || [ ! -d .work/binary/pool-udeb ]; then
+    echo "    ATTENZIONE: kernel o moduli dell'installer non trovati: non verificati"
+elif find .work/binary/pool-udeb -name "*-$KERNEL_DI-di_*.udeb" ! -name 'kernel-image-*' 2> /dev/null | grep -q .; then
+    echo "    Controllo installer: kernel $KERNEL_DI, moduli presenti"
+else
+    echo
+    echo "ERRORE: l'installer ha il kernel $KERNEL_DI, ma nella ISO non ci sono"
+    echo "  i suoi moduli. La parte live funziona; l'installer si fermerebbe con"
+    echo "  \"Non e' stato trovato alcun modulo del kernel\"."
+    echo "  Kernel dei moduli nella ISO:"
+    find .work/binary/pool-udeb -name 'kernel-image-*-di_*.udeb' 2> /dev/null \
+        | sed 's|.*/kernel-image-||; s|-di_.*||; s|^|    |' | sort -u
+    echo "  Di solito e' un giorno di passaggio fra due kernel in Debian: riprova"
+    echo "  domani. Se continua, guarda DI_SUITE in release.conf."
+    exit 1
+fi
 
 # Testo dell'installer (local/installer/S61ruscalinux-dpi): lo script deve
 # essere nell'initrd grafico, e S62Xorg di Debian deve ancora contenere la
