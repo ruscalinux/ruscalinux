@@ -4,6 +4,10 @@ cat <<EOF >> .work/config/package-lists/live.list.chroot
 # GNOME
 gnome-core
 gnome-tweaks
+# Terminale (Ptyxis) e monitor delle risorse (Resources) di GNOME: sono nel
+# pannello (favorite-apps in steps/30-custom.sh), quindi qui per nome.
+ptyxis
+resources
 # Estensione ufficiale per i temi della Shell: la usa ruscalinux-shell-theme
 # (branding/shell-theme/)
 gnome-shell-extension-user-theme

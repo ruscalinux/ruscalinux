@@ -167,13 +167,14 @@ download-updates-notify=false
 
 [org.gnome.shell]
 disable-user-extensions=false
-# Pannello (dash): Firefox, Thunderbird, Terminale, File, Editor di testo,
-# Calcolatrice. Il terminale e' GNOME Terminale (gnome-terminal, la prima
-# scelta di gnome-core in Debian 13). Senza questa chiave vale l'elenco di
-# GNOME, che finisce con Aiuto (yelp), nascosto piu' sotto. E' un valore
-# predefinito: vale per gli utenti nuovi e per chi non ha mai cambiato i
-# preferiti.
-favorite-apps=['firefox-esr.desktop', 'thunderbird.desktop', 'org.gnome.Terminal.desktop', 'org.gnome.Nautilus.desktop', 'org.gnome.TextEditor.desktop', 'org.gnome.Calculator.desktop']
+# Pannello (dash): Firefox, Thunderbird, Ptyxis, Resources, File, Editor di
+# testo, Calcolatrice. In Paperjet il terminale e' Ptyxis (pacchetto ptyxis,
+# il terminale di GNOME), al posto di GNOME Terminale; Resources (pacchetto
+# resources) e' il monitor delle risorse di GNOME. Tutti e due sono anche in
+# steps/20-packages.sh. Senza questa chiave vale l'elenco di GNOME, che
+# finisce con Aiuto (yelp), nascosto piu' sotto. E' un valore predefinito:
+# vale per gli utenti nuovi e per chi non ha mai cambiato i preferiti.
+favorite-apps=['firefox-esr.desktop', 'thunderbird.desktop', 'org.gnome.Ptyxis.desktop', 'net.nokyan.Resources.desktop', 'org.gnome.Nautilus.desktop', 'org.gnome.TextEditor.desktop', 'org.gnome.Calculator.desktop']
 # Tour di benvenuto (gnome-tour, il pallone aerostatico): gnome-shell lo
 # lancia al primo accesso di ogni utente se questa chiave e' vuota. Con un
 # valore predefinito non parte mai, ne' nella live ne' sul sistema
