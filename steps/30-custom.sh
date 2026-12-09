@@ -726,7 +726,8 @@ fi
 if [ -n "$NEWLANG" ]; then
     echo "[gis] azzero stato user-dirs per rigenerazione tradotta a $NEWLANG"
     rm -f "$HOME/.config/user-dirs.dirs" "$HOME/.config/user-dirs.locale"
-    for D in Desktop Downloads Templates Public Documents Music Pictures Videos; do
+    # Projects: cartella standard da xdg-user-dirs 0.20 (Debian testing).
+    for D in Desktop Downloads Templates Public Documents Music Pictures Videos Projects; do
         # rmdir rimuove solo se vuota: nessun dato dell'utente viene perso.
         rmdir "$HOME/$D" 2>/dev/null || true
     done
@@ -772,6 +773,13 @@ Name=${AUTO} (disabilitato nella live RuscaLinux)
 Hidden=true
 HIDDEN
 done
+# Da xdg-user-dirs-gtk 0.15 (Debian testing ha la 0.16) lo stesso programma
+# parte anche come unita' systemd --user, e il suo .desktop ha
+# X-systemd-skip=true: nascondere il .desktop non basta piu'. Senza questo,
+# al primo login (ancora in inglese, prima del wizard) crea i segnalibri
+# Documents, Music, Pictures, Videos, Downloads; poi le cartelle inglesi
+# vengono tolte e in File restano segnalibri a cartelle che non esistono.
+ln -sf /dev/null /etc/systemd/user/user-dirs-update-gtk.service
 
 # NB: il TOUR di benvenuto è disattivato OVUNQUE (live e installato) dalla
 # chiave org.gnome.shell welcome-dialog-last-shown-version in
