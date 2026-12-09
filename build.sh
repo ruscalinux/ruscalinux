@@ -36,15 +36,21 @@ fi
 # --- Nomi di questa build ----------------------------------------------------
 #
 #   NOME       come la vede chi la usa      RuscaLinux 2.00.0 Paperjet
-#   BASE       nome dei file della build    ruscalinux-paperjet-2.00.0
+#   BASE       nome dei file della build    ruscalinux-2.00.0-paperjet
 #   ETICHETTA  etichetta del volume ISO     RuscaLinux 2.00.0 Paperjet amd64
 #
 # Senza CODENAME (la stabile) i nomi sono quelli di sempre: RuscaLinux
 # 1.99.3, ruscalinux-1.99.3.
+#
+# Nel nome dei file la versione viene subito dopo "ruscalinux", come nella
+# stabile, e il nome in codice dopo: le ISO si ordinano per versione e una
+# Paperjet pubblicata un giorno avrebbe gia' il nome giusto. Il trattino, e
+# non uno spazio, perche' uno spazio nel nome di un file complica comandi e
+# indirizzi web.
 
 CODENAME_ID=$(printf '%s' "$CODENAME" | tr 'A-Z' 'a-z')
 NOME="RuscaLinux $VERSION${CODENAME:+ $CODENAME}"
-BASE="ruscalinux-${CODENAME_ID:+$CODENAME_ID-}$VERSION"
+BASE="ruscalinux-$VERSION${CODENAME_ID:+-$CODENAME_ID}"
 
 # L'etichetta di un volume ISO 9660 ha al massimo 32 caratteri: se con
 # l'architettura non ci sta, si toglie l'architettura.

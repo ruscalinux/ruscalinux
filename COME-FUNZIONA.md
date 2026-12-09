@@ -63,7 +63,7 @@ RuscaLinux ha due linee, ognuna nel suo ramo git:
 - Solo Paperjet ha un nome in codice. Compare accanto alla versione
   («RuscaLinux 2.00.0 Paperjet») in `/etc/os-release` (con `VARIANT` e
   `VARIANT_ID`), in `/etc/issue`, nell'installer, nel banner e in GRUB, e nel
-  nome della ISO: `ruscalinux-paperjet-2.00.0-amd64.iso`. La stabile ha
+  nome della ISO: `ruscalinux-2.00.0-paperjet-amd64.iso`. La stabile ha
   `CODENAME` vuoto: nomi e file sono quelli di sempre
   (`ruscalinux-1.99.3-amd64.iso`).
 - **Ogni linea si costruisce sulla sua Debian.** I motori (i pacchetti
@@ -116,7 +116,7 @@ La rete non serve più per preparare i pacchetti: si costruisce tutto qui.
 6. Lancia `lb build` e calcola lo sha256 della ISO.
 
 7. Riempie i documenti del rilascio col nome del file, il peso, lo sha256 e il
-   numero di pacchetti veri: `RELEASE-NOTES-<nome>-<versione>.md` dal modello
+   numero di pacchetti veri: `RELEASE-NOTES-<versione>.md` (Paperjet: `RELEASE-NOTES-<versione>-paperjet.md`) dal modello
    `RELEASE-NOTES.md`, e `README.md` e `INSTALL.md` dai modelli in `dist/`.
 
 `./build.sh --config` si ferma dopo il punto 5: utile per controllare la

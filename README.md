@@ -30,7 +30,7 @@ are in Paperjet.
 
 ```sh
 sudo apt install live-build python3 python3-pil openssl squashfs-tools qemu-system-x86 qemu-utils ovmf
-./build.sh          # produces .work/ruscalinux-<version>-amd64.iso (Paperjet: ruscalinux-paperjet-<version>-amd64.iso)
+./build.sh          # produces .work/ruscalinux-<version>-amd64.iso (Paperjet: ruscalinux-<version>-paperjet-amd64.iso)
 ./test.sh           # boots it in QEMU
 ```
 
