@@ -32,7 +32,9 @@
 #
 # Compilazione: si compilano gli stessi file sorgente di Piper, invariati,
 # con CMakeLists.txt di questa cartella invece di quello di Piper, che durante
-# la configurazione scaricherebbe espeak-ng (git) e forse ONNX Runtime.
+# la configurazione scaricherebbe espeak-ng (git), OpenJTalk (dalla 1.9.0) e
+# forse ONNX Runtime. Il giapponese (OpenJTalk) resta fuori: al suo posto si
+# compila giapponese-assente.cpp, e le voci giapponesi non si aprono.
 # ONNX Runtime e' quello di Debian (libonnxruntime-dev). Tutto gira senza
 # rete (unshare -rn): se qualcosa provasse a scaricare, la build fallirebbe.
 #
@@ -246,8 +248,30 @@ if ! printf '#include <onnxruntime_cxx_api.h>\nvoid f(Ort::Session &s) { (void)s
 else
     say "ONNX Runtime $ORT_VERSIONE ha GetOutputNames(): Piper senza modifiche"
 fi
+# patches/fonemi.patch corregge due difetti di libpiper 1.8.0. Piper 1.9.0 li
+# ha corretti da se' (le chiavi di piu' caratteri vanno in una mappa a parte,
+# multi_phoneme_id_map, e i fonemi ripartono da capo a ogni frase): la patch
+# serve solo alle release che non hanno quella mappa. Si guarda il sorgente,
+# non il numero di versione.
+PIPER_CPP=$(tar -xzOf "$CACHED" --wildcards '*/libpiper/src/piper.cpp' 2>/dev/null || true)
+[ -n "$PIPER_CPP" ] || die "non trovo libpiper/src/piper.cpp nel sorgente di Piper $TAG"
+PATCH_FONEMI=""
+if grep 'multi_phoneme_id_map' <<< "$PIPER_CPP" > /dev/null; then
+    say "Piper $TAG separa da se' le chiavi di piu' caratteri: fonemi.patch non serve"
+else
+    PATCH_FONEMI="$SRC_DIR/patches/fonemi.patch"
+fi
+# Da Piper 1.9.0 ci sono le voci giapponesi, con OpenJTalk: restano fuori
+# (CMakeLists.txt compila giapponese-assente.cpp al posto del loro file).
+# (grep senza -q: con pipefail, un tar interrotto da grep -q farebbe fallire
+# la condizione.)
+GIAPPONESE=""
+if tar -tzf "$CACHED" | grep '/libpiper/src/japanese_phonemizer\.h$' > /dev/null; then
+    GIAPPONESE="$SRC_DIR/giapponese-assente.cpp"
+    say "Piper $TAG ha le voci giapponesi (OpenJTalk): restano fuori"
+fi
 FLAGS_FIRMA=$(printf '%s %s' "$CFLAGS_DEB" "$LDFLAGS_DEB" | sed 's/-ffile-prefix-map=[^ ]*//g')
-OPZIONI="piper=$COMMIT espeak=$ESPEAK_COMMIT ort=$ORT_VERSIONE cmake=$(sha256sum CMakeLists.txt | cut -c1-16) stream=$(sha256sum ruscapiper-stream.c | cut -c1-16) patch=$([ -z "$PATCH_ORT" ] || sha256sum "$PATCH_ORT" | cut -c1-16) fonemi=$(sha256sum patches/fonemi.patch | cut -c1-16) flags=$FLAGS_FIRMA"
+OPZIONI="piper=$COMMIT espeak=$ESPEAK_COMMIT ort=$ORT_VERSIONE cmake=$(sha256sum CMakeLists.txt | cut -c1-16) stream=$(sha256sum ruscapiper-stream.c | cut -c1-16) patch=$([ -z "$PATCH_ORT" ] || sha256sum "$PATCH_ORT" | cut -c1-16) fonemi=$([ -z "$PATCH_FONEMI" ] || sha256sum "$PATCH_FONEMI" | cut -c1-16) giapponese=$([ -z "$GIAPPONESE" ] || sha256sum "$GIAPPONESE" | cut -c1-16) flags=$FLAGS_FIRMA"
 FIRMA=$(printf '%s' "$OPZIONI" | sha256sum | cut -c1-16)
 STAGE_CACHE="$CACHE/stage-${PIPER_VERSION}-${FIRMA}"
 
@@ -266,12 +290,14 @@ else
     mkdir -p "$BUILD/piper" "$BUILD/espeak"
     tar -xzf "$CACHED" -C "$BUILD/piper" --strip-components=1
     tar -xzf "$ESPEAK_CACHED" -C "$BUILD/espeak" --strip-components=1
-    # Correzioni a libpiper 1.8.0 (sempre): chiavi di piu' codepoint nella
-    # mappa dei fonemi (accento straniero con le voci recenti) e fonemi che
-    # non ripartivano da capo a ogni frase.
-    say "Applico patches/fonemi.patch"
-    patch -d "$BUILD/piper" -p1 --forward --no-backup-if-mismatch -s < "$SRC_DIR/patches/fonemi.patch" \
-        || die "patches/fonemi.patch non si applica a Piper $TAG: va aggiornata (o non serve piu')"
+    # Correzioni a libpiper 1.8.0: chiavi di piu' codepoint nella mappa dei
+    # fonemi (accento straniero con le voci recenti) e fonemi che non
+    # ripartivano da capo a ogni frase. Solo se Piper non le ha gia'.
+    if [ -n "$PATCH_FONEMI" ]; then
+        say "Applico patches/fonemi.patch"
+        patch -d "$BUILD/piper" -p1 --forward --no-backup-if-mismatch -s < "$PATCH_FONEMI" \
+            || die "patches/fonemi.patch non si applica a Piper $TAG: va aggiornata (o non serve piu')"
+    fi
     if [ -n "$PATCH_ORT" ]; then
         say "ONNX Runtime $ORT_VERSIONE senza GetOutputNames(): applico patches/onnxruntime-1.21.patch"
         patch -d "$BUILD/piper" -p1 --forward --no-backup-if-mismatch -s < "$PATCH_ORT" \
@@ -406,8 +432,9 @@ assert campioni > 0 and fonemi > 0, "niente audio o niente fonemi"
 print(f"==> Voce di prova: {campioni} campioni, {fonemi} fonemi")
 open(sys.argv[1] + ".fonemi", "w").write(str(fonemi))
 PY
-    # Prova delle chiavi di piu' caratteri (patches/fonemi.patch): con la
-    # chiave "aɪ" aggiunta alla mappa, i fonemi devono restare quelli di prima.
+    # Prova delle chiavi di piu' caratteri (fonemi.patch con Piper 1.8.0, la
+    # mappa a parte di Piper dalla 1.9.0): con la chiave "aɪ" aggiunta alla
+    # mappa, i fonemi devono restare quelli di prima.
     python3 - "$STAGE_CACHE/prova/test_voice.onnx.json" "$TMP/gruppi.onnx.json" <<'PY'
 import json, sys
 c = json.load(open(sys.argv[1], encoding="utf-8"))
@@ -419,7 +446,7 @@ PY
         --config "$TMP/gruppi.onnx.json" --espeak-data "$BIN/espeak-ng-data" \
         > "$TMP/gruppi.bin" 2> /dev/null || die "ruscapiper-stream non usa la voce con la chiave aɪ"
     python3 - "$TMP/gruppi.bin" "$(cat "$TMP/prova.bin.fonemi")" <<'PY' \
-        || die "con la chiave aɪ i fonemi cambiano: patches/fonemi.patch non funziona"
+        || die "con la chiave aɪ i fonemi cambiano: le chiavi di piu' caratteri finiscono sulle vocali"
 import struct, sys
 d = open(sys.argv[1], "rb").read()
 p, fonemi = 8, 0
@@ -458,12 +485,25 @@ if command -v apparmor_parser >/dev/null 2>&1; then
 fi
 
 # ── Documentazione ───────────────────────────────────────────────────────────
-MODIFICHE="RuscaLinux li compila dal sorgente, con due correzioni a
+if [ -n "$PATCH_FONEMI" ]; then
+    MODIFICHE="RuscaLinux li compila dal sorgente, con due correzioni a
 libpiper/src/piper.cpp (fonemi.patch, in questa cartella): le chiavi di piu'
 caratteri della mappa dei fonemi (gruppi vocalici come \"aɪ\") non si
 attribuiscono al loro primo carattere, che con le voci recenti dava un accento
 straniero; i fonemi di ogni frase ripartono da capo."
-cp "$SRC_DIR/patches/fonemi.patch" "$DOC/fonemi.patch"
+    cp "$PATCH_FONEMI" "$DOC/fonemi.patch"
+else
+    MODIFICHE="RuscaLinux li compila dal sorgente, senza modificare il codice
+di Piper."
+fi
+if [ -n "$GIAPPONESE" ]; then
+    MODIFICHE="$MODIFICHE Le voci giapponesi non sono incluse: il loro
+fonetizzatore (japanese_phonemizer.cpp) usa OpenJTalk e un dizionario che
+Piper scaricherebbe da internet; al suo posto RuscaLinux compila
+giapponese-assente.cpp (in questa cartella), e Piper rifiuta di aprire una
+voce giapponese."
+    cp "$GIAPPONESE" "$DOC/giapponese-assente.cpp"
+fi
 if [ -n "$PATCH_ORT" ]; then
     MODIFICHE="$MODIFICHE Per l'ONNX Runtime $ORT_VERSIONE di Debian,
 inoltre, la chiamata a Session::GetOutputNames() (che esiste dalla 1.22) e'
@@ -514,19 +554,25 @@ Source: https://github.com/OHF-Voice/piper1-gpl
 Comment: ruscapiper-engine is Piper (libpiper) and espeak-ng, external
  components, built from source for RuscaLinux. Only the build files
  (make-deb.sh, CMakeLists.txt), ruscapiper-stream, the AppArmor profile and
- the patches in this directory are part of RuscaLinux. fonemi.patch fixes
- two bugs in libpiper/src/piper.cpp: multi-codepoint keys of the phoneme id
- map were assigned to their first codepoint, and phoneme codepoints were not
- reset between sentences. onnxruntime-1.21.patch, applied only when the
- system ONNX Runtime lacks Session::GetOutputNames(), changes one call so
- that Piper builds with ONNX Runtime 1.21.
+ the files in this directory are part of RuscaLinux. fonemi.patch, applied
+ only to Piper releases that need it (1.8.0), fixes two bugs in
+ libpiper/src/piper.cpp: multi-codepoint keys of the phoneme id map were
+ assigned to their first codepoint, and phoneme codepoints were not reset
+ between sentences. Since Piper 1.9.0 the Japanese phonemizer, which needs
+ OpenJTalk, is not built: giapponese-assente.cpp replaces
+ japanese_phonemizer.cpp, so Japanese voices cannot be opened.
+ onnxruntime-1.21.patch, applied only when the system ONNX Runtime lacks
+ Session::GetOutputNames(), changes one call so that Piper builds with
+ ONNX Runtime 1.21.
 
 Files: usr/lib/ruscapiper-engine/libpiper.so
 Copyright: 2023-2026 Michael Hansen and the Piper authors
 License: GPL-3+
 Comment: libpiper embeds espeak-ng (statically) and the header-only
  libraries nlohmann/json (MIT, 2013-2022 Niels Lohmann) and uni-algo
- (public domain or MIT).
+ (public domain or MIT). Since Piper 1.9.0 it also contains
+ giapponese-assente.cpp, written for RuscaLinux (GPL-3+, 2026 Nunzio
+ Curcuruto), in place of the Japanese phonemizer.
 
 Files: usr/lib/ruscapiper-engine/espeak-ng-data/*
 Copyright: 1995-2026 Jonathan Duddington, Reece H. Dunn and the espeak-ng authors
@@ -537,6 +583,7 @@ Comment: espeak-ng also contains files under the Apache-2.0 and BSD-2-Clause
 
 Files: usr/lib/ruscapiper-engine/ruscapiper-stream etc/apparmor.d/*
  usr/share/doc/ruscapiper-engine/*.patch
+ usr/share/doc/ruscapiper-engine/giapponese-assente.cpp
 Copyright: 2026 Nunzio Curcuruto
 License: GPL-3+
 Comment: Design, specifications and testing by the author; code written

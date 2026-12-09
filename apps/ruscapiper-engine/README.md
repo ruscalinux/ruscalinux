@@ -8,7 +8,8 @@ Motore di sintesi vocale di RuscaLLisse: **Piper** (piper1-gpl), software estern
 | `ultima-versione.sh` | Dice qual è l’ultima release stabile (o quella fissata a mano) |
 | `CMakeLists.txt` | La build di RuscaLinux: `libpiper.so` dai file di Piper, senza modifiche, e `ruscapiper-stream` |
 | `ruscapiper-stream.c` | Il programma che avvia RuscaLLisse (GPL-3.0, scritto da RuscaLinux) |
-| `patches/fonemi.patch` | Corregge due difetti di libpiper 1.8.0, sempre: le chiavi di più caratteri della mappa dei fonemi (`aɪ`, `oʊ`…) finivano sul loro primo carattere, e con le voci recenti ogni «a» o «o» italiana riceveva anche il dittongo inglese (accento straniero); i fonemi di una frase si accumulavano a quelli delle precedenti |
+| `giapponese-assente.cpp` | Da Piper 1.9.0 prende il posto di `japanese_phonemizer.cpp`, che usa OpenJTalk: stessa classe, ma le voci giapponesi non si aprono (GPL-3.0, scritto da RuscaLinux) |
+| `patches/fonemi.patch` | Solo per le release di Piper che non hanno la correzione (la 1.8.0; dalla 1.9.0 non serve). Corregge due difetti di libpiper 1.8.0: le chiavi di più caratteri della mappa dei fonemi (`aɪ`, `oʊ`…) finivano sul loro primo carattere, e con le voci recenti ogni «a» o «o» italiana riceveva anche il dittongo inglese (accento straniero); i fonemi di una frase si accumulavano a quelli delle precedenti |
 | `patches/onnxruntime-1.21.patch` | Con l’ONNX Runtime 1.21 di Debian 13 sostituisce `Session::GetOutputNames()` (che c’è dalla 1.22) con `GetOutputCount()` e `GetOutputNameAllocated()`. Si applica solo se serve |
 | `checksums/` | Impronta SHA-256 dei due archivi sorgente di ogni versione già costruita (la cartella nasce vuota e si riempie alla prima build) |
 | `apparmor/usr.lib.ruscapiper-engine.ruscapiper-stream` | Profilo AppArmor, installato in modalità complain |
@@ -62,6 +63,12 @@ RUSCAPIPER_PIPER_VERSION=1.8.0 ./make-deb.sh
 
 espeak-ng **non** è quello di Debian: Piper usa `espeak_TextToPhonemesWithTerminator()`, che espeak-ng 1.52 (trixie) non ha. Si compila, come libreria statica, il commit che Piper fissa nel suo `libpiper/CMakeLists.txt` (`GIT_TAG`), con le stesse opzioni di Piper (niente audio, niente MBROLA, niente sonic).
 
+### Piper 1.9.0 e le voci giapponesi
+
+Da Piper 1.9.0 libpiper legge anche le voci giapponesi, con un fonetizzatore che usa **OpenJTalk**. La build di Piper scaricherebbe OpenJTalk da GitHub durante la compilazione, e una voce giapponese vuole anche un dizionario di circa 107 MB che Piper scaricherebbe quando serve: tutte e due le cose sono contro le regole di RuscaLinux (compilazione senza rete, motori senza rete). `CMakeLists.txt` compila quindi `giapponese-assente.cpp` al posto di `japanese_phonemizer.cpp`: le voci delle altre lingue funzionano come prima, e una voce giapponese non si apre (`ruscapiper-stream` lo dice: «le voci giapponesi non sono incluse»). Se un giorno serviranno, si aggiunge OpenJTalk come espeak-ng: sorgente a un commit fissato, verificato, compilato senza rete, e il dizionario importato con RuscaModels.
+
+Piper 1.9.0 ha anche corretto da sé i due difetti di `patches/fonemi.patch`: le chiavi di più caratteri vanno in una mappa a parte (`multi_phoneme_id_map`) e i fonemi ripartono da capo a ogni frase. `make-deb.sh` guarda il sorgente: se quella mappa c'è, la patch non si applica.
+
 ## Controlli automatici
 
 1. **Commit.** Il commit scritto in ciascun archivio deve essere quello del tag di Piper e quello fissato per espeak-ng.
@@ -70,7 +77,7 @@ espeak-ng **non** è quello di Debian: Piper usa `espeak_TextToPhonemesWithTermi
 4. **ONNX Runtime.** Solo quello di Debian: la build non scarica niente. Se le sue intestazioni non hanno `GetOutputNames`, la build applica `patches/onnxruntime-1.21.patch`; se la patch non si applica a una release nuova di Piper, si ferma.
 5. **Niente rete.** La compilazione gira senza rete (`unshare -rn`). Binari e libreria non devono essere collegati a OpenSSL, libcrypto o curl, né richiedere `socket`, `connect`, `bind`, `listen`, `accept`, `getaddrinfo`, `gethostbyname`, `sendto` o `recvfrom`.
 6. **API.** `libpiper.so` deve esportare le funzioni usate da `ruscapiper-stream` (`SIMBOLI_PIPER`).
-7. **Chiavi di più caratteri.** Alla voce di prova si aggiunge la chiave `aɪ`: i fonemi della frase di prova non devono cambiare.
+7. **Chiavi di più caratteri.** Alla voce di prova si aggiunge la chiave `aɪ`: i fonemi della frase di prova non devono cambiare (con `fonemi.patch` nella 1.8.0, con la mappa a parte di Piper dalla 1.9.0).
 8. **Prova.** `ruscapiper-stream` legge una frase con la voce di prova del sorgente (`tests/test_voice.onnx`, senza pesi veri) e deve rispondere con intestazioni e campioni corretti. Controlla che il programma funzioni; non dice nulla sulla qualità della voce.
 
 ## Rete e privacy

@@ -9,7 +9,10 @@
 # si compilano gli STESSI file sorgente di Piper, senza modificarli:
 #   * espeak-ng arriva già compilato da make-deb.sh (la revisione fissata da
 #     Piper, verificata con il commit e con l'impronta SHA-256), statico;
-#   * ONNX Runtime è quello di Debian (libonnxruntime-dev).
+#   * ONNX Runtime è quello di Debian (libonnxruntime-dev);
+#   * il giapponese di Piper (dalla 1.9.0, con OpenJTalk) non si compila:
+#     al suo posto c'è giapponese-assente.cpp, e le voci giapponesi non si
+#     aprono.
 #
 # Variabili (da make-deb.sh):
 #   PIPER_SRC          sorgente di piper1-gpl (la cartella con libpiper/)
@@ -73,12 +76,21 @@ foreach(d ${_ort_inc})
 endforeach()
 
 # ---- libpiper: i file di Piper, invariati ----
-add_library(piper SHARED
+set(PIPER_SORGENTI
   ${PIPER_SRC}/libpiper/src/piper.cpp
   ${PIPER_SRC}/libpiper/src/chinese_phonemizer.cpp)
+# Da Piper 1.9.0 c'e' anche il giapponese, che vuole OpenJTalk (scaricato da
+# GitHub dalla build di Piper) e un dizionario che Piper scaricherebbe quando
+# serve. Al posto di japanese_phonemizer.cpp si compila giapponese-assente.cpp
+# di RuscaLinux: stessa classe, ma le voci giapponesi non si aprono.
+if(EXISTS ${PIPER_SRC}/libpiper/src/japanese_phonemizer.h)
+  list(APPEND PIPER_SORGENTI ${CMAKE_CURRENT_SOURCE_DIR}/giapponese-assente.cpp)
+  message(STATUS "Piper senza voci giapponesi: giapponese-assente.cpp")
+endif()
+add_library(piper SHARED ${PIPER_SORGENTI})
 target_include_directories(piper
   PUBLIC ${PIPER_SRC}/libpiper/include
-  PRIVATE ${ESPEAK_INSTALL}/include ${ORT_EXTRA_INC})
+  PRIVATE ${PIPER_SRC}/libpiper/src ${ESPEAK_INSTALL}/include ${ORT_EXTRA_INC})
 target_compile_definitions(piper PRIVATE
   PIPER_VERSION="${PIPER_VERSION}" BUILDING_LIBPIPER)
 target_link_libraries(piper PRIVATE
