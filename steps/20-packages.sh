@@ -52,8 +52,10 @@ easytag
 lame
 abcde
 mp3splt
-# Copia dei CD audio in MP3, Ogg, FLAC, Opus...
-asunder
+# Copia dei CD audio: asunder NON c'e' in Paperjet. Debian l'ha tolto da
+# testing il 25 gennaio 2026 (la versione nuova e' bloccata dal bug #967259);
+# e' ancora in unstable. Quando torna in testing si rimette qui. Intanto i CD
+# audio si copiano in file con abcde (qui sopra), dal terminale.
 
 # Video
 smplayer
@@ -385,8 +387,11 @@ libreoffice-l10n-ja
 firefox-esr-l10n-ja
 thunderbird-l10n-ja
 
-# Supporto legacy AppImages
-libfuse2t64
+# Supporto legacy AppImages: libfuse2t64 (FUSE 2) NON c'e' in Paperjet.
+# Debian l'ha tolto da testing il 30 dicembre 2025 e non tornera': forky
+# (Debian 14) avra' solo FUSE 3. Le AppImage recenti non ne hanno bisogno; per
+# quelle vecchie RuscaHub deve estrarle invece di montarle
+# (--appimage-extract-and-run).
 
 # ===========================================================================
 # SUPPORTO MULTILINGUA ESTESO — LINGUE EUROPEE
