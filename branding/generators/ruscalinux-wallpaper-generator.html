@@ -564,6 +564,14 @@ THEMES.magic = {
     glowColor:'rgba(196,112,152,0.25)', vignette:'rgba(122,35,87,0.25)',
     noiseOpacity:0, waveAlpha:0.45, starAlpha:0, magic:true };
 
+// Paperjet: con il mondo neuronale, Magic usa un malva sobrio (tinta 330 come
+// il marchio, saturazione bassa) invece del rosa-malva: Colorful e' gia' il
+// rosa vivo, e la serie ha cosi' tre toni distinti. Stessa luminosita' (0,19),
+// quindi stesso contrasto (circa 4,1:1) verso il crema e verso il Prugna 900.
+const MAGIC_MALVA = {
+    bg1:'#AB708E', bg2:'#A46585', bg3:'#955877',
+    wave1:'#AA6F8D', wave2:'#9A5B7B' };
+
 // ---- RNG deterministico, così una composizione si può riprodurre -----------
 function makeRng(seed) {
   let s = seed >>> 0;
@@ -745,7 +753,7 @@ function drawWaves(lay, th, key) {
 }
 
 function render(lay, th, key, opts={}) {
-  const p = THEMES[th];
+  const p = (opts.neural && th === 'magic') ? { ...THEMES.magic, ...MAGIC_MALVA } : THEMES[th];
   const alpha = opts.alpha ?? 1;
   const mainText = opts.mainText ?? 'ruscalinux';
   const subText  = opts.subText  ?? '';
@@ -859,6 +867,8 @@ function magicLayer(lay, key, alpha, quieto = false) {
   // quieto (Paperjet, con la rete): poca polvere, poche scintille, niente
   // anello dell'emblema; restano il nastro e la luce dietro gli aeroplanini.
   const Q = quieto ? 0.25 : 1;
+  // Il lilla (tinta viola-azzurra) stona sul malva: con la rete, i rosa.
+  const LILLA = quieto ? MAGIC.rose200 : MAGIC.lilac;
   const rnd = makeRng((lay.seed ^ 0x5bd1e995) >>> 0);
   const R = (a,b) => a + rnd()*(b-a);
   const gauss = () => Math.sqrt(-2*Math.log(1-rnd())) * Math.cos(2*Math.PI*rnd());
@@ -953,7 +963,7 @@ function magicLayer(lay, key, alpha, quieto = false) {
     if (free(x,y)) twinkle(x, y, R(4,10)*1.8, R(0.6, 1));
   }
   for (let i = 0; i < (quieto ? 10 : 26); i++) {
-    bokeh.push(`<circle cx="${f1(R(100,W-100))}" cy="${f1(R(75,H*0.67))}" r="${f1(R(12,45))}" fill="${rnd()<0.6 ? MAGIC.rose200 : MAGIC.lilac}" opacity="${A(R(0.06,0.14))}"/>`);
+    bokeh.push(`<circle cx="${f1(R(100,W-100))}" cy="${f1(R(75,H*0.67))}" r="${f1(R(12,45))}" fill="${rnd()<0.6 ? MAGIC.rose200 : LILLA}" opacity="${A(R(0.06,0.14))}"/>`);
   }
 
   // ── Nastro iridescente lungo la diagonale, verso l'aereo protagonista ─────
@@ -962,8 +972,8 @@ function magicLayer(lay, key, alpha, quieto = false) {
 
   const defs = `
 <linearGradient id="mg-ribbon-${key}" gradientUnits="userSpaceOnUse" x1="0" y1="${H*0.75}" x2="${W}" y2="${H*0.1}">
-  <stop offset="0%" stop-color="${MAGIC.lilac}" stop-opacity="0"/>
-  <stop offset="25%" stop-color="${MAGIC.lilac}" stop-opacity="1"/>
+  <stop offset="0%" stop-color="${LILLA}" stop-opacity="0"/>
+  <stop offset="25%" stop-color="${LILLA}" stop-opacity="1"/>
   <stop offset="75%" stop-color="${MAGIC.rose200}" stop-opacity="1"/>
   <stop offset="100%" stop-color="${MAGIC.rose200}" stop-opacity="0"/>
 </linearGradient>
@@ -1019,7 +1029,7 @@ const NEURAL = {
   light: { line:'#7A2357', lineOp:0.13, node:'#7A2357', fill:'#FFF8FB', glow:'#D98BB2', signal:'#9A3A6E' },
   mid:   { line:'#FFE3EF', lineOp:0.12, node:'#FFF7F0', fill:'#6E2149', glow:'#FF9EC4', signal:'#FFF7F0' },
   dark:  { line:'#F2A7C8', lineOp:0.11, node:'#FFF0F6', fill:'#1E0516', glow:'#F2A7C8', signal:'#FFF0F6' },
-  magic: { line:'#2D0A1D', lineOp:0.16, node:'#2D0A1D', fill:'#B15D87', glow:'#FFF7F0', signal:'#2D0A1D' },
+  magic: { line:'#2D0A1D', lineOp:0.16, node:'#2D0A1D', fill:'#A46585', glow:'#FFF7F0', signal:'#2D0A1D' },
 };
 
 // La rete: quattro strati, centrati sul terzo destro, sopra la zona del testo.
