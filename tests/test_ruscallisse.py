@@ -185,11 +185,9 @@ class TestVolto(unittest.TestCase):
         self.assertEqual(m.appear, 1.0)                 # senza richiesta è già comparsa
         m.start_appear()
         self.assertEqual(m.appear, 0.0)
-        self.assertEqual(m.orbit_sweep, 0.0)
         for _ in range(int(face.APPEAR_TIME * 60) + 5):
             m.step(1 / 60)
         self.assertEqual(m.appear, 1.0)
-        self.assertEqual(m.orbit_sweep, 1.0)
         r = face.FaceModel(reduce_motion=True)
         r.start_appear()
         self.assertEqual(r.appear, 1.0)                 # animazioni ridotte: compare subito
@@ -233,8 +231,8 @@ class TestVolto(unittest.TestCase):
         m.set_state("thinking")
         for _ in range(120):
             m.step(1 / 60)
-        self.assertEqual(m.orbit, 0.0)
         self.assertEqual(m.tilt, 0.0)
+        self.assertEqual(m.sway, 0.0)
 
     @unittest.skipIf(cairo is None, "serve pycairo")
     def test_disegno_ogni_stato(self):

@@ -1,21 +1,29 @@
 # -*- coding: utf-8 -*-
 # face.py — RuscaLinux OS Apps 2.00.0 — GPL-3.0-or-later
 #
-# Il volto di Ellittica, disegnato con Cairo (specifiche, sezione 1.7.8).
-# Una diva del cinema muto: nuvola di ricci biondi in controluce, pelle di
-# porcellana, sopracciglia sottili ad arco, occhi chiari bordati di kohl,
-# bocca piccola e scura a cuore, cappotto chiaro con i risvolti a smerlo.
+# Il volto di Ellittica (specifiche, sezione 1.7.8): una diva del cinema
+# muto con la cuffia aderente e il grande copricapo a raggiera, disegnata
+# come il ritratto vettoriale di branding/generators/ruscallisse-volto/.
 # Il suo gesto: ogni tanto una palpebra sola cala, pesante e storta, mentre
-# l'altro occhio si spalanca e il sopracciglio si alza. Restano la matita fra
-# i ricci e l'orbita intorno alla testa. Illustrazione vettoriale: chiaroscuri
-# morbidi fatti di sfumature, nessuna immagine esterna. All'avvio si materializza:
-# scie di luce si raccolgono nella sua sagoma, il volto compare dal basso
-# dietro una linea di luce, l'orbita si disegna.
+# l'altro occhio si spalanca e il sopracciglio si alza.
+#
+# Come e' fatto:
+#   - la parte ferma (raggiera, cuffia, viso con le ombre, vestito, effetti
+#     di pellicola) e' un'immagine gia' disegnata, volto/volto-base.png, con
+#     gli occhi chiusi e senza sopracciglia e labbra (genera_volto.py);
+#   - a ogni fotogramma Cairo disegna sopra, nello stesso stile, gli occhi
+#     (che si aprono sulla palpebra chiusa), le sopracciglia e la bocca;
+#   - quando ascolta la raggiera si accende con il microfono, quando pensa
+#     delle scintille corrono lungo le stecche;
+#   - all'avvio si materializza: scie di luce si raccolgono nella sua sagoma
+#     e il ritratto compare.
 #
 #   FaceModel  stato e animazione, senza GTK (si prova da solo)
 #   draw()     disegna su un contesto Cairo, senza GTK
 #   FaceView   il Gtk.DrawingArea della finestra
+import json
 import math
+import os
 import random
 
 STATES = ("idle", "listening", "thinking", "speaking", "paused")
@@ -69,7 +77,6 @@ class FaceModel:
         self.gaze = (0.0, 0.0)
         self.saccade = (0.0, 0.0)        # piccoli scatti dello sguardo
         self.next_saccade = 1.0
-        self.orbit = 0.0
         self.amp = 0.0
         self.appear = 1.0                # 1: già comparsa
         self._rnd = random.Random(seed)
@@ -85,13 +92,6 @@ class FaceModel:
         """Fa materializzare il volto dal nulla (con «Animazioni ridotte»
         compare subito)."""
         self.appear = 1.0 if self.reduce_motion else 0.0
-
-    @property
-    def orbit_sweep(self):
-        if self.appear >= 1:
-            return 1.0
-        x = min(1.0, max(0.0, (self.appear - .55) / .4))
-        return x * x * (3 - 2 * x)
 
     def start_odd_lid(self, seconds=None):
         """Il gesto di Ellittica: la palpebra destra cala lenta e storta,
@@ -176,10 +176,6 @@ class FaceModel:
         self.mouth_w = _approach(self.mouth_w, w, .35, dt)
         self.mouth_h = _approach(self.mouth_h, h, .35, dt)
         self.mouth_round = _approach(self.mouth_round, rnd, .3, dt)
-        # orbita
-        speed = {"thinking": 2.2, "paused": 0.0}.get(s, .45)
-        if not rm:
-            self.orbit += speed * dt
 
     @property
     def lid(self):
@@ -204,66 +200,28 @@ class FaceModel:
 
 
 # ── disegno ────────────────────────────────────────────────────────────────
-# Spazio di disegno: 400 × 400, scalato sulla finestra. La luce viene da
-# sinistra, in alto, e da dietro: i ricci biondi fanno un alone chiaro, come
-# nei ritratti di studio del cinema muto. Nessun testo è disegnato sul volto.
+# Spazio di disegno 1000 x 1000 (quello del ritratto), scalato sulla finestra.
 import cairo  # noqa: E402  (python3-cairo, dipendenza di python3-gi-cairo)
 
-P = {   # palette del volto: RuscaLinux (sezione 4.1) e toni derivati; biondo e trucco solo decorativi
-    "hair": (0xe8, 0xcc, 0x8e), "hair_dark": (0xb9, 0x92, 0x52), "hair_deep": (0x7a, 0x58, 0x2c),
-    "hair_hi": (0xf6, 0xe7, 0xbe), "hair_shine": (0xff, 0xfa, 0xea),
-    "skin": (0xfe, 0xf7, 0xf4), "skin_mid": (0xf7, 0xe8, 0xe7), "skin_shade": (0xec, 0xd5, 0xd7),
-    "skin_deep": (0xd6, 0xb2, 0xba), "skin_line": (0xb2, 0x84, 0x93),
-    "blush": (0xf2, 0xb4, 0xc8), "lip": (0x8e, 0x1f, 0x48), "lip_dark": (0x52, 0x0c, 0x28),
-    "lip_hi": (0xd0, 0x6c, 0x92), "mouth": (0x3a, 0x0c, 0x26), "mouth_deep": (0x22, 0x05, 0x16),
-    "teeth": (0xff, 0xf9, 0xf6), "teeth_sh": (0xe9, 0xd6, 0xe0), "tongue": (0xd4, 0x62, 0x92),
-    "line": (0x2d, 0x0a, 0x1d), "brow": (0x4e, 0x2a, 0x2e), "kohl": (0x33, 0x14, 0x28),
-    "shadow": (0x7a, 0x52, 0x6e),
-    "iris_hi": (0xe4, 0xdc, 0xec), "iris": (0xa3, 0x96, 0xb8), "iris_dark": (0x3e, 0x2c, 0x4c),
-    "white": (0xff, 0xfc, 0xfd), "white_sh": (0xe6, 0xd6, 0xe0),
-    "cream": (0xff, 0xf7, 0xf0), "cream_sh": (0xe9, 0xdb, 0xd6), "cream_deep": (0xcf, 0xbd, 0xbc),
-    "sweater": (0x8a, 0x2b, 0x5f), "sweater_hi": (0xa0, 0x3a, 0x72), "sweater_dark": (0x5e, 0x1a, 0x41),
-    "plum": (0x7a, 0x23, 0x57), "plum_dark": (0x4a, 0x12, 0x33),
-    "orbit": (0xf2, 0xa7, 0xc8), "glow": (0xf8, 0xd7, 0xe6), "spark": (0xff, 0xff, 0xff),
-    "wood": (0xec, 0xb5, 0x50), "wood_mid": (0xdb, 0x9c, 0x38), "wood_dark": (0xb8, 0x7c, 0x26),
-    "eraser": (0xf5, 0xb8, 0xd3), "ferrule": (0xc9, 0xb8, 0xc2), "lead": (0x3a, 0x10, 0x28),
-}
-CX, CY = 200.0, 196.0           # centro del volto
+QUI = os.path.dirname(os.path.realpath(__file__))
+VOLTO = os.path.join(QUI, "volto")
+with open(os.path.join(VOLTO, "colori.json"), encoding="utf-8") as _f:
+    _DATI = json.load(_f)
+C = _DATI["colori"]
+G = _DATI["geometria"]
+
+S = G["scala"]                   # la figura, rimpicciolita come nel ritratto
+OCCHI_Y = G["occhi_y"]
+GAZE = 2.4                       # lo sguardo di FaceModel (spazio 400) negli occhi del ritratto
 
 
-def _c(name, a=1.0):
-    r, g, b = P[name]
-    return (r / 255, g / 255, b / 255, a)
+def _rgb(hexa, a=1.0):
+    h = hexa.lstrip("#")
+    return (int(h[0:2], 16) / 255, int(h[2:4], 16) / 255, int(h[4:6], 16) / 255, a)
 
 
-def _src(cr, name, a=1.0):
-    cr.set_source_rgba(*_c(name, a))
-
-
-def _ell(cr, x, y, rx, ry, rot=0.0):
-    cr.save()
-    cr.translate(x, y)
-    cr.rotate(rot)
-    cr.scale(max(rx, .1), max(ry, .1))
-    cr.new_sub_path()
-    cr.arc(0, 0, 1, 0, 2 * math.pi)
-    cr.restore()
-
-
-def _radial(x, y, r0, r1, *stops, fx=None, fy=None):
-    g = cairo.RadialGradient(x if fx is None else fx, y if fy is None else fy, r0, x, y, r1)
-    if len(stops) == 2 and len(stops[0]) == 4:
-        stops = ((0, stops[0]), (1, stops[1]))
-    for pos, col in stops:
-        g.add_color_stop_rgba(pos, *col)
-    return g
-
-
-def _linear(x0, y0, x1, y1, *stops):
-    g = cairo.LinearGradient(x0, y0, x1, y1)
-    for pos, col in stops:
-        g.add_color_stop_rgba(pos, *col)
-    return g
+def _src(cr, hexa, a=1.0):
+    cr.set_source_rgba(*_rgb(hexa, a))
 
 
 def _smooth(x):
@@ -271,717 +229,499 @@ def _smooth(x):
     return x * x * (3 - 2 * x)
 
 
-def _soft_fill(cr, path, name, alpha, spread, steps=14, dx=0.0, dy=0.0):
-    """Ombra morbida: la stessa sagoma ripetuta, spostata e sempre più
-    trasparente (Cairo non ha la sfocatura)."""
-    for i in range(steps, 0, -1):
-        k = i / steps
-        cr.save()
-        cr.translate(dx * k, dy * k)
-        path()
-        cr.set_line_width(spread * k * 2)
-        _src(cr, name, alpha / steps * 1.3)
-        cr.fill_preserve()
-        cr.stroke()
-        cr.restore()
+def _lerp(a, b, t):
+    return (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
 
 
-# ── sagome ────────────────────────────────────────────────────────────────
-def _face_path(cr, hy):
-    """Ovale morbido, guance piene, mento piccolo."""
-    cr.new_path()
-    cr.move_to(CX, hy - 104)
-    cr.curve_to(CX + 60, hy - 104, CX + 82, hy - 60, CX + 82, hy - 6)
-    cr.curve_to(CX + 82, hy + 34, CX + 72, hy + 62, CX + 50, hy + 86)
-    cr.curve_to(CX + 32, hy + 104, CX + 15, hy + 109, CX, hy + 109)
-    cr.curve_to(CX - 15, hy + 109, CX - 32, hy + 104, CX - 50, hy + 86)
-    cr.curve_to(CX - 72, hy + 62, CX - 82, hy + 34, CX - 82, hy - 6)
-    cr.curve_to(CX - 82, hy - 60, CX - 60, hy - 104, CX, hy - 104)
-    cr.close_path()
+def _bez(p0, p1, p2, p3, t):
+    u = 1 - t
+    return (u ** 3 * p0[0] + 3 * u * u * t * p1[0] + 3 * u * t * t * p2[0] + t ** 3 * p3[0],
+            u ** 3 * p0[1] + 3 * u * u * t * p1[1] + 3 * u * t * t * p2[1] + t ** 3 * p3[1])
 
 
-# Nuvola di ricci intorno alla testa: (centro y, semiassi) e ondulazione.
-CLOUD = (-34.0, 128.0, 108.0)
+def _figura(cr):
+    """Dallo spazio del ritratto (figura grande) allo spazio 1000 x 1000."""
+    cr.translate(500, 440)
+    cr.scale(S, S)
+    cr.translate(-500, -OCCHI_Y)
 
 
-def _cloud_r(a):
-    """Raggio della nuvola nella direzione a: ellisse con i ricci sul bordo."""
-    _, rx, ry = CLOUD
-    bump = abs(math.sin(a * 9 + .7)) * 9 + abs(math.sin(a * 14 + 2.1)) * 4
-    return rx * math.cos(a), ry * math.sin(a), bump
+# ── la raggiera (per le luci): stessa geometria di volto/ritratto2.py ──────────
+_K = 280 / 147
 
 
-def _hair_back_path(cr, hy):
-    """La sagoma di tutti i capelli: una nuvola di ricci, gonfia sui lati,
-    che dietro il collo si stringe in due ciuffi di riccioli."""
-    oy = hy + CLOUD[0]
-    cr.new_path()
-    n = 72
-    pts = []
+def _ell(c, rx, ry, th):
+    return c[0] + rx * math.sin(th), c[1] - ry * math.cos(th)
+
+
+def _raggi(n):
+    cuf = (500, 478 + (265 - 300) * _K)
+    rag = (500, 478 + (262 - 300) * _K)
+    out = []
     for i in range(n):
-        a = math.pi * .62 + 2 * math.pi * i / n          # parte in basso a sinistra
-        x, y, b = _cloud_r(a)
-        k = 1 + b / 120
-        if math.sin(a) > .55:                             # sotto: dietro il collo, più stretta
-            k *= .9
-        pts.append((CX + x * k, oy + y * k))
-    cr.move_to(*pts[0])
-    for i in range(1, n + 1):
-        x0, y0 = pts[i - 1]
-        x1, y1 = pts[i % n]
-        mx, my = (x0 + x1) / 2, (y0 + y1) / 2
-        dx, dy = mx - CX, my - oy
-        d = math.hypot(dx, dy) or 1
-        cr.curve_to(x0 + dx / d * 4, y0 + dy / d * 4, x1 + dx / d * 4, y1 + dy / d * 4, x1, y1)
-    cr.close_path()
+        u = -1 + 2 * i / (n - 1)
+        out.append((_ell(cuf, 124 * _K - 18, 158 * _K - 18, u * math.radians(103)),
+                    _ell(rag, 305 * _K, 257 * _K, u * math.radians(112))))
+    return out
 
 
-def _hairline_path(cr, hy):
-    """I ricci davanti: dalla sommità della nuvola fino all'attaccatura,
-    che scende ondulata sulla fronte con la riga appena a destra."""
-    oy = hy + CLOUD[0]
-    cr.new_path()
-    # bordo esterno: metà alta della nuvola, da sinistra a destra
-    first = True
-    for i in range(37):
-        a = math.pi + math.pi * i / 36
-        x, y, b = _cloud_r(a)
-        k = 1 + b / 120
-        p = (CX + x * k * .99, oy + y * k * .99)
-        if first:
-            cr.move_to(*p)
-            first = False
-        else:
-            cr.line_to(*p)
-    # lato destro: scende sulla tempia
-    cr.curve_to(CX + 128, hy - 10, CX + 104, hy + 6, CX + 84, hy - 6)
-    # attaccatura ondulata, da destra a sinistra (ogni onda è un riccio)
-    waves = ((CX + 76, hy - 40), (CX + 58, hy - 62), (CX + 36, hy - 74), (CX + 14, hy - 80),
-             (CX - 6, hy - 76), (CX - 30, hy - 72), (CX - 52, hy - 62), (CX - 70, hy - 44), (CX - 84, hy - 10))
-    prev = (CX + 84, hy - 6)
-    for x, y in waves:
-        mx, my = (prev[0] + x) / 2, (prev[1] + y) / 2
-        nx, ny = -(y - prev[1]), (x - prev[0])                  # normale verso il basso
-        d = math.hypot(nx, ny) or 1
-        cr.curve_to(prev[0] + nx / d * 2, prev[1] + ny / d * 2, mx + nx / d * 9, my + ny / d * 9, x, y)
-        prev = (x, y)
-    cr.curve_to(CX - 104, hy + 6, CX - 130, hy - 10, CX - 134, hy - 40)
-    cr.close_path()
+RAGGI = _raggi(58)
 
 
-def _eye_path(cr, x, y, s, open_):
-    """Occhio grande e tondo, con l'angolo esterno che scende appena;
-    s = -1 sinistro, 1 destro; open_ da 0 a 1."""
-    top, bot = 19 * open_, 12 * open_
-    cr.new_path()
-    cr.move_to(x - s * 20, y + 1)
-    cr.curve_to(x - s * 15, y - top, x + s * 10, y - top - 2, x + s * 21, y + 1 - 2 * open_)
-    cr.curve_to(x + s * 15, y + bot, x - s * 9, y + bot + 2, x - s * 20, y + 1)
-    cr.close_path()
+# ── occhi ─────────────────────────────────────────────────────────────────────
+def _occhio_punti(s, extra=(0, 0)):
+    cx, cy = 500 + s * G["occhi_dx"], OCCHI_Y
+    w, h = G["occhio_w"], G["apertura"]
+    ix_ = -s
+    pa, pb = (cx - w, cy + 2), (cx + w, cy - 2)
+    c1 = (cx - w * 0.45 + ix_ * w * 0.1, cy - h * 1.12)
+    c2 = (cx + w * 0.45 + ix_ * w * 0.1, cy - h * 1.05)
+    l1 = (cx + w * 0.45 - ix_ * w * 0.15, cy + h * 0.78)
+    l2 = (cx - w * 0.45 - ix_ * w * 0.15, cy + h * 0.78)
+    return cx, cy, w, h, pa, pb, c1, c2, l1, l2
 
 
-# ── parti ─────────────────────────────────────────────────────────────────
-def _orbit(cr, m, hy, front):
-    """L'orbita: metà dietro la testa, metà davanti."""
-    ring = m.ring
-    sweep = m.orbit_sweep
+def _occhio(cr, m, s):
+    cx, cy, w, h, pa, pb, c1, c2, l1, l2 = _occhio_punti(s)
+    odd = m.odd
+    lid = m.lid_of(s)
+    apre = max(0.0, 1 - lid * 1.02) * (1 + (.10 * odd if s < 0 else 0))
+    if s > 0:                                   # la palpebra strana: solo la destra
+        apre *= 1 - .55 * odd
+    if apre < .04:
+        return
+    # la palpebra superiore scende dalla sua curva verso quella inferiore;
+    # con la palpebra strana scende storta, piu' bassa verso l'esterno
+    u1 = _lerp(l2, c1, min(apre, 1.08))
+    u2 = _lerp(l1, c2, min(apre, 1.08))
+    if s > 0 and odd > 0:
+        u2 = (u2[0], u2[1] + odd * h * .35)
+    # occhi in alto quando sorride: le guance spingono
+    sq = m.squint
+    l1b = (l1[0], l1[1] - sq * h * .25)
+    l2b = (l2[0], l2[1] - sq * h * .25)
+
+    def apertura():
+        cr.new_path()
+        cr.move_to(*pa)
+        cr.curve_to(*u1, *u2, *pb)
+        cr.curve_to(*l1b, *l2b, *pa)
+        cr.close_path()
+
     cr.save()
-    cr.translate(CX, hy - 8)
-    cr.rotate(-.26)
-    cr.save()
-    cr.scale(166, 46)
-    if sweep < 1:
-        if not front or sweep <= 0:
-            cr.restore()
-            cr.restore()
-            return
-        cr.new_sub_path()
-        cr.arc(0, 0, 1, -math.pi / 2, -math.pi / 2 + sweep * 2 * math.pi)
-    else:
-        cr.new_sub_path()
-        cr.arc(0, 0, 1, *((0.0, math.pi) if front else (math.pi, 2 * math.pi)))
-    cr.restore()
-    cr.set_source_rgba(*_c("orbit", (.14 if front else .10) + ring * .2))
-    cr.set_line_width(5 + ring * 6)
-    cr.stroke_preserve()
-    cr.set_source_rgba(*_c("orbit", .95 if front else .55))
-    cr.set_line_width(1.3 + ring * 2.4)
+    apertura()
+    cr.clip()
+    # bianco dell'occhio, in ombra sotto la palpebra e ai lati
+    g = cairo.LinearGradient(0, cy - h, 0, cy + h)
+    g.add_color_stop_rgba(0, *_rgb(C["sclera_ombra"]))
+    g.add_color_stop_rgba(.42, *_rgb(C["sclera"]))
+    g.add_color_stop_rgba(1, *_rgb(C["sclera"]))
+    cr.set_source(g)
+    cr.paint()
+    for lato in (-1, 1):
+        r = cairo.RadialGradient(cx + lato * w * .9, cy, 0, cx + lato * w * .9, cy, w * .55)
+        r.add_color_stop_rgba(0, *_rgb(C["sclera_ombra"], .45))
+        r.add_color_stop_rgba(1, *_rgb(C["sclera_ombra"], 0))
+        cr.set_source(r)
+        cr.paint()
+    # iride, con l'anello del colore del marchio, le fibre, la pupilla
+    gx, gy = m.gaze
+    ix, iy = cx + G["sguardo_x"] + gx * GAZE, cy + G["sguardo_y"] + gy * GAZE
+    R = G["iride_r"]
+    rg = cairo.RadialGradient(ix, iy, 0, ix, iy, R)
+    rg.add_color_stop_rgba(0, *_rgb(C["iride_media"]))
+    rg.add_color_stop_rgba(.55, *_rgb(C["iride_chiara"]))
+    rg.add_color_stop_rgba(1, *_rgb(C["iride_scura"]))
+    cr.set_source(rg)
+    cr.arc(ix, iy, R, 0, 2 * math.pi)
+    cr.fill()
+    rg = cairo.RadialGradient(ix, iy, 0, ix, iy, R)
+    rg.add_color_stop_rgba(.22, *_rgb(C["iride_colore"], 0))
+    rg.add_color_stop_rgba(.32, *_rgb(C["iride_colore"], C["iride_op"]))
+    rg.add_color_stop_rgba(.85, *_rgb(C["iride_colore"], C["iride_op"]))
+    rg.add_color_stop_rgba(1, .06, .02, .04, .6)
+    cr.set_source(rg)
+    cr.arc(ix, iy, R, 0, 2 * math.pi)
+    cr.fill()
+    for k in range(40):
+        a = 2 * math.pi * k / 40 + (k % 3) * .03
+        cr.move_to(ix + 7 * math.cos(a), iy + 7 * math.sin(a))
+        cr.line_to(ix + (14 + (k * 7) % 5) * math.cos(a), iy + (14 + (k * 7) % 5) * math.sin(a))
+    _src(cr, C["iride_chiara"], .28)
+    cr.set_line_width(.7)
     cr.stroke()
-    a = m.orbit
-    ox, oy = math.cos(a) * 166, math.sin(a) * 46
-    dot_front = math.sin(a) > 0
-    if dot_front == front and m.state != "paused" and sweep >= 1:
-        r = 4.5 + ring * 2
-        cr.set_source(_radial(ox, oy, 0, r * 3.6, _c("glow", .6), _c("glow", 0)))
-        _ell(cr, ox, oy, r * 3.6, r * 3.6)
-        cr.fill()
-        _ell(cr, ox, oy, r, r)
-        cr.set_source(_radial(ox - r * .3, oy - r * .3, 0, r, _c("sweater_hi"), _c("plum_dark")))
-        cr.fill_preserve()
-        _src(cr, "cream")
-        cr.set_line_width(1.4)
-        cr.stroke()
+    cr.arc(ix, iy, R, 0, 2 * math.pi)
+    _src(cr, C["iride_bordo"])
+    cr.set_line_width(2.2)
+    cr.stroke()
+    pup = G["pupilla"] * (1.15 if m.state == "listening" else 1.0)
+    cr.arc(ix, iy, pup, 0, 2 * math.pi)
+    _src(cr, C["pupilla"])
+    cr.fill()
+    # ombra della palpebra sull'occhio, poi i riflessi
+    cr.new_path()
+    cr.move_to(pa[0] - 4, pa[1])
+    cr.curve_to(u1[0], u1[1] - 2, u2[0], u2[1] - 2, pb[0] + 4, pb[1])
+    cr.curve_to(u2[0], u2[1] + h * .5, u1[0], u1[1] + h * .5, pa[0] - 4, pa[1])
+    cr.close_path()
+    _src(cr, "#1a0510", .28)
+    cr.fill()
+    cr.arc(ix - 5, iy - 6, 3.6, 0, 2 * math.pi)
+    _src(cr, "#ffffff", .95)
+    cr.fill()
+    cr.arc(ix + 6, iy + 5, 1.4, 0, 2 * math.pi)
+    _src(cr, "#ffffff", .7)
+    cr.fill()
+    # angolo interno
+    cr.arc(cx - s * (w - 6), cy, 6, 0, 2 * math.pi)
+    _src(cr, C["caruncola"], .7)
+    cr.fill()
     cr.restore()
 
-
-def _shoulders_path(cr):
-    cr.new_path()
-    cr.move_to(CX - 178, 400)
-    cr.curve_to(CX - 172, 350, CX - 120, 330, CX - 46, 322)
-    cr.curve_to(CX - 20, 336, CX + 20, 336, CX + 46, 322)
-    cr.curve_to(CX + 120, 330, CX + 172, 350, CX + 178, 400)
-    cr.close_path()
-
-
-def _vee_path(cr):
-    """Lo scollo a V fra i risvolti, dove si vede l'abito prugna."""
-    cr.new_path()
-    cr.move_to(CX - 30, 330)
-    cr.curve_to(CX - 22, 356, CX - 14, 380, CX - 4, 400)
-    cr.line_to(CX + 4, 400)
-    cr.curve_to(CX + 14, 380, CX + 22, 356, CX + 30, 330)
-    cr.curve_to(CX + 12, 340, CX - 12, 340, CX - 30, 330)
-    cr.close_path()
-
-
-def _body(cr, hy):
-    # collo, con l'ombra della testa
-    cr.new_path()
-    cr.move_to(CX - 24, hy + 80)
-    cr.curve_to(CX - 24, hy + 108, CX - 27, hy + 124, CX - 40, hy + 132)
-    cr.curve_to(CX - 14, hy + 156, CX + 14, hy + 156, CX + 40, hy + 132)
-    cr.curve_to(CX + 27, hy + 124, CX + 24, hy + 108, CX + 24, hy + 80)
-    cr.close_path()
-    cr.set_source(_linear(CX - 30, 0, CX + 30, 0, (0, _c("skin_mid")), (.6, _c("skin_shade")), (1, _c("skin_deep"))))
-    cr.fill()
-    # cappotto chiaro, luce da sinistra
-    _shoulders_path(cr)
-    cr.set_source(_linear(CX - 170, 330, CX + 170, 400, (0, _c("cream")), (.55, _c("cream_sh")), (1, _c("cream_deep"))))
-    cr.fill()
-    # abito prugna nello scollo
-    _vee_path(cr)
-    cr.set_source(_linear(0, 330, 0, 400, (0, _c("plum_dark")), (1, _c("sweater"))))
-    cr.fill()
-    # risvolti a scialle: la piega e il bordo a smerlo lungo lo scollo
-    for s in (-1, 1):
-        cr.move_to(CX + s * 46, 324)
-        cr.curve_to(CX + s * 84, 338, CX + s * 104, 366, CX + s * 108, 400)
-        _src(cr, "cream_deep", .9)
-        cr.set_line_width(1.8)
+    # la rima di kohl lungo la palpebra, e le ciglia
+    cr.move_to(*pa)
+    cr.curve_to(*u1, *u2, *pb)
+    _src(cr, C["rima"], .45)
+    cr.set_line_width(6.5)
+    cr.stroke()
+    cr.move_to(*pa)
+    cr.curve_to(*u1, *u2, *pb)
+    _src(cr, C["rima"])
+    cr.set_line_width(3.2)
+    cr.stroke()
+    if apre > .2:
+        for k in range(46):
+            t = .04 + .94 * k / 45
+            x, y = _bez(pa, u1, u2, pb, t)
+            u = 1 - t if s < 0 else t                # da 0 all'angolo interno a 1 all'esterno
+            lung = G["ciglia"] * (.55 + .95 * u) * (.85 + .3 * ((k * 37) % 7) / 6) * min(1.0, apre)
+            dx, dy = s * (u - .3) * 1.4, -.62
+            n = math.hypot(dx, dy)
+            dx, dy = dx / n * lung, dy / n * lung
+            cr.move_to(x, y)
+            cr.curve_to(x + dx * .15, y + dy * .5, x + dx * .5, y + dy * .95, x + dx, y + dy * .9)
+        _src(cr, C["ciglia"], .92)
+        cr.set_line_width(1.3)
         cr.stroke()
-        cr.move_to(CX + s * 47, 327)
-        cr.curve_to(CX + s * 84, 341, CX + s * 102, 368, CX + s * 105, 400)
-        _src(cr, "spark", .5)
-        cr.set_line_width(1)
+    # ciglia di sotto, corte e rade
+    for k in range(9):
+        t = .18 + .7 * k / 8
+        x, y = _bez(pa, l2b, l1b, pb, t)
+        u = 1 - t if s < 0 else t
+        cr.move_to(x, y + 1)
+        cr.line_to(x + s * (u - .4) * 3, y + 4 + u * 3)
+    _src(cr, C["ciglia_sotto"], .6)
+    cr.set_line_width(.9)
+    cr.stroke()
+
+
+def _sopracciglio(cr, m, s):
+    cx = 500 + s * G["occhi_dx"]
+    odd = m.odd
+    # quanto si alza: le espressioni, e con la palpebra strana il sinistro su
+    # e il destro giu'. Mai sotto il bordo della cuffia.
+    alza = m.brow * 6.5 + (9 * odd if s < 0 else -5 * odd)
+    alza = max(-6.0, min(10.0, alza))
+    by = OCCHI_Y - G["sopr_alto"] - alza
+    arco = G["sopr_arco"] + (3 * odd if s < 0 else 0)
+    p0 = (cx - s * 52, by + 16)
+    p1 = (cx - s * 30, by - arco)
+    p2 = (cx + s * 20, by - arco - 2)
+    p3 = (cx + s * 62, by + 12)
+    cr.move_to(*p0)
+    cr.curve_to(*p1, *p2, *p3)
+    _src(cr, C["sopracciglia"][3], .45)
+    cr.set_line_width(4)
+    cr.stroke()
+    for k in range(70):
+        t = k / 69
+        x, y = _bez(p0, p1, p2, p3, t)
+        ln = (5 + (k * 13) % 5) * (1.2 - .6 * t)
+        cr.move_to(x - s * 2, y + 1.5)
+        cr.line_to(x + s * ln, y - ln * .25)
+        cr.set_source_rgba(*_rgb(C["sopracciglia"][k % 3], .75))
+        cr.set_line_width(.9)
         cr.stroke()
-        for i in range(7):                       # smerlo: piccoli archi lungo il bordo
-            t0, t1 = i / 7, (i + 1) / 7
-            y0, y1 = 332 + t0 * 68, 332 + t1 * 68
-            x0 = CX + s * (30 - t0 * 26 + 3)
-            x1 = CX + s * (30 - t1 * 26 + 3)
-            cr.move_to(x0, y0)
-            cr.curve_to(x0 + s * 7, y0 + 1, x1 + s * 7, y1 - 1, x1, y1)
-        _src(cr, "cream_deep")
+
+
+# ── bocca ─────────────────────────────────────────────────────────────────────
+def _bocca(cr, m):
+    my = G["bocca_y"]
+    rnd = m.mouth_round
+    L = G["bocca_l"] * (1 + (m.mouth_w - .64) * .6) * (1 - .3 * rnd)
+    gap = max(0.0, m.mouth_h) * 17 * (1 + .25 * rnd)
+    go, gl = gap * .4, gap * .6
+    yc = my + G["angoli"] - m.smile * 6.5             # gli angoli: in su quando sorride
+    # labbro superiore
+    cr.new_path()
+    cr.move_to(500 - L, yc)
+    cr.curve_to(500 - .7 * L, my - 10 - go * .3, 500 - .45 * L, my - 20 - go * .3, 500 - .22 * L, my - 19 - go * .3)
+    cr.curve_to(500 - .1 * L, my - 18 - go * .3, 496, my - 10 - go * .3, 500, my - 9 - go * .3)
+    cr.curve_to(504, my - 10 - go * .3, 500 + .1 * L, my - 18 - go * .3, 500 + .22 * L, my - 19 - go * .3)
+    cr.curve_to(500 + .45 * L, my - 20 - go * .3, 500 + .7 * L, my - 10 - go * .3, 500 + L, yc)
+    cr.curve_to(500 + .5 * L, my + 2 - go, 500 - .5 * L, my + 2 - go, 500 - L, yc)
+    cr.close_path()
+    sup = cairo.LinearGradient(0, my - 20, 0, my + 2)
+    sup.add_color_stop_rgba(0, *_rgb(C["labbro_sopra"]))
+    sup.add_color_stop_rgba(1, *_rgb(C["labbra_riga"]))
+    cr.set_source(sup)
+    cr.fill()
+    # l'interno, quando parla
+    if gap > .6:
+        cr.new_path()
+        cr.move_to(500 - .92 * L, yc + .5)
+        cr.curve_to(500 - .5 * L, my + 2 - go, 500 + .5 * L, my + 2 - go, 500 + .92 * L, yc + .5)
+        cr.curve_to(500 + .5 * L, my + 4 + gl, 500 - .5 * L, my + 4 + gl, 500 - .92 * L, yc + .5)
+        cr.close_path()
+        cr.save()
+        _src(cr, C["bocca_dentro"])
+        cr.fill_preserve()
+        cr.clip()
+        cr.rectangle(500 - L, my - go - 2, 2 * L, min(7.0, 3 + gap * .3))
+        _src(cr, C["denti"], .85)
+        cr.fill()
+        cr.arc(500, my + 4 + gl + 4, L * .45, math.pi, 2 * math.pi)
+        _src(cr, C["lingua"], .55)
+        cr.fill()
+        cr.restore()
+    # labbro inferiore, pieno, con la luce
+    cr.new_path()
+    cr.move_to(500 - .92 * L, yc + 1)
+    cr.curve_to(500 - .5 * L, my + 4 + gl, 500 + .5 * L, my + 4 + gl, 500 + .92 * L, yc + 1)
+    cr.curve_to(500 + .6 * L, my + 26 + gl, 500 + .25 * L, my + 30 + gl, 500, my + 30 + gl)
+    cr.curve_to(500 - .25 * L, my + 30 + gl, 500 - .6 * L, my + 26 + gl, 500 - .92 * L, yc + 1)
+    cr.close_path()
+    inf = cairo.LinearGradient(0, my + gl, 0, my + 30 + gl)
+    inf.add_color_stop_rgba(0, *_rgb(C["labbra_riga"]))
+    inf.add_color_stop_rgba(.35, *_rgb(C["labbro_sotto"]))
+    inf.add_color_stop_rgba(1, *_rgb(C["labbro_sopra"]))
+    cr.set_source(inf)
+    cr.fill()
+    luce = cairo.RadialGradient(500, my + 15 + gl, 0, 500, my + 15 + gl, L * .45)
+    luce.add_color_stop_rgba(0, 1, 1, 1, .32)
+    luce.add_color_stop_rgba(1, 1, 1, 1, 0)
+    cr.set_source(luce)
+    cr.save()
+    cr.translate(0, my + 15 + gl)
+    cr.scale(1, .35)
+    cr.translate(0, -(my + 15 + gl))
+    cr.arc(500, my + 15 + gl, L * .45, 0, 2 * math.pi)
+    cr.restore()
+    cr.fill()
+    if gap <= .6:                                # la riga fra le labbra
+        cr.move_to(500 - L, yc)
+        cr.curve_to(500 - .5 * L, my + 3, 500 + .5 * L, my + 3, 500 + L, yc)
+        _src(cr, C["labbra_riga"])
         cr.set_line_width(2.2)
         cr.stroke()
-    # ciondolo: una piccola orbita su una catenina sottile
-    cr.move_to(CX - 22, 330)
-    cr.curve_to(CX - 12, 350, CX + 12, 350, CX + 22, 330)
-    _src(cr, "cream", .6)
-    cr.set_line_width(.7)
-    cr.stroke()
-    _ell(cr, CX, 350, 7, 3, -.26)
-    _src(cr, "orbit")
-    cr.set_line_width(1.2)
-    cr.stroke()
-    _ell(cr, CX + 5, 348.5, 1.9, 1.9)
-    _src(cr, "cream")
-    cr.fill()
 
 
-def _pencil(cr, hy):
-    """La matita, infilata fra i ricci sopra l'orecchio destro."""
-    cr.save()
-    cr.translate(CX + 104, hy - 30)
-    cr.rotate(-.98)
-    for x0, x1, col in ((-4.5, -1.5, "wood"), (-1.5, 1.5, "wood_mid"), (1.5, 4.5, "wood_dark")):
-        cr.rectangle(x0, -40, x1 - x0, 70)
-        _src(cr, col)
-        cr.fill()
-    cr.rectangle(-4.5, -49, 9, 9)
-    cr.set_source(_linear(-4.5, 0, 4.5, 0, (0, _c("eraser")), (1, _c("blush"))))
-    cr.fill()
-    cr.rectangle(-4.7, -41, 9.4, 4)
-    cr.set_source(_linear(-4.7, 0, 4.7, 0, (0, _c("spark")), (.5, _c("ferrule")), (1, _c("skin_line"))))
-    cr.fill()
-    cr.move_to(-4.5, 30)
-    cr.line_to(4.5, 30)
-    cr.line_to(0, 44)
+# ── luci sulla raggiera ──────────────────────────────────────────────────────
+def _stella(cr, x, y, r, a):
+    cr.move_to(x, y - r)
+    for px, py in ((.22, -.22), (1, 0), (.22, .22), (0, 1), (-.22, .22), (-1, 0), (-.22, -.22), (0, -1)):
+        cr.line_to(x + px * r, y + py * r)
     cr.close_path()
-    cr.set_source(_linear(-4.5, 0, 4.5, 0, (0, _c("cream")), (1, _c("skin_deep"))))
+    _src(cr, "#ffffff", a)
     cr.fill()
-    cr.move_to(-1.7, 39)
-    cr.line_to(1.7, 39)
-    cr.line_to(0, 44)
-    cr.close_path()
-    _src(cr, "lead")
+    g = cairo.RadialGradient(x, y, 0, x, y, r * 2.2)
+    g.add_color_stop_rgba(0, *_rgb("#f8d7e6", a * .6))
+    g.add_color_stop_rgba(1, *_rgb("#f8d7e6", 0))
+    cr.set_source(g)
+    cr.arc(x, y, r * 2.2, 0, 2 * math.pi)
     cr.fill()
-    cr.restore()
 
 
-def _loops(cr, rnd, n, x0, y0, x1, y1, shade=None):
-    """Tanti piccoli anelli aperti, scuri e chiari: la trama dei ricci.
-    shade(x, y) dice quanto è in ombra quel punto (0 luce, 1 ombra)."""
-    dark, light = [], []
-    for _ in range(n):
-        x, y = rnd.uniform(x0, x1), rnd.uniform(y0, y1)
-        r = rnd.uniform(2.2, 4.6)
-        a = rnd.uniform(0, 2 * math.pi)
-        sh = shade(x, y) if shade else .5
-        (dark if rnd.random() < .35 + sh * .4 else light).append((x, y, r, a, rnd.uniform(1.1, 1.8) * math.pi))
-    for group, name, alpha, width in ((dark, "hair_deep", .34, 1.0), (light, "hair_shine", .38, .9)):
-        for x, y, r, a, sweep in group:
-            cr.save()                            # anelli un po' allungati, come boccoli
-            cr.translate(x, y)
-            cr.scale(.8, 1.15)
-            cr.new_sub_path()
-            cr.arc(0, 0, r, a, a + sweep)
-            cr.restore()
-        _src(cr, name, alpha)
-        cr.set_line_width(width)
-        cr.stroke()
-
-
-def _curl(cr, x, y, r, rnd, tone=0.0):
-    """Un ciuffo di ricci: una palla morbida, senza contorno, con la trama."""
-    hi, mid, dk = ("hair_hi", "hair", "hair_dark") if tone < .5 else ("hair", "hair_dark", "hair_deep")
-    cr.set_source(_radial(x, y, 0, r * 1.15, (0, _c(hi)), (.5, _c(mid)), (.85, _c(dk, .9)), (1, _c(dk, 0)),
-                          fx=x - r * .35, fy=y - r * .4))
-    _ell(cr, x, y, r * 1.15, r * 1.08)
-    cr.fill()
-    _loops(cr, rnd, int(r * 2.2), x - r * .8, y - r * .8, x + r * .8, y + r * .8, lambda _x, _y: tone)
-
-
-def _clumps(cr, rnd, n, x0, y0, x1, y1, shade):
-    """Rigonfiamenti di luce e d'ombra: il volume della capigliatura."""
-    for _ in range(n):
-        x, y = rnd.uniform(x0, x1), rnd.uniform(y0, y1)
-        r = rnd.uniform(12, 24)
-        dark = rnd.random() < .3 + shade(x, y) * .45
-        name = "hair_deep" if dark else "hair_shine"
-        cr.set_source(_radial(x, y, 0, r, _c(name, .32 if dark else .4), _c(name, 0)))
-        _ell(cr, x, y, r, r)
-        cr.fill()
-
-
-def _frizz(cr, hy, rnd, n, alpha):
-    """Peli sottili e crespi sul bordo della nuvola: l'alone in controluce."""
-    oy = hy + CLOUD[0]
-    for _ in range(n):
-        a = rnd.uniform(math.pi * .8, math.pi * 2.2)
-        x, y, b = _cloud_r(a)
-        k = (1 + b / 120) * rnd.uniform(.9, 1.0)
-        px, py = CX + x * k, oy + y * k
-        d = math.hypot(px - CX, py - oy) or 1
-        ux, uy = (px - CX) / d, (py - oy) / d
-        ln = rnd.uniform(5, 16)
-        bend = rnd.uniform(-6, 6)
-        cr.move_to(px, py)
-        cr.curve_to(px + ux * ln * .4 - uy * bend, py + uy * ln * .4 + ux * bend,
-                    px + ux * ln * .8 + uy * bend, py + uy * ln * .8 - ux * bend,
-                    px + ux * ln, py + uy * ln)
-    _src(cr, "hair_hi", alpha)
-    cr.set_line_width(.7)
-    cr.stroke()
-
-
-def _head_base(cr, hy):
-    """Le parti della testa che non si muovono: si disegnano una volta."""
-    rnd = random.Random(1920)
-    # alone di controluce dietro i capelli
-    cr.set_source(_radial(CX, hy - 40, 90, 190, (0, _c("hair_shine", .55)), (1, _c("hair_shine", 0))))
-    _ell(cr, CX, hy - 40, 190, 175)
-    cr.fill()
-    # capelli dietro: la nuvola, il volume, la trama dei ricci
-    shade = lambda x, y: min(1.0, max(0.0, (x - CX + 60) / 220 + (y - hy + 40) / 200))
-    _hair_back_path(cr, hy)
-    cr.set_source(_radial(CX - 30, hy - 90, 20, 170, (0, _c("hair_hi")), (.5, _c("hair")), (1, _c("hair_dark"))))
-    cr.fill()
+def _luci(cr, m):
+    """Ascolta: la raggiera si accende con il microfono. Pensa: scintille
+    che corrono lungo le stecche. A riposo, ogni tanto una perlina brilla."""
+    ring = m.ring
     cr.save()
-    _hair_back_path(cr, hy)
-    cr.clip()
-    _clumps(cr, rnd, 40, CX - 140, hy - 160, CX + 140, hy + 80, shade)
-    _loops(cr, rnd, 900, CX - 140, hy - 160, CX + 140, hy + 80, shade)
-    cr.restore()
-    for s in (-1, 1):                                    # riccioli sulla nuca, dietro la mascella
-        for dx, dy, r in ((70, 76, 15), (52, 90, 13), (84, 58, 14)):
-            _curl(cr, CX + s * dx, hy + dy, r, rnd, 1.0)
-    _frizz(cr, hy, rnd, 220, .45)
-    # ombra della testa sul collo
-    _ell(cr, CX, hy + 98, 34, 13)
-    _src(cr, "skin_deep", .6)
-    cr.fill()
-    # volto: base, poi chiaroscuro
-    _face_path(cr, hy)
-    cr.set_source(_radial(CX - 18, hy - 14, 16, 132, (0, _c("skin")), (.62, _c("skin_mid")), (1, _c("skin_shade"))))
-    cr.fill()
-    cr.save()
-    _face_path(cr, hy)
-    cr.clip()
-    cr.set_source(_linear(CX + 20, 0, CX + 84, 0, (0, _c("skin_shade", 0)), (1, _c("skin_deep", .5))))
-    cr.paint()
-    cr.set_source(_linear(0, hy + 70, 0, hy + 112, (0, _c("skin_shade", 0)), (1, _c("skin_shade", .7))))
-    cr.paint()
-    # ombra dei ricci sulla fronte e sulle tempie
-    _soft_fill(cr, lambda: _hairline_path(cr, hy), "skin_deep", .5, 3.5, dx=3, dy=7)
-    # luce: fronte, zigomi, mento (pelle di porcellana)
-    cr.set_source(_radial(CX - 20, hy - 42, 0, 50, _c("spark", .45), _c("spark", 0)))
-    cr.paint()
-    for s, a in ((-1, .5), (1, .25)):
-        cr.set_source(_radial(CX + s * 44, hy + 20, 0, 24, _c("spark", a), _c("spark", 0)))
+    cr.set_operator(cairo.OPERATOR_SCREEN)
+    if ring > 0:
+        g = cairo.RadialGradient(500, 300, 120, 500, 300, 560)
+        g.add_color_stop_rgba(0, *_rgb("#f2a7c8", 0))
+        g.add_color_stop_rgba(.55, *_rgb("#f2a7c8", min(.5, .12 + ring * .35)))
+        g.add_color_stop_rgba(1, *_rgb("#f2a7c8", 0))
+        cr.set_source(g)
         cr.paint()
-    cr.set_source(_radial(CX - 6, hy + 96, 0, 14, _c("spark", .35), _c("spark", 0)))
-    cr.paint()
-    for s, a in ((-1, .32), (1, .26)):                  # appena un velo di cipria rosa
-        cr.save()
-        cr.translate(CX + s * 50, hy + 34)
-        cr.scale(1.0, .64)
-        cr.set_source(_radial(0, 0, 0, 28, (0, _c("blush", a)), (.6, _c("blush", a * .45)), (1, _c("blush", 0))))
-        cr.paint()
-        cr.restore()
-    # ombretto scuro e sfumato intorno agli occhi (trucco anni Venti)
-    for s in (-1, 1):
-        cr.save()
-        cr.translate(CX + s * 36, hy + 2)
-        cr.scale(1.0, .78)
-        cr.set_source(_radial(0, 0, 8, 34, (0, _c("shadow", .55)), (.55, _c("shadow", .28)), (1, _c("shadow", 0))))
-        cr.paint()
-        cr.restore()
+    if not m.reduce_motion:
+        t = m.t
+        if m.state == "thinking":
+            for k in range(10):
+                (x0, y0), (x1, y1) = RAGGI[(k * 13 + int(t * 3)) % len(RAGGI)]
+                f = (t * .9 + k * .37) % 1.0
+                _stella(cr, x0 + (x1 - x0) * f, y0 + (y1 - y0) * f, 9, math.sin(f * math.pi))
+        else:
+            for k in range(3):
+                ciclo = 3.7 + k * 1.3
+                f = ((t + k * 1.9) % ciclo) / ciclo
+                if f < .25:
+                    (x0, y0), (x1, y1) = RAGGI[(k * 19 + int((t + k * 1.9) / ciclo) * 7) % len(RAGGI)]
+                    _stella(cr, x0 + (x1 - x0) * .7, y0 + (y1 - y0) * .7, 10, math.sin(f / .25 * math.pi))
     cr.restore()
-    _nose(cr, hy)
 
 
-def _head_live(cr, m, hy):
-    """Le parti che cambiano a ogni fotogramma."""
-    gx, gy = m.gaze
-    _eyes(cr, m, hy, gx, gy)
-    _mouth(cr, m, hy)
+# ── l'immagine ferma, in memoria ─────────────────────────────────────────────
+_BASE = None
+_CACHE = {}
+_MAX = 8
+TILT_STEP = .004
 
 
-def _hair_front(cr, hy):
-    rnd = random.Random(1927)
-    _hairline_path(cr, hy)
-    cr.set_source(_radial(CX - 40, hy - 110, 10, 150, (0, _c("hair_hi")), (.55, _c("hair")), (1, _c("hair_dark"))))
-    cr.fill()
-    shade = lambda x, y: min(1.0, max(0.0, (x - CX + 40) / 200 + (y - hy + 60) / 160))
+def _base():
+    global _BASE
+    if _BASE is None:
+        _BASE = cairo.ImageSurface.create_from_png(os.path.join(VOLTO, "volto-base.png"))
+    return _BASE
+
+
+_FONDO = None
+
+
+def _colore_fondo():
+    """Il colore del fondo del ritratto, letto vicino a un angolo."""
+    global _FONDO
+    if _FONDO is None:
+        b = _base()
+        dati = b.get_data()
+        st = b.get_stride()
+        x, y = 12, b.get_height() - 12                  # in basso a sinistra, fuori dalla figura
+        bgr = dati[y * st + x * 4: y * st + x * 4 + 3]
+        _FONDO = (bgr[2] / 255, bgr[1] / 255, bgr[0] / 255)
+    return _FONDO
+
+
+def _scaled(px, tilt):
+    """L'immagine ferma alla dimensione della finestra (e inclinata)."""
+    key = (px, tilt)
+    surf = _CACHE.pop(key, None)
+    if surf is None:
+        while len(_CACHE) >= _MAX:
+            del _CACHE[next(iter(_CACHE))]
+        surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, px, px)
+        c = cairo.Context(surf)
+        k = px / 1000
+        c.scale(k, k)
+        if tilt:
+            # inclinata, l'immagine lascerebbe scoperti gli angoli: sotto, il
+            # colore del fondo del ritratto
+            c.set_source_rgb(*_colore_fondo())
+            c.paint()
+            c.translate(500, 900)
+            c.rotate(tilt)
+            c.scale(1.03, 1.03)                         # e i bordi restano fuori dalla cornice
+            c.translate(-500, -900)
+        b = _base()
+        c.scale(1000 / b.get_width(), 1000 / b.get_height())
+        c.set_source_surface(b, 0, 0)
+        c.get_source().set_filter(cairo.FILTER_GOOD)
+        c.paint()
+        surf.flush()
+    _CACHE[key] = surf
+    return surf
+
+
+def _dev(cr):
+    try:
+        return max(1.0, cr.get_target().get_device_scale()[0])
+    except (AttributeError, cairo.Error):
+        return 1.0
+
+
+def draw(cr, width, height, m):
+    """Disegna il volto al centro di width x height, in una cornice arrotondata."""
+    size = min(width, height)
     cr.save()
-    _hairline_path(cr, hy)
-    cr.clip()
-    _clumps(cr, rnd, 34, CX - 140, hy - 160, CX + 140, hy + 10, shade)
-    _loops(cr, rnd, 950, CX - 140, hy - 160, CX + 140, hy + 10, shade)
-    cr.restore()
-    # riccioli che scendono sulla fronte e sulle tempie
-    for x, y, r in ((CX - 60, hy - 56, 8), (CX - 36, hy - 70, 7), (CX + 26, hy - 78, 7), (CX + 50, hy - 64, 8),
-                    (CX + 70, hy - 44, 8), (CX - 78, hy - 32, 9)):
-        _curl(cr, x, y, r, rnd, 0.0)
-    # ciuffi di riccioli sui lati del viso, fino alla mascella
-    for s in (-1, 1):
-        for dx, dy, r in ((110, -8, 13), (92, -24, 15), (100, 4, 15), (94, 30, 14), (82, 52, 12)):
-            _curl(cr, CX + s * dx, hy + dy, r, rnd, 0.0 if s < 0 or dy < 0 else 1.0)
-    _pencil(cr, hy)
-    for dx, dy, r in ((104, -2, 12), (96, 22, 12)):          # due ricci davanti alla matita
-        _curl(cr, CX + dx, hy + dy, r, rnd, 1.0)
-    # orecchino a forma d'orbita, che spunta dai ricci
-    x, y = CX + 84, hy + 62
-    cr.move_to(x, y - 6)
-    cr.line_to(x, y)
-    _src(cr, "plum_dark", .8)
-    cr.set_line_width(.8)
-    cr.stroke()
-    _ell(cr, x, y + 3, 3, 3)
-    _src(cr, "orbit")
-    cr.fill()
-    _frizz(cr, hy, rnd, 160, .5)
+    cr.translate((width - size) / 2, (height - size) / 2)
+    k = size / 1000
+    cr.scale(k, k)
+    cr.set_line_cap(cairo.LINE_CAP_ROUND)
+    cr.set_line_join(cairo.LINE_JOIN_ROUND)
+    a = m.appear
+    reveal = _smooth((a - .3) / .55) if a < 1 else 1.0
+    br = 0.0 if m.reduce_motion else math.sin(m.t * 1.5) * 1.6
 
-
-def _rim(cr, m, hy):
-    """Riflesso rosa dell'orbita sul bordo destro dei capelli."""
-    cr.save()
-    cr.rectangle(CX + 80, hy - 160, 80, 230)
-    cr.clip()
-    _hair_back_path(cr, hy)
-    cr.clip_preserve()
-    cr.set_source(_linear(CX + 90, 0, CX + 144, 0, (0, _c("orbit", 0)), (1, _c("orbit", .45 + m.ring * .2))))
-    cr.set_line_width(7)
-    cr.stroke()
-    cr.restore()
-
-
-def _eyes(cr, m, hy, gx, gy):
-    ey = hy + 6
-    odd = m.odd
-    for s in (-1, 1):
-        x = CX + s * 36
-        lid = m.lid_of(s)
-        open_ = max(.05, 1 - lid * .93) * (1 + (.08 * odd if s < 0 else 0))
-        heavy = odd if s > 0 else 0.0                    # la palpebra strana: solo la destra
-        # piega della palpebra, alta e tonda
-        cr.move_to(x - s * 18, ey - 12 - 6 * open_)
-        cr.curve_to(x - s * 9, ey - 21 - 7 * open_, x + s * 10, ey - 22 - 7 * open_, x + s * 21, ey - 10 - 4 * open_)
-        _src(cr, "kohl", .18)
-        cr.set_line_width(2.4)
-        cr.stroke()
-        # ombretto sulla palpebra, dalla rima alla piega
-        cr.new_path()
-        cr.move_to(x - s * 21, ey + 1)
-        cr.curve_to(x - s * 15, ey - 19 * open_, x + s * 10, ey - 19 * open_ - 2, x + s * 24, ey - 2)
-        cr.curve_to(x + s * 18, ey - 14 - 6 * open_, x - s * 6, ey - 24 - 7 * open_, x - s * 20, ey - 12)
-        cr.close_path()
-        cr.set_source(_linear(0, ey - 26, 0, ey, (0, _c("shadow", .15)), (1, _c("shadow", .55))))
-        cr.fill()
-        # bianco dell'occhio
-        _eye_path(cr, x, ey, s, open_)
-        cr.set_source(_linear(0, ey - 19, 0, ey + 12, (0, _c("white_sh")), (.45, _c("white")), (1, _c("white"))))
-        cr.fill_preserve()
-        cr.save()
-        cr.clip()
-        ix, iy = x + gx, ey + gy + 1
-        # iride chiara (occhi chiari da diva), anello scuro, pupilla grande
-        cr.set_source(_radial(ix, iy, 0, 12, (0, _c("iris")), (.5, _c("iris_hi")), (.82, _c("iris")), (1, _c("iris_dark")),
-                              fx=ix, fy=iy + 3))
-        _ell(cr, ix, iy, 12, 12.5)
-        cr.fill()
-        for k in range(16):                      # fibre dell'iride
-            a = k / 16 * 2 * math.pi
-            cr.move_to(ix + math.cos(a) * 5.2, iy + math.sin(a) * 5.4)
-            cr.line_to(ix + math.cos(a + .1) * 10.5, iy + math.sin(a + .1) * 11)
-        _src(cr, "iris_dark", .3)
-        cr.set_line_width(.7)
-        cr.stroke()
-        _ell(cr, ix, iy, 12, 12.5)
-        _src(cr, "iris_dark")
-        cr.set_line_width(1.8)
-        cr.stroke()
-        _ell(cr, ix, iy, 5.4, 5.8)
-        _src(cr, "line")
-        cr.fill()
-        # ombra della palpebra sull'iride
-        cr.rectangle(x - 24, ey - 22, 48, 10 + (1 - open_) * 16)
-        cr.set_source(_linear(0, ey - 22, 0, ey - 7 + (1 - open_) * 16, (0, _c("iris_dark", .55)), (1, _c("iris_dark", 0))))
-        cr.fill()
-        _ell(cr, ix + 4, iy - 4.6, 3, 3.3)
-        _src(cr, "spark")
-        cr.fill()
-        _ell(cr, ix - 3.4, iy + 4.4, 1.3, 1.3)
-        _src(cr, "spark", .85)
-        cr.fill()
-        cr.restore()
-        top = 19 * open_
-        # palpebra che scende quando sbatte gli occhi
-        if open_ < .9:
-            cr.save()
-            _eye_path(cr, x, ey, s, 1.0)
-            cr.clip()
-            cr.new_path()
-            cr.move_to(x - s * 23, ey + 1)
-            cr.curve_to(x - s * 15, ey - top, x + s * 10, ey - top - 2, x + s * 23, ey + 1 - 2 * open_)
-            cr.line_to(x + s * 23, ey - 24)
-            cr.line_to(x - s * 23, ey - 24)
-            cr.close_path()
-            cr.set_source(_linear(0, ey - 24, 0, ey, (0, _c("skin_mid")), (1, _c("shadow"))))
-            cr.fill()
-            cr.restore()
-        # la palpebra pesante: cala storta, più bassa verso l'esterno,
-        # e copre metà dell'iride; trema appena mentre scende
-        if heavy > .01:
-            drop = heavy * 17
-            cr.save()
-            _eye_path(cr, x, ey, s, open_)
-            cr.clip()
-            cr.new_path()
-            cr.move_to(x - s * 24, ey - 22)
-            cr.line_to(x + s * 24, ey - 22)
-            cr.line_to(x + s * 24, ey - 15 + drop + 3 * heavy)
-            cr.curve_to(x + s * 10, ey - 18 + drop * 1.05, x - s * 10, ey - 19 + drop * .85, x - s * 24, ey - 17 + drop * .7)
-            cr.close_path()
-            cr.set_source(_linear(0, ey - 22, 0, ey - 12 + drop, (0, _c("skin_mid")), (.6, _c("shadow")), (1, _c("kohl", .9))))
-            cr.fill()
-            cr.move_to(x - s * 24, ey - 17 + drop * .7)
-            cr.curve_to(x - s * 10, ey - 19 + drop * .85, x + s * 10, ey - 18 + drop * 1.05, x + s * 24, ey - 15 + drop + 3 * heavy)
-            _src(cr, "kohl")
-            cr.set_line_width(2.8)
-            cr.stroke()
-            cr.restore()
-        # rima ciliare: un tratto di kohl spesso, allungato all'esterno.
-        # Sull'occhio dalla palpebra pesante, rima e ciglia scendono con lei.
-        cr.save()
-        if heavy > .01:
-            cr.translate(0, heavy * 17 * .9)
-        cr.new_path()
-        cr.move_to(x - s * 21, ey + 1)
-        cr.curve_to(x - s * 15, ey - top, x + s * 10, ey - top - 2, x + s * 22, ey + 1 - 2 * open_)
-        cr.curve_to(x + s * 26, ey - 1, x + s * 28, ey - 2, x + s * 29, ey - 4)
-        cr.curve_to(x + s * 22, ey - 6 * open_ - 3, x + s * 10, ey - top - 5.5, x - s * 15, ey - top - 2.6)
-        cr.curve_to(x - s * 19, ey - top * .5 - 2, x - s * 21, ey - 1, x - s * 21, ey + 1)
-        cr.close_path()
-        _src(cr, "kohl")
-        cr.fill()
-        # ciglia lunghe e folte, da diva
-        for k, (bx, cx_, lx, ly) in enumerate(((20, 26, 31, -11), (15, 19, 22, -20), (8, 10, 11, -25), (0, 0, -1, -26))):
-            bt = ey - (top * (1 - (bx / 22) ** 2) if abs(bx) < 22 else 0) - 1
-            cr.move_to(x + s * bx, bt)
-            cr.curve_to(x + s * cx_, bt - 4, x + s * (lx - 1), ey + ly * open_ + 2, x + s * lx, ey + ly * open_)
-            cr.set_line_width(1.8 - k * .25)
-            cr.stroke()
-        cr.restore()
-        # kohl sotto l'occhio, sbavato
-        cr.move_to(x - s * 18, ey + 7 * open_)
-        cr.curve_to(x - s * 8, ey + 13 * open_, x + s * 10, ey + 12 * open_, x + s * 22, ey + 1)
-        _src(cr, "kohl", .25)
-        cr.set_line_width(5)
-        cr.stroke_preserve()
-        _src(cr, "kohl", .85)
-        cr.set_line_width(1.6)
-        cr.stroke()
-        # sopracciglio: sottile, disegnato a matita, arco alto e lungo.
-        # Con la palpebra strana il sinistro si alza e il destro si abbassa.
-        raise_ = m.brow * 3.4 + (5 * odd if s < 0 else -3 * odd)
-        by = ey - 36 - raise_
-        cr.new_path()
-        cr.move_to(x - s * 18, by + 8)
-        cr.curve_to(x - s * 10, by - 3, x + s * 6, by - 6 - (2 * odd if s < 0 else 0), x + s * 26, by + 9)
-        cr.curve_to(x + s * 6, by - 4.6, x - s * 9, by - 2.2, x - s * 17, by + 9.0)
-        cr.close_path()
-        cr.set_source(_linear(x - s * 18, 0, x + s * 26, 0, (0, _c("brow", .9)), (.5, _c("brow")), (1, _c("brow", .6))))
-        cr.fill()
-
-
-def _nose(cr, hy):
-    for w, a in ((7, .05), (4, .07), (2, .09)):
-        cr.move_to(CX + 6, hy + 10)
-        cr.curve_to(CX + 8, hy + 22, CX + 9, hy + 32, CX + 9, hy + 40)
-        _src(cr, "skin_deep", a)
-        cr.set_line_width(w)
-        cr.stroke()
-    cr.move_to(CX - 6, hy + 42)
-    cr.curve_to(CX - 3, hy + 46, CX + 5, hy + 46, CX + 8, hy + 42)
-    _src(cr, "skin_line", .7)
-    cr.set_line_width(1.3)
-    cr.stroke()
-    for s in (-1, 1):
-        cr.move_to(CX + s * 6 + 1, hy + 41)
-        cr.curve_to(CX + s * 9 + 1, hy + 40, CX + s * 9 + 1, hy + 44, CX + s * 5 + 1, hy + 45)
-        _src(cr, "skin_line", .5)
-        cr.set_line_width(1.0)
-        cr.stroke()
-    _ell(cr, CX - 1, hy + 37, 3.2, 2.4)
-    _src(cr, "spark", .6)
-    cr.fill()
-    _ell(cr, CX + 1, hy + 49, 9, 2.2)
-    _src(cr, "skin_deep", .28)
-    cr.fill()
-
-
-def _mouth(cr, m, hy):
-    """Bocca piccola e scura, a cuore, con l'arco di Cupido marcato;
-    con la palpebra strana l'angolo destro sale in un mezzo sorriso."""
-    my = hy + 68
-    rnd = m.mouth_round
-    mw = (12 + 9 * m.mouth_w) * (1 - .25 * rnd)
-    mh = max(14 * m.mouth_h, 0.0)
-    smile = (.8 + m.smile * 3.2) * (1 - rnd * .7)
-    sk = 2.6 * m.odd                                       # sbieco: l'angolo destro più in alto
-    cyl, cyr = my - smile + sk * .4, my - smile - sk
-    top_in = my - mh * (.42 + .18 * rnd)
-    bot_in = my + mh * (.58 + .18 * rnd) + smile * .25
-    ctl = .5 - .2 * rnd
-
-    def opening():
-        cr.new_path()
-        cr.move_to(CX - mw, cyl)
-        cr.curve_to(CX - mw * ctl, top_in, CX + mw * ctl, top_in, CX + mw, cyr)
-        cr.curve_to(CX + mw * ctl, bot_in, CX - mw * ctl, bot_in, CX - mw, cyl)
-        cr.close_path()
-
-    _ell(cr, CX + 2, bot_in + 10, mw * .55, 2.8)
-    _src(cr, "skin_deep", .35)
-    cr.fill()
-    if mh > 1.2:
-        opening()
-        cr.set_source(_linear(0, top_in, 0, bot_in, (0, _c("mouth_deep")), (1, _c("mouth"))))
-        cr.fill_preserve()
-        cr.save()
-        cr.clip()
-        tooth = min(5, mh * .42)
-        cr.new_path()
-        cr.move_to(CX - mw, top_in - 2)
-        cr.line_to(CX + mw, top_in - 2)
-        cr.line_to(CX + mw * .8, top_in + tooth)
-        cr.curve_to(CX + mw * .3, top_in + tooth + 1.2, CX - mw * .3, top_in + tooth + 1.2, CX - mw * .8, top_in + tooth)
-        cr.close_path()
-        cr.set_source(_linear(0, top_in, 0, top_in + tooth, (0, _c("teeth")), (1, _c("teeth_sh"))))
-        cr.fill()
-        if m.mouth_w > .78 and mh > 4:
-            cr.rectangle(CX - mw * .6, bot_in - 3.5, mw * 1.2, 4)
-            _src(cr, "teeth_sh", .9)
-            cr.fill()
-        elif mh > 6:
-            _ell(cr, CX + 1, bot_in + 1, mw * .58, mh * .3 + 1)
-            cr.set_source(_linear(0, bot_in - mh * .3, 0, bot_in, (0, _c("tongue")), (1, _c("lip_dark"))))
-            cr.fill()
-        cr.restore()
-    # labbro superiore: due punte alte e una V profonda nel mezzo
+    # la cornice: un ritratto con gli angoli arrotondati
+    r = 36
     cr.new_path()
-    cr.move_to(CX - mw - 1, cyl)
-    cr.curve_to(CX - mw * .7, top_in - 4, CX - 8, top_in - 9.5, CX - 5, top_in - 9.5)
-    cr.curve_to(CX - 2.5, top_in - 9.3, CX - 1, top_in - 5.5, CX, top_in - 5)
-    cr.curve_to(CX + 1, top_in - 5.5, CX + 2.5, top_in - 9.3, CX + 5, top_in - 9.5)
-    cr.curve_to(CX + 8, top_in - 9.5, CX + mw * .7, top_in - 4, CX + mw + 1, cyr)
-    cr.curve_to(CX + mw * ctl, top_in + .5, CX - mw * ctl, top_in + .5, CX - mw - 1, cyl)
+    cr.arc(r, r, r, math.pi, 1.5 * math.pi)
+    cr.arc(1000 - r, r, r, 1.5 * math.pi, 2 * math.pi)
+    cr.arc(1000 - r, 1000 - r, r, 0, .5 * math.pi)
+    cr.arc(r, 1000 - r, r, .5 * math.pi, math.pi)
     cr.close_path()
-    cr.set_source(_linear(0, top_in - 9, 0, top_in, (0, _c("lip")), (1, _c("lip_dark"))))
-    cr.fill()
-    # labbro inferiore, pieno e tondo, con il riflesso
-    cr.new_path()
-    cr.move_to(CX - mw - 1, cyl)
-    cr.curve_to(CX - mw * ctl, bot_in - .5, CX + mw * ctl, bot_in - .5, CX + mw + 1, cyr)
-    cr.curve_to(CX + mw * .8, bot_in + 7, CX + 7, bot_in + 9, CX, bot_in + 9)
-    cr.curve_to(CX - 7, bot_in + 9, CX - mw * .8, bot_in + 7, CX - mw - 1, cyl)
-    cr.close_path()
-    cr.set_source(_linear(0, bot_in, 0, bot_in + 9, (0, _c("lip_dark")), (.45, _c("lip")), (1, _c("lip"))))
-    cr.fill()
-    _ell(cr, CX - 3, bot_in + 4, mw * .26, 1.3)
-    _src(cr, "lip_hi", .7)
-    cr.fill()
-    if mh <= 1.2:
-        cr.move_to(CX - mw - 1, cyl)
-        cr.curve_to(CX - mw * ctl, top_in + 1.2, CX + mw * ctl, top_in + 1.2, CX + mw + 1, cyr)
-        _src(cr, "mouth", .9)
-        cr.set_line_width(1.2)
-        cr.stroke()
+    cr.clip()
+
+    if reveal > 0:
+        if reveal < 1:
+            cr.push_group()
+        tq = round(m.tilt / TILT_STEP) * TILT_STEP
+        tq = 0.0 if abs(tq) < 1e-9 else round(tq, 4)
+        px = max(1, int(round(size * _dev(cr))))
+        cr.save()
+        cr.translate(m.sway * 2.5, br)
+        cr.scale(1000 / px, 1000 / px)
+        cr.set_source_surface(_scaled(px, tq), 0, 0)
+        cr.paint()
+        cr.restore()
+        # le parti vive, inclinate con la testa
+        cr.save()
+        cr.translate(m.sway * 2.5, br)
+        cr.translate(500, 900)
+        cr.rotate(tq)
+        if tq:
+            cr.scale(1.03, 1.03)                         # come l'immagine ferma inclinata
+        cr.translate(-500, -900)
+        _luci(cr, m)
+        _figura(cr)
+        for s in (-1, 1):
+            _occhio(cr, m, s)
+            _sopracciglio(cr, m, s)
+        _bocca(cr, m)
+        cr.restore()
+        if reveal < 1:
+            cr.pop_group_to_source()
+            cr.paint_with_alpha(reveal)
+    if a < 1:
+        _materialize(cr, a)
+    cr.restore()
 
 
 # ── la materializzazione ──────────────────────────────────────────────────
 def _targets():
-    """Punti della sagoma verso cui volano le scie: contorno dei capelli e
-    del volto, occhi, bocca, spalle."""
+    """Punti della sagoma verso cui volano le scie (spazio 1000): il bordo
+    della raggiera, la cuffia, il viso, gli occhi, la bocca, gli orecchini,
+    il collo e le spalle."""
     pts = []
-    hy = CY
-    for i in range(60):
-        a = 2 * math.pi * i / 60
-        pts.append((CX + math.cos(a) * 134, hy - 34 + math.sin(a) * 114))
-    for i in range(36):
-        a = 2 * math.pi * i / 36
-        pts.append((CX + math.cos(a) * 84, hy + 4 + math.sin(a) * 106))
+    for i in range(70):                                 # il bordo della raggiera
+        a = math.radians(-6 + 192 * i / 69)
+        pts.append((500 + math.cos(a) * 412, 478 - math.sin(a) * 436))
+    for s in (-1, 1):                                   # le punte, verso la cuffia
+        for i in range(8):
+            t = i / 7
+            pts.append((500 + s * (392 - 222 * t), 518 - 70 * t))
+    for i in range(30):                                 # la cuffia
+        a = math.radians(180 + 180 * i / 29)
+        pts.append((500 + math.cos(a) * 168, 390 + math.sin(a) * 212))
+    for i in range(12):
+        pts.append((345 + i * 310 / 11, 398))
+    for i in range(22):                                 # il viso
+        a = math.radians(10 + 160 * i / 21)
+        pts.append((500 + math.cos(a) * 100, 470 + math.sin(a) * 168))
     for s in (-1, 1):
-        for i in range(14):
-            a = 2 * math.pi * i / 14
-            pts.append((CX + s * 36 + math.cos(a) * 22, hy + 6 + math.sin(a) * 15))
-    for i in range(10):
-        pts.append((CX - 18 + i * 4, hy + 66 + math.sin(i / 9 * math.pi) * 4))
-    for i in range(24):
-        t = i / 23
-        pts.append((CX - 166 + t * 332, 392 - math.sin(t * math.pi) * 62))
+        for i in range(12):                             # gli occhi
+            a = 2 * math.pi * i / 12
+            pts.append((500 + s * G["occhi_dx"] * S + math.cos(a) * 36, 440 + math.sin(a) * 12))
+        for i in range(5):                              # gli orecchini
+            pts.append((500 + s * 122, 492 + i * 22))
+        for i in range(5):                              # il collo
+            pts.append((500 + s * 72, 600 + i * 14))
+    for i in range(10):                                 # la bocca
+        pts.append((478 + i * 5, 608 + math.sin(i / 9 * math.pi) * 6))
+    for i in range(36):                                 # le spalle
+        t = i / 35
+        x = 110 + t * 780
+        pts.append((x, 675 + 165 * (abs(x - 500) / 390) ** 4))
     return pts
 
 
@@ -995,9 +735,9 @@ def _particles():
         out = []
         for tx, ty in _targets():
             a = rnd.uniform(0, 2 * math.pi)
-            d = rnd.uniform(220, 380)
-            out.append((CX + math.cos(a) * d, CY + math.sin(a) * d, tx, ty,
-                        rnd.uniform(0, .3), rnd.uniform(1.2, 2.6), rnd.uniform(-1.6, 1.6)))
+            d = rnd.uniform(550, 950)
+            out.append((500 + math.cos(a) * d, 490 + math.sin(a) * d, tx, ty,
+                        rnd.uniform(0, .3), rnd.uniform(3, 6.5), rnd.uniform(-1.6, 1.6)))
         _PARTICLES = out
     return _PARTICLES
 
@@ -1024,140 +764,21 @@ def _materialize(cr, a):
         alpha = fade * min(1.0, u * 3)
         cr.move_to(px, py)
         cr.line_to(x, y)
-        cr.set_source(_linear(px, py, x, y, (0, _c("orbit", 0)), (1, _c("orbit", alpha * .55))))
+        g = cairo.LinearGradient(px, py, x, y)
+        g.add_color_stop_rgba(0, *_rgb("#f2a7c8", 0))
+        g.add_color_stop_rgba(1, *_rgb("#f2a7c8", alpha * .55))
+        cr.set_source(g)
         cr.set_line_width(size * .6)
         cr.stroke()
-        cr.set_source(_radial(x, y, 0, size * 3.4, _c("orbit", alpha), _c("orbit", 0)))
-        _ell(cr, x, y, size * 3.4, size * 3.4)
+        g = cairo.RadialGradient(x, y, 0, x, y, size * 3.4)
+        g.add_color_stop_rgba(0, *_rgb("#f2a7c8", alpha))
+        g.add_color_stop_rgba(1, *_rgb("#f2a7c8", 0))
+        cr.set_source(g)
+        cr.arc(x, y, size * 3.4, 0, 2 * math.pi)
         cr.fill()
-        _ell(cr, x, y, size * .7, size * .7)
-        _src(cr, "spark", alpha)
+        cr.arc(x, y, size * .7, 0, 2 * math.pi)
+        _src(cr, "#ffffff", alpha)
         cr.fill()
-
-
-def _device_scale(cr):
-    """Pixel veri per pixel logico (schermi ad alta densità: 2)."""
-    try:
-        return max(1.0, cr.get_target().get_device_scale()[0])
-    except (AttributeError, cairo.Error):
-        return 1.0
-
-
-# ── livelli in memoria ────────────────────────────────────────────────────
-# Capelli, viso, ombre e maglione non cambiano: si disegnano una volta per
-# dimensione della finestra e poi si incollano (il respiro e l'inclinazione
-# della testa li spostano soltanto). A ogni fotogramma si ridisegnano solo
-# occhi, sopracciglia, bocca, orbita e riflesso: circa un quinto del lavoro.
-_LAYERS = {}
-_MAX_LAYERS = 10
-TILT_STEP = .004       # l'inclinazione si salva a passi di circa un quarto di grado
-
-
-def _layer(name, scale, paint, tilt=0.0):
-    key = (name, round(scale, 3), tilt)
-    surf = _LAYERS.pop(key, None)
-    if surf is not None:
-        _LAYERS[key] = surf                        # il più recente va in fondo
-        return surf
-    if surf is None:
-        while len(_LAYERS) >= _MAX_LAYERS:
-            del _LAYERS[next(iter(_LAYERS))]
-        side = int(math.ceil(400 * scale)) + 2
-        surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, side, side)
-        lc = cairo.Context(surf)
-        lc.scale(scale, scale)
-        lc.set_line_cap(cairo.LINE_CAP_ROUND)
-        lc.set_line_join(cairo.LINE_JOIN_ROUND)
-        if tilt:
-            # la testa inclinata è l'immagine diritta, ruotata: ridisegnare
-            # i ricci a ogni passo d'inclinazione costerebbe troppo
-            base = _layer(name, scale, paint)
-            lc.translate(CX, 300)
-            lc.rotate(tilt)
-            lc.translate(-CX, -300)
-            lc.scale(1 / scale, 1 / scale)
-            lc.set_source_surface(base, 0, 0)
-            lc.get_source().set_filter(cairo.FILTER_BILINEAR)
-            lc.paint()
-        else:
-            paint(lc)
-        surf.flush()
-        _LAYERS[key] = surf
-    return surf
-
-
-def _blit(cr, surf, scale, dx=0.0, dy=0.0):
-    cr.save()
-    cr.translate(dx, dy)
-    cr.scale(1 / scale, 1 / scale)
-    cr.set_source_surface(surf, 0, 0)
-    cr.get_source().set_filter(cairo.FILTER_BILINEAR)
-    cr.paint()
-    cr.restore()
-
-
-def draw(cr, width, height, m):
-    """Disegna il volto al centro di width × height (fondo trasparente)."""
-    size = min(width, height)
-    cr.save()
-    cr.translate((width - size) / 2, (height - size) / 2)
-    cr.scale(size / 400, size / 400)
-    cr.set_line_cap(cairo.LINE_CAP_ROUND)
-    cr.set_line_join(cairo.LINE_JOIN_ROUND)
-    a = m.appear
-    br = 0.0 if m.reduce_motion else math.sin(m.t * 1.5) * 1.6       # respiro
-    hy = CY + br * .4
-    reveal = _smooth((a - .3) / .55) if a < 1 else 1.0
-
-    if reveal > 0:
-        dev = size / 400 * _device_scale(cr)
-        if reveal < 1:
-            cr.push_group()        # serve la maschera della linea di luce
-        tq = round(m.tilt / TILT_STEP) * TILT_STEP
-        tq = 0.0 if abs(tq) < 1e-9 else round(tq, 4)
-        sw = m.sway
-        _blit(cr, _layer("body", dev, lambda c: _body(c, CY)), dev, 0, br * .25)
-        head = _layer("head", dev, lambda c: _head_base(c, CY), tq)
-        hair = _layer("hair", dev, lambda c: _hair_front(c, CY), tq)
-        cr.save()
-        cr.translate(sw, 0)
-        cr.save()
-        cr.translate(CX, 300)
-        cr.rotate(tq)
-        cr.translate(-CX, -300)
-        _orbit(cr, m, hy, front=False)
-        cr.restore()
-        _blit(cr, head, dev, 0, hy - CY)
-        cr.translate(CX, 300)
-        cr.rotate(tq)
-        cr.translate(-CX, -300)
-        _head_live(cr, m, hy)
-        cr.restore()
-        cr.save()
-        cr.translate(sw, 0)
-        _blit(cr, hair, dev, 0, hy - CY)
-        cr.translate(CX, 300)
-        cr.rotate(tq)
-        cr.translate(-CX, -300)
-        _rim(cr, m, hy)
-        _orbit(cr, m, hy, front=True)
-        cr.restore()
-        if reveal < 1:
-            group = cr.pop_group()
-            line = 400 - reveal * 440
-            mask = _linear(0, line - 26, 0, line + 6, (0, (0, 0, 0, 0)), (1, (0, 0, 0, 1)))
-            cr.set_source(group)
-            cr.mask(mask)
-            glow = _linear(0, line - 14, 0, line + 14, (0, _c("glow", 0)), (.5, _c("spark", .9)), (1, _c("glow", 0)))
-            cr.save()
-            cr.rectangle(CX - 170, line - 14, 340, 28)
-            cr.clip()
-            cr.set_source(glow)
-            cr.mask(_radial(CX, line, 10, 170, (0, 0, 0, 1), (0, 0, 0, 0)))
-            cr.restore()
-    if a < 1:
-        _materialize(cr, a)
-    cr.restore()
 
 
 # ── widget ─────────────────────────────────────────────────────────────────

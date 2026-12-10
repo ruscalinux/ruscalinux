@@ -10,9 +10,9 @@
 # Crea, in apps/ruscallisse/volto/:
 #   volto-base.png   il ritratto con gli effetti di pellicola, ma SENZA
 #                    sopracciglia e labbra e con gli occhi CHIUSI: occhi,
-#                    sopracciglia e bocca li disegna face_raggiera.py dal vivo
+#                    sopracciglia e bocca li disegna face.py dal vivo
 #   colori.json      i colori del trucco, delle labbra e degli occhi come
-#                    escono dalle mappe di colore del ritratto, per face_raggiera.py
+#                    escono dalle mappe di colore del ritratto, per face.py
 #
 # Serve: python3, librsvg2-bin (rsvg-convert).
 import importlib.util

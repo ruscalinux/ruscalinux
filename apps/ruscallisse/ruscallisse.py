@@ -32,7 +32,7 @@ BASE_DIR = os.path.dirname(os.path.realpath(__file__))
 sys.path.insert(0, BASE_DIR)
 import conversation as conv_mod  # noqa: E402
 import entity  # noqa: E402
-import face_raggiera as face_mod  # noqa: E402
+import face as face_mod  # noqa: E402
 import knowledge  # noqa: E402
 import rusca_engine as eng  # noqa: E402
 import rusca_models as models  # noqa: E402
