@@ -4,6 +4,8 @@
 Ogni icona è l'emblema di RuscaLinux: l'anello prugna con l'apertura in basso.
 Al posto dell'aeroplanino di carta, dentro l'anello c'è il simbolo del tool.
 Così l'icona dice insieme "che cosa fa" e "da dove viene".
+RuscaLLisse fa eccezione: la sua icona è il ritratto di Ellittica, generato da
+branding/generators/ruscallisse-volto/genera_volto.py.
 
 Uso: python3 gen_icons.py <cartella-di-uscita>
 Scrive <tool>.svg (128 px) per ogni tool. Le icone simboliche (16 px) restano
@@ -91,40 +93,6 @@ GLYPHS = {
     <path d="M90 44a28 28 0 0 1 0 44" stroke="{R300}"/>
   </g>''',
 
-"ruscallisse": f'''
-  <!-- Ellittica: diva del muto con la cuffia e il copricapo a raggiera, kohl, bocca a cuore, orecchini con l'aeroplanino -->
-  <defs>
-    <radialGradient id="ell-skin" cx="0.42" cy="0.38" r="0.7">
-      <stop offset="0" stop-color="#fffaf8"/><stop offset="1" stop-color="#efd3de"/>
-    </radialGradient>
-    <linearGradient id="ell-cap" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="{P600}"/><stop offset="1" stop-color="{P_MID}"/>
-    </linearGradient>
-  </defs>
-  <g transform="translate(50 58) scale(1.28) translate(-50 -58)">
-  <g stroke="{R300}" stroke-width="2.2" stroke-linecap="round"><path d="M73.6 53.5L98.3 57.5"/><path d="M74.0 50.8L99.0 51.7"/><path d="M73.9 48.1L98.8 46.0"/><path d="M73.4 45.5L97.7 40.3"/><path d="M72.4 42.9L95.8 34.8"/><path d="M71.1 40.5L93.1 29.5"/><path d="M69.4 38.2L89.6 24.6"/><path d="M67.3 36.1L85.3 20.2"/><path d="M64.9 34.3L80.5 16.3"/><path d="M62.3 32.8L75.1 13.1"/><path d="M59.4 31.6L69.2 10.4"/><path d="M56.4 30.7L63.0 8.5"/><path d="M53.2 30.2L56.6 7.4"/><path d="M50.0 30.0L50.0 7.0"/><path d="M46.8 30.2L43.4 7.4"/><path d="M43.6 30.7L37.0 8.5"/><path d="M40.6 31.6L30.8 10.4"/><path d="M37.7 32.8L24.9 13.1"/><path d="M35.1 34.3L19.5 16.3"/><path d="M32.7 36.1L14.7 20.2"/><path d="M30.6 38.2L10.4 24.6"/><path d="M28.9 40.5L6.9 29.5"/><path d="M27.6 42.9L4.2 34.8"/><path d="M26.6 45.5L2.3 40.3"/><path d="M26.1 48.1L1.2 46.0"/><path d="M26.0 50.8L1.0 51.7"/><path d="M26.4 53.5L1.7 57.5"/></g>
-  <g fill="{R200}"><circle cx="98.3" cy="57.5" r="1.5"/><circle cx="99.0" cy="51.7" r="1.5"/><circle cx="98.8" cy="46.0" r="1.5"/><circle cx="97.7" cy="40.3" r="1.5"/><circle cx="95.8" cy="34.8" r="1.5"/><circle cx="93.1" cy="29.5" r="1.5"/><circle cx="89.6" cy="24.6" r="1.5"/><circle cx="85.3" cy="20.2" r="1.5"/><circle cx="80.5" cy="16.3" r="1.5"/><circle cx="75.1" cy="13.1" r="1.5"/><circle cx="69.2" cy="10.4" r="1.5"/><circle cx="63.0" cy="8.5" r="1.5"/><circle cx="56.6" cy="7.4" r="1.5"/><circle cx="50.0" cy="7.0" r="1.5"/><circle cx="43.4" cy="7.4" r="1.5"/><circle cx="37.0" cy="8.5" r="1.5"/><circle cx="30.8" cy="10.4" r="1.5"/><circle cx="24.9" cy="13.1" r="1.5"/><circle cx="19.5" cy="16.3" r="1.5"/><circle cx="14.7" cy="20.2" r="1.5"/><circle cx="10.4" cy="24.6" r="1.5"/><circle cx="6.9" cy="29.5" r="1.5"/><circle cx="4.2" cy="34.8" r="1.5"/><circle cx="2.3" cy="40.3" r="1.5"/><circle cx="1.2" cy="46.0" r="1.5"/><circle cx="1.0" cy="51.7" r="1.5"/><circle cx="1.7" cy="57.5" r="1.5"/></g>
-  <path d="M14 100C16 89 30 84 50 84C70 84 84 89 86 100Z" fill="#f2c9dc"/>
-  <path d="M30 88Q50 97 70 88" fill="none" stroke="{R300}" stroke-width="1.6" stroke-dasharray="0.1 3.2" stroke-linecap="round"/>
-  <path d="M43 74H57V86Q50 89 43 86Z" fill="#eccbd9"/>
-  <ellipse cx="50" cy="62" rx="17" ry="20" fill="url(#ell-skin)"/>
-  <path d="M29 52C29 22 71 22 71 52Z" fill="url(#ell-cap)"/>
-  <g stroke="{R300}" stroke-width="1.1" stroke-linecap="round" opacity="0.7"><path d="M50 47L60.4 41.0"/><path d="M50 47L57.7 37.8"/><path d="M50 47L54.1 35.7"/><path d="M50 47L50.0 35.0"/><path d="M50 47L45.9 35.7"/><path d="M50 47L42.3 37.8"/><path d="M50 47L39.6 41.0"/></g>
-  <path d="M28 50H72V54.5H28Z" fill="{P600}"/>
-  <path d="M28 50H34V64Q30 64 28 60Z" fill="{P_MID}"/><path d="M72 50H66V64Q70 64 72 60Z" fill="{P_MID}"/>
-  <ellipse cx="43" cy="59" rx="6.5" ry="4.6" fill="{P800}" opacity="0.45"/>
-  <ellipse cx="57" cy="59" rx="6.5" ry="4.6" fill="{P800}" opacity="0.45"/>
-  <ellipse cx="43" cy="59.5" rx="4.3" ry="2.7" fill="#fcf7f9"/>
-  <ellipse cx="57" cy="59.5" rx="4.3" ry="2.7" fill="#fcf7f9"/>
-  <circle cx="43" cy="59.5" r="2.3" fill="#a07890"/><circle cx="57" cy="59.5" r="2.3" fill="#a07890"/>
-  <circle cx="43" cy="59.5" r="1.1" fill="{P900}"/><circle cx="57" cy="59.5" r="1.1" fill="{P900}"/>
-  <path d="M38 59.5Q43 54.5 48 59M52 59Q57 54.5 62 59.5" fill="none" stroke="#12030a" stroke-width="1.5" stroke-linecap="round"/>
-  <path d="M37.5 55.5Q43 52.5 48 55M52 55Q57 52.5 62.5 55.5" fill="none" stroke="{P900}" stroke-width="0.9" stroke-linecap="round"/>
-  <path d="M45.5 73Q48 70.5 50 72Q52 70.5 54.5 73Q52.5 76.5 50 76.5Q47.5 76.5 45.5 73Z" fill="#491532"/>
-  <g stroke="{P600}" stroke-width="1"><path d="M31 63Q28 68 31 72Q34 68 31 63Z" fill="{R200}"/><path d="M69 63Q66 68 69 72Q72 68 69 63Z" fill="{R200}"/></g>
-  <path d="M31 72.5 33.5 78 31 76.5 28.5 78ZM69 72.5 71.5 78 69 76.5 66.5 78Z" fill="{CREAM}" stroke="{P600}" stroke-width="0.7" stroke-linejoin="round"/>
-  </g>''',
-
 "ruscapinball": f'''
   <!-- il tavolo «Amethyst»: tre funghi, due flipper e la pallina in corsa -->
   <defs>
@@ -188,7 +156,7 @@ GLYPHS["ruscavision"] = f'''
 
 TITLES = {"ruscacleaner": "RuscaCleaner", "ruscahub": "RuscaHub", "ruscamark": "RuscaMark",
           "ruscawriter": "RuscaWriter", "ruscallama": "RuscaLLama", "ruscatranslator": "RuscaTranslator",
-          "ruscallisse": "RuscaLLisse", "ruscapinball": "RuscaPinball",
+          "ruscapinball": "RuscaPinball",
           "ruscadubbing": "RuscaDubbing", "ruscamodels": "RuscaModels",
           "ruscavision": "RuscaVision"}
 

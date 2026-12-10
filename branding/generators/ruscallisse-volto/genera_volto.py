@@ -11,6 +11,8 @@
 #   volto-base.png   il ritratto con gli effetti di pellicola, ma SENZA
 #                    sopracciglia e labbra e con gli occhi CHIUSI: occhi,
 #                    sopracciglia e bocca li disegna face.py dal vivo
+#   ../ruscallisse.svg   l'icona di RuscaLLisse: il ritratto (occhi aperti)
+#                    in un cerchio con l'anello Rosa 300, 512 px dentro un SVG
 #   colori.json      i colori del trucco, delle labbra e degli occhi come
 #                    escono dalle mappe di colore del ritratto, per face.py
 #
@@ -18,8 +20,11 @@
 import importlib.util
 import json
 import os
+import base64
+import io
 import subprocess
 import sys
+import tempfile
 
 QUI = os.path.dirname(os.path.abspath(__file__))
 DEST = os.path.normpath(os.path.join(QUI, "..", "..", "..", "apps", "ruscallisse", "volto"))
@@ -64,8 +69,42 @@ def palpebre_chiuse():
     return "\n".join(o)
 
 
+def icona():
+    """Il ritratto intero (occhi aperti) ritagliato in un cerchio, con un
+    anello Rosa 300: l'icona di RuscaLLisse, un PNG di 512 px dentro un SVG
+    (il programma e il pacchetto usano l'icona scalabile)."""
+    from PIL import Image, ImageDraw
+    with tempfile.TemporaryDirectory() as tmp:
+        p = os.path.join(tmp, "r.svg")
+        with open(p, "w") as f:
+            f.write(r3.svg("marchio"))
+        subprocess.run(["rsvg-convert", "-w", "1500", "-h", "1500", p, "-o", os.path.join(tmp, "r.png")], check=True)
+        im = Image.open(os.path.join(tmp, "r.png")).convert("RGBA")
+    # il centro della testa nel ritratto (spazio 1000): (500, 330)
+    c, r = (750, 495), 470
+    im = im.crop((c[0] - r, c[1] - r, c[0] + r, c[1] + r)).resize((512, 512), Image.LANCZOS)
+    mask = Image.new("L", (2048, 2048), 0)
+    ImageDraw.Draw(mask).ellipse((24, 24, 2024, 2024), fill=255)
+    im.putalpha(mask.resize((512, 512), Image.LANCZOS))
+    anello = Image.new("RGBA", (2048, 2048), (0, 0, 0, 0))
+    ImageDraw.Draw(anello).ellipse((24, 24, 2024, 2024), outline=(0xf2, 0xa7, 0xc8, 255), width=44)
+    im.alpha_composite(anello.resize((512, 512), Image.LANCZOS))
+    buf = io.BytesIO()
+    im.save(buf, "PNG", optimize=True)
+    dati = base64.b64encode(buf.getvalue()).decode("ascii")
+    with open(os.path.join(DEST, "..", "ruscallisse.svg"), "w", encoding="utf-8") as f:
+        f.write(f'''<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="128" height="128" viewBox="0 0 128 128">
+  <title>RuscaLLisse</title>
+  <desc>Icona di RuscaLLisse: Ellittica con il copricapo a raggiera. Generata da branding/generators/ruscallisse-volto/genera_volto.py.</desc>
+  <image width="128" height="128" xlink:href="data:image/png;base64,{dati}"/>
+</svg>
+''')
+
+
 def main():
     lato = sys.argv[1] if len(sys.argv) > 1 else "1600"
+    icona()
     V["senza_sopracciglia"] = True
     V["senza_bocca"] = True
     svg = r3.svg("marchio", sopra=palpebre_chiuse())
@@ -93,7 +132,7 @@ def main():
     geo.update(scala=r2.SCALA, occhi_dx=92, occhio_w=48, iride_r=23, bocca_y=672)
     with open(os.path.join(DEST, "colori.json"), "w") as f:
         json.dump({"colori": colori, "geometria": geo}, f, indent=1)
-    print("apps/ruscallisse/volto: volto-base.png, colori.json")
+    print("apps/ruscallisse: ruscallisse.svg, volto/volto-base.png, volto/colori.json")
 
 
 if __name__ == "__main__":
