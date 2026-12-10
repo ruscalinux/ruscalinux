@@ -72,6 +72,12 @@ mediainfo
 # MediaInfo con la finestra: le informazioni di un file audio o video
 mediainfo-gui
 guvcview
+# I bordi delle finestre dei programmi SDL su Wayland (forky: sdl2-compat,
+# cioe' SDL 2 sopra SDL 3, usa Wayland e non piu' X11). GNOME non disegna
+# i bordi alle finestre Wayland: senza un plugin di libdecor la finestra non
+# ha barra del titolo e non si sposta (RuscaPinball in finestra, giochi).
+# guvcview invece si avvia su X11 (vedi steps/30-custom.sh).
+libdecor-0-plugin-1-gtk
 # Editor di sottotitoli (SRT e altri formati)
 gaupol
 

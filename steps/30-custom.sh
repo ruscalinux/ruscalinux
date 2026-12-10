@@ -2452,3 +2452,35 @@ apt-get remove --purge --assume-yes gnome-software gnome-software-common 2>/dev/
 apt-get autoremove --assume-yes 2>/dev/null || true
 EOF
 chmod +x .work/config/hooks/normal/9998-remove-gnome-software.hook.chroot
+
+# ---------------------------------------------------------------------------
+# GUVCVIEW SU X11
+# In forky SDL 2 e' sdl2-compat (SDL 2 sopra SDL 3), che apre le finestre
+# direttamente su Wayland. GNOME non disegna i bordi alle finestre Wayland e
+# SDL li chiede a libdecor; ma guvcview usa GTK nel thread principale e SDL
+# in un altro, e il plugin GTK di libdecor in quel thread lo fa cadere. Su
+# X11 (Xwayland) i bordi li disegna GNOME, come con la SDL 2 classica di
+# trixie. /usr/local/bin viene prima di /usr/bin, quindi vale sia dal menu
+# sia dal terminale; chi vuole provare Wayland: SDL_VIDEODRIVER=wayland guvcview.
+# ---------------------------------------------------------------------------
+mkdir -p .work/config/includes.chroot_after_packages/usr/local/bin
+cat <<'EOF' > .work/config/includes.chroot_after_packages/usr/local/bin/guvcview
+#!/bin/sh
+# RuscaLinux: guvcview su X11, con i bordi di GNOME (steps/30-custom.sh).
+: "${SDL_VIDEODRIVER:=x11}"
+export SDL_VIDEODRIVER
+exec /usr/bin/guvcview "$@"
+EOF
+chmod +x .work/config/includes.chroot_after_packages/usr/local/bin/guvcview
+
+# Se il lanciatore del menu chiama /usr/bin/guvcview per nome intero, lo si
+# fa passare dal PATH, cioe' da /usr/local/bin/guvcview.
+cat <<'EOF' > .work/config/hooks/normal/9993-guvcview-x11.hook.chroot
+#!/bin/sh
+set -e
+for f in /usr/share/applications/guvcview.desktop /usr/share/applications/*guvcview*.desktop; do
+    [ -f "$f" ] && sed -i 's|^Exec=/usr/bin/guvcview|Exec=guvcview|' "$f"
+done
+true
+EOF
+chmod +x .work/config/hooks/normal/9993-guvcview-x11.hook.chroot
