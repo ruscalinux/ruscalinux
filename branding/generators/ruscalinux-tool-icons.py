@@ -1,205 +1,405 @@
 #!/usr/bin/env python3
 """RuscaLinux OS Apps — generatore delle icone (GPL-3.0).
 
-Ogni icona è l'emblema di RuscaLinux: l'anello prugna con l'apertura in basso.
-Al posto dell'aeroplanino di carta, dentro l'anello c'è il simbolo del tool.
-Così l'icona dice insieme "che cosa fa" e "da dove viene".
-RuscaLLisse fa eccezione: la sua icona è il ritratto di Ellittica, generato da
-branding/generators/ruscallisse-volto/genera_volto.py.
+Lo stile e' quello dell'icona di RuscaLLisse: un'illustrazione rotonda su
+fondo prugna, con la raggiera di stecche rosa dietro il soggetto (il segno
+di famiglia) e l'anello Rosa 300 intorno. Ogni tool ha il suo soggetto,
+disegnato con sfumature: una scopa, un ciak, una lama, un televisore...
 
-Uso: python3 gen_icons.py <cartella-di-uscita>
-Scrive <tool>.svg (128 px) per ogni tool. Le icone simboliche (16 px) restano
-quelle disegnate a mano: a 16 px l'anello coprirebbe il simbolo, e GNOME vuole
-icone simboliche semplici e leggibili.
+Solo forme e sfumature, senza filtri ne' maschere: le icone si vedono uguali
+in GNOME (librsvg) e come icona della finestra di RuscaPinball (pygame, che
+legge gli SVG con nanosvg). RuscaLLisse ha la sua icona, il ritratto di
+Ellittica (branding/generators/ruscallisse-volto/genera_volto.py).
+
+Uso: python3 ruscalinux-tool-icons.py <cartella-di-uscita>
+Scrive <tool>.svg (128 px, disegnati in uno spazio 512) per ogni tool. Le
+icone simboliche (16 px) restano quelle disegnate a mano.
 """
-import os, sys
+import math
+import os
+import sys
 
-# Anello dell'emblema (branding/logos/emblem-ruscalinux.svg), coordinate originali.
-RING = ("M213.2,385.4c-81.2-13.6-137.1-89.8-125-171.8c10.7-72.2,71.2-127.3,144-131.2"
-        "c84.2-4.5,156.4,60.8,161.1,145c3.2,57.1-23.7,110.1-66.7,141.4c-15.3,11.1-34.8,19.3-51.2,12.5"
-        "c-15.6-6.5-19.1-26.6-11.4-39.8c15.1-25.9,50.7-27.1,73.5-47.8c34.3-31.1,48.2-82.7,33-126.7"
-        "c-18.7-54-78.5-87.1-133.1-73.8c-55.7,13.6-94,68-85.1,124.9c7,44.7,42.2,81.1,87,88.2"
-        "c16.1,2.5,23.3,23.1,13.4,36.2C241.6,411.3,222.8,387,213.2,385.4z")
-# Geometria misurata sul tracciato: ingombro 87–393 × 82–390,
-# foro interno: cerchio inscritto di centro (262, 199) e raggio 109.
-HOLE_C, HOLE_R = (262.0, 199.0), 109.0
-BOX_C = (240.0, 236.0)
+# Palette RuscaLinux (specifiche, sezione 4.1) e toni derivati
+CREAM, R50, R100, R200 = "#fff7f0", "#fbf4f7", "#f9e6ef", "#f8d7e6"
+R300, R400, R500 = "#f2a7c8", "#e77fb0", "#d65a96"
+P400, P500, P600, P700, P800, P900 = "#a8336f", "#8a2b5f", "#7a2357", "#5c1a40", "#3a1028", "#2d0a1d"
+INK = "#1a0511"
 
-# Palette RuscaLinux (specifiche, sezione 4.1)
-P900, P800, P600, P500 = "#2d0a1d", "#3a1028", "#7a2357", "#8a2b5f"
-P_MID = "#5c1a40"            # già usato nelle icone precedenti
-R300, R200, R50, CREAM = "#f2a7c8", "#f8d7e6", "#fbf4f7", "#fff7f0"
-
-# ── Simboli dei tool, disegnati in un riquadro 100 × 100 (centro 50, 50) ──
-# Colori sul disco crema: prugna per il segno, rosa per i dettagli.
-GLYPHS = {
-"ruscacleaner": f'''
-  <g transform="rotate(-35 50 50)">
-    <rect x="44" y="-6" width="12" height="52" rx="6" fill="{P_MID}"/>
-    <rect x="34" y="43" width="32" height="11" rx="3.5" fill="{P600}"/>
-    <path d="M35 55H65L75 96Q76.5 103 69 103H31Q23.5 103 25 96Z" fill="{R300}"/>
-    <g stroke="{P600}" stroke-width="3.2" stroke-linecap="round" fill="none" opacity="0.8">
-      <path d="M42 62 37 97M50 62V97M58 62 63 97"/>
-    </g>
-  </g>
-  <path d="M84 4c1.5 5.8 4.2 8.5 10 10-5.8 1.5-8.5 4.2-10 10-1.5-5.8-4.2-8.5-10-10 5.8-1.5 8.5-4.2 10-10z" fill="{P500}"/>''',
-
-"ruscahub": f'''
-  <g stroke="{P_MID}" stroke-width="9" stroke-linecap="round">
-    <path d="M38 38 22 22M62 38 78 22M38 62 22 78M62 62 78 78"/>
-  </g>
-  <g fill="{P600}">
-    <circle cx="16" cy="16" r="10"/><circle cx="84" cy="16" r="10"/>
-    <circle cx="16" cy="84" r="10"/><circle cx="84" cy="84" r="10"/>
-  </g>
-  <circle cx="50" cy="50" r="19" fill="{P_MID}"/>
-  <circle cx="50" cy="50" r="7" fill="{R300}"/>''',
-
-"ruscamark": f'''
-  <g stroke="{P_MID}" stroke-width="13" stroke-linecap="round" fill="none">
-    <path d="M40 8 32 92M72 8 64 92M12 32H90M10 68H88"/>
-  </g>''',
-
-"ruscawriter": f'''
-  <path d="M26 4h48v28c0 22-14 40-24 60-10-20-24-38-24-60z" fill="{P_MID}"/>
-  <rect x="26" y="4" width="48" height="11" fill="{P600}"/>
-  <path d="M50 44v44" stroke="{CREAM}" stroke-width="4" stroke-linecap="round"/>
-  <circle cx="50" cy="42" r="6.5" fill="{CREAM}"/>''',
-
-"ruscallama": f'''
-  <path d="M12 10h76a10 10 0 0 1 10 10v46a10 10 0 0 1-10 10H44L22 96V76H12A10 10 0 0 1 2 66V20a10 10 0 0 1 10-10z" fill="{P_MID}"/>
-  <path d="M50 20c2.8 11 7.6 15.8 18.6 18.6C57.6 41.4 52.8 46.2 50 57.2 47.2 46.2 42.4 41.4 31.4 38.6 42.4 35.8 47.2 31 50 20z" fill="{CREAM}"/>
-  <circle cx="74" cy="22" r="4" fill="{R300}"/>
-  <circle cx="27" cy="56" r="3" fill="{R300}"/>''',
-
-"ruscatranslator": f'''
-  <path d="M8 2h50a9 9 0 0 1 9 9v30a9 9 0 0 1-9 9H32L16 64V50H8a9 9 0 0 1-9-9V11a9 9 0 0 1 9-9z" fill="{R300}"/>
-  <g stroke="{P_MID}" stroke-width="6" stroke-linecap="round"><path d="M12 18h34M12 32h22"/></g>
-  <path d="M92 34H42a9 9 0 0 0-9 9v30a9 9 0 0 0 9 9h26l16 14V82h8a9 9 0 0 0 9-9V43a9 9 0 0 0-9-9z" fill="{P_MID}"/>
-  <g stroke="{CREAM}" stroke-width="6" stroke-linecap="round"><path d="M46 50h36M46 64h22"/></g>''',
-
-"ruscadubbing": f'''
-  <!-- ciak (il video) e onde della voce (il doppiaggio) -->
-  <rect x="4" y="40" width="66" height="54" rx="7" fill="{P_MID}"/>
-  <rect x="4" y="40" width="66" height="12" fill="{P600}"/>
-  <g transform="rotate(-16 6 36)">
-    <rect x="4" y="24" width="66" height="13" rx="3" fill="{P600}"/>
-    <g fill="{CREAM}"><path d="M14 24h9l-7 13H7zM32 24h9l-7 13h-9zM50 24h9l-7 13h-9z"/></g>
-  </g>
-  <circle cx="8" cy="40" r="4.5" fill="{R300}"/>
-  <g stroke="{CREAM}" stroke-width="5" stroke-linecap="round"><path d="M16 66h30M16 79h20"/></g>
-  <g fill="none" stroke="{P500}" stroke-width="6" stroke-linecap="round">
-    <path d="M80 54a14 14 0 0 1 0 24"/>
-    <path d="M90 44a28 28 0 0 1 0 44" stroke="{R300}"/>
-  </g>''',
-
-"ruscapinball": f'''
-  <!-- il tavolo «Amethyst»: tre funghi, due flipper e la pallina in corsa -->
-  <defs>
-    <radialGradient id="pin-ball" cx="0.36" cy="0.32" r="0.75">
-      <stop offset="0" stop-color="#ffffff"/><stop offset="0.6" stop-color="{R200}"/><stop offset="1" stop-color="#cfa9bd"/>
-    </radialGradient>
-    <linearGradient id="pin-cap" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="{R200}"/><stop offset="1" stop-color="{R300}"/>
-    </linearGradient>
-  </defs>
-  <path d="M7 100V34C7 10 27 0 50 0S93 10 93 34V100" fill="none" stroke="{P600}" stroke-width="4.5" stroke-linecap="round"/>
-  <path d="M93 34V100" stroke="{P_MID}" stroke-width="4.5"/>
-  <path d="M16 56V70L30 79Z" fill="{R300}" stroke="{P600}" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M84 56V70L70 79Z" fill="{R300}" stroke="{P600}" stroke-width="3" stroke-linejoin="round"/>
-  <g>
-    <ellipse cx="31" cy="27" rx="13" ry="8.5" fill="{P_MID}"/>
-    <ellipse cx="31" cy="22" rx="13" ry="8.5" fill="url(#pin-cap)" stroke="{P600}" stroke-width="3"/>
-    <ellipse cx="69" cy="27" rx="13" ry="8.5" fill="{P_MID}"/>
-    <ellipse cx="69" cy="22" rx="13" ry="8.5" fill="url(#pin-cap)" stroke="{P600}" stroke-width="3"/>
-    <ellipse cx="50" cy="46" rx="13" ry="8.5" fill="{P_MID}"/>
-    <ellipse cx="50" cy="41" rx="13" ry="8.5" fill="url(#pin-cap)" stroke="{P600}" stroke-width="3"/>
-  </g>
-  <g stroke="{P_MID}" stroke-width="11" stroke-linecap="round">
-    <path d="M22 83 42 94M78 83 58 94"/>
-  </g>
-  <circle cx="22" cy="83" r="2.6" fill="{CREAM}"/>
-  <circle cx="78" cy="83" r="2.6" fill="{CREAM}"/>
-  <g fill="none" stroke="{R300}" stroke-width="3" stroke-linecap="round">
-    <path d="M51 51C54 55 56 57 58 59" opacity="0.45"/>
-    <path d="M49 58C51 61 53 63 55 64" opacity="0.8"/>
-  </g>
-  <circle cx="62" cy="67" r="9" fill="url(#pin-ball)" stroke="{P600}" stroke-width="2"/>
-  <circle cx="59.2" cy="63.8" r="2.5" fill="#ffffff"/>''',
-}
-
-GLYPHS["ruscamodels"] = f'''
-  <!-- RuscaModels: tre strati di modelli impilati e la freccia che li importa -->
-  <path d="M50 66 92 78 50 92 8 78Z" fill="{P_MID}"/>
-  <path d="M8 78V84L50 98V92Z" fill="{P900}" opacity="0.55"/><path d="M92 78V84L50 98V92Z" fill="{P900}" opacity="0.8"/>
-  <path d="M50 50 92 62 50 76 8 62Z" fill="{P600}"/>
-  <path d="M8 62V68L50 82V76Z" fill="{P_MID}" opacity="0.8"/><path d="M92 62V68L50 82V76Z" fill="{P900}" opacity="0.6"/>
-  <path d="M50 34 92 46 50 60 8 46Z" fill="{R300}"/>
-  <path d="M8 46V52L50 66V60Z" fill="{P600}" opacity="0.7"/><path d="M92 46V52L50 66V60Z" fill="{P_MID}" opacity="0.8"/>
-  <path d="M50 4V30" stroke="{P500}" stroke-width="9" stroke-linecap="round"/>
-  <path d="M36 20 50 34 64 20" fill="none" stroke="{P500}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>'''
-
-GLYPHS["ruscavision"] = f'''
-  <!-- RuscaVision: un televisore con l'antenna; sullo schermo il mondo, in basso il punto della registrazione -->
-  <path d="M34 4 50 20 66 4" fill="none" stroke="{P_MID}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-  <rect x="4" y="20" width="92" height="70" rx="12" fill="{P_MID}"/>
-  <rect x="12" y="28" width="62" height="54" rx="7" fill="{P900}"/>
-  <circle cx="43" cy="55" r="19" fill="{R300}"/>
-  <g fill="none" stroke="{P600}" stroke-width="3.2">
-    <ellipse cx="43" cy="55" rx="8.5" ry="19"/>
-    <path d="M24 55H62M27 45H59M27 65H59"/>
-  </g>
-  <circle cx="85" cy="40" r="5" fill="{R200}"/>
-  <circle cx="85" cy="56" r="5" fill="{R200}"/>
-  <circle cx="85" cy="74" r="6.5" fill="{P500}" stroke="{R300}" stroke-width="2.5"/>
-  <path d="M22 90 18 98M78 90 82 98" stroke="{P_MID}" stroke-width="6" stroke-linecap="round"/>'''
-
-TITLES = {"ruscacleaner": "RuscaCleaner", "ruscahub": "RuscaHub", "ruscamark": "RuscaMark",
-          "ruscawriter": "RuscaWriter", "ruscallama": "RuscaLLama", "ruscatranslator": "RuscaTranslator",
-          "ruscapinball": "RuscaPinball",
-          "ruscadubbing": "RuscaDubbing", "ruscamodels": "RuscaModels",
-          "ruscavision": "RuscaVision"}
+O = 256.0                     # centro dell'icona
+R_IN = 236.0                  # dove finiscono le stecche della raggiera
 
 
-def full_icon(tool):
-    size = 128
-    s = 116.0 / 308.0                     # l'anello occupa 116 px su 128
-    tx, ty = 64 - BOX_C[0] * s, 64 - BOX_C[1] * s + 1
-    hx, hy = HOLE_C[0] * s + tx, HOLE_C[1] * s + ty
-    hr = HOLE_R * s
-    g = 0.64 * hr * 2 / 100.0            # il simbolo occupa il 64% del foro
+def lin(id_, x1, y1, x2, y2, *stops):
+    s = "".join(f'<stop offset="{o}" stop-color="{c}"{"" if a == 1 else f" stop-opacity={chr(34)}{a}{chr(34)}"}/>'
+                for o, c, a in (st if len(st) == 3 else (*st, 1) for st in stops))
+    return f'<linearGradient id="{id_}" gradientUnits="userSpaceOnUse" x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}">{s}</linearGradient>'
+
+
+def rad(id_, cx, cy, r, *stops, fx=None, fy=None):
+    s = "".join(f'<stop offset="{o}" stop-color="{c}"{"" if a == 1 else f" stop-opacity={chr(34)}{a}{chr(34)}"}/>'
+                for o, c, a in (st if len(st) == 3 else (*st, 1) for st in stops))
+    f = f' fx="{fx}" fy="{fy}"' if fx is not None else ""
+    return f'<radialGradient id="{id_}" gradientUnits="userSpaceOnUse" cx="{cx}" cy="{cy}" r="{r}"{f}>{s}</radialGradient>'
+
+
+def star(x, y, r, fill=CREAM, op=1):
+    k = r * .18
+    return (f'<path d="M{x} {y - r}C{x + k} {y - k} {x + k} {y - k} {x + r} {y}C{x + k} {y + k} {x + k} {y + k} '
+            f'{x} {y + r}C{x - k} {y + k} {x - k} {y + k} {x - r} {y}C{x - k} {y - k} {x - k} {y - k} {x} {y - r}Z" '
+            f'fill="{fill}" opacity="{op}"/>')
+
+
+def glow(x, y, r, colore=R300, a=.55, id_=None):
+    """Un alone morbido: un cerchio con una sfumatura che svanisce."""
+    id_ = id_ or f"g{int(x)}_{int(y)}_{int(r)}"
+    return (f'<defs>{rad(id_, x, y, r, (0, colore, a), (.45, colore, a * .45), (1, colore, 0))}</defs>'
+            f'<circle cx="{x}" cy="{y}" r="{r}" fill="url(#{id_})"/>')
+
+
+def raggiera(cx, cy, n=70, da=196, a=-16, r0=46):
+    """Le stecche della raggiera, dal centro (cx, cy) fino al bordo interno
+    dell'anello, come il copricapo di Ellittica."""
+    linee, punte = [], []
+    for i in range(n):
+        t = math.radians(da + (a - da) * i / (n - 1))
+        dx, dy = math.cos(t), -math.sin(t)
+        # dove la stecca incontra il cerchio di raggio R_IN
+        px, py = cx - O, cy - O
+        b = px * dx + py * dy
+        c = px * px + py * py - R_IN * R_IN
+        t1 = -b + math.sqrt(max(0.0, b * b - c))
+        x0, y0 = cx + dx * r0, cy + dy * r0
+        x1, y1 = cx + dx * (t1 - 9), cy + dy * (t1 - 9)
+        linee.append(f"M{x0:.1f} {y0:.1f}L{x1:.1f} {y1:.1f}")
+        punte.append(f'<circle cx="{x1:.1f}" cy="{y1:.1f}" r="3.6"/>')
+    return (f'<path d="{"".join(linee)}" stroke="{R200}" stroke-width="3.2" stroke-linecap="round" opacity=".42"/>'
+            f'<g fill="{R100}" opacity=".7">{"".join(punte)}</g>')
+
+
+def icona(titolo, soggetto, centro=(256, 300), luce=(256, 280)):
+    cx, cy = centro
     return f'''<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}" viewBox="0 0 {size} {size}">
-  <title>{TITLES[tool]}</title>
-  <desc>Icona di {TITLES[tool]}: l’emblema di RuscaLinux con il simbolo del tool al posto dell’aeroplanino. Generata da gen_icons.py.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 512 512">
+  <title>{titolo}</title>
+  <desc>Icona di {titolo}, nello stile di RuscaLinux: il soggetto su fondo prugna, la raggiera e l'anello Rosa 300. Generata da branding/generators/ruscalinux-tool-icons.py.</desc>
   <defs>
-    <linearGradient id="ring" x1="0.15" y1="0" x2="0.75" y2="1">
-      <stop offset="0" stop-color="{P500}"/>
-      <stop offset="0.5" stop-color="{P600}"/>
-      <stop offset="1" stop-color="{P_MID}"/>
-    </linearGradient>
-    <radialGradient id="disc" cx="0.4" cy="0.35" r="0.75">
-      <stop offset="0" stop-color="{CREAM}"/>
-      <stop offset="1" stop-color="{R200}"/>
-    </radialGradient>
+    {rad("fondo", 256, 200, 300, (0, "#6a2049"), (.5, P800), (1, "#16040e"))}
+    {rad("luce", luce[0], luce[1], 210, (0, R300, .55), (.5, R300, .16), (1, R300, 0))}
+    {rad("ombra", 256, 256, 240, (0, INK, 0), (.7, INK, 0), (1, INK, .5))}
+    {lin("anello", 60, 40, 450, 480, (0, R200), (.5, R300), (1, R400))}
   </defs>
-  <!-- disco interno: dà al simbolo un fondo chiaro su qualsiasi sfondo -->
-  <circle cx="{hx:.2f}" cy="{hy:.2f}" r="{hr + 1:.2f}" fill="url(#disc)"/>
-  <!-- ombra sottile dell'anello (niente sfocature: resta nitida a ogni dimensione) -->
-  <path d="{RING}" transform="translate({tx:.3f} {ty + 2:.3f}) scale({s:.5f})" fill="{P900}" opacity="0.22"/>
-  <!-- anello dell'emblema RuscaLinux -->
-  <path d="{RING}" transform="translate({tx:.3f} {ty:.3f}) scale({s:.5f})" fill="url(#ring)"/>
-  <!-- simbolo del tool -->
-  <g transform="translate({hx - 50 * g:.3f} {hy - 50 * g:.3f}) scale({g:.4f})">{GLYPHS[tool]}
-  </g>
+  <circle cx="256" cy="256" r="246" fill="url(#fondo)"/>
+  {raggiera(cx, cy)}
+  <circle cx="256" cy="256" r="240" fill="url(#luce)"/>
+  <circle cx="256" cy="256" r="240" fill="url(#ombra)"/>
+  {soggetto}
+  <circle cx="256" cy="256" r="238.5" fill="none" stroke="{INK}" stroke-width="3" opacity=".55"/>
+  <circle cx="256" cy="256" r="246" fill="none" stroke="url(#anello)" stroke-width="13"/>
 </svg>
 '''
+
+
+# ── i soggetti ───────────────────────────────────────────────────────────
+def cleaner():
+    setole = "".join(f'<path d="M{238 + i * 9} 330 Q{232 + i * 12} 380 {214 + i * 17} 432" stroke="{P600}" stroke-width="2.4" fill="none" opacity=".35"/>' for i in range(5))
+    return f'''<defs>
+    {lin("cl-man", 240, 0, 272, 0, (0, P400), (.45, P500), (1, P800))}
+    {lin("cl-fer", 220, 0, 292, 0, (0, R200), (.5, R300), (1, R500))}
+    {lin("cl-set", 0, 330, 0, 440, (0, R100), (.5, R300), (1, R400))}
+  </defs>
+  {glow(214, 372, 104, R300, .5, "cl-alone")}
+  <g transform="rotate(32 256 300)">
+    <rect x="244" y="84" width="26" height="236" rx="13" fill="url(#cl-man)"/>
+    <rect x="249" y="92" width="6" height="214" rx="3" fill="{R200}" opacity=".35"/>
+    <path d="M226 312H288L292 336H222Z" fill="url(#cl-fer)"/>
+    <path d="M224 320H290" stroke="{P600}" stroke-width="3" opacity=".5"/>
+    <path d="M222 336H292C306 372 322 404 338 438C300 452 214 452 176 438C192 404 208 372 222 336Z" fill="url(#cl-set)"/>
+    {setole}
+    <path d="M176 438C214 452 300 452 338 438" stroke="{P600}" stroke-width="3" fill="none" opacity=".4"/>
+  </g>
+  <path d="M96 404C120 376 150 372 170 388" stroke="{R200}" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 14" fill="none" opacity=".8"/>
+  {star(118, 330, 26)}{star(160, 286, 14, R200)}{star(92, 380, 12, R200, .8)}{star(372, 150, 18, CREAM, .9)}
+  <g fill="{CREAM}" opacity=".7"><circle cx="140" cy="352" r="4"/><circle cx="118" cy="416" r="3"/><circle cx="182" cy="340" r="3"/></g>'''
+
+
+def dubbing():
+    fori = "".join(f'<rect x="{126 + i * 40}" y="382" width="18" height="13" rx="3"/><rect x="{126 + i * 40}" y="434" width="18" height="13" rx="3"/>' for i in range(7))
+    fot = "".join(f'<rect x="{126 + i * 56}" y="401" width="46" height="26" rx="4"/>' for i in range(5))
+    strisce = "".join(f'<path d="M{150 + i * 46} 0l28 0l-22 46h-28Z"/>' for i in range(5))
+    return f'''<defs>
+    {lin("du-cor", 0, 210, 0, 360, (0, P500), (1, P800))}
+    {lin("du-fil", 0, 376, 0, 460, (0, P700), (1, INK))}
+    {lin("du-ast", 0, 0, 0, 46, (0, R100), (1, R300))}
+  </defs>
+  {glow(256, 280, 170, R300, .45, "du-alone")}
+  <g transform="rotate(-6 256 420)">
+    <rect x="112" y="374" width="288" height="80" rx="10" fill="url(#du-fil)"/>
+    <g fill="{R100}" opacity=".85">{fori}</g>
+    <g fill="{R300}" opacity=".55">{fot}</g>
+  </g>
+  <rect x="146" y="214" width="220" height="150" rx="14" fill="url(#du-cor)"/>
+  <rect x="152" y="220" width="208" height="10" rx="5" fill="{R300}" opacity=".35"/>
+  <path d="M176 262H300M176 292H272M176 322H318" stroke="{R200}" stroke-width="9" stroke-linecap="round" opacity=".85"/>
+  <g transform="translate(146 160) rotate(-14 0 54)">
+    <rect x="0" y="0" width="226" height="46" rx="8" fill="url(#du-ast)"/>
+    <g fill="{P700}" transform="translate(-118 0)">{strisce}</g>
+  </g>
+  <rect x="146" y="206" width="226" height="16" rx="6" fill="{P900}"/>
+  <circle cx="160" cy="214" r="9" fill="{R200}"/>
+  <g fill="none" stroke="{R300}" stroke-width="10" stroke-linecap="round">
+    <path d="M392 236a46 46 0 0 1 0 74"/><path d="M418 208a84 84 0 0 1 0 130" stroke="{R200}" opacity=".7"/>
+  </g>'''
+
+
+def hub():
+    def tessera(x, y, ang, fondo, segno, id_):
+        return f'''<g transform="translate({x} {y}) rotate({ang})">
+      <rect x="-40" y="-40" width="80" height="80" rx="20" fill="url(#{id_})"/>
+      <rect x="-34" y="-36" width="68" height="18" rx="9" fill="{CREAM}" opacity=".35"/>
+      {segno}</g>'''
+    return f'''<defs>
+    {lin("hu-sin", 120, 0, 256, 0, (0, P500), (1, P700))}
+    {lin("hu-des", 256, 0, 392, 0, (0, P700), (1, P900))}
+    {lin("hu-in", 0, 268, 0, 330, (0, R400), (1, P600))}
+    {lin("hu-t1", 0, -40, 0, 40, (0, R100), (1, R300))}
+    {lin("hu-t2", 0, -40, 0, 40, (0, R300), (1, R500))}
+    {lin("hu-t3", 0, -40, 0, 40, (0, CREAM), (1, R200))}
+  </defs>
+  {glow(256, 300, 150, R300, .7, "hu-alone")}
+  <path d="M120 300L256 260L392 300L256 340Z" fill="url(#hu-in)"/>
+  {glow(256, 300, 90, CREAM, .8, "hu-bagliore")}
+  {tessera(186, 196, -16, "", f'<circle r="15" fill="{P700}"/>', "hu-t1")}
+  {tessera(330, 176, 14, "", f'<path d="M-18 14L0 -18L18 14Z" fill="{CREAM}"/>', "hu-t2")}
+  {tessera(258, 116, 4, "", f'<path d="M-16 0H16M0 -16V16" stroke="{P600}" stroke-width="9" stroke-linecap="round"/>', "hu-t3")}
+  <path d="M120 300L256 340V448L120 408Z" fill="url(#hu-sin)"/>
+  <path d="M392 300L256 340V448L392 408Z" fill="url(#hu-des)"/>
+  <path d="M120 300L256 340L392 300" fill="none" stroke="{R200}" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M120 300L66 262L196 226L256 260Z" fill="{P500}"/>
+  <path d="M392 300L446 262L316 226L256 260Z" fill="{P700}"/>
+  <path d="M120 300L66 262L196 226" fill="none" stroke="{R300}" stroke-width="4" stroke-linejoin="round" opacity=".7"/>
+  <path d="M256 352V440" stroke="{R300}" stroke-width="3" opacity=".4"/>
+  <path d="M176 372l40 12M176 392l24 7" stroke="{R200}" stroke-width="7" stroke-linecap="round" opacity=".55"/>'''
+
+
+def llama():
+    lana = "".join(f'<circle cx="{x}" cy="{y}" r="{r}"/>' for x, y, r in
+                   ((262, 196, 19), (282, 184, 20), (304, 186, 18), (246, 212, 15), (322, 198, 13)))
+    collo = "".join(f'<path d="M{212 + i * 6} {330 + i * 34}q20 -10 40 0t40 0" stroke="{R200}" stroke-width="4" fill="none" opacity=".6"/>' for i in range(3))
+    return f'''<defs>
+    {lin("ll-pel", 200, 180, 380, 420, (0, CREAM), (.55, R100), (1, R300))}
+    {lin("ll-col", 180, 0, 330, 0, (0, R300), (.4, R100), (1, R200))}
+    {lin("ll-fum", 90, 110, 220, 210, (0, R300), (1, R500))}
+  </defs>
+  {glow(286, 270, 170, R300, .55, "ll-alone")}
+  <path d="M184 474C194 404 206 340 228 290L326 292C318 352 322 414 336 482A238 238 0 0 1 184 474Z" fill="url(#ll-col)"/>
+  {collo}
+  <path d="M246 210C232 166 234 128 252 100C268 128 272 168 268 206Z" fill="url(#ll-pel)"/>
+  <path d="M252 118C256 140 260 168 260 196" stroke="{R400}" stroke-width="6" stroke-linecap="round" fill="none" opacity=".6"/>
+  <path d="M290 206C286 162 296 126 318 104C330 134 324 172 310 208Z" fill="url(#ll-pel)"/>
+  <path d="M316 122C312 146 306 172 302 198" stroke="{R400}" stroke-width="6" stroke-linecap="round" fill="none" opacity=".6"/>
+  <ellipse cx="288" cy="250" rx="64" ry="54" transform="rotate(-8 288 250)" fill="url(#ll-pel)"/>
+  <ellipse cx="350" cy="270" rx="46" ry="34" transform="rotate(10 350 270)" fill="url(#ll-pel)"/>
+  <g fill="{CREAM}">{lana}</g>
+  <path d="M302 236Q316 224 332 234Q318 248 302 236Z" fill="{P800}"/>
+  <circle cx="318" cy="236" r="6" fill="{INK}"/><circle cx="320" cy="233" r="2.2" fill="{CREAM}"/>
+  <path d="M298 232Q316 214 338 230" stroke="{INK}" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <path d="M302 226l-6 -9M310 221l-3 -10M320 219l1 -10M330 222l4 -9" stroke="{INK}" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M376 262q8 -6 14 2" stroke="{P700}" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <path d="M352 292q14 8 30 -4" stroke="{P600}" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <ellipse cx="286" cy="270" rx="16" ry="9" fill="{R300}" opacity=".5"/>
+  <path d="M92 136a24 24 0 0 1 24 -24h96a24 24 0 0 1 24 24v44a24 24 0 0 1 -24 24h-46l-30 30v-30h-20a24 24 0 0 1 -24 -24Z" fill="url(#ll-fum)"/>
+  {star(164, 158, 26)}{star(208, 132, 10, CREAM, .85)}<circle cx="122" cy="176" r="5" fill="{CREAM}" opacity=".8"/>'''
+
+
+def mark():
+    return f'''<defs>
+    {lin("ma-fog", 150, 110, 360, 430, (0, CREAM), (1, R200))}
+    {lin("ma-pen", 0, 0, 40, 0, (0, P400), (.45, P600), (1, P900))}
+    {lin("ma-pun", 0, 0, 40, 0, (0, R200), (1, R400))}
+  </defs>
+  {glow(250, 280, 170, R300, .5, "ma-alone")}
+  <g transform="rotate(-7 256 280)">
+    <path d="M150 112H320L364 156V430H150Z" fill="url(#ma-fog)"/>
+    <path d="M320 112V156H364Z" fill="{R300}"/>
+    <path d="M178 150l-8 56M206 150l-8 56M164 166h48M160 190h48" stroke="{P600}" stroke-width="10" stroke-linecap="round"/>
+    <rect x="226" y="158" width="92" height="26" rx="13" fill="{P700}"/>
+    <rect x="174" y="282" width="150" height="34" rx="6" fill="{R300}" opacity=".75"/>
+    <path d="M176 240H334M176 300H318M176 356H330M176 396H286" stroke="{P500}" stroke-width="11" stroke-linecap="round" opacity=".55"/>
+  </g>
+  <g transform="translate(352 300) rotate(36)">
+    <rect x="-22" y="-150" width="44" height="170" rx="16" fill="url(#ma-pen)"/>
+    <rect x="-16" y="-142" width="9" height="150" rx="4.5" fill="{R200}" opacity=".3"/>
+    <rect x="-24" y="-60" width="48" height="16" rx="5" fill="{R300}"/>
+    <path d="M-22 20H22L14 58H-14Z" fill="{P800}"/>
+    <path d="M-14 58H14L6 86H-6Z" fill="url(#ma-pun)"/>
+  </g>
+  {star(388, 156, 16, CREAM, .9)}'''
+
+
+def models():
+    def lastra(y, alto, basso, lato, id_=None, bordo=R200):
+        return f'''<path d="M256 {y - 64}L392 {y}L256 {y + 64}L120 {y}Z" fill="{alto}"/>
+    <path d="M120 {y}L256 {y + 64}V{y + 84}L120 {y + 20}Z" fill="{lato}"/>
+    <path d="M392 {y}L256 {y + 64}V{y + 84}L392 {y + 20}Z" fill="{basso}"/>
+    <path d="M120 {y}L256 {y - 64}L392 {y}" fill="none" stroke="{bordo}" stroke-width="4" stroke-linejoin="round" opacity=".8"/>'''
+    return f'''<defs>
+    {lin("mo-a", 120, 0, 392, 0, (0, CREAM), (1, R300))}
+    {lin("mo-b", 120, 0, 392, 0, (0, R300), (1, R500))}
+    {lin("mo-c", 120, 0, 392, 0, (0, P500), (1, P700))}
+    {lin("mo-fr", 0, 40, 0, 200, (0, R300, 0), (.4, R300, .8), (1, CREAM))}
+  </defs>
+  {glow(256, 340, 180, R300, .55, "mo-alone")}
+  {lastra(400, "url(#mo-c)", P900, P800, bordo=R400)}
+  {lastra(340, "url(#mo-b)", P700, P600)}
+  {lastra(280, "url(#mo-a)", R400, R300, bordo=CREAM)}
+  {glow(256, 270, 70, CREAM, .7, "mo-luce")}
+  <path d="M256 44V186" stroke="url(#mo-fr)" stroke-width="26" stroke-linecap="round"/>
+  <path d="M214 150L256 194L298 150" fill="none" stroke="{CREAM}" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+  {star(160, 214, 14, CREAM, .85)}{star(356, 196, 10, R200, .9)}'''
+
+
+def pinball():
+    return f'''<defs>
+    {lin("pi-tav", 0, 110, 0, 440, (0, P700), (1, P900))}
+    {lin("pi-bor", 0, 110, 0, 440, (0, R200), (1, R400))}
+    {rad("pi-pal", 300, 330, 34, (0, CREAM), (.45, R100), (1, R400), fx=290, fy=318)}
+    {lin("pi-fun", 0, -18, 0, 18, (0, R100), (1, R400))}
+  </defs>
+  {glow(256, 270, 180, R300, .45, "pi-alone")}
+  <path d="M196 108H316L404 440H108Z" fill="url(#pi-tav)"/>
+  <path d="M196 108H316L404 440H108Z" fill="none" stroke="url(#pi-bor)" stroke-width="12" stroke-linejoin="round"/>
+  <path d="M200 120Q256 96 312 120" stroke="{R300}" stroke-width="6" fill="none"/>
+  {glow(220, 190, 44, R300, .7, "pi-l1")}{glow(292, 190, 44, R300, .7, "pi-l2")}{glow(256, 246, 48, R300, .7, "pi-l3")}
+  <g>
+    <ellipse cx="220" cy="196" rx="30" ry="14" fill="{P900}"/><ellipse cx="220" cy="186" rx="30" ry="14" fill="url(#pi-fun)" transform="translate(0 0)"/>
+    <ellipse cx="292" cy="196" rx="30" ry="14" fill="{P900}"/><ellipse cx="292" cy="186" rx="30" ry="14" fill="url(#pi-fun)"/>
+    <ellipse cx="256" cy="252" rx="32" ry="15" fill="{P900}"/><ellipse cx="256" cy="242" rx="32" ry="15" fill="url(#pi-fun)"/>
+  </g>
+  <path d="M150 330V372L196 396Z" fill="{R300}"/><path d="M362 330V372L316 396Z" fill="{R300}"/>
+  <path d="M150 330V372L196 396" fill="none" stroke="{CREAM}" stroke-width="4" stroke-linejoin="round" opacity=".7"/>
+  <g stroke="{R100}" stroke-width="18" stroke-linecap="round"><path d="M176 404L232 426"/><path d="M336 404L280 426"/></g>
+  <path d="M206 140l10 14 10 -14M286 140l10 14 10 -14" stroke="{R400}" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M262 286L294 318" stroke="{R200}" stroke-width="16" stroke-linecap="round" opacity=".25"/>
+  <circle cx="304" cy="330" r="22" fill="url(#pi-pal)"/>
+  <circle cx="297" cy="322" r="6" fill="#ffffff" opacity=".9"/>'''
+
+
+def translator():
+    return f'''<defs>
+    {lin("tr-a", 90, 110, 290, 300, (0, P500), (1, P800))}
+    {lin("tr-b", 220, 200, 420, 420, (0, CREAM), (1, R200))}
+  </defs>
+  {glow(256, 270, 175, R300, .5, "tr-alone")}
+  <rect x="96" y="106" width="214" height="162" rx="34" fill="url(#tr-a)"/>
+  <path d="M136 260L122 316L182 262Z" fill="{P700}"/>
+  <path d="M100 140a30 30 0 0 1 30 -30h146" stroke="{R300}" stroke-width="5" fill="none" opacity=".55" stroke-linecap="round"/>
+  <path d="M166 238L204 130L242 238M180 200H228" fill="none" stroke="{CREAM}" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="206" y="236" width="210" height="158" rx="34" fill="url(#tr-b)"/>
+  <path d="M330 386L382 438L372 386Z" fill="{R200}"/>
+  <g stroke="{P700}" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path d="M262 278H364M313 262V300"/><path d="M276 312H350L330 356"/><path d="M302 330C296 352 280 368 262 376M326 342C338 356 352 368 370 374"/>
+  </g>
+  <g fill="none" stroke="{R300}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M380 156a64 64 0 0 1 28 50"/><path d="M394 196l14 12 10 -16"/>
+    <path d="M132 362a64 64 0 0 1 -22 -48"/><path d="M118 324l-8 -12 -12 14"/>
+  </g>'''
+
+
+def vision():
+    meridiani = f'''<ellipse cx="236" cy="286" rx="30" ry="62"/><path d="M174 286H298M184 254H288M184 318H288"/>'''
+    return f'''<defs>
+    {lin("vi-mob", 0, 170, 0, 410, (0, P500), (1, P800))}
+    {rad("vi-sch", 236, 270, 110, (0, CREAM), (.45, R200), (1, R400))}
+    {lin("vi-man", 0, 0, 0, 30, (0, R100), (1, R400))}
+  </defs>
+  {glow(250, 290, 180, R300, .5, "vi-alone")}
+  <path d="M200 168L150 92M300 168L364 86" stroke="{R200}" stroke-width="9" stroke-linecap="round"/>
+  <circle cx="150" cy="92" r="13" fill="{R300}"/><circle cx="364" cy="86" r="13" fill="{R300}"/>
+  <path d="M206 176a46 30 0 0 1 92 0Z" fill="{P700}"/>
+  <path d="M176 400L158 446M336 400L354 446" stroke="{P800}" stroke-width="16" stroke-linecap="round"/>
+  <rect x="104" y="170" width="306" height="236" rx="40" fill="url(#vi-mob)"/>
+  <rect x="112" y="178" width="290" height="14" rx="7" fill="{R300}" opacity=".3"/>
+  <rect x="128" y="196" width="216" height="182" rx="42" fill="{INK}"/>
+  <rect x="136" y="204" width="200" height="166" rx="36" fill="url(#vi-sch)"/>
+  <g fill="none" stroke="{P600}" stroke-width="6" opacity=".75">{meridiani}<circle cx="236" cy="286" r="62"/></g>
+  <path d="M152 222q40 -14 80 -6" stroke="#ffffff" stroke-width="8" stroke-linecap="round" opacity=".55" fill="none"/>
+  <circle cx="374" cy="226" r="17" fill="url(#vi-man)"/><circle cx="374" cy="272" r="17" fill="url(#vi-man)"/>
+  <path d="M374 214v12M374 260v12" stroke="{P700}" stroke-width="5" stroke-linecap="round"/>
+  {glow(374, 340, 34, "#ff6aa8", .8, "vi-rec-alone")}
+  <circle cx="374" cy="340" r="15" fill="#f0447f" stroke="{R100}" stroke-width="4"/>'''
+
+
+def vox():
+    griglia = "".join(f'<path d="M{214} {148 + i * 22}H{298}"/>' for i in range(7))
+    return f'''<defs>
+    {lin("vo-cap", 200, 0, 312, 0, (0, R100), (.35, CREAM), (.7, R300), (1, R500))}
+    {lin("vo-ste", 0, 0, 30, 0, (0, P400), (1, P800))}
+    {lin("vo-bas", 0, 420, 0, 460, (0, P500), (1, P900))}
+  </defs>
+  {glow(256, 230, 160, R300, .6, "vo-alone")}
+  <path d="M186 214v26a70 70 0 0 0 140 0v-26" fill="none" stroke="{P600}" stroke-width="16" stroke-linecap="round"/>
+  <rect x="241" y="304" width="30" height="124" rx="6" fill="url(#vo-ste)"/>
+  <ellipse cx="256" cy="438" rx="86" ry="22" fill="url(#vo-bas)"/>
+  <ellipse cx="256" cy="430" rx="80" ry="16" fill="{P500}"/>
+  <rect x="198" y="112" width="116" height="196" rx="58" fill="url(#vo-cap)"/>
+  <g stroke="{P600}" stroke-width="7" stroke-linecap="round" opacity=".55">{griglia}</g>
+  <rect x="198" y="204" width="116" height="18" fill="{P700}" opacity=".85"/>
+  <path d="M214 128q20 -10 42 -10" stroke="#ffffff" stroke-width="8" stroke-linecap="round" opacity=".6" fill="none"/>
+  <g fill="none" stroke="{R300}" stroke-width="11" stroke-linecap="round">
+    <path d="M156 160a110 110 0 0 0 0 120"/><path d="M118 136a150 150 0 0 0 0 168" stroke="{R200}" opacity=".6"/>
+  </g>
+  <g stroke="{R100}" stroke-width="12" stroke-linecap="round">
+    <path d="M352 170H418"/><path d="M352 206H400"/><path d="M352 242H426"/><path d="M352 278H390" opacity=".7"/>
+  </g>'''
+
+
+def writer():
+    righe = "".join(f'<path d="M{150 + (i % 2) * 2} {342 + i * 18}q48 -8 92 2" stroke="{P500}" stroke-width="5" stroke-linecap="round" fill="none" opacity=".35"/>' for i in range(4))
+    righe2 = "".join(f'<path d="M{272} {344 + i * 18}q48 -10 92 -2" stroke="{P500}" stroke-width="5" stroke-linecap="round" fill="none" opacity=".35"/>' for i in range(4))
+    return f'''<defs>
+    {lin("wr-pag", 0, 320, 0, 450, (0, CREAM), (1, R200))}
+    {lin("wr-cop", 0, 330, 0, 470, (0, P500), (1, P800))}
+    {lin("wr-pen", 220, 0, 300, 0, (0, R100), (.45, R300), (1, R500))}
+    {lin("wr-cor", 230, 0, 290, 0, (0, P400), (.5, P600), (1, P900))}
+  </defs>
+  {glow(256, 300, 180, R300, .5, "wr-alone")}
+  <path d="M112 340Q184 314 256 340Q328 314 400 340V444Q328 420 256 444Q184 420 112 444Z" fill="url(#wr-cop)"/>
+  <path d="M126 326Q191 296 256 326V430Q191 402 126 430Z" fill="url(#wr-pag)"/>
+  <path d="M386 326Q321 296 256 326V430Q321 402 386 430Z" fill="url(#wr-pag)"/>
+  <path d="M256 326V430" stroke="{R400}" stroke-width="4"/>
+  {righe}{righe2}
+  <g transform="rotate(14 256 240)">
+    <rect x="232" y="40" width="48" height="126" rx="20" fill="url(#wr-cor)"/>
+    <rect x="240" y="48" width="9" height="110" rx="4.5" fill="{R200}" opacity=".3"/>
+    <rect x="228" y="150" width="56" height="20" rx="6" fill="{R300}"/>
+    <path d="M226 170H286C292 214 276 262 256 300C236 262 220 214 226 170Z" fill="url(#wr-pen)"/>
+    <path d="M256 222V296" stroke="{P800}" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="256" cy="216" r="9" fill="{P800}"/>
+    <path d="M236 180Q236 220 248 256" stroke="#ffffff" stroke-width="5" opacity=".5" fill="none" stroke-linecap="round"/>
+  </g>
+  <path d="M232 306q8 14 0 22q-8 -8 0 -22Z" fill="{P700}" opacity=".8"/>
+  {star(150, 196, 16, CREAM, .9)}{star(372, 150, 12, R200, .9)}'''
+
+
+SOGGETTI = {
+    "ruscacleaner": ("RuscaCleaner", cleaner),
+    "ruscadubbing": ("RuscaDubbing", dubbing),
+    "ruscahub": ("RuscaHub", hub),
+    "ruscallama": ("RuscaLLama", llama),
+    "ruscamark": ("RuscaMark", mark),
+    "ruscamodels": ("RuscaModels", models),
+    "ruscapinball": ("RuscaPinball", pinball),
+    "ruscatranslator": ("RuscaTranslator", translator),
+    "ruscavision": ("RuscaVision", vision),
+    "ruscavox": ("RuscaVox", vox),
+    "ruscawriter": ("RuscaWriter", writer),
+}
 
 
 if __name__ == "__main__":
     out = sys.argv[1] if len(sys.argv) > 1 else "."
     os.makedirs(out, exist_ok=True)
-    for tool in GLYPHS:
-        with open(os.path.join(out, f"{tool}.svg"), "w", encoding="utf-8") as f:
-            f.write(full_icon(tool))
+    for tool, (titolo, f) in SOGGETTI.items():
+        with open(os.path.join(out, f"{tool}.svg"), "w", encoding="utf-8") as fh:
+            fh.write(icona(titolo, f()))
         print("scritto", tool)
