@@ -79,6 +79,25 @@ class TestTesto(unittest.TestCase):
             # l'utente vince; le righe con i fonemi [[ ]] si saltano
             self.assertEqual(self.st.apply_lexicon("Ancora, bravo!", lex), "ancóra, bravo!")
 
+    def test_numeri_lunghi(self):
+        n = self.st.say_numbers
+        self.assertEqual(n("Ci sono 12345 stelle.", "it"),
+                         "Ci sono dodici mila trecento quarantacinque stelle.")
+        self.assertEqual(n("1.234.567,89 euro", "it"),
+                         "un milione duecento trentaquattro mila cinquecento sessantasette "
+                         "virgola ottantanove euro")
+        self.assertEqual(n("7.900.000.000 abitanti", "it"), "sette miliardi novecento milioni di abitanti")
+        self.assertEqual(n("1.000.000 e 21000 o 101.000", "it"), "un milione e ventun mila o cento un mila")
+        self.assertEqual(n("18\u00a0000\u00a0000 euro", "it"), "diciotto milioni di euro")
+        self.assertEqual(n("-40000 gradi, il 12.500%", "it"), "meno quaranta mila gradi, il dodici mila cinquecento per cento")
+        self.assertEqual(n("Codice 00391", "it"), "Codice zero zero tre nove uno")
+        # anni, ore, date e numeri piccoli restano a espeak-ng
+        for t in ("Nel 1923.", "Alle 10:30 del 10.12.2026.", "Vale 3,14 e 0,05.", "Il 15%."):
+            self.assertEqual(n(t, "it"), t)
+        self.assertEqual(n("About 1,234,567 people.", "en"),
+                         "About one million two hundred thirty-four thousand five hundred sixty-seven people.")
+        self.assertEqual(n("12345.67 m", "en"), "twelve thousand three hundred forty-five point six seven m")
+
     def test_visemi(self):
         ph = ['t', 'ʃ', 'ˈ', 'a', 'o', ',', ' ', 'm', 'i', 'f', 'u', 'ɛ']
         self.assertEqual(self.st.visemes(ph), ["C", "C", "A", "O", "", "", "M", "I", "F", "U", "E"])

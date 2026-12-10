@@ -569,7 +569,7 @@ class LisseWindow(Adw.ApplicationWindow):
             self._on_state, self._on_level, self._on_error,
             greeting=GREETING.get(self.lang, GREETING["en"]).format(name=self.ent["name"]),
             on_notice=self._on_notice)
-        self.conv.lexicon_apply = lambda text: st.apply_lexicon(text, self.lexicon)
+        self.conv.lexicon_apply = lambda text: st.apply_lexicon(st.say_numbers(text, self.lang), self.lexicon)
         self.conv.start()
         return False
 

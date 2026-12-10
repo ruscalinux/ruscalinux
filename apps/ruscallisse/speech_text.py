@@ -202,6 +202,140 @@ def clean(sentence):
     return text, emotion
 
 
+# ── Numeri lunghi ─────────────────────────────────────────────────────────
+# Le regole chiedono al modello i numeri in lettere, ma non sempre lo fa.
+# espeak-ng (il fonetizzatore di Piper) legge da solo le cifre, ma i numeri
+# lunghi li spezza a gruppi con una pausa dopo «mila» e «milioni», e certe
+# scritture (gruppi separati da spazi) le sbaglia. Qui i numeri da cinque
+# cifre in su, quelli con i separatori delle migliaia e i loro decimali si
+# scrivono in lettere, nella lingua della conversazione; gli altri (anni,
+# ore, numeri piccoli) restano a espeak-ng, che li dice bene.
+_IT_U = ("zero", "uno", "due", "tre", "quattro", "cinque", "sei", "sette", "otto", "nove",
+         "dieci", "undici", "dodici", "tredici", "quattordici", "quindici", "sedici",
+         "diciassette", "diciotto", "diciannove")
+_IT_D = ("", "", "venti", "trenta", "quaranta", "cinquanta", "sessanta", "settanta",
+         "ottanta", "novanta")
+_EN_U = ("zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine",
+         "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen",
+         "seventeen", "eighteen", "nineteen")
+_EN_D = ("", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety")
+_SPAZI = "\u00a0\u202f\u2009"          # spazi stretti e non separabili fra le migliaia
+_RE_NUM = re.compile(r"(?<![\w.,%s])(-(?=\d))?(\d[\d.,%s]*\d|\d)(?![\w])(\s?%%)?" % (_SPAZI, _SPAZI))
+MAX_CIFRE = 15
+# dopo «milioni» il «di» va davanti a un nome, non a queste parole
+_NON_NOMI = {"e", "ed", "o", "od", "oppure", "ma", "che", "di", "del", "dello", "della", "dei",
+             "degli", "delle", "a", "al", "allo", "alla", "ai", "agli", "alle", "da", "in", "nel",
+             "per", "con", "su", "fra", "tra", "circa", "sono", "è", "era", "erano", "fa"}
+
+
+def _it_99(n):
+    if n < 20:
+        return _IT_U[n]
+    d, u = divmod(n, 10)
+    t = _IT_D[d]
+    if u in (1, 8):
+        t = t[:-1]                         # ventuno, trentotto
+    return t + ("tré" if u == 3 else _IT_U[u] if u else "")
+
+
+def _it_999(n):
+    """Centinaia e resto staccati («cinquecento sessantasette»): per la voce,
+    non per la scrittura. Ogni parte ha il suo accento, mentre in una parola
+    sola espeak-ng ne mette uno in fondo e sonorizza la s («zessanta»)."""
+    c, r = divmod(n, 100)
+    parti = [("cento" if c == 1 else _IT_U[c] + "cento")] if c else []
+    if r or not c:
+        parti.append(_it_99(r))
+    return " ".join(parti)
+
+
+def _it_un(t):
+    return t[:-1] if t.endswith("uno") else t   # ventun milioni, cento un mila
+
+
+def _it_int(n):
+    if n < 1000:
+        return _it_999(n)
+    parti = []
+    for valore, uno, molti in ((10 ** 9, "un miliardo", "miliardi"),
+                               (10 ** 6, "un milione", "milioni"),
+                               (1000, "mille", "mila")):
+        q, n = divmod(n, valore)
+        if q:
+            parti.append(uno if q == 1 else f"{_it_un(_it_int(q))} {molti}")
+    if n:
+        parti.append(_it_999(n))
+    return " ".join(parti)
+
+
+def _en_999(n):
+    if n < 20:
+        return _EN_U[n]
+    if n < 100:
+        d, u = divmod(n, 10)
+        return _EN_D[d] + (f"-{_EN_U[u]}" if u else "")
+    c, r = divmod(n, 100)
+    return f"{_EN_U[c]} hundred" + (f" {_en_999(r)}" if r else "")
+
+
+def _en_int(n):
+    if n == 0:
+        return "zero"
+    parti = []
+    for valore, nome in ((10 ** 12, "trillion"), (10 ** 9, "billion"), (10 ** 6, "million"),
+                         (1000, "thousand"), (1, "")):
+        q, n = divmod(n, valore)
+        if q:
+            parti.append(f"{_en_999(q)} {nome}".strip())
+    return " ".join(parti)
+
+
+def _cifre(digits, lang):
+    nomi = _IT_U if lang == "it" else _EN_U
+    return " ".join(nomi[int(c)] for c in digits)
+
+
+def say_numbers(text, lang):
+    """I numeri lunghi scritti in lettere, come si dicono: «1.234.567» →
+    «un milione duecento trentaquattro mila cinquecento sessantasette»."""
+    it = lang == "it"
+    mille, dec = (".", ",") if it else (",", ".")
+
+    def sub(m):
+        meno, tok, perc = m.group(1), m.group(2), m.group(3)
+        gruppi = re.fullmatch(r"(\d{1,3}(?:[%s%s]\d{3})+)(?:%s(\d+))?" % (re.escape(mille), _SPAZI, re.escape(dec)), tok)
+        semplice = re.fullmatch(r"(\d+)(?:%s(\d+))?" % re.escape(dec), tok)
+        if gruppi:
+            intero, decimali = re.sub(r"\D", "", gruppi.group(1)), gruppi.group(2)
+        elif semplice and len(semplice.group(1)) >= 5:
+            intero, decimali = semplice.groups()
+        else:
+            return m.group(0)
+        if len(intero) > MAX_CIFRE or (intero.startswith("0") and len(intero) > 1):
+            if decimali or gruppi:
+                return m.group(0)
+            return _cifre(intero, lang)                 # codici, numeri di telefono
+        parole = (_it_int if it else _en_int)(int(intero))
+        if decimali:
+            zeri = len(decimali) - len(decimali.lstrip("0"))
+            resto = decimali[zeri:]
+            dopo = [(_IT_U if it else _EN_U)[0]] * zeri
+            if resto:
+                dopo.append((_it_int if it else _en_int)(int(resto)) if it and len(resto) <= 3
+                            else _cifre(resto, lang))
+            parole += (" virgola " if it else " point ") + " ".join(dopo)
+        if meno:
+            parole = ("meno " if it else "minus ") + parole
+        if perc:
+            parole += " per cento" if it else " percent"
+        elif it and parole.endswith(("milione", "milioni", "miliardo", "miliardi")):
+            dopo = re.match(r"\s+([^\W\d]+)", text[m.end():])
+            if dopo and dopo.group(1).lower() not in _NON_NOMI:
+                parole += " di"                         # tre milioni di persone
+        return parole
+    return _RE_NUM.sub(sub, text)
+
+
 # ── Lessico delle pronunce ─────────────────────────────────────────────────
 # Una riga per parola: parola<TAB>come scriverla per la voce. espeak-ng
 # rispetta l'accento grafico, quindi di solito basta scriverlo: «ancora →
