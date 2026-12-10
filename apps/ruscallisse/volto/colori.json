@@ -1,0 +1,51 @@
+{
+ "colori": {
+  "sclera": "#fcf7f9",
+  "sclera_ombra": "#815169",
+  "iride_chiara": "#f7e8ef",
+  "iride_media": "#9f758a",
+  "iride_scura": "#74465e",
+  "iride_bordo": "#2e0c1f",
+  "pupilla": "#200715",
+  "rima": "#230817",
+  "ciglia": "#1e0613",
+  "ciglia_sotto": "#290a1b",
+  "caruncola": "#b08b9d",
+  "sopracciglia": [
+   "#290a1b",
+   "#310d21",
+   "#380f27",
+   "#42172f"
+  ],
+  "iride_colore": "#8a2b5f",
+  "iride_op": 0.5,
+  "labbro_sopra": "#491532",
+  "labbro_sotto": "#501738",
+  "labbra_riga": "#310d21",
+  "bocca_dentro": "#1a0510",
+  "denti": "#f6e4ec",
+  "lingua": "#c45a8c",
+  "palpebra": [
+   "#2a0a1c",
+   "#6a2448",
+   "#3a1028"
+  ]
+ },
+ "geometria": {
+  "occhi_y": 478,
+  "apertura": 25,
+  "sguardo_x": 0,
+  "sguardo_y": -1,
+  "pupilla": 5.5,
+  "ciglia": 10,
+  "sopr_alto": 50,
+  "sopr_arco": 14,
+  "bocca_l": 40,
+  "angoli": -2,
+  "scala": 0.714,
+  "occhi_dx": 92,
+  "occhio_w": 48,
+  "iride_r": 23,
+  "bocca_y": 672
+ }
+}
