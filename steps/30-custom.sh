@@ -455,6 +455,102 @@ X-GNOME-Autostart-enabled=true
 EOF
 
 # ---------------------------------------------------------------------------
+# FILE: «APRI NEL TERMINALE» CON PTYXIS
+#
+# La voce «Apri nel terminale» del menu di File non e' di File: la aggiunge
+# l'estensione di GNOME Terminale (nautilus-extension-gnome-terminal). In
+# Paperjet il terminale e' Ptyxis, che un'estensione per File non ce l'ha:
+# senza questa la voce sparisce. Rimettere quella di GNOME Terminale vorrebbe
+# dire due terminali, e la voce aprirebbe quello sbagliato.
+#
+# Un'estensione di File in Python (pacchetto python3-nautilus, in
+# steps/20-packages.sh): sul fondo di una cartella apre Ptyxis in quella
+# cartella; su una cartella selezionata, in quella. Solo cartelle che hanno
+# un percorso sul disco (non sftp:// o smb:// senza montaggio). Ptyxis parte
+# senza shell, con una lista di argomenti. Il testo e' nelle 26 lingue delle
+# RuscaLinux OS Apps.
+# ---------------------------------------------------------------------------
+mkdir -p .work/config/includes.chroot_after_packages/usr/share/nautilus-python/extensions
+cat <<'EOF' > .work/config/includes.chroot_after_packages/usr/share/nautilus-python/extensions/ruscalinux-terminale.py
+# RuscaLinux — «Apri nel terminale» in File, con Ptyxis.
+# Scritto da steps/30-custom.sh. Licenza: GNU GPL 3.0 o successiva.
+import os
+import subprocess
+
+import gi
+
+try:
+    gi.require_version("Nautilus", "4.1")
+except ValueError:
+    gi.require_version("Nautilus", "4.0")
+from gi.repository import GLib, GObject, Nautilus  # noqa: E402
+
+PTYXIS = "/usr/bin/ptyxis"
+LABELS = {
+    "ar": "فتح في الطرفية", "cs": "Otevřít v terminálu", "de": "Im Terminal öffnen",
+    "el": "Άνοιγμα σε τερματικό", "en": "Open in Terminal", "es": "Abrir en una terminal",
+    "fi": "Avaa päätteessä", "fr": "Ouvrir dans un terminal", "hi": "टर्मिनल में खोलें",
+    "hu": "Megnyitás terminálban", "id": "Buka di Terminal", "it": "Apri nel terminale",
+    "ja": "端末で開く", "ko": "터미널에서 열기", "nl": "Openen in terminal",
+    "pl": "Otwórz w terminalu", "pt_BR": "Abrir no terminal", "pt_PT": "Abrir no terminal",
+    "ro": "Deschide în terminal", "ru": "Открыть в терминале", "sv": "Öppna i terminal",
+    "tr": "Uçbirimde Aç", "uk": "Відкрити в терміналі", "vi": "Mở trong Thiết bị cuối",
+    "zh_CN": "在终端中打开", "zh_TW": "在終端機中開啟",
+}
+ALIASES = {"pt": "pt_BR", "zh": "zh_CN", "zh_HK": "zh_TW", "zh_MO": "zh_TW", "zh_SG": "zh_CN"}
+
+
+def label():
+    for name in GLib.get_language_names():
+        base = name.split(".")[0].split("@")[0]
+        for code in (base, ALIASES.get(base), base.split("_")[0], ALIASES.get(base.split("_")[0])):
+            if code in ("C", "POSIX"):
+                return LABELS["en"]
+            if code in LABELS:
+                return LABELS[code]
+    return LABELS["en"]
+
+
+def folder_path(info):
+    """Il percorso della cartella, o None (non e' una cartella, o non e' sul disco)."""
+    if info is None or not info.is_directory():
+        return None
+    location = info.get_location()
+    path = location.get_path() if location is not None else None
+    return path if path and os.path.isdir(path) else None
+
+
+def open_terminal(_item, path):
+    try:
+        subprocess.Popen([PTYXIS, "--new-window", "--working-directory", path],
+                         cwd=path, start_new_session=True,
+                         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                         stderr=subprocess.DEVNULL)
+    except OSError:
+        pass
+
+
+class RuscaLinuxTerminale(GObject.GObject, Nautilus.MenuProvider):
+    def _item(self, name, path):
+        item = Nautilus.MenuItem(name=f"RuscaLinuxTerminale::{name}", label=label())
+        item.connect("activate", open_terminal, path)
+        return [item]
+
+    def get_background_items(self, *args):
+        if not os.access(PTYXIS, os.X_OK):
+            return []
+        path = folder_path(args[-1])           # la cartella aperta
+        return self._item("background", path) if path else []
+
+    def get_file_items(self, *args):
+        files = args[-1]
+        if not os.access(PTYXIS, os.X_OK) or len(files) != 1:
+            return []
+        path = folder_path(files[0])           # una cartella selezionata
+        return self._item("folder", path) if path else []
+EOF
+
+# ---------------------------------------------------------------------------
 # APPLICAZIONI PREDEFINITE
 #
 # Va in /etc/xdg/gnome-mimeapps.list (e, uguale, in /etc/xdg/mimeapps.list

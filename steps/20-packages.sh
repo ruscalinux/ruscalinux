@@ -8,6 +8,9 @@ gnome-tweaks
 # pannello (favorite-apps in steps/30-custom.sh), quindi qui per nome.
 ptyxis
 resources
+# «Apri nel terminale» in File con Ptyxis: un'estensione in Python
+# (steps/30-custom.sh, FILE: «APRI NEL TERMINALE» CON PTYXIS).
+python3-nautilus
 # Estensione ufficiale per i temi della Shell: la usa ruscalinux-shell-theme
 # (branding/shell-theme/)
 gnome-shell-extension-user-theme
