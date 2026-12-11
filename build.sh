@@ -60,6 +60,33 @@ fi
 echo "$NOME — $SUITE/$ARCH"
 
 
+# --- Identificativo della build ----------------------------------------------
+#
+# Fra una versione e l'altra le build di prova hanno lo stesso numero: le
+# distingue BUILD_ID, in os-release e nella ISO (.disk/ruscalinux-build), per
+# esempio 20261211.1950-3a72d8f. Data e ora dicono quale build e' piu'
+# recente (le confronta l'aggiornamento dal menu di avvio, «Update
+# RuscaLinux»), il commit con quale codice e' stata costruita; "-modificato"
+# se c'erano modifiche non ancora in un commit.
+#
+# Dentro forky git non si usa: commit e modifiche li legge
+# tools/ruscalinux-forky.sh sul PC e li passa in RUSCALINUX_COMMIT e
+# RUSCALINUX_MODIFICATO. Sul PC (la stabile) li chiede build.sh a git.
+
+if [ -z "${RUSCALINUX_COMMIT:-}" ] && command -v git > /dev/null \
+        && git rev-parse --git-dir > /dev/null 2>&1; then
+    RUSCALINUX_COMMIT=$(git rev-parse --short=7 HEAD 2> /dev/null || true)
+    if [ -n "$(git status --porcelain --untracked-files=no 2> /dev/null)" ]; then
+        RUSCALINUX_MODIFICATO=si
+    fi
+fi
+BUILD_ID="$(date +%Y%m%d.%H%M)-${RUSCALINUX_COMMIT:-sconosciuto}"
+if [ "${RUSCALINUX_MODIFICATO:-}" = "si" ]; then
+    BUILD_ID="$BUILD_ID-modificato"
+fi
+echo "Build $BUILD_ID"
+
+
 
 # --- 1. Controlli ----------------------------------------------------------
 
@@ -210,7 +237,7 @@ done
 # Gli script in steps/ contengono @VERSION@ al posto del numero. Qui vengono
 # copiati in .gen/ con il numero vero. Cosi' la versione e' scritta in un
 # posto solo: release.conf. Allo stesso modo @NOME@, @BASE@ ed @ETICHETTA@
-# (i nomi qui sopra), @CODENAME@ e @CODENAME_ID@ (Paperjet, paperjet; vuoti nella stabile) e
+# (i nomi qui sopra), @BUILD_ID@ (l'identificativo della build), @CODENAME@ e @CODENAME_ID@ (Paperjet, paperjet; vuoti nella stabile) e
 # @SUITE@, la Debian di partenza.
 
 echo
@@ -232,6 +259,7 @@ for file in steps/*.sh; do
         -e "s|@SUITE@|$SUITE|g" \
         -e "s|@ARCH@|$ARCH|g" \
         -e "s|@MIRROR@|$MIRROR|g" \
+        -e "s|@BUILD_ID@|$BUILD_ID|g" \
         "$file" > ".gen/$(basename "$file")"
 done
 
@@ -443,7 +471,7 @@ riempi dist/INSTALL.md  .work/INSTALL.md
 
 
 echo
-echo "Fatto: $NOME"
+echo "Fatto: $NOME (build $BUILD_ID)"
 echo "  file       .work/$ISO"
 echo "  peso       $PESO"
 echo "  sha256     $SHA"

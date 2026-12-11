@@ -97,6 +97,7 @@ NAME="RuscaLinux"
 VERSION_ID="@VERSION@"
 VERSION="@VERSION@"
 VERSION_CODENAME=@SUITE@
+BUILD_ID=@BUILD_ID@
 ID=ruscalinux
 ID_LIKE=debian
 LOGO="ruscalinux-logo"
@@ -115,6 +116,19 @@ VARIANT="@CODENAME@"
 VARIANT_ID=@CODENAME_ID@
 EOF
 fi
+
+# BUILD_ID (build.sh): data e ora della build e commit, per esempio
+# 20261211.1950-3a72d8f. Distingue le build di prova con lo stesso numero
+# di versione. Lo stesso dato sta nella ISO, in .disk/ruscalinux-build, che
+# l'aggiornamento dal menu di avvio («Update RuscaLinux») legge senza
+# avviare il sistema della ISO.
+mkdir -p .work/config/includes.binary/.disk
+cat <<EOF > .work/config/includes.binary/.disk/ruscalinux-build
+PRETTY_NAME="@NOME@"
+VERSION_ID="@VERSION@"
+VARIANT_ID=@CODENAME_ID@
+BUILD_ID=@BUILD_ID@
+EOF
 
 # ---------------------------------------------------------------------------
 # FIX: NOME UTENTE E PASSWORD NELLA SCHERMATA DI LOGIN
@@ -2151,6 +2165,202 @@ echo ">>> Post-installazione ruscalinux  completata."
 POSTINSTALL
 
 chmod +x .work/config/includes.binary/ruscalinux-postinstall.sh
+
+# ---------------------------------------------------------------------------
+# «UPDATE RUSCALINUX» — FASE 0, PROVA: NON SCRIVE NIENTE SUL DISCO
+#
+# Una voce del menu di avvio, accanto a «Start installer», che aggiornera'
+# RuscaLinux dalla ISO nuova senza perdere dati e impostazioni (progetto:
+# claude/PROPOSTA-UPDATE-DAL-MENU-DI-AVVIO.md; docs/UPDATE.md). In questa
+# fase e' solo una prova: cerca le installazioni, chiede, prova la copia con
+# rsync --dry-run e riavvia. Il disco si monta solo in sola lettura.
+#
+#   update.cfg                     il preseed della voce: le stesse risposte
+#                                  di preseed.cfg fino al partizionamento,
+#                                  poi partman/early_command lancia lo script
+#   ruscalinux-update.sh           lo script (local/update/), che finisce
+#                                  sempre con il riavvio
+#   ruscalinux-update.templates    domande e messaggi (debconf), in inglese
+#                                  come il resto dell'installer
+#   ruscalinux-update.keep         cio' che l'aggiornamento non tocca
+#   hook 9020                      la voce nei menu GRUB e isolinux
+# ---------------------------------------------------------------------------
+for f in ruscalinux-update.sh ruscalinux-update.templates ruscalinux-update.keep; do
+    if [ ! -f "local/update/$f" ]; then
+        echo "ERRORE: manca local/update/$f"
+        exit 1
+    fi
+    install -m 644 "local/update/$f" ".work/config/includes.binary/$f"
+done
+chmod 755 .work/config/includes.binary/ruscalinux-update.sh
+
+cat <<'EOF' > .work/config/includes.binary/update.cfg
+# =============================================================
+#  ruscalinux — preseed of the "Update RuscaLinux" boot entry
+#  PHASE 0 (TEST): nothing is written to the disk.
+# =============================================================
+# Same answers as preseed.cfg up to partitioning (none of them writes to the
+# disk: they only fill the installer's memory). Then partman/early_command
+# starts ruscalinux-update.sh, which always ends with a reboot, so the
+# partitioning screen never appears. Nothing is preseeded for partman.
+
+d-i debconf/priority select high
+
+d-i console-setup/ask_detect boolean false
+d-i keyboard-configuration/layoutcode string us
+d-i keyboard-configuration/variantcode string
+d-i keyboard-configuration/xkb-keymap select us
+d-i keymap select us
+
+d-i time/zone string UTC
+d-i clock-setup/utc boolean true
+d-i clock-setup/ntp boolean false
+
+d-i netcfg/enable boolean false
+d-i netcfg/dhcp_options select Do not configure the network at this time
+d-i netcfg/get_hostname string ruscalinux
+d-i netcfg/hostname string ruscalinux
+d-i netcfg/get_domain string
+
+d-i mirror/country string manual
+d-i mirror/http/hostname string 127.0.0.1
+d-i mirror/http/directory string /
+d-i mirror/http/proxy string
+d-i apt-setup/use_mirror boolean false
+d-i apt-setup/no_mirror boolean true
+
+d-i passwd/root-login boolean false
+d-i passwd/make-user boolean true
+d-i passwd/user-fullname string Temporary User
+d-i passwd/username string oem
+d-i passwd/user-password password oem1234
+d-i passwd/user-password-again password oem1234
+
+d-i debian-installer/title string @NOME@ — Update (test)
+
+d-i partman/early_command string sh /cdrom/ruscalinux-update.sh
+EOF
+
+# Hook binario: la voce «Update RuscaLinux (test)» nei menu, subito dopo la
+# prima voce d'installazione (quella dei driver liberi, non NVIDIA, non
+# esperto/ripristino/automatica/tema scuro): stessa voce, con update.cfg al
+# posto di preseed.cfg. Gira dopo 9000 (voci NVIDIA) e 9010 (tema GRUB).
+cat <<'EOF' > .work/config/hooks/normal/9020-ruscalinux-update-menu.hook.binary
+#!/bin/sh
+set -e
+[ -d binary ] && cd binary
+
+TITOLO="Update RuscaLinux (test)"
+PRESEED="file=/cdrom/preseed.cfg"
+UPDATE="file=/cdrom/update.cfg"
+ESCLUSE="speakup|priority=low|rescue/enable|auto=true|theme=dark|rusca.driver=nvidia"
+FATTO=0
+
+[ -f ruscalinux-update.sh ] && [ -f update.cfg ] || {
+    echo "ATTENZIONE: ruscalinux-update.sh o update.cfg mancano nella ISO: niente voce Update." >&2
+    exit 0
+}
+
+grub_update() {
+    awk -v titolo="$TITOLO" -v preseed="$PRESEED" -v update="$UPDATE" -v escluse="$ESCLUSE" '
+        function adatto(testo) {
+            return index(testo, "/install/") > 0 && index(testo, preseed) > 0 && testo !~ escluse
+        }
+        BEGIN { dentro = 0; fatto = 0 }
+        !fatto && !dentro && /^[ \t]*menuentry[ \t]/ { dentro = 1; n = 0 }
+        dentro {
+            blocco[++n] = $0
+            if ($0 ~ /^[ \t]*}[ \t]*$/) {
+                dentro = 0; testo = ""
+                for (i = 1; i <= n; i++) { print blocco[i]; testo = testo blocco[i] "\n" }
+                if (adatto(testo)) {
+                    fatto = 1
+                    for (i = 1; i <= n; i++) {
+                        riga = blocco[i]
+                        if (i == 1) {
+                            if (match(riga, /"[^"]*"/) || match(riga, /'"'"'[^'"'"']*'"'"'/))
+                                riga = substr(riga, 1, RSTART) titolo substr(riga, RSTART + RLENGTH - 1)
+                            gsub(/[ \t]--hotkey=[^ \t]*/, "", riga)
+                        }
+                        p = index(riga, preseed)
+                        if (p > 0)
+                            riga = substr(riga, 1, p - 1) update substr(riga, p + length(preseed))
+                        print riga
+                    }
+                }
+            }
+            next
+        }
+        { print }
+    ' "$1" > "$1.nuovo"
+    if cmp -s "$1" "$1.nuovo"; then
+        rm -f "$1.nuovo"
+        return 1
+    fi
+    mv "$1.nuovo" "$1"
+    echo "Menu GRUB: aggiunta la voce Update in $1"
+}
+
+isolinux_update() {
+    awk -v titolo="$TITOLO" -v preseed="$PRESEED" -v update="$UPDATE" -v escluse="$ESCLUSE" '
+        function adatto(testo) {
+            return index(testo, "/install/") > 0 && index(testo, preseed) > 0 && testo !~ escluse
+        }
+        function chiudi(   i, testo, riga, p) {
+            testo = ""
+            for (i = 1; i <= n; i++) { print blocco[i]; testo = testo blocco[i] "\n" }
+            if (!fatto && adatto(testo)) {
+                fatto = 1
+                print ""
+                for (i = 1; i <= n; i++) {
+                    riga = blocco[i]
+                    if (riga ~ /^[ \t]*$/) continue
+                    if (riga ~ /^[ \t]*menu[ \t]+default/) continue
+                    if (riga ~ /^label[ \t]/) riga = "label ruscalinux-update"
+                    if (riga ~ /^[ \t]*menu[ \t]+label[ \t]/) {
+                        match(riga, /^[ \t]*menu[ \t]+label[ \t]+/)
+                        riga = substr(riga, 1, RLENGTH) titolo
+                    }
+                    p = index(riga, preseed)
+                    if (p > 0)
+                        riga = substr(riga, 1, p - 1) update substr(riga, p + length(preseed))
+                    print riga
+                }
+            }
+            n = 0; dentro = 0
+        }
+        BEGIN { dentro = 0; fatto = 0; n = 0 }
+        /^label[ \t]/ { if (dentro) chiudi(); dentro = 1 }
+        dentro && /^[ \t]*$/ { chiudi(); print; next }
+        dentro { blocco[++n] = $0; next }
+        { print }
+        END { if (dentro) chiudi() }
+    ' "$1" > "$1.nuovo"
+    if cmp -s "$1" "$1.nuovo"; then
+        rm -f "$1.nuovo"
+        return 1
+    fi
+    mv "$1.nuovo" "$1"
+    echo "Menu isolinux: aggiunta la voce Update in $1"
+}
+
+if [ -f boot/grub/install_start.cfg ]; then
+    FILE_GRUB=boot/grub/install_start.cfg
+else
+    FILE_GRUB=$(grep -l '/install/' boot/grub/*.cfg 2> /dev/null | grep -v '/install\.cfg$' || true)
+fi
+for cfg in $FILE_GRUB; do
+    grep -q "$UPDATE" "$cfg" && { FATTO=1; continue; }
+    grub_update "$cfg" && FATTO=1
+done
+for cfg in $(find isolinux -name '*.cfg' 2> /dev/null | sort); do
+    grep -q '/install/' "$cfg" || continue
+    grep -q "$UPDATE" "$cfg" && continue
+    isolinux_update "$cfg" || true
+done
+[ "$FATTO" -eq 1 ] || echo "ATTENZIONE: voce Update non aggiunta al menu GRUB." >&2
+EOF
+chmod +x .work/config/hooks/normal/9020-ruscalinux-update-menu.hook.binary
 
 # --- Hook installer: forza uso del CD come sorgente APT ---
 mkdir -p .work/config/hooks/installer/

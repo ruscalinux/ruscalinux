@@ -1,0 +1,81 @@
+# RuscaLinux — cio' che l'aggiornamento dal menu di avvio NON tocca.
+#
+# Letto da rsync con --exclude-from (local/update/ruscalinux-update.sh).
+# Un percorso escluso non viene ne' sovrascritto ne' cancellato: resta
+# com'e' sul disco. Le righe con "/" in fondo sono cartelle; quelle che
+# cominciano con "/" valgono dalla radice del sistema.
+# Il perche' di ogni riga: claude/PROPOSTA-UPDATE-DAL-MENU-DI-AVVIO.md
+# (progetto) e docs/UPDATE.md.
+
+# --- Mai copiati: file system speciali e punti di montaggio ---
+/proc/
+/sys/
+/dev/
+/run/
+/tmp/
+/mnt/
+/media/
+/lost+found/
+/boot/efi/
+/swapfile
+# GRUB installato sul disco (moduli, grubenv, grub.cfg): lo rifanno
+# update-grub e, se serve, grub-install, non la copia.
+/boot/grub/
+# File temporanei che sopravvivono al riavvio (anche la memoria video del
+# driver NVIDIA durante la sospensione).
+/var/tmp/
+
+# --- Dati e impostazioni degli utenti ---
+/home/
+/root/
+
+# --- Utenti e password ---
+/etc/passwd
+/etc/passwd-
+/etc/shadow
+/etc/shadow-
+/etc/group
+/etc/group-
+/etc/gshadow
+/etc/gshadow-
+/etc/subuid
+/etc/subgid
+
+# --- Nome del computer, dischi, identita' della macchina ---
+/etc/hostname
+/etc/hosts
+/etc/fstab
+/etc/crypttab
+/etc/machine-id
+/var/lib/dbus/machine-id
+/etc/ssh/ssh_host_*
+
+# --- Lingua, tastiera, fuso orario ---
+/etc/locale.conf
+/etc/default/locale
+/etc/default/keyboard
+/etc/timezone
+/etc/localtime
+
+# --- Accesso automatico (ruscalinux-postinstall.sh) ---
+/etc/gdm3/daemon.conf
+/etc/systemd/system/ruscalinux-autologin.service
+/etc/systemd/system/multi-user.target.wants/ruscalinux-autologin.service
+/usr/local/sbin/ruscalinux-setup-autologin
+/var/lib/ruscalinux/
+
+# --- Account, reti, Bluetooth, stampanti, Flatpak ---
+/var/lib/AccountsService/
+/etc/NetworkManager/system-connections/
+/var/lib/NetworkManager/
+/var/lib/bluetooth/
+/etc/cups/
+/var/lib/flatpak/
+
+# --- Driver NVIDIA scelto all'installazione (nvidia-postinstall) ---
+/etc/default/grub.d/90-ruscalinux-nvidia.cfg
+/etc/grub.d/25_ruscalinux_free_drivers
+
+# --- Registri e copie di sicurezza ---
+/var/log/
+/var/backups/
