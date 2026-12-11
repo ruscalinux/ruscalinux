@@ -49,8 +49,10 @@ Serve a rispondere alle domande da cui dipende il resto:
 
 Fra una versione e l'altra le build di prova hanno lo stesso numero: le
 distingue `BUILD_ID`, scritto da `build.sh` a ogni costruzione, per esempio
-`20261211.1950-3a72d8f` (data, ora, commit; `-modificato` se c'erano modifiche
-non ancora in un commit).
+`20261211.1911-45735d9` (data, ora, commit; `-modificato` se c'erano modifiche
+non ancora in un commit). **L'ora è UTC**, sempre: in Italia è un'ora avanti
+d'inverno e due d'estate (20261211.1911 = 11 dicembre alle 20:11 italiane). Così
+è uguale sul PC e dentro forky, e non salta con l'ora legale.
 
 - Sul sistema: `grep BUILD_ID /etc/os-release`.
 - Nella ISO: `.disk/ruscalinux-build`, che lo script legge senza avviare il sistema.
