@@ -80,7 +80,10 @@ if [ -z "${RUSCALINUX_COMMIT:-}" ] && command -v git > /dev/null \
         RUSCALINUX_MODIFICATO=si
     fi
 fi
-BUILD_ID="$(date +%Y%m%d.%H%M)-${RUSCALINUX_COMMIT:-sconosciuto}"
+# Data e ora in UTC, sempre: uguali sul PC e dentro forky (che non ha il
+# fuso orario) e senza salti con l'ora legale. In Italia: +1 d'inverno, +2
+# d'estate (20261211.1911 = 11 dicembre, 20:11).
+BUILD_ID="$(date -u +%Y%m%d.%H%M)-${RUSCALINUX_COMMIT:-sconosciuto}"
 if [ "${RUSCALINUX_MODIFICATO:-}" = "si" ]; then
     BUILD_ID="$BUILD_ID-modificato"
 fi

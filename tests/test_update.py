@@ -517,7 +517,7 @@ class BuildIdTest(unittest.TestCase):
     def test_build_id(self):
         build = _read(os.path.join(REPO, "build.sh"))
         self.assertIn('-e "s|@BUILD_ID@|$BUILD_ID|g"', build)
-        self.assertRegex(build, r'BUILD_ID="\$\(date \+%Y%m%d\.%H%M\)-')
+        self.assertRegex(build, r'BUILD_ID="\$\(date -u \+%Y%m%d\.%H%M\)-')
         custom = _read(CUSTOM)
         self.assertIn("BUILD_ID=@BUILD_ID@\nID=ruscalinux", custom)
         self.assertIn("includes.binary/.disk/ruscalinux-build", custom)
