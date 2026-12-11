@@ -273,6 +273,14 @@ costruisci() {
     if [ -n "$(git -C "$PAPERJET" status --porcelain)" ]; then
         echo "    (ci sono anche modifiche non ancora messe in un commit)"
     fi
+    # Per il BUILD_ID (build.sh): dentro forky git non si usa, quindi commit
+    # e modifiche si leggono qui e passano con le altre variabili RUSCA...
+    RUSCALINUX_COMMIT=$(git -C "$PAPERJET" rev-parse --short=7 HEAD)
+    RUSCALINUX_MODIFICATO=no
+    if [ -n "$(git -C "$PAPERJET" status --porcelain --untracked-files=no)" ]; then
+        RUSCALINUX_MODIFICATO=si
+    fi
+    export RUSCALINUX_COMMIT RUSCALINUX_MODIFICATO
 
     aggiorna_pacchetti
 

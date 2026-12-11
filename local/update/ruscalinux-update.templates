@@ -1,0 +1,77 @@
+Template: ruscalinux-update/title
+Type: title
+Description: Update RuscaLinux
+
+Template: ruscalinux-update/choose
+Type: select
+Choices: ${CHOICES}
+Description: RuscaLinux installation to update:
+ More than one RuscaLinux installation was found on this computer.
+ Choose the one to update.
+
+Template: ruscalinux-update/confirm
+Type: boolean
+Default: false
+Description: Update RuscaLinux on ${PART}?
+ Found: ${OLD}
+ This disc: ${NEW}
+ .
+ ${VERDICT}
+ .
+ TEST VERSION: nothing will be written to the disk. The update is only
+ simulated, to check that it can work. Your files and settings are not
+ touched.
+
+Template: ruscalinux-update/none
+Type: error
+Description: No RuscaLinux installation found
+ No disk of this computer contains an installed RuscaLinux, so there is
+ nothing to update. To install RuscaLinux, restart and choose
+ "Start installer".
+ .
+ Disks checked: ${DISKS}
+ .
+ The computer will restart. Nothing was changed.
+
+Template: ruscalinux-update/refused
+Type: error
+Description: This disc cannot update ${PART}
+ Found: ${OLD}
+ This disc: ${NEW}
+ .
+ ${VERDICT}
+ .
+ The computer will restart. Nothing was changed.
+
+Template: ruscalinux-update/result
+Type: note
+Description: Test complete: nothing was changed
+ ${PART}: ${OLD} -> ${NEW}
+ .
+ A real update would:
+  - copy or replace ${COPIED} files of the system;
+  - remove ${DELETED} files that the new version no longer has;
+  - keep the users' files and settings and everything in the list of
+    things to keep (home folders, passwords, Wi-Fi, printers...).
+ .
+ Checks: ${CHECKS}
+ .
+ Please write down these numbers and send them to the RuscaLinux developer.
+ The computer will restart.
+
+Template: ruscalinux-update/failed
+Type: error
+Description: Test stopped: nothing was changed
+ The test could not be completed:
+ ${ERROR}
+ .
+ Please send this message to the RuscaLinux developer. More details: press
+ Ctrl+Alt+F4. The computer will restart.
+
+Template: ruscalinux-update/progress-title
+Type: text
+Description: Update RuscaLinux (test, nothing is written)
+
+Template: ruscalinux-update/progress-info
+Type: text
+Description: ${STEP}

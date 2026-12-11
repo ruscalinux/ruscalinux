@@ -1,0 +1,529 @@
+"""RuscaLinux — test di «Update RuscaLinux», fase 0 (prova) — GPL-3.0
+
+Si controllano, senza installer e senza dischi veri:
+  * le funzioni dello script (local/update/ruscalinux-update.sh): confronto
+    delle versioni e delle build, verdetto, lettura di os-release e delle
+    statistiche di rsync; con busybox sh se c'e' (la shell dell'installer);
+  * che lo script della fase 0 non possa scrivere sul disco: ext4 solo in
+    sola lettura e senza journal, rsync solo con --dry-run, niente comandi
+    che cancellano o formattano, riavvio alla fine in ogni caso;
+  * l'elenco di cio' che si conserva (ruscalinux-update.keep): con rsync
+    vero, una copia fra due cartelle finte lascia intatto tutto cio' che e'
+    nell'elenco e sostituisce il resto; --dry-run non cambia niente;
+  * l'hook che aggiunge la voce «Update RuscaLinux (test)» ai menu GRUB e
+    isolinux, su menu finti come quelli di live-build;
+  * il preseed update.cfg: niente partizionamento, niente late_command;
+  * il BUILD_ID in build.sh e in os-release.
+Si lanciano dalla radice del repository:
+    python3 -m unittest tests/test_update.py
+"""
+
+import os
+import re
+import shutil
+import subprocess
+import tempfile
+import unittest
+
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SCRIPT = os.path.join(REPO, "local", "update", "ruscalinux-update.sh")
+KEEP = os.path.join(REPO, "local", "update", "ruscalinux-update.keep")
+TEMPLATES = os.path.join(REPO, "local", "update", "ruscalinux-update.templates")
+CUSTOM = os.path.join(REPO, "steps", "30-custom.sh")
+BUSYBOX = shutil.which("busybox")
+RSYNC = shutil.which("rsync")
+
+
+def _read(path):
+    with open(path, encoding="utf-8") as f:
+        return f.read()
+
+
+def _heredoc(name):
+    """Il testo di un file scritto da steps/30-custom.sh con cat <<'EOF'."""
+    text = _read(CUSTOM)
+    m = re.search(r"cat <<'EOF' > [^\n]*" + re.escape(name) + r"\n(.*?)\nEOF\n", text, re.S)
+    if m is None:
+        raise AssertionError(f"{name} non trovato in steps/30-custom.sh")
+    return m.group(1) + "\n"
+
+
+def _sh(code):
+    """Esegue code dopo aver caricato le funzioni dello script."""
+    shell = [BUSYBOX, "sh"] if BUSYBOX else ["sh"]
+    env = dict(os.environ, RUSCALINUX_UPDATE_LIB="1")
+    out = subprocess.run(shell + ["-c", f'. "{SCRIPT}"; {code}'], env=env,
+                         capture_output=True, text=True, timeout=30)
+    if out.returncode != 0:
+        raise AssertionError(out.stderr)
+    return out.stdout.strip()
+
+
+class FunctionsTest(unittest.TestCase):
+    def test_ver_cmp(self):
+        for a, b, want in (("1.99.3", "1.99.3", "0"), ("2.00.0", "1.99.3", "1"),
+                           ("1.99.3", "2.00.0", "-1"), ("2.00.10", "2.00.9", "1"),
+                           ("2.99.0", "2.00.12", "1"), ("2.0", "2.00.0", "0"),
+                           ("3.00.0", "2.99.4", "1")):
+            with self.subTest(a=a, b=b):
+                self.assertEqual(_sh(f'ver_cmp "{a}" "{b}"'), want)
+
+    def test_build_key(self):
+        self.assertEqual(_sh('build_key 20261211.1950-3a72d8f'), "20261211.1950")
+        self.assertEqual(_sh('build_key 20261211.1950-3a72d8f-modificato'), "20261211.1950")
+        self.assertEqual(_sh('build_key ""'), "")
+        self.assertEqual(_sh('build_key sconosciuto'), "")
+
+    def test_verdict(self):
+        old_b, new_b = "20261209.1000-aaaaaaa", "20261211.1950-bbbbbbb"
+        cases = (
+            # ISO                          disco                        atteso
+            (("1.99.4", "", new_b), ("1.99.3", "", old_b), "update"),
+            (("1.99.3", "", old_b), ("1.99.4", "", new_b), "older"),
+            (("2.00.0", "paperjet", new_b), ("2.00.0", "paperjet", old_b), "update"),
+            (("2.00.0", "paperjet", old_b), ("2.00.0", "paperjet", new_b), "older"),
+            (("2.00.0", "paperjet", new_b), ("2.00.0", "paperjet", new_b), "same"),
+            (("2.00.0", "paperjet", new_b), ("2.00.0", "paperjet", ""), "update"),
+            (("1.99.3", "", ""), ("1.99.3", "", ""), "same"),
+            (("2.99.0", "", new_b), ("2.00.5", "paperjet", old_b), "update"),
+            (("2.00.1", "paperjet", new_b), ("1.99.3", "", old_b), "testing"),
+            (("1.99.5", "", new_b), ("2.00.1", "paperjet", old_b), "older"),
+        )
+        for iso, disk, want in cases:
+            with self.subTest(iso=iso, disk=disk):
+                args = " ".join(f'"{v}"' for v in iso + disk)
+                self.assertEqual(_sh(f"verdetto {args}"), want)
+                self.assertTrue(_sh(f'verdetto_testo "{want}"'))
+
+    def test_os_release(self):
+        folder = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, folder)
+        osr = os.path.join(folder, "os-release")
+        with open(osr, "w", encoding="utf-8") as f:
+            f.write('PRETTY_NAME="RuscaLinux 2.00.0 Paperjet"\nVERSION_ID="2.00.0"\n'
+                    "BUILD_ID=20261211.1950-3a72d8f\nID=ruscalinux\nVARIANT_ID=paperjet\n")
+        self.assertEqual(_sh(f'osr_get "{osr}" VERSION_ID'), "2.00.0")
+        self.assertEqual(_sh(f'osr_get "{osr}" ID'), "ruscalinux")
+        self.assertEqual(_sh(f'osr_get "{osr}" MANCA'), "")
+        self.assertEqual(_sh(f'nome_sistema "{osr}"'),
+                         "RuscaLinux 2.00.0 Paperjet (build 20261211.1950-3a72d8f)")
+        self.assertEqual(_sh(f'osr_get "{folder}/non-esiste" ID'), "")
+
+    def test_rsync_stats(self):
+        folder = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, folder)
+        out = os.path.join(folder, "rsync.out")
+        with open(out, "w") as f:
+            f.write("Number of files: 312,445 (reg: 250,001, dir: 40,000)\n"
+                    "Number of created files: 1,200\n"
+                    "Number of deleted files: 3,456 (reg: 3,000, dir: 456)\n"
+                    "Number of regular files transferred: 12,345\n")
+        self.assertEqual(_sh(f'conta_rsync "{out}" "Number of regular files transferred"'), "12345")
+        self.assertEqual(_sh(f'conta_rsync "{out}" "Number of deleted files"'), "3456")
+        self.assertEqual(_sh(f'conta_rsync "{out}" "Number of nothing"'), "?")
+
+
+class SafetyTest(unittest.TestCase):
+    """La fase 0 promette di non scrivere sul disco: lo si controlla nel testo."""
+
+    def setUp(self):
+        self.code = "\n".join(l for l in _read(SCRIPT).splitlines() if not l.lstrip().startswith("#"))
+
+    def test_ext4_read_only(self):
+        mounts = re.findall(r"mount[^\n]*ext4[^\n]*", self.code)
+        self.assertTrue(mounts)
+        for line in mounts:
+            self.assertIn("ro,noload", line)
+        self.assertNotIn("remount", self.code)
+
+    def test_rsync_dry_run_only(self):
+        calls = [l for l in self.code.splitlines() if re.search(r"rsync -[a-zA-Z]", l)]
+        self.assertTrue(calls)
+        for line in calls:
+            self.assertIn("--dry-run", line)
+
+    def test_nothing_destructive(self):
+        for word in ("rm -rf", "mkfs", "dd if=", "parted", "sfdisk", "wipefs", "grub-install",
+                     "update-grub", "userdel", "dpkg", "apt-get"):
+            self.assertNotIn(word, self.code)
+
+    def test_always_reboots(self):
+        self.assertIn("trap fine EXIT", self.code)
+        fine = re.search(r"^fine\(\) \{(.*?)\n\}", self.code, re.S | re.M).group(1)
+        self.assertIn("reboot", fine)
+
+    def test_templates(self):
+        text = _read(TEMPLATES)
+        names = set(re.findall(r"^Template: ruscalinux-update/(\S+)$", text, re.M))
+        used = set(re.findall(r'(?:chiedi|subst) "?([a-z-]+)"?', self.code))
+        used |= {"title", "progress-title", "progress-info"}
+        self.assertEqual(sorted(used - names - {"$d"}), [])
+        for block in text.strip().split("\n\n"):
+            self.assertRegex(block, r"^Template: \S+\nType: (title|select|boolean|error|note|text)\n")
+
+
+@unittest.skipUnless(RSYNC, "serve rsync")
+class KeepListTest(unittest.TestCase):
+    """L'elenco con rsync vero, fra un «sistema nuovo» e un «disco» finti."""
+
+    KEPT = ("home/nunzio/.thunderbird/prefs.js", "home/nunzio/.mozilla/firefox/profiles.ini",
+            "root/.bashrc", "etc/passwd", "etc/shadow", "etc/group", "etc/hostname",
+            "etc/fstab", "etc/machine-id", "etc/ssh/ssh_host_ed25519_key",
+            "etc/locale.conf", "etc/default/keyboard", "etc/gdm3/daemon.conf",
+            "etc/NetworkManager/system-connections/casa.nmconnection",
+            "var/lib/AccountsService/users/nunzio", "var/lib/bluetooth/aa/info",
+            "var/lib/flatpak/repo/config", "var/lib/ruscalinux/autologin.done",
+            "usr/local/sbin/ruscalinux-setup-autologin",
+            "etc/default/grub.d/90-ruscalinux-nvidia.cfg", "boot/grub/grub.cfg",
+            "boot/efi/EFI/debian/grubx64.efi", "var/log/syslog", "var/tmp/nvidia-mem")
+
+    def setUp(self):
+        self.base = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.base)
+        self.new = os.path.join(self.base, "nuovo")
+        self.disk = os.path.join(self.base, "disco")
+        for rel in self.KEPT:
+            self._write(self.disk, rel, "vecchio, dell'utente")
+            self._write(self.new, rel, "della ISO")
+        self._write(self.disk, "usr/bin/vecchio-programma", "da togliere")
+        self._write(self.disk, "usr/lib/os-release", 'VERSION_ID="2.00.0"\n')
+        self._write(self.new, "usr/lib/os-release", 'VERSION_ID="2.00.1"\n')
+        self._write(self.new, "usr/bin/nuovo-programma", "nuovo")
+        # i file della ISO sono di un altro momento (rsync confronta data e
+        # dimensione, come nell'aggiornamento vero)
+        for folder, _dirs, files in os.walk(self.new):
+            for name in files:
+                os.utime(os.path.join(folder, name), (2_000_000_000, 2_000_000_000))
+
+    def _write(self, root, rel, text):
+        path = os.path.join(root, rel)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w") as f:
+            f.write(text)
+
+    def _snapshot(self, root):
+        found = {}
+        for folder, _dirs, files in os.walk(root):
+            for name in files:
+                path = os.path.join(folder, name)
+                with open(path) as f:
+                    found[os.path.relpath(path, root)] = f.read()
+        return found
+
+    def _rsync(self, *extra):
+        return subprocess.run([RSYNC, "-aH", "--delete", "--stats", f"--exclude-from={KEEP}",
+                               *extra, self.new + "/", self.disk + "/"],
+                              capture_output=True, text=True, timeout=60)
+
+    def test_dry_run_changes_nothing(self):
+        before = self._snapshot(self.disk)
+        out = self._rsync("--dry-run")
+        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertEqual(self._snapshot(self.disk), before)
+        self.assertIn("Number of deleted files: 1", out.stdout)
+
+    def test_real_copy_keeps_the_list(self):
+        out = self._rsync()
+        self.assertEqual(out.returncode, 0, out.stderr)
+        after = self._snapshot(self.disk)
+        for rel in self.KEPT:
+            with self.subTest(file=rel):
+                self.assertEqual(after.get(rel), "vecchio, dell'utente")
+        self.assertNotIn("usr/bin/vecchio-programma", after)
+        self.assertEqual(after["usr/bin/nuovo-programma"], "nuovo")
+        self.assertEqual(after["usr/lib/os-release"], 'VERSION_ID="2.00.1"\n')
+
+    def test_list_format(self):
+        for line in _read(KEEP).splitlines():
+            if line.strip() and not line.startswith("#"):
+                with self.subTest(line=line):
+                    self.assertTrue(line.startswith("/"), "ogni riga parte dalla radice")
+                    self.assertEqual(line, line.strip())
+
+
+# --- Lo script intero, con comandi finti ------------------------------------
+#
+# mount, umount, chroot, reboot e debconf sono finti: niente si monta davvero
+# e il computer non si riavvia. Si controlla il percorso dello script: che
+# cosa monta e come, quali domande fa, che riavvii sempre.
+
+STUBS = {
+    "mount": r"""#!/bin/sh
+echo "mount $*" >> "$T/chiamate"
+for a; do dest=$a; done
+tipo=""; src=""
+while [ $# -gt 0 ]; do
+    case "$1" in
+        -t) tipo=$2; shift 2 ;;
+        -o) shift 2 ;;
+        *) [ -z "$src" ] && src=$1; shift ;;
+    esac
+done
+case "$tipo" in
+    ext4)
+        nome=$(basename "$src")
+        [ -d "$T/dischi/$nome" ] || exit 32
+        mkdir -p "$dest" && cp -R "$T/dischi/$nome/." "$dest/" ;;
+    squashfs)
+        mkdir -p "$dest/usr/bin" "$dest/mnt" "$dest/proc" "$dest/dev" "$dest/tmp" "$dest/boot"
+        : > "$dest/usr/bin/rsync"; chmod +x "$dest/usr/bin/rsync"
+        : > "$dest/boot/vmlinuz-6.18.1-amd64" ;;
+esac
+exit 0
+""",
+    "umount": r"""#!/bin/sh
+echo "umount $*" >> "$T/chiamate"
+for a; do d=$a; done
+case "$d" in "$T"/*) rm -rf "$d"/* ;; esac
+exit 0
+""",
+    "chroot": r"""#!/bin/sh
+echo "chroot $*" >> "$T/chiamate"
+case "$*" in
+    *--version*) echo "rsync  version 3.4.1  protocol version 32" ;;
+    *--dry-run*) printf 'Number of deleted files: 1,234 (reg: 1,000, dir: 234)\nNumber of regular files transferred: 98,765\n' ;;
+esac
+exit 0
+""",
+    "reboot": "#!/bin/sh\necho reboot >> \"$T/chiamate\"\n",
+    "sleep": "#!/bin/sh\necho \"sleep $*\" >> \"$T/chiamate\"\n",
+    "modprobe": "#!/bin/sh\nexit 0\n",
+    "logger": "#!/bin/sh\nexit 0\n",
+    "df": "#!/bin/sh\necho 'Filesystem 1K-blocks Used Available Use% Mounted'\necho '/dev/x 100000000 1 50000000 1% /x'\n",
+    "debconf-loadtemplate": "#!/bin/sh\necho \"loadtemplate $*\" >> \"$T/chiamate\"\n",
+}
+
+CONFMODULE = r"""
+db_settitle() { echo "settitle $1" >> "$T/chiamate"; }
+db_subst() { echo "subst $1 $2=$3" >> "$T/chiamate"; }
+db_fset() { :; }
+db_input() { echo "input $2" >> "$T/chiamate"; return 0; }
+db_go() { return 0; }
+db_get() { RET=$(sed -n "s|^$1=||p" "$T/risposte"); echo "get $1=$RET" >> "$T/chiamate"; }
+db_progress() { echo "progress $*" >> "$T/chiamate"; }
+"""
+
+
+@unittest.skipUnless(BUSYBOX or shutil.which("sh"), "serve una shell")
+class RunTest(unittest.TestCase):
+    OLD = 'PRETTY_NAME="RuscaLinux 2.00.0 Paperjet"\nVERSION_ID="2.00.0"\nID=ruscalinux\nVARIANT_ID=paperjet\nBUILD_ID=20261209.1000-aaaaaaa\n'
+
+    def setUp(self):
+        self.t = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.t)
+        bin_ = os.path.join(self.t, "bin")
+        os.makedirs(bin_)
+        for name, text in STUBS.items():
+            path = os.path.join(bin_, name)
+            with open(path, "w") as f:
+                f.write(text)
+            os.chmod(path, 0o755)
+        with open(os.path.join(self.t, "confmodule"), "w") as f:
+            f.write(CONFMODULE)
+        self.cdrom = os.path.join(self.t, "cdrom")
+        os.makedirs(os.path.join(self.cdrom, ".disk"))
+        os.makedirs(os.path.join(self.cdrom, "live"))
+        shutil.copy(KEEP, self.cdrom)
+        shutil.copy(TEMPLATES, self.cdrom)
+        with open(os.path.join(self.cdrom, "live", "filesystem.size"), "w") as f:
+            f.write("8000000000\n")
+        self.iso("2.00.0", "20261211.1950-bbbbbbb")
+        os.makedirs(os.path.join(self.t, "dev"))
+        self.partitions = ["sda1", "sda2", "sdb1", "sr0", "loop0"]
+        for p in self.partitions:
+            open(os.path.join(self.t, "dev", p), "w").close()
+        self.answers = {}
+
+    def iso(self, version, build):
+        with open(os.path.join(self.cdrom, ".disk", "ruscalinux-build"), "w") as f:
+            f.write(f'PRETTY_NAME="RuscaLinux {version} Paperjet"\nVERSION_ID="{version}"\n'
+                    f'VARIANT_ID=paperjet\nBUILD_ID={build}\n')
+
+    def disk(self, part, os_release):
+        root = os.path.join(self.t, "dischi", part)
+        os.makedirs(os.path.join(root, "usr", "lib"))
+        os.makedirs(os.path.join(root, "boot"))
+        open(os.path.join(root, "boot", "vmlinuz-6.17.2-amd64"), "w").close()
+        if os_release:
+            with open(os.path.join(root, "usr", "lib", "os-release"), "w") as f:
+                f.write(os_release)
+
+    def run_script(self, ui=True):
+        with open(os.path.join(self.t, "partitions"), "w") as f:
+            f.write("major minor  #blocks  name\n\n")
+            for p in self.partitions:
+                f.write(f"   8        0  1000 {p}\n")
+        with open(os.path.join(self.t, "risposte"), "w") as f:
+            for k, v in self.answers.items():
+                f.write(f"ruscalinux-update/{k}={v}\n")
+        env = {"PATH": os.path.join(self.t, "bin") + ":" + os.environ["PATH"], "T": self.t,
+               "RUSCALINUX_CDROM": self.cdrom, "RUSCALINUX_WORK": os.path.join(self.t, "lavoro"),
+               "RUSCALINUX_CONFMODULE": os.path.join(self.t, "confmodule"),
+               "RUSCALINUX_PARTITIONS": os.path.join(self.t, "partitions"),
+               "RUSCALINUX_DEV": os.path.join(self.t, "dev"), "RUSCALINUX_ATTESA": "0"}
+        if ui:
+            env["DEBIAN_HAS_FRONTEND"] = "1"
+        shell = [BUSYBOX, "sh"] if BUSYBOX else ["sh"]
+        out = subprocess.run(shell + [SCRIPT], env=env, capture_output=True, text=True, timeout=60)
+        self.assertEqual(out.returncode, 0, out.stderr)
+        calls = _read(os.path.join(self.t, "chiamate")) if os.path.exists(os.path.join(self.t, "chiamate")) else ""
+        self.assertTrue(calls.rstrip().endswith("reboot"), "lo script deve finire con il riavvio")
+        for line in calls.splitlines():
+            if line.startswith("mount") and "ext4" in line:
+                self.assertIn("-o ro,noload", line)
+        self.assertNotIn("sr0", calls)
+        self.assertNotIn("loop0", calls)
+        return calls
+
+    def test_update_found(self):
+        self.disk("sda2", self.OLD)
+        self.disk("sdb1", "")                      # un altro Linux, non RuscaLinux
+        self.answers = {"confirm": "true"}
+        calls = self.run_script()
+        self.assertIn("subst ruscalinux-update/confirm PART=", calls)
+        self.assertIn("/sda2", calls)
+        self.assertIn("input ruscalinux-update/confirm", calls)
+        self.assertNotIn("input ruscalinux-update/choose", calls)
+        self.assertIn("mount -t squashfs -o loop,ro", calls)
+        self.assertIn("--dry-run", calls)
+        self.assertIn("subst ruscalinux-update/result COPIED=98765", calls)
+        self.assertIn("subst ruscalinux-update/result DELETED=1234", calls)
+        self.assertIn("input ruscalinux-update/result", calls)
+        self.assertIn("progress STOP", calls)
+        self.assertIn("kernel on this disc: 6.18.1-amd64", calls)
+
+    def test_user_says_no(self):
+        self.disk("sda2", self.OLD)
+        self.answers = {"confirm": "false"}
+        calls = self.run_script()
+        self.assertIn("input ruscalinux-update/confirm", calls)
+        self.assertNotIn("squashfs", calls)
+        self.assertNotIn("chroot", calls)
+
+    def test_nothing_installed(self):
+        self.disk("sdb1", "")
+        calls = self.run_script()
+        self.assertIn("input ruscalinux-update/none", calls)
+        self.assertNotIn("input ruscalinux-update/confirm", calls)
+
+    def test_older_disc(self):
+        self.disk("sda2", self.OLD.replace("20261209.1000", "20261212.0800"))
+        calls = self.run_script()
+        self.assertIn("input ruscalinux-update/refused", calls)
+        self.assertIn("OLDER", calls)
+        self.assertNotIn("squashfs", calls)
+
+    def test_same_build(self):
+        self.iso("2.00.0", "20261209.1000-aaaaaaa")
+        self.disk("sda2", self.OLD)
+        calls = self.run_script()
+        self.assertIn("input ruscalinux-update/refused", calls)
+        self.assertNotIn("squashfs", calls)
+
+    def test_choose_between_two(self):
+        self.disk("sda1", self.OLD.replace("aaaaaaa", "ccccccc"))
+        self.disk("sda2", self.OLD)
+        self.answers = {"choose": "/dev/sda2: RuscaLinux 2.00.0 Paperjet (build 20261209.1000-aaaaaaa)",
+                        "confirm": "true"}
+        calls = self.run_script()
+        self.assertIn("input ruscalinux-update/choose", calls)
+        self.assertRegex(calls, r"mount -t ext4 -o ro,noload \S+/sda2 \S+/sistema/mnt")
+
+    def test_without_interface(self):
+        self.disk("sda2", self.OLD)
+        calls = self.run_script(ui=False)
+        self.assertNotIn("input ", calls)
+        self.assertIn("senza interfaccia", _read(os.path.join(self.t, "lavoro", "registro")))
+        self.assertNotIn("squashfs", calls)
+
+
+class MenuHookTest(unittest.TestCase):
+    GRUB = ('source /boot/grub/config.cfg\n\n'
+            'menuentry "Start installer" --hotkey=i {\n'
+            '\tlinux\t/install/gtk/vmlinuz vga=788 file=/cdrom/preseed.cfg --- quiet\n'
+            '\tinitrd\t/install/gtk/initrd.gz\n}\n'
+            'menuentry "Start installer with NVIDIA driver" {\n'
+            '\tlinux\t/install/gtk/vmlinuz rusca.driver=nvidia vga=788 file=/cdrom/preseed.cfg --- quiet\n'
+            '\tinitrd\t/install/gtk/initrd.gz\n}\n')
+    ISOLINUX = ('label installstart\n\tmenu label Start ^installer\n\tmenu default\n'
+                '\tlinux /install/gtk/vmlinuz\n\tinitrd /install/gtk/initrd.gz\n'
+                '\tappend vga=788 file=/cdrom/preseed.cfg --- quiet\n\n'
+                'label installstart-nvidia\n\tmenu label Start installer with NVIDIA driver\n'
+                '\tlinux /install/gtk/vmlinuz\n'
+                '\tappend rusca.driver=nvidia vga=788 file=/cdrom/preseed.cfg --- quiet\n')
+
+    def setUp(self):
+        self.base = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.base)
+        self.hook = os.path.join(self.base, "hook.sh")
+        with open(self.hook, "w") as f:
+            f.write(_heredoc("9020-ruscalinux-update-menu.hook.binary"))
+        binary = os.path.join(self.base, "binary")
+        os.makedirs(os.path.join(binary, "boot", "grub"))
+        os.makedirs(os.path.join(binary, "isolinux"))
+        for name in ("ruscalinux-update.sh", "update.cfg"):
+            open(os.path.join(binary, name), "w").close()
+        self.grub = os.path.join(binary, "boot", "grub", "install_start.cfg")
+        self.iso = os.path.join(binary, "isolinux", "install_start.cfg")
+        with open(self.grub, "w") as f:
+            f.write(self.GRUB)
+        with open(self.iso, "w") as f:
+            f.write(self.ISOLINUX)
+
+    def _run(self):
+        out = subprocess.run(["sh", self.hook], cwd=self.base, capture_output=True, text=True)
+        self.assertEqual(out.returncode, 0, out.stderr)
+        return out
+
+    def test_entries(self):
+        self._run()
+        grub = _read(self.grub)
+        self.assertEqual(grub.count('menuentry "Update RuscaLinux (test)" {'), 1)
+        entry = grub.split('menuentry "Update RuscaLinux (test)"')[1].split("}")[0]
+        self.assertIn("file=/cdrom/update.cfg", entry)
+        self.assertNotIn("preseed.cfg", entry)
+        self.assertNotIn("nvidia", entry)
+        # la voce dell'installazione resta com'era, e predefinita
+        self.assertIn('menuentry "Start installer" --hotkey=i {', grub)
+        self.assertEqual(grub.count("file=/cdrom/preseed.cfg"), 2)
+        iso = _read(self.iso)
+        self.assertIn("label ruscalinux-update\n\tmenu label Update RuscaLinux (test)\n", iso)
+        self.assertEqual(iso.count("menu default"), 1)
+        self.assertEqual(iso.count("file=/cdrom/update.cfg"), 1)
+
+    def test_twice(self):
+        self._run()
+        first = (_read(self.grub), _read(self.iso))
+        self._run()
+        self.assertEqual((_read(self.grub), _read(self.iso)), first)
+
+
+class PreseedTest(unittest.TestCase):
+    def test_update_cfg(self):
+        text = _heredoc("includes.binary/update.cfg")
+        self.assertIn("d-i partman/early_command string sh /cdrom/ruscalinux-update.sh", text)
+        for word in ("partman-auto", "partman/confirm", "late_command", "grub-installer",
+                     "pkgsel", "partman/choose_partition"):
+            self.assertNotIn(word, text)
+
+    def test_files_copied(self):
+        text = _read(CUSTOM)
+        for name in ("ruscalinux-update.sh", "ruscalinux-update.templates", "ruscalinux-update.keep"):
+            self.assertIn(name, text)
+            self.assertTrue(os.path.isfile(os.path.join(REPO, "local", "update", name)))
+
+
+class BuildIdTest(unittest.TestCase):
+    def test_build_id(self):
+        build = _read(os.path.join(REPO, "build.sh"))
+        self.assertIn('-e "s|@BUILD_ID@|$BUILD_ID|g"', build)
+        self.assertRegex(build, r'BUILD_ID="\$\(date \+%Y%m%d\.%H%M\)-')
+        custom = _read(CUSTOM)
+        self.assertIn("BUILD_ID=@BUILD_ID@\nID=ruscalinux", custom)
+        self.assertIn("includes.binary/.disk/ruscalinux-build", custom)
+        forky = _read(os.path.join(REPO, "tools", "ruscalinux-forky.sh"))
+        self.assertIn("export RUSCALINUX_COMMIT RUSCALINUX_MODIFICATO", forky)
+
+
+if __name__ == "__main__":
+    unittest.main()
