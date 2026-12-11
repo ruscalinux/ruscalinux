@@ -8,7 +8,7 @@ predefinito è quello di Free-TV, solo canali in chiaro e legali) e, con un
 sintonizzatore DVB-T/T2, quelli del digitale terrestre (rusca_dvb.py); li
 registra sul computer per uso personale e permette di aggiungere altri
 flussi a mano.
-La riproduzione è di GTK (Gtk.Video, con GStreamer); la registrazione copia
+La riproduzione è di GStreamer (rusca_player.py) in un Gtk.Video; la registrazione copia
 il flusso con FFmpeg, senza ricodificarlo.
 
 È l'unica RuscaLinux OS App che si collega a internet: lo fa solo per
@@ -40,6 +40,7 @@ import rusca_dvb as dvb  # noqa: E402
 import tv_net as net  # noqa: E402
 import tv_store as store  # noqa: E402
 import rusca_record as record  # noqa: E402
+import rusca_player as player  # noqa: E402
 
 APP_ID = "org.ruscalinux.RuscaVision"
 APP_NAME = "RuscaVision"
@@ -956,11 +957,21 @@ class VisionWindow(Adw.ApplicationWindow):
                 self._refresh_actions()
                 self._touch(previous, ch.url)
                 return
-            stream = Gtk.MediaFile.new_for_filename(fifo)
+        # Il lettore è di RuscaVision (rusca_player.py) e non Gtk.MediaFile:
+        # da GTK 4.22 Gtk.MediaFile non riproduce più né HLS né la FIFO.
+        try:
+            if ch.dvb:
+                stream = player.Player(fifo)
+            else:
+                stream = player.Player(ch.url, user_agent=ch.user_agent, referrer=ch.referrer)
+        except player.MissingElement as e:
+            self._show_play_error(str(e), _("err_play_desc"))
+            self._refresh_actions()
+            self._touch(previous, ch.url)
+            return
+        if ch.dvb:
             stream.connect("notify::ended", lambda s, _p: pid == self.play_id and s.get_ended()
                            and self._show_play_error(self._dvb_log() or _("err_dvb_tune")))
-        else:
-            stream = Gtk.MediaFile.new_for_file(Gio.File.new_for_uri(ch.url))
         stream.set_volume(self.cfg["volume"])
         stream.set_muted(self.cfg["muted"])
         stream.connect("notify::error", lambda s, _p: pid == self.play_id and self._on_stream_error(s))
@@ -990,6 +1001,7 @@ class VisionWindow(Adw.ApplicationWindow):
         if self.stream is not None:
             self.stream.pause()
             self.video.set_media_stream(None)
+            self.stream.close()
             self.stream = None
         if self.watch is not None:
             session, sink = self.watch
@@ -1174,7 +1186,7 @@ class VisionWindow(Adw.ApplicationWindow):
         self._stop_stream()
         low = (detail or "").lower()
         if hint is None:
-            hint = _("err_play_codec") if ("decoder" in low or "plugin" in low or "codec" in low) \
+            hint = _("err_play_codec") if any(k in low for k in ("decoder", "plugin", "plug-in", "codec")) \
                 else _("err_play_dvb") if (self.current and self.current.dvb) \
                 else _("err_play_geo") if (self.current and store.FLAG_GEO in self.current.flags) \
                 else _("err_play_desc")

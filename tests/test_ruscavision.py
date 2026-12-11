@@ -14,8 +14,13 @@ Il digitale terrestre si prova con un sintonizzatore finto: una cartella
 /dev/dvb finta e tre programmi finti al posto di dvb-fe-tool, dvbv5-scan e
 dvbv5-zap (che scrive pacchetti MPEG-TS al ritmo di un vero multiplex).
 
+Il lettore (rusca_player.py) si prova con playbin vero e fakesink: un
+canale HLS servito in locale, la FIFO del digitale terrestre e un indirizzo
+che non esiste.
+
 Senza PyGObject i test si saltano; senza FFmpeg si saltano quelli della
-registrazione dei canali internet.
+registrazione dei canali internet e del lettore, che saltano anche senza
+GStreamer (plugin good e bad) e python3-gst-1.0.
 """
 
 import ast
@@ -48,6 +53,12 @@ try:
     import rusca_dvb as dvb
 except (ImportError, ValueError):
     store = net = record = dvb = None
+
+try:
+    import rusca_player as player
+    from gi.repository import Gst
+except (ImportError, ValueError):
+    player = Gst = None
 
 FFMPEG = shutil.which("ffmpeg")
 # PNG di 1 × 1 pixel
@@ -723,6 +734,110 @@ class DvbTest(unittest.TestCase):
         self.assertEqual(fifo.bytes, 0)
         fifo.close()
         self.assertFalse(os.path.exists(fifo.path))
+
+
+def _gst_has(*names):
+    return Gst is not None and all(Gst.ElementFactory.find(n) is not None for n in names)
+
+
+@unittest.skipUnless(_gst_has("playbin", "fakesink", "hlsdemux", "tsdemux", "souphttpsrc") and FFMPEG,
+                     "servono GStreamer (good e bad), python3-gst-1.0, GTK 4 e FFmpeg")
+class PlayerTest(unittest.TestCase):
+    """Il lettore (rusca_player.py) con playbin vero e fakesink al posto di
+    gtk4paintablesink: un canale HLS servito in locale, la FIFO del digitale
+    terrestre scritta come la scrive FifoSink, un indirizzo che non esiste.
+    Con Gtk.MediaFile di GTK 4.22 i primi due non partivano."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.src = tempfile.mkdtemp()
+        subprocess.run([FFMPEG, "-loglevel", "error", "-y", "-f", "lavfi", "-i",
+                        "testsrc=size=160x120:rate=25", "-f", "lavfi", "-i", "sine=frequency=440",
+                        "-t", "8", "-c:v", "mpeg2video", "-c:a", "mp2", "-f", "hls", "-hls_time", "2",
+                        "-hls_list_size", "0", os.path.join(cls.src, "index.m3u8")], check=True)
+        subprocess.run([FFMPEG, "-loglevel", "error", "-y", "-f", "lavfi", "-i",
+                        "testsrc=size=160x120:rate=25", "-f", "lavfi", "-i", "sine=frequency=440",
+                        "-t", "10", "-c:v", "mpeg2video", "-c:a", "mp2", "-f", "mpegts",
+                        os.path.join(cls.src, "mux.ts")], check=True)
+        cls.server = _Server(cls.src)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.server.close()
+        shutil.rmtree(cls.src, ignore_errors=True)
+
+    def _play(self, uri, seconds, writer=None, **kw):
+        events = {}
+        stream = player.Player(uri, video_sink=Gst.ElementFactory.make("fakesink", None), **kw)
+        stream.connect("notify::prepared", lambda s, _p: s.is_prepared() and events.setdefault(
+            "prepared", (s.has_audio(), s.has_video())))
+        stream.connect("notify::error", lambda s, _p: s.get_error() and events.setdefault(
+            "error", s.get_error().message))
+        stream.connect("notify::ended", lambda s, _p: s.get_ended() and events.setdefault("ended", True))
+        if writer is not None:
+            threading.Thread(target=writer, daemon=True).start()
+        loop = GLib.MainLoop()
+        stream.play()
+        GLib.timeout_add(int(seconds * 1000), loop.quit)
+        loop.run()
+        stream.close()
+        stream.close()                    # due volte: non deve fallire
+        return events
+
+    def test_hls(self):
+        events = self._play(self.server.url("index.m3u8"), 6,
+                            user_agent="RuscaVision/test", referrer="https://example.org/")
+        self.assertNotIn("error", events)
+        self.assertEqual(events.get("prepared"), (True, True))
+
+    def test_dvb_fifo(self):
+        folder = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, folder, True)
+        sink = dvb.FifoSink(os.path.join(folder, "live-1.ts"))
+        data = _read_bytes(os.path.join(self.src, "mux.ts"))
+        stop = threading.Event()
+
+        def write():
+            # Al ritmo di un multiplex, come dvbv5-zap: finché il lettore non
+            # apre la FIFO, FifoSink scarta i pezzi (si guarda la diretta).
+            i = 0
+            while not stop.is_set():
+                sink.write(data[i:i + 3948])
+                i = (i + 3948) % (len(data) - len(data) % 3948)
+                time.sleep(0.005)
+        events = self._play(sink.path, 5, writer=write)
+        stop.set()
+        sink.close()
+        self.assertNotIn("error", events)
+        self.assertNotIn("ended", events)     # GTK 4.22: la FIFO «lunga 0 byte» finiva subito
+        self.assertEqual(events.get("prepared"), (True, True))
+
+    def test_missing_channel(self):
+        events = self._play(self.server.url("manca.m3u8"), 4)
+        self.assertIn("error", events)
+
+    def test_missing_sink(self):
+        old = player.SINK
+        player.SINK = "ruscavision-sink-che-non-esiste"
+        try:
+            with self.assertRaises(player.MissingElement):
+                player.Player(self.server.url("index.m3u8"))
+        finally:
+            player.SINK = old
+
+    def test_uri(self):
+        self.assertEqual(player.stream_uri("/run/user/1000/ruscavision/live-1.ts"),
+                         "file:///run/user/1000/ruscavision/live-1.ts")
+        self.assertEqual(player.stream_uri("https://example.org/a.m3u8"), "https://example.org/a.m3u8")
+
+    def test_no_media_file(self):
+        # Gtk.MediaFile (GTK 4.22) non riproduce HLS né la FIFO: non va usato.
+        self.assertNotRegex(_read(os.path.join(TOOL, "ruscavision.py")), r"MediaFile\.new")
+
+
+def _read_bytes(path):
+    with open(path, "rb") as f:
+        return f.read()
 
 
 @unittest.skipIf(store is None, "serve PyGObject")

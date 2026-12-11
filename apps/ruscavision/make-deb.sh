@@ -27,7 +27,7 @@ HOMEPAGE="https://www.ruscalinux.org/"
 # predefiniti di menu e metainfo).
 LANGS="en $(cd lang && ls -1 -- *.json | sed 's/\.json$//' | grep -vx en | sort | tr '\n' ' ')"
 SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-$(date +%s)}"
-FILES="ruscavision.py tv_store.py tv_net.py rusca_record.py rusca_dvb.py"
+FILES="ruscavision.py tv_store.py tv_net.py rusca_record.py rusca_dvb.py rusca_player.py"
 
 die() { echo "ERRORE: $*" >&2; exit 1; }
 for l in en it; do [ -f "lang/$l.json" ] || die "manca lang/$l.json"; done
@@ -38,7 +38,7 @@ done
 [ ! -f ../ruscavox/style.css ] || cmp -s style.css ../ruscavox/style.css \
     || die "style.css non è identico a quello degli altri tool (copialo da ../ruscavox/)"
 # La rete solo in tv_net.py (specifiche, sezione 11).
-for f in ruscavision.py tv_store.py rusca_record.py rusca_dvb.py; do
+for f in ruscavision.py tv_store.py rusca_record.py rusca_dvb.py rusca_player.py; do
     ! grep -qE '^\s*(import|from)\s+(urllib|http|socket|requests|ssl)\b' "$f" \
         || die "$f usa un modulo di rete: la rete sta solo in tv_net.py"
 done
@@ -230,7 +230,7 @@ Version: $VER
 Section: video
 Priority: optional
 Architecture: $ARCH
-Depends: python3 (>= 3.10), python3-gi, gir1.2-gtk-4.0 (>= 4.18), gir1.2-adw-1 (>= 1.7), gir1.2-gdkpixbuf-2.0, libgtk-4-media-gstreamer, gstreamer1.0-plugins-good, ca-certificates, ffmpeg
+Depends: python3 (>= 3.10), python3-gi, gir1.2-gtk-4.0 (>= 4.18), gir1.2-adw-1 (>= 1.7), gir1.2-gdkpixbuf-2.0, gir1.2-gstreamer-1.0, python3-gst-1.0, gstreamer1.0-plugins-base, gstreamer1.0-plugins-good, gstreamer1.0-gtk4, ca-certificates, ffmpeg
 Recommends: gstreamer1.0-plugins-bad, gstreamer1.0-libav, iso-codes, dvb-tools, dtv-scan-tables
 Maintainer: $MAINT
 Homepage: $HOMEPAGE

@@ -10,7 +10,7 @@ RuscaVision plays the **free TV channels from all over the world** that broadcas
 
 - RuscaLinux or Debian Stable, GNOME;
 - Python ≥ 3.10, GTK ≥ 4.18, libadwaita ≥ 1.7;
-- GStreamer to watch the channels: `libgtk-4-media-gstreamer`, `gstreamer1.0-plugins-good` and — for almost every channel (HLS in MPEG-TS, H.264 video, AAC audio) — `gstreamer1.0-plugins-bad` and `gstreamer1.0-libav`. RuscaLinux already has them;
+- GStreamer to watch the channels: `gstreamer1.0-gtk4`, `python3-gst-1.0`, `gstreamer1.0-plugins-good` and — for almost every channel (HLS in MPEG-TS, H.264 video, AAC audio) — `gstreamer1.0-plugins-bad` and `gstreamer1.0-libav`. RuscaLinux already has them;
 - `ffmpeg` to record;
 - for digital terrestrial TV: a DVB-T or DVB-T2 tuner, an antenna and the `dvb-tools` and `dtv-scan-tables` packages;
 - an internet connection.
