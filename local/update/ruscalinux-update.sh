@@ -44,6 +44,8 @@ TEMPLATES=$CDROM/ruscalinux-update.templates
 Q=ruscalinux-update
 UI=0
 MONTATI=""
+LOOP=""
+ERRORE_MOUNT=""
 
 # --- Funzioni senza effetti -------------------------------------------------
 
@@ -173,6 +175,7 @@ ui_init() {
 chiedi() {
     RET=""
     [ "$UI" = 1 ] || return 1
+    db_settitle "$Q/title" || true
     db_fset "$Q/$1" seen false
     db_input critical "$Q/$1" || log "db_input $1: codice $?"
     db_go || return 1
@@ -203,10 +206,12 @@ avanzamento_fine() {
 
 monta() {                         # monta OPZIONI... ORIGINE PUNTO
     for ultimo; do :; done
-    if mount "$@" 2>> "$LOG"; then
+    if mount "$@" 2> "$WORK/errore-mount"; then
         MONTATI="$ultimo $MONTATI"
         return 0
     fi
+    ERRORE_MOUNT=$(tail -n 1 "$WORK/errore-mount" 2> /dev/null)
+    log "mount $*: ${ERRORE_MOUNT:-errore}"
     return 1
 }
 
@@ -215,6 +220,77 @@ smonta_tutto() {
         umount "$m" 2>> "$LOG" || umount -l "$m" 2>> "$LOG" || true
     done
     MONTATI=""
+    if [ -n "${LOOP:-}" ]; then
+        losetup -d "$LOOP" 2>> "$LOG" || true
+        LOOP=""
+    fi
+}
+
+
+# --- Il sistema della ISO: squashfs su un dispositivo loop -------------------
+#
+# Prima prova (12 dicembre 2026): nel momento del partizionamento l'installer
+# non riusciva ad aprire live/filesystem.squashfs con «mount -o loop». Qui si
+# prova in piu' modi e, se non riesce, si dice che cosa manca.
+
+# Il modulo c'e' gia' (caricato o dentro il kernel)?
+modulo_presente() {
+    [ -d "/sys/module/$1" ] && return 0
+    [ "$1" = squashfs ] && grep -qw squashfs /proc/filesystems 2> /dev/null && return 0
+    return 1
+}
+
+# I moduli che mancano: modprobe; se non basta, dal pacchetto dell'installer
+# (udeb) che sta sul disco della ISO, come fa l'installer stesso.
+carica_moduli() {
+    kernel=$(uname -r)
+    for m in loop squashfs; do
+        modulo_presente "$m" && continue
+        modprobe "$m" 2>> "$LOG" && modulo_presente "$m" && { log "modulo $m: caricato"; continue; }
+        udeb=$(find "$CDROM"/pool* -name "$m-modules-$kernel-di_*.udeb" 2> /dev/null | head -n 1)
+        if [ -n "$udeb" ] && command -v udpkg > /dev/null; then
+            log "modulo $m: installo $udeb"
+            udpkg --unpack "$udeb" >> "$LOG" 2>&1 || true
+            depmod -a > /dev/null 2>&1 || true
+            modprobe "$m" 2>> "$LOG" || true
+        fi
+        modulo_presente "$m" && log "modulo $m: caricato" || log "modulo $m: MANCA"
+    done
+}
+
+# Per il messaggio d'errore: che cosa c'e' e che cosa manca.
+diagnosi() {
+    kernel=$(uname -r)
+    si_no() { if "$@" > /dev/null 2>&1; then printf yes; else printf no; fi; }
+    printf 'kernel %s; ' "$kernel"
+    printf 'squashfs: %s; ' "$(si_no modulo_presente squashfs)"
+    printf 'loop: %s; ' "$(si_no modulo_presente loop)"
+    printf '/dev/loop-control: %s; ' "$(si_no test -e /dev/loop-control)"
+    printf 'squashfs.ko: %s; ' "$(si_no test -n "$(find /lib/modules/"$kernel" -name 'squashfs.ko*' 2> /dev/null | head -n 1)")"
+    printf 'loop.ko: %s; ' "$(si_no test -n "$(find /lib/modules/"$kernel" -name 'loop.ko*' 2> /dev/null | head -n 1)")"
+    printf 'udeb on the disc: %s; ' "$(si_no test -n "$(find "$CDROM"/pool* -name "squashfs-modules-$kernel-di_*.udeb" 2> /dev/null | head -n 1)")"
+    printf 'losetup: %s; ' "$(si_no command -v losetup)"
+    printf 'mount said: %s' "${ERRORE_MOUNT:-nothing}"
+}
+
+# apri_sistema FILE PUNTO
+apri_sistema() {
+    if [ ! -f "$1" ]; then
+        ERRORE_MOUNT="file not found"
+        return 1
+    fi
+    carica_moduli
+    monta -t squashfs -o loop,ro "$1" "$2" && return 0
+    # Un dispositivo loop a mano, se c'e' losetup.
+    if command -v losetup > /dev/null; then
+        LOOP=$(losetup -f 2>> "$LOG")
+        if [ -n "$LOOP" ] && losetup -r "$LOOP" "$1" 2>> "$LOG"; then
+            monta -t squashfs -o ro "$LOOP" "$2" && { log "aperto con $LOOP"; return 0; }
+            losetup -d "$LOOP" 2>> "$LOG" || true
+        fi
+        LOOP=""
+    fi
+    return 1
 }
 
 fallito() {
@@ -239,9 +315,7 @@ trap fine EXIT
 # --- 1. Le installazioni di RuscaLinux ----------------------------------------
 
 cerca() {
-    for modulo in ext4 squashfs loop; do
-        modprobe "$modulo" 2> /dev/null || true
-    done
+    modprobe ext4 2> /dev/null || true
     TROVATE=""
     DISCHI=""
     mkdir -p "$WORK/disco"
@@ -272,8 +346,10 @@ prova_copia() {                   # prova_copia PARTIZIONE
     mkdir -p "$SQ"
 
     passo 5 "Opening the system on this disc"
-    monta -t squashfs -o loop,ro "$CDROM/live/filesystem.squashfs" "$SQ" \
-        || { fallito "cannot open $CDROM/live/filesystem.squashfs"; return 1; }
+    if ! apri_sistema "$CDROM/live/filesystem.squashfs" "$SQ"; then
+        fallito "cannot open $CDROM/live/filesystem.squashfs ($(diagnosi))"
+        return 1
+    fi
     [ -x "$SQ/usr/bin/rsync" ] || { fallito "rsync is missing from the system on this disc"; return 1; }
     [ -d "$SQ/mnt" ] && [ -d "$SQ/proc" ] && [ -d "$SQ/dev" ] && [ -d "$SQ/tmp" ] \
         || { fallito "the system on this disc has no /mnt, /proc, /dev or /tmp"; return 1; }
