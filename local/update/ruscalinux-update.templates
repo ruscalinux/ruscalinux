@@ -14,6 +14,7 @@ Type: boolean
 Default: false
 Description: Update RuscaLinux on ${PART}?
  Found: ${OLD}
+ .
  This disc: ${NEW}
  .
  ${VERDICT}
@@ -37,6 +38,7 @@ Template: ruscalinux-update/refused
 Type: error
 Description: This disc cannot update ${PART}
  Found: ${OLD}
+ .
  This disc: ${NEW}
  .
  ${VERDICT}
@@ -65,8 +67,10 @@ Description: Test stopped: nothing was changed
  The test could not be completed:
  ${ERROR}
  .
- Please send this message to the RuscaLinux developer. More details: press
- Ctrl+Alt+F4. The computer will restart.
+ Please send this message to the RuscaLinux developer. More details, before
+ pressing Continue: Ctrl+Alt+F2, Enter, then
+ "cat /tmp/ruscalinux-update/registro" (back here: Ctrl+Alt+F5).
+ The computer will restart.
 
 Template: ruscalinux-update/progress-title
 Type: text

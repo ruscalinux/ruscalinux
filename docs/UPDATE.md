@@ -34,6 +34,19 @@ Serve a rispondere alle domande da cui dipende il resto:
 3. rsync, preso dal sistema della ISO con `chroot`, funziona dentro l'installer?
 4. quanti file cambierebbe davvero un aggiornamento, e lo spazio basta?
 
+### Le prove fatte
+
+| Data | Risultato |
+|---|---|
+| 11 dicembre 2026, Paperjet su un portatile | Interfaccia: **sì** (domande e finestre dell'installer da `partman/early_command`). Disco: **sì** (trovata la Paperjet su `/dev/sda2`, letta la versione, confronto giusto: il sistema senza `BUILD_ID` risulta più vecchio). Sistema della ISO: **no**, «cannot open /cdrom/live/filesystem.squashfs». |
+
+Dopo la prima prova lo script apre il sistema della ISO in più modi: carica i
+moduli `loop` e `squashfs` (con `modprobe` e, se non basta, dal pacchetto
+dell'installer sulla ISO, `udpkg`), prova `mount -o loop` e poi un dispositivo
+loop con `losetup`. Se non riesce, il messaggio d'errore dice che cosa c'è e
+che cosa manca (moduli, `/dev/loop-control`, `losetup`, l'ultimo errore di
+`mount`).
+
 ## I file
 
 | File | Che cosa è |
@@ -92,7 +105,9 @@ build della stessa versione.
 5. Il computer si riavvia. Togli la chiavetta: RuscaLinux parte com'era.
 
 **Che cosa mandare:** una foto della schermata del risultato (o del messaggio di
-errore). Se dopo un minuto non compare nessuna finestra, l'interfaccia non ha
+errore). Con un errore, **prima di premere Continua** leggi il registro dello
+script: Ctrl+Alt+F2, Invio, `cat /tmp/ruscalinux-update/registro`; fotografa le
+ultime righe e torna all'installer con Ctrl+Alt+F5. Se dopo un minuto non compare nessuna finestra, l'interfaccia non ha
 funzionato da `partman/early_command`: premi **Ctrl+Alt+F4** (il registro
 dell'installer, righe «ruscalinux-update») e fotografa le ultime righe; senza
 interfaccia lo script aspetta 15 minuti prima di riavviare. Il registro

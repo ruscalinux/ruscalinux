@@ -145,7 +145,8 @@ class SafetyTest(unittest.TestCase):
     def test_nothing_destructive(self):
         for word in ("rm -rf", "mkfs", "dd if=", "parted", "sfdisk", "wipefs", "grub-install",
                      "update-grub", "userdel", "dpkg", "apt-get"):
-            self.assertNotIn(word, self.code)
+            # \b: udpkg (i pacchetti dell'installer, in memoria) e' permesso
+            self.assertNotRegex(self.code, r"(?<![\w-])" + re.escape(word))
 
     def test_always_reboots(self):
         self.assertIn("trap fine EXIT", self.code)
@@ -250,6 +251,7 @@ class KeepListTest(unittest.TestCase):
 STUBS = {
     "mount": r"""#!/bin/sh
 echo "mount $*" >> "$T/chiamate"
+tutto="$*"
 for a; do dest=$a; done
 tipo=""; src=""
 while [ $# -gt 0 ]; do
@@ -265,6 +267,7 @@ case "$tipo" in
         [ -d "$T/dischi/$nome" ] || exit 32
         mkdir -p "$dest" && cp -R "$T/dischi/$nome/." "$dest/" ;;
     squashfs)
+        case "$tutto" in *"-o loop"*) if [ -n "${NO_LOOP:-}" ]; then echo "mount: can't setup loop device" >&2; exit 1; fi ;; esac
         mkdir -p "$dest/usr/bin" "$dest/mnt" "$dest/proc" "$dest/dev" "$dest/tmp" "$dest/boot"
         : > "$dest/usr/bin/rsync"; chmod +x "$dest/usr/bin/rsync"
         : > "$dest/boot/vmlinuz-6.18.1-amd64" ;;
@@ -286,6 +289,14 @@ esac
 exit 0
 """,
     "reboot": "#!/bin/sh\necho reboot >> \"$T/chiamate\"\n",
+    "losetup": r"""#!/bin/sh
+echo "losetup $*" >> "$T/chiamate"
+case "$1" in
+    -f) echo /dev/loop7 ;;
+    -r) [ -z "${NO_LOSETUP:-}" ] || { echo "losetup: failed" >&2; exit 1; } ;;
+esac
+exit 0
+""",
     "sleep": "#!/bin/sh\necho \"sleep $*\" >> \"$T/chiamate\"\n",
     "modprobe": "#!/bin/sh\nexit 0\n",
     "logger": "#!/bin/sh\nexit 0\n",
@@ -327,6 +338,7 @@ class RunTest(unittest.TestCase):
         shutil.copy(TEMPLATES, self.cdrom)
         with open(os.path.join(self.cdrom, "live", "filesystem.size"), "w") as f:
             f.write("8000000000\n")
+        open(os.path.join(self.cdrom, "live", "filesystem.squashfs"), "w").close()
         self.iso("2.00.0", "20261211.1950-bbbbbbb")
         os.makedirs(os.path.join(self.t, "dev"))
         self.partitions = ["sda1", "sda2", "sdb1", "sr0", "loop0"]
@@ -348,7 +360,7 @@ class RunTest(unittest.TestCase):
             with open(os.path.join(root, "usr", "lib", "os-release"), "w") as f:
                 f.write(os_release)
 
-    def run_script(self, ui=True):
+    def run_script(self, ui=True, **extra):
         with open(os.path.join(self.t, "partitions"), "w") as f:
             f.write("major minor  #blocks  name\n\n")
             for p in self.partitions:
@@ -363,6 +375,7 @@ class RunTest(unittest.TestCase):
                "RUSCALINUX_DEV": os.path.join(self.t, "dev"), "RUSCALINUX_ATTESA": "0"}
         if ui:
             env["DEBIAN_HAS_FRONTEND"] = "1"
+        env.update(extra)
         shell = [BUSYBOX, "sh"] if BUSYBOX else ["sh"]
         out = subprocess.run(shell + [SCRIPT], env=env, capture_output=True, text=True, timeout=60)
         self.assertEqual(out.returncode, 0, out.stderr)
@@ -391,6 +404,25 @@ class RunTest(unittest.TestCase):
         self.assertIn("input ruscalinux-update/result", calls)
         self.assertIn("progress STOP", calls)
         self.assertIn("kernel on this disc: 6.18.1-amd64", calls)
+
+    def test_loop_with_losetup(self):
+        # 12 dicembre 2026: «mount -o loop» non riusciva nell'installer
+        self.disk("sda2", self.OLD)
+        self.answers = {"confirm": "true"}
+        calls = self.run_script(NO_LOOP="1")
+        self.assertIn("losetup -r /dev/loop7", calls)
+        self.assertIn("mount -t squashfs -o ro /dev/loop7", calls)
+        self.assertIn("input ruscalinux-update/result", calls)
+        self.assertIn("losetup -d /dev/loop7", calls)
+
+    def test_cannot_open_system(self):
+        self.disk("sda2", self.OLD)
+        self.answers = {"confirm": "true"}
+        calls = self.run_script(NO_LOOP="1", NO_LOSETUP="1")
+        self.assertIn("input ruscalinux-update/failed", calls)
+        self.assertRegex(calls, r"ERROR=cannot open .*filesystem.squashfs \(kernel .*squashfs: (yes|no); "
+                                r"loop: (yes|no);.*mount said: mount: can't setup loop device\)")
+        self.assertNotIn("chroot", calls)
 
     def test_user_says_no(self):
         self.disk("sda2", self.OLD)
