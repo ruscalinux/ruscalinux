@@ -12,6 +12,8 @@ Si controllano, senza installer e senza dischi veri:
     nell'elenco e sostituisce il resto; --dry-run non cambia niente;
   * l'hook che aggiunge la voce «Update RuscaLinux (test)» ai menu GRUB e
     isolinux, su menu finti come quelli di live-build;
+  * la regola dei pacchetti (si tolgono solo i file dei programmi che non
+    ci sono piu') e il salvataggio facoltativo degli elenchi su chiavetta;
   * il preseed update.cfg: niente partizionamento, niente late_command;
   * il BUILD_ID in build.sh e in os-release.
 Si lanciano dalla radice del repository:
@@ -122,6 +124,90 @@ class FunctionsTest(unittest.TestCase):
         self.assertEqual(_sh(f'conta_rsync "{out}" "Number of deleted files"'), "3456")
         self.assertEqual(_sh(f'conta_rsync "{out}" "Number of nothing"'), "?")
 
+    def test_package_rule(self):
+        base = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, base)
+        old, new = os.path.join(base, "disco"), os.path.join(base, "iso")
+
+        def lists(root, name, files, conf=()):
+            info = os.path.join(root, "var", "lib", "dpkg", "info")
+            os.makedirs(info, exist_ok=True)
+            with open(os.path.join(info, name + ".list"), "w") as f:
+                f.write("\n".join(files) + "\n")
+            if conf:
+                with open(os.path.join(info, name + ".conffiles"), "w") as f:
+                    f.write("\n".join(conf) + "\n")
+
+        def touch(rel):
+            path = os.path.join(old, rel.lstrip("/"))
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            open(path, "w").close()
+
+        lists(old, "vecchio", ["/.", "/usr", "/usr/bin", "/usr/bin/tolto", "/usr/bin/resta",
+                               "/bin/spostato", "/etc/vecchio.conf", "/usr/share/doc/vecchio",
+                               "/usr/lib/mancante", "/usr/lib/link"],
+              conf=["/etc/vecchio.conf"])
+        lists(new, "nuovo", ["/.", "/usr", "/usr/bin", "/usr/bin/resta", "/usr/bin/spostato"])
+        for rel in ("/usr/bin/tolto", "/usr/bin/resta", "/usr/bin/spostato", "/etc/vecchio.conf"):
+            touch(rel)
+        os.makedirs(os.path.join(old, "usr/share/doc/vecchio"))   # cartella: mai
+        os.makedirs(os.path.join(old, "usr/lib"), exist_ok=True)
+        os.symlink("tolto", os.path.join(old, "usr/lib/link"))      # collegamento: si'
+        os.makedirs(os.path.join(old, "var/cache"))
+        out = _sh(f'file_pacchetti "{old}" > "{base}/v"; file_pacchetti "{new}" > "{base}/n"; '
+                  f'conffiles "{old}" > "{base}/c"; da_togliere "{base}/v" "{base}/n" "{base}/c" "{old}"')
+        self.assertEqual(sorted(out.split()), ["/usr/bin/tolto", "/usr/lib/link"])
+
+    def test_rsync_deleted_and_groups(self):
+        folder = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, folder)
+        out = os.path.join(folder, "rsync.out")
+        with open(out, "w") as f:
+            f.write(">f.st...... usr/bin/nuovo\n*deleting   var/cache/a/uno\n"
+                    "*deleting   var/cache/a/\n*deleting   var/cache/b\n*deleting   etc/adjtime\n"
+                    "*deleting   usr/bin/tolto\ncd+++++++++ usr/share/x/\n")
+        got = _sh(f'cancellati_rsync "{out}"').split("\n")
+        self.assertEqual(got, ["/etc/adjtime", "/usr/bin/tolto", "/var/cache/a/uno", "/var/cache/b"])
+        groups = _sh(f'cancellati_rsync "{out}" > "{folder}/d"; raggruppa "{folder}/d"')
+        self.assertTrue(groups.startswith("/var/cache/ 2; "), groups)
+        self.assertIn("/etc/ 1", groups)
+        with open(os.path.join(folder, "p"), "w") as f:
+            f.write("/usr/bin/tolto\n")
+        self.assertEqual(_sh(f'solo_in "{folder}/d" "{folder}/p"').split("\n"),
+                         ["/etc/adjtime", "/var/cache/a/uno", "/var/cache/b"])
+        self.assertEqual(_sh(f'righe "{folder}/d"'), "4")
+        self.assertEqual(_sh(f'righe "{folder}/non-esiste"'), "0")
+
+    def test_usb_keys(self):
+        base = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, base)
+        sys_ = os.path.join(base, "sys")
+
+        def disk(name, removable, parts=(), usb=False):
+            target = os.path.join(base, "devices", "usb1" if usb else "pci0", name)
+            os.makedirs(target)
+            with open(os.path.join(target, "removable"), "w") as f:
+                f.write(f"{removable}\n")
+            for p in parts:
+                os.makedirs(os.path.join(target, p))
+            os.makedirs(os.path.join(sys_, "block"), exist_ok=True)
+            os.symlink(target, os.path.join(sys_, "block", name))
+
+        disk("nvme0n1", 0, ["nvme0n1p1", "nvme0n1p2"])        # interno
+        disk("sda", 0, ["sda1", "sda2"], usb=True)             # avvio (la ISO)
+        disk("sdb", 0, ["sdb1"], usb=True)                     # chiavetta
+        disk("sdc", 1)                                         # lettore SD, senza partizioni
+        disk("sdd", 0, ["sdd1", "sdd2"], usb=True)             # disco USB con RuscaLinux
+        disk("loop0", 0)
+        mounts = os.path.join(base, "mounts")
+        with open(mounts, "w") as f:
+            f.write("/dev/sda1 /cdrom iso9660 ro 0 0\n")
+        env = f'RUSCALINUX_SYS="{sys_}" RUSCALINUX_MOUNTS="{mounts}"'
+        self.assertEqual(_sh(f'{env} chiavette sdd2').split(), ["sdb1", "sdc"])
+        self.assertEqual(_sh(f'{env} chiavette').split(), ["sdb1", "sdc", "sdd1", "sdd2"])
+        for dev, want in (("sda1", "sda"), ("nvme0n1p2", "nvme0n1"), ("mmcblk0p1", "mmcblk0"), ("sdc", "sdc")):
+            self.assertEqual(_sh(f"disco_di {dev}"), want)
+
 
 class SafetyTest(unittest.TestCase):
     """La fase 0 promette di non scrivere sul disco: lo si controlla nel testo."""
@@ -136,6 +222,14 @@ class SafetyTest(unittest.TestCase):
             self.assertIn("ro,noload", line)
         self.assertNotIn("remount", self.code)
 
+    def test_writes_only_on_usb_key(self):
+        rw = [l for l in self.code.splitlines() if "-o rw" in l]
+        self.assertEqual(len(rw), 1)
+        self.assertIn("-t vfat -o rw", rw[0])
+        body = re.search(r"^salva_chiavetta\(\) \{(.*?)\n\}", self.code, re.S | re.M).group(1)
+        self.assertIn("-t vfat -o rw", body)
+        self.assertIn('chiedi save-usb && [ "$RET" = "true" ]', body)
+
     def test_rsync_dry_run_only(self):
         calls = [l for l in self.code.splitlines() if re.search(r"rsync -[a-zA-Z]", l)]
         self.assertTrue(calls)
@@ -146,7 +240,8 @@ class SafetyTest(unittest.TestCase):
         for word in ("rm -rf", "mkfs", "dd if=", "parted", "sfdisk", "wipefs", "grub-install",
                      "update-grub", "userdel", "dpkg", "apt-get"):
             # \b: udpkg (i pacchetti dell'installer, in memoria) e' permesso
-            self.assertNotRegex(self.code, r"(?<![\w-])" + re.escape(word))
+            # parole come comandi, non dentro un percorso (/var/lib/dpkg/info)
+            self.assertNotRegex(self.code, r"(?<![\w/-])" + re.escape(word) + r"(?![\w/])")
 
     def test_always_reboots(self):
         self.assertIn("trap fine EXIT", self.code)
@@ -266,9 +361,14 @@ case "$tipo" in
         nome=$(basename "$src")
         [ -d "$T/dischi/$nome" ] || exit 32
         mkdir -p "$dest" && cp -R "$T/dischi/$nome/." "$dest/" ;;
+    vfat)
+        nome=$(basename "$src")
+        [ -e "$T/chiavette/$nome" ] || exit 32
+        mkdir -p "$dest" ;;
     squashfs)
         case "$tutto" in *"-o loop"*) if [ -n "${NO_LOOP:-}" ]; then echo "mount: can't setup loop device" >&2; exit 1; fi ;; esac
         mkdir -p "$dest/usr/bin" "$dest/mnt" "$dest/proc" "$dest/dev" "$dest/tmp" "$dest/boot"
+        [ -d "$T/sistema_iso" ] && cp -R "$T/sistema_iso/." "$dest/"
         : > "$dest/usr/bin/rsync"; chmod +x "$dest/usr/bin/rsync"
         : > "$dest/boot/vmlinuz-6.18.1-amd64" ;;
 esac
@@ -277,14 +377,14 @@ exit 0
     "umount": r"""#!/bin/sh
 echo "umount $*" >> "$T/chiamate"
 for a; do d=$a; done
-case "$d" in "$T"/*) rm -rf "$d"/* ;; esac
+case "$d" in */disco) rm -rf "${d:?}"/* ;; esac
 exit 0
 """,
     "chroot": r"""#!/bin/sh
 echo "chroot $*" >> "$T/chiamate"
 case "$*" in
     *--version*) echo "rsync  version 3.4.1  protocol version 32" ;;
-    *--dry-run*) printf 'Number of deleted files: 1,234 (reg: 1,000, dir: 234)\nNumber of regular files transferred: 98,765\n' ;;
+    *--dry-run*) printf '>f.st...... usr/bin/resta\n*deleting   usr/bin/tolto\n*deleting   var/cache/x/a\n*deleting   var/cache/x/b\n*deleting   etc/adjtime\nNumber of deleted files: 1,234 (reg: 1,000, dir: 234)\nNumber of regular files transferred: 98,765\nTotal transferred file size: 2,147,483,648 bytes\n' ;;
 esac
 exit 0
 """,
@@ -342,9 +442,23 @@ class RunTest(unittest.TestCase):
         self.iso("2.00.0", "20261211.1950-bbbbbbb")
         os.makedirs(os.path.join(self.t, "dev"))
         self.partitions = ["sda1", "sda2", "sdb1", "sr0", "loop0"]
+        open(os.path.join(self.t, "dev", "sdc1"), "w").close()
         for p in self.partitions:
             open(os.path.join(self.t, "dev", p), "w").close()
         self.answers = {}
+        info = os.path.join(self.t, "sistema_iso", "var", "lib", "dpkg", "info")
+        os.makedirs(info)
+        with open(os.path.join(info, "prova.list"), "w") as f:
+            f.write("/usr/bin/resta\n")
+        # /sys finto: sdc e' una chiavetta USB (FAT se c'e' $T/chiavette/sdc1)
+        self.sys = os.path.join(self.t, "sys")
+        target = os.path.join(self.t, "devices", "usb1", "sdc")
+        os.makedirs(os.path.join(target, "sdc1"))
+        with open(os.path.join(target, "removable"), "w") as f:
+            f.write("1\n")
+        os.makedirs(os.path.join(self.sys, "block"))
+        os.symlink(target, os.path.join(self.sys, "block", "sdc"))
+        os.makedirs(os.path.join(self.t, "chiavette"))
 
     def iso(self, version, build):
         with open(os.path.join(self.cdrom, ".disk", "ruscalinux-build"), "w") as f:
@@ -356,6 +470,13 @@ class RunTest(unittest.TestCase):
         os.makedirs(os.path.join(root, "usr", "lib"))
         os.makedirs(os.path.join(root, "boot"))
         open(os.path.join(root, "boot", "vmlinuz-6.17.2-amd64"), "w").close()
+        info = os.path.join(root, "var", "lib", "dpkg", "info")
+        os.makedirs(info)
+        with open(os.path.join(info, "prova.list"), "w") as f:
+            f.write("/usr/bin/resta\n/usr/bin/tolto\n")
+        os.makedirs(os.path.join(root, "usr", "bin"))
+        for name in ("resta", "tolto"):
+            open(os.path.join(root, "usr", "bin", name), "w").close()
         if os_release:
             with open(os.path.join(root, "usr", "lib", "os-release"), "w") as f:
                 f.write(os_release)
@@ -372,7 +493,11 @@ class RunTest(unittest.TestCase):
                "RUSCALINUX_CDROM": self.cdrom, "RUSCALINUX_WORK": os.path.join(self.t, "lavoro"),
                "RUSCALINUX_CONFMODULE": os.path.join(self.t, "confmodule"),
                "RUSCALINUX_PARTITIONS": os.path.join(self.t, "partitions"),
-               "RUSCALINUX_DEV": os.path.join(self.t, "dev"), "RUSCALINUX_ATTESA": "0"}
+               "RUSCALINUX_DEV": os.path.join(self.t, "dev"), "RUSCALINUX_ATTESA": "0",
+               "RUSCALINUX_SYS": self.sys, "RUSCALINUX_MOUNTS": os.path.join(self.t, "nessun-mount"),
+               "RUSCALINUX_FILESYSTEMS": os.path.join(self.t, "filesystems")}
+        with open(env["RUSCALINUX_FILESYSTEMS"], "w") as f:
+            f.write("\tsquashfs\n\tvfat\n\text4\n")
         if ui:
             env["DEBIAN_HAS_FRONTEND"] = "1"
         env.update(extra)
@@ -401,9 +526,43 @@ class RunTest(unittest.TestCase):
         self.assertIn("--dry-run", calls)
         self.assertIn("subst ruscalinux-update/result COPIED=98765", calls)
         self.assertIn("subst ruscalinux-update/result DELETED=1234", calls)
+        self.assertIn("subst ruscalinux-update/result PKGREMOVED=1", calls)
+        self.assertIn("subst ruscalinux-update/result KEPT=3", calls)
+        self.assertIn("KEPTGROUPS=/var/cache/ 2; /etc/ 1", calls)
+        self.assertIn("the update copies 2048 MB", calls)
+        self.assertNotIn("NOT ENOUGH", calls)
+        self.assertIn("--itemize-changes", calls)
+        self.assertNotIn("save-usb", calls)              # nessuna chiavetta FAT
         self.assertIn("input ruscalinux-update/result", calls)
         self.assertIn("progress STOP", calls)
         self.assertIn("kernel on this disc: 6.18.1-amd64", calls)
+
+    def test_lists_on_usb_key(self):
+        self.disk("sda2", self.OLD)
+        open(os.path.join(self.t, "chiavette", "sdc1"), "w").close()
+        self.answers = {"confirm": "true", "save-usb": "true"}
+        calls = self.run_script()
+        self.assertIn("mount -t vfat -o rw", calls)
+        self.assertIn("input ruscalinux-update/save-usb", calls)
+        self.assertIn("input ruscalinux-update/saved", calls)
+        saved = [d for d in os.listdir(os.path.join(self.t, "lavoro", "chiavetta"))
+                 if d.startswith("ruscalinux-update-test-")]
+        self.assertEqual(len(saved), 1)
+        folder = os.path.join(self.t, "lavoro", "chiavetta", saved[0])
+        self.assertEqual(sorted(os.listdir(folder)),
+                         ["LEGGIMI.txt", "build-iso.txt", "os-release-disco.txt", "registro.txt",
+                          "rsync-elenco.txt", "tenuti-non-di-pacchetti.txt",
+                          "togliere-regola-pacchetti.txt"])
+        self.assertEqual(_read(os.path.join(folder, "togliere-regola-pacchetti.txt")), "/usr/bin/tolto\n")
+
+    def test_usb_key_refused(self):
+        self.disk("sda2", self.OLD)
+        open(os.path.join(self.t, "chiavette", "sdc1"), "w").close()
+        self.answers = {"confirm": "true", "save-usb": "false"}
+        calls = self.run_script()
+        self.assertIn("input ruscalinux-update/save-usb", calls)
+        self.assertNotIn("input ruscalinux-update/saved", calls)
+        self.assertEqual(os.listdir(os.path.join(self.t, "lavoro", "chiavetta")), [])
 
     def test_loop_with_losetup(self):
         # 12 dicembre 2026: «mount -o loop» non riusciva nell'installer

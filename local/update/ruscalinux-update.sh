@@ -16,7 +16,10 @@
 #      con --dry-run verso il disco montato in sola lettura: conta i file che
 #      un aggiornamento vero copierebbe e toglierebbe, rispettando l'elenco
 #      delle cose da conservare (ruscalinux-update.keep);
-#   4. mostra il risultato e riavvia.
+#   4. confronta che cosa toglierebbe «rsync --delete» con la regola dei
+#      pacchetti (si tolgono solo i file dei programmi che non ci sono piu');
+#   5. mostra il risultato; se c'e' una chiavetta USB (FAT), chiede se
+#      salvarci gli elenchi (si scrive solo li'); riavvia.
 #
 # Serve a rispondere alle domande della fase 0 (docs/UPDATE.md): l'installer
 # lascia fare domande e mostrare la barra a uno script del preseed? rsync del
@@ -141,6 +144,124 @@ conta_rsync() {
     echo "${n:-?}"
 }
 
+# --- La regola dei pacchetti ---------------------------------------------------
+#
+# Che cosa togliere del sistema vecchio. «rsync --delete» toglierebbe TUTTO
+# cio' che sul disco c'e' e nella ISO no, anche i file creati
+# dall'installazione e dall'uso (prima prova, 11 dicembre 2026: 845 file),
+# diversi da un computer all'altro. La regola dei pacchetti fa come Debian
+# quando aggiorna: si tolgono solo i file che appartenevano a un pacchetto
+# del sistema vecchio e che nessun pacchetto del sistema nuovo ha; mai i
+# file di configurazione (conffiles), mai le cartelle, mai un file che non
+# e' di nessun pacchetto. Gli elenchi sono quelli di dpkg
+# (/var/lib/dpkg/info/*.list e *.conffiles).
+
+# I percorsi di /bin, /sbin, /lib... sono gli stessi di /usr/bin, /usr/sbin,
+# /usr/lib... (/usr unito): si scrivono tutti nello stesso modo, altrimenti
+# un file spostato fra un pacchetto e l'altro sembrerebbe da togliere.
+normalizza_percorsi() {
+    sed -e 's|^/bin/|/usr/bin/|' -e 's|^/sbin/|/usr/sbin/|' -e 's|^/lib/|/usr/lib/|' \
+        -e 's|^/lib32/|/usr/lib32/|' -e 's|^/lib64/|/usr/lib64/|' -e 's|^/libx32/|/usr/libx32/|'
+}
+
+# file_pacchetti RADICE: i file dei pacchetti installati in RADICE.
+file_pacchetti() {
+    cat "$1"/var/lib/dpkg/info/*.list 2> /dev/null | normalizza_percorsi | sort -u
+}
+
+# conffiles RADICE: i file di configurazione dei pacchetti.
+conffiles() {
+    cat "$1"/var/lib/dpkg/info/*.conffiles 2> /dev/null | normalizza_percorsi | sort -u
+}
+
+# da_togliere VECCHI NUOVI CONFFILES DISCO: i file (o collegamenti) dei
+# pacchetti vecchi che nessun pacchetto nuovo ha, che non sono conffiles e
+# che sul DISCO ci sono davvero (non cartelle).
+da_togliere() {
+    awk -v nuovi="$2" -v conf="$3" '
+        BEGIN {
+            while ((getline r < nuovi) > 0) n[r] = 1
+            while ((getline r < conf) > 0) c[r] = 1
+        }
+        !($0 in n) && !($0 in c)
+    ' "$1" | while IFS= read -r p; do
+        if [ -L "$4$p" ] || { [ -f "$4$p" ] && [ ! -d "$4$p" ]; }; then
+            printf '%s\n' "$p"
+        fi
+    done
+}
+
+# cancellati_rsync FILE: i file che «rsync --itemize-changes --delete»
+# toglierebbe (righe «*deleting»), con «/» davanti; non le cartelle.
+cancellati_rsync() {
+    sed -n 's/^\*deleting  *//p' "$1" | grep -v '/$' | sed 's|^|/|' | sort -u
+}
+
+# solo_in A B: le righe di A che B non ha.
+solo_in() {
+    awk -v b="$2" 'BEGIN { while ((getline r < b) > 0) s[r] = 1 } !($0 in s)' "$1"
+}
+
+# raggruppa FILE [N]: le cartelle con piu' righe, «/var/cache/ 300; /etc/ 12».
+raggruppa() {
+    awk -F/ '{ k = (NF > 3) ? "/" $2 "/" $3 "/" : "/" $2 "/"; c[k]++ }
+             END { for (k in c) print c[k], k }' "$1" \
+        | sort -rn | head -n "${2:-8}" | awk '{ printf "%s%s %s", (NR > 1 ? "; " : ""), $2, $1 }'
+}
+
+# righe FILE: quante righe (0 se il file non c'e').
+righe() {
+    if [ -f "$1" ]; then wc -l < "$1" | tr -d ' '; else echo 0; fi
+}
+
+
+# --- La chiavetta per gli elenchi ------------------------------------------------
+#
+# Facoltativa: se c'e' una chiavetta USB (FAT) diversa da quella di avvio,
+# lo script chiede se salvarci gli elenchi della prova. Si scrive solo una
+# cartella sulla chiavetta: mai sui dischi del computer.
+
+# disco_di DISPOSITIVO: sda1 -> sda, nvme0n1p2 -> nvme0n1, mmcblk0p1 -> mmcblk0.
+disco_di() {
+    case "$1" in
+        nvme*|mmcblk*) printf '%s\n' "$1" | sed 's/p[0-9]*$//' ;;
+        *) printf '%s\n' "$1" | sed 's/[0-9]*$//' ;;
+    esac
+}
+
+# chiavette [PARTIZIONE]: le partizioni (o i dischi senza partizioni) dei
+# dischi USB o rimovibili, tranne il disco da cui e' partita la ISO (/cdrom)
+# e quello della PARTIZIONE da aggiornare (RuscaLinux puo' stare su un
+# disco USB: la sua partizione EFI non e' una chiavetta).
+chiavette() {
+    escluso=$(disco_di "${1:-nessuno}")
+    sys=${RUSCALINUX_SYS:-/sys}
+    avvio=$(awk '$2 == "/cdrom" { print $1 }' "${RUSCALINUX_MOUNTS:-/proc/mounts}" 2> /dev/null \
+        | head -n 1 | sed 's|.*/||')
+    avvio=$(disco_di "${avvio:-nessuno}")
+    for d in "$sys"/block/*; do
+        disco=${d##*/}
+        case "$disco" in loop*|ram*|sr*|zram*|fd*) continue ;; esac
+        [ "$disco" = "$avvio" ] && continue
+        [ "$disco" = "$escluso" ] && continue
+        rimovibile=$(cat "$d/removable" 2> /dev/null)
+        percorso=$(readlink -f "$d" 2> /dev/null)
+        case "$rimovibile:$percorso" in
+            1:*|*/usb*) ;;
+            *) continue ;;
+        esac
+        parti=""
+        for p in "$d/$disco"*; do
+            [ -d "$p" ] && parti="$parti ${p##*/}"
+        done
+        if [ -n "$parti" ]; then
+            for p in $parti; do echo "$p"; done
+        else
+            echo "$disco"
+        fi
+    done
+}
+
 if [ -n "${RUSCALINUX_UPDATE_LIB:-}" ]; then
     return 0 2> /dev/null || exit 0
 fi
@@ -236,26 +357,37 @@ smonta_tutto() {
 # Il modulo c'e' gia' (caricato o dentro il kernel)?
 modulo_presente() {
     [ -d "/sys/module/$1" ] && return 0
-    [ "$1" = squashfs ] && grep -qw squashfs /proc/filesystems 2> /dev/null && return 0
+    case "$1" in
+        squashfs|vfat) grep -qw "$1" "${RUSCALINUX_FILESYSTEMS:-/proc/filesystems}" 2> /dev/null && return 0 ;;
+    esac
     return 1
 }
 
-# I moduli che mancano: modprobe; se non basta, dal pacchetto dell'installer
-# (udeb) che sta sul disco della ISO, come fa l'installer stesso.
-carica_moduli() {
+# carica_modulo MODULO PACCHETTO: modprobe; se non basta, dal pacchetto
+# dell'installer (udeb, per esempio squashfs-modules) che sta sul disco
+# della ISO, come fa l'installer stesso. Si scrive solo nella memoria.
+carica_modulo() {
     kernel=$(uname -r)
-    for m in loop squashfs; do
-        modulo_presente "$m" && continue
-        modprobe "$m" 2>> "$LOG" && modulo_presente "$m" && { log "modulo $m: caricato"; continue; }
-        udeb=$(find "$CDROM"/pool* -name "$m-modules-$kernel-di_*.udeb" 2> /dev/null | head -n 1)
-        if [ -n "$udeb" ] && command -v udpkg > /dev/null; then
-            log "modulo $m: installo $udeb"
-            udpkg --unpack "$udeb" >> "$LOG" 2>&1 || true
-            depmod -a > /dev/null 2>&1 || true
-            modprobe "$m" 2>> "$LOG" || true
-        fi
-        modulo_presente "$m" && log "modulo $m: caricato" || log "modulo $m: MANCA"
-    done
+    modulo_presente "$1" && return 0
+    modprobe "$1" 2>> "$LOG" && modulo_presente "$1" && { log "modulo $1: caricato"; return 0; }
+    udeb=$(find "$CDROM"/pool* -name "$2-$kernel-di_*.udeb" 2> /dev/null | head -n 1)
+    if [ -n "$udeb" ] && command -v udpkg > /dev/null; then
+        log "modulo $1: installo $udeb"
+        udpkg --unpack "$udeb" >> "$LOG" 2>&1 || true
+        depmod -a > /dev/null 2>&1 || true
+        modprobe "$1" 2>> "$LOG" || true
+    fi
+    if modulo_presente "$1"; then
+        log "modulo $1: caricato"
+        return 0
+    fi
+    log "modulo $1: MANCA"
+    return 1
+}
+
+carica_moduli() {
+    carica_modulo loop loop-modules
+    carica_modulo squashfs squashfs-modules
 }
 
 # Per il messaggio d'errore: che cosa c'e' e che cosa manca.
@@ -371,20 +503,15 @@ prova_copia() {                   # prova_copia PARTIZIONE
     else
         driver="free drivers"
     fi
-    serve=$(cat "$CDROM/live/filesystem.size" 2> /dev/null || echo 0)
     libero=$(df -k "$SQ/mnt" 2> /dev/null | awk 'NR == 2 { print $4 }')
     libero=${libero:-0}
-    spazio="free $((libero / 1024)) MB, the new system needs $((serve / 1048576)) MB"
-    if [ "$((libero * 1024))" -lt "$serve" ]; then
-        spazio="$spazio (NOT ENOUGH)"
-    fi
     efi="BIOS"
     [ -d /sys/firmware/efi ] && efi="UEFI"
-    log "kernel nuovo: $nuovo_k; kernel sul disco: $vecchio_k; $driver; $spazio; avvio $efi"
+    log "kernel nuovo: $nuovo_k; kernel sul disco: $vecchio_k; $driver; libero $((libero / 1024)) MB; avvio $efi"
 
     passo 15 "Comparing the two systems (nothing is written)"
     chroot "$SQ" /usr/bin/rsync --version 2>> "$LOG" | head -n 1 >> "$LOG"
-    chroot "$SQ" /usr/bin/rsync -aHAX --delete --dry-run --stats \
+    chroot "$SQ" /usr/bin/rsync -aHAX --delete --dry-run --stats --itemize-changes \
         --exclude-from=/tmp/keep / /mnt/ > "$WORK/rsync.out" 2>> "$LOG" &
     pid=$!
     p=15
@@ -402,12 +529,92 @@ prova_copia() {                   # prova_copia PARTIZIONE
         return 1
     fi
 
+    # Lo spazio: quanto copierebbe rsync (i file sostituiti si liberano man
+    # mano), con 512 MB di margine. live/filesystem.size nella ISO non c'e'.
+    byte=$(conta_rsync "$WORK/rsync.out" "Total transferred file size")
+    case "$byte" in ''|*[!0-9]*) byte=0 ;; esac
+    serve=$((byte / 1048576))
+    spazio="free $((libero / 1024)) MB, the update copies $serve MB"
+    if [ "$((libero / 1024))" -lt "$((serve + 512))" ]; then
+        spazio="$spazio (NOT ENOUGH)"
+    fi
+
+    passo 97 "Checking which files belong to programs"
+    file_pacchetti "$SQ/mnt" > "$WORK/pacchetti-vecchi"
+    file_pacchetti "$SQ" > "$WORK/pacchetti-nuovi"
+    conffiles "$SQ/mnt" > "$WORK/conffiles-vecchi"
+    da_togliere "$WORK/pacchetti-vecchi" "$WORK/pacchetti-nuovi" "$WORK/conffiles-vecchi" \
+        "$SQ/mnt" > "$WORK/da-togliere-pacchetti"
+    cancellati_rsync "$WORK/rsync.out" > "$WORK/da-togliere-rsync"
+    solo_in "$WORK/da-togliere-rsync" "$WORK/da-togliere-pacchetti" > "$WORK/tenuti-non-pacchetti"
+    log "pacchetti: $(righe "$WORK/pacchetti-vecchi") file prima, $(righe "$WORK/pacchetti-nuovi") dopo"
+    log "regola dei pacchetti: $(righe "$WORK/da-togliere-pacchetti") da togliere ($(raggruppa "$WORK/da-togliere-pacchetti"))"
+    log "rsync --delete in piu': $(righe "$WORK/tenuti-non-pacchetti") ($(raggruppa "$WORK/tenuti-non-pacchetti" 20))"
+
     passo 100 "Done"
     avanzamento_fine
     COPIATI=$(conta_rsync "$WORK/rsync.out" "Number of regular files transferred")
     TOLTI=$(conta_rsync "$WORK/rsync.out" "Number of deleted files")
+    TOLTI_PACCHETTI=$(righe "$WORK/da-togliere-pacchetti")
+    TENUTI=$(righe "$WORK/tenuti-non-pacchetti")
+    GRUPPI_TENUTI=$(raggruppa "$WORK/tenuti-non-pacchetti")
+    GRUPPI_PACCHETTI=$(raggruppa "$WORK/da-togliere-pacchetti" 5)
     CONTROLLI="kernel on this disc: ${nuovo_k:-?}; kernel on the disk: ${vecchio_k:-?}; $driver; $spazio; boot: $efi; rsync from this disc: OK"
     return 0
+}
+
+
+# --- 4. Gli elenchi sulla chiavetta (facoltativo) --------------------------------
+
+salva_chiavetta() {
+    carica_modulo vfat fat-modules || return 0
+    CHIAVE=$WORK/chiavetta
+    mkdir -p "$CHIAVE"
+    usb=""
+    for c in $(chiavette "$PART"); do
+        if monta -t vfat -o rw "$DEV/$c" "$CHIAVE"; then
+            usb=$c
+            break
+        fi
+    done
+    if [ -z "$usb" ]; then
+        log "chiavetta: nessuna (FAT, USB, diversa da quella di avvio)"
+        return 0
+    fi
+    log "chiavetta: /dev/$usb"
+    cartella=ruscalinux-update-test-$(date -u +%Y%m%d-%H%M 2> /dev/null || echo elenchi)
+    subst save-usb KEY "/dev/$usb"
+    subst save-usb FOLDER "$cartella"
+    if chiedi save-usb && [ "$RET" = "true" ]; then
+        dest=$CHIAVE/$cartella
+        if mkdir -p "$dest" \
+            && cp "$WORK/rsync.out" "$dest/rsync-elenco.txt" \
+            && cp "$WORK/da-togliere-pacchetti" "$dest/togliere-regola-pacchetti.txt" \
+            && cp "$WORK/tenuti-non-pacchetti" "$dest/tenuti-non-di-pacchetti.txt" \
+            && cp "$WORK/os-release-$PART" "$dest/os-release-disco.txt" \
+            && cp "$CDROM/.disk/ruscalinux-build" "$dest/build-iso.txt" \
+            && cp "$LOG" "$dest/registro.txt"; then
+            cat > "$dest/LEGGIMI.txt" <<EOT
+Update RuscaLinux, fase 0 (prova): elenchi di /dev/$PART.
+$VECCHIO -> $NUOVO
+
+rsync-elenco.txt                ogni file che la copia cambierebbe
+                                (rsync --itemize-changes --dry-run)
+togliere-regola-pacchetti.txt   i file che la regola dei pacchetti toglierebbe
+tenuti-non-di-pacchetti.txt     i file che rsync --delete toglierebbe in piu':
+                                non sono di nessun pacchetto, restano
+registro.txt                    il registro dello script
+EOT
+            sync
+            log "chiavetta: salvato in $cartella"
+            subst saved KEY "/dev/$usb"
+            subst saved FOLDER "$cartella"
+            chiedi saved || true
+        else
+            fallito "cannot write the lists on the USB key /dev/$usb"
+        fi
+    fi
+    umount "$CHIAVE" 2>> "$LOG" || true
 }
 
 
@@ -476,10 +683,15 @@ fi
 
 avanzamento_inizio
 if prova_copia "$PART"; then
-    log "risultato: copiati $COPIATI, tolti $TOLTI"
+    log "risultato: copiati $COPIATI, regola dei pacchetti $TOLTI_PACCHETTI, rsync --delete $TOLTI"
     subst result COPIED "$COPIATI"
     subst result DELETED "$TOLTI"
+    subst result PKGREMOVED "$TOLTI_PACCHETTI"
+    subst result PKGGROUPS "${GRUPPI_PACCHETTI:-none}"
+    subst result KEPT "$TENUTI"
+    subst result KEPTGROUPS "${GRUPPI_TENUTI:-none}"
     subst result CHECKS "$CONTROLLI"
     chiedi result || true
+    salva_chiavetta
 fi
 exit 0

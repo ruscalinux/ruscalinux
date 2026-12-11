@@ -52,14 +52,17 @@ Description: Test complete: nothing was changed
  .
  A real update would:
   - copy or replace ${COPIED} files of the system;
-  - remove ${DELETED} files that the new version no longer has;
-  - keep the users' files and settings and everything in the list of
-    things to keep (home folders, passwords, Wi-Fi, printers...).
+  - remove ${PKGREMOVED} files of programs that the new version no longer
+    has (${PKGGROUPS});
+  - keep the users' files and settings, the list of things to keep and every
+    file that does not belong to a program.
+ .
+ "rsync --delete" alone would remove ${DELETED} files: ${KEPT} of them do not
+ belong to any program and are kept (${KEPTGROUPS}).
  .
  Checks: ${CHECKS}
  .
- Please write down these numbers and send them to the RuscaLinux developer.
- The computer will restart.
+ Please take a photo of this screen for the RuscaLinux developer.
 
 Template: ruscalinux-update/failed
 Type: error
@@ -79,3 +82,21 @@ Description: Update RuscaLinux (test, nothing is written)
 Template: ruscalinux-update/progress-info
 Type: text
 Description: ${STEP}
+
+Template: ruscalinux-update/save-usb
+Type: boolean
+Default: true
+Description: Save the lists on the USB key ${KEY}?
+ A USB key was found: ${KEY}. The detailed lists of this test (the files that
+ would be copied, removed and kept) can be saved on it, in the folder
+ ${FOLDER}, for the RuscaLinux developer.
+ .
+ Only that folder is written, on the USB key. Nothing is written on the disks
+ of this computer.
+
+Template: ruscalinux-update/saved
+Type: note
+Description: Lists saved on the USB key
+ The lists are in the folder ${FOLDER} on the USB key ${KEY}.
+ .
+ The computer will restart.

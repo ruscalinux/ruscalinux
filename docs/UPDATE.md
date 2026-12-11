@@ -18,7 +18,10 @@ La voce si chiama **«Update RuscaLinux (test)»** e per ora **non aggiorna**:
 3. chiede conferma;
 4. simula la copia: monta il sistema della ISO e lancia `rsync --dry-run` verso il
    disco, che conta i file da copiare e da togliere senza toccarli;
-5. mostra il risultato e riavvia.
+5. confronta che cosa toglierebbe `rsync --delete` con la regola dei pacchetti
+   (vedi sotto);
+6. mostra il risultato; se c'è una seconda chiavetta USB, chiede se salvarci gli
+   elenchi; riavvia.
 
 Il disco si monta **solo in sola lettura e senza rileggere il journal**
 (`-o ro,noload`): niente si scrive. Lo controllano anche i test
@@ -39,6 +42,7 @@ Serve a rispondere alle domande da cui dipende il resto:
 | Data | Risultato |
 |---|---|
 | 11 dicembre 2026, Paperjet su un portatile | Interfaccia: **sì** (domande e finestre dell'installer da `partman/early_command`). Disco: **sì** (trovata la Paperjet su `/dev/sda2`, letta la versione, confronto giusto: il sistema senza `BUILD_ID` risulta più vecchio). Sistema della ISO: **no**, «cannot open /cdrom/live/filesystem.squashfs». |
+| 11 dicembre 2026, stesso portatile, build 2125 su build 1911 | **Tutto sì.** Sistema della ISO aperto, rsync dalla ISO: OK. 5205 file da copiare, 845 da togliere con `rsync --delete`. Riconosciuti driver NVIDIA e avvio UEFI. Da correggere: «the new system needs 0 MB» (nella ISO non c'è `live/filesystem.size`). |
 
 Dopo la prima prova lo script apre il sistema della ISO in più modi: carica i
 moduli `loop` e `squashfs` (con `modprobe` e, se non basta, dal pacchetto
@@ -46,6 +50,55 @@ dell'installer sulla ISO, `udpkg`), prova `mount -o loop` e poi un dispositivo
 loop con `losetup`. Se non riesce, il messaggio d'errore dice che cosa c'è e
 che cosa manca (moduli, `/dev/loop-control`, `losetup`, l'ultimo errore di
 `mount`).
+
+## Che cosa si toglie: la regola dei pacchetti
+
+`rsync --delete` toglierebbe **tutto** ciò che sul disco c'è e nella ISO no:
+anche i file creati dall'installazione e dall'uso (cache, stato di systemd e di
+GDM, file scritti dall'installer in `/etc`), diversi da un computer all'altro.
+Nella seconda prova erano 845.
+
+L'aggiornamento vero farà come Debian quando aggiorna un pacchetto: toglie solo
+i file che **appartenevano a un pacchetto del sistema vecchio** e che nessun
+pacchetto del sistema nuovo ha. Gli elenchi sono quelli di dpkg
+(`/var/lib/dpkg/info/*.list`, sul disco e nella ISO). Mai:
+
+- i file di configurazione dei pacchetti (`*.conffiles`);
+- le cartelle;
+- un file che non è di nessun pacchetto.
+
+I percorsi di `/bin`, `/sbin`, `/lib`… si confrontano come `/usr/bin`,
+`/usr/sbin`, `/usr/lib`… (`/usr` unito), così un file che passa da un pacchetto
+all'altro non sembra da togliere.
+
+Così il risultato è lo stesso su ogni computer: l'elenco di ciò che si conserva
+(`ruscalinux-update.keep`) serve solo per i file dei pacchetti che l'utente o
+l'installazione hanno cambiato (utenti, rete, accesso automatico, GRUB…).
+
+La prova calcola tutte e due le cose e le mostra nel risultato: quanti file
+toglierebbe la regola dei pacchetti, e quanti in più toglierebbe `rsync
+--delete` (che restano), con le cartelle che ne hanno di più.
+
+### Gli elenchi su una chiavetta (facoltativo)
+
+Se c'è una **seconda chiavetta USB formattata FAT** (non quella da cui parte la
+ISO), alla fine della prova lo script chiede se salvarci gli elenchi completi,
+in una cartella `ruscalinux-update-test-AAAAMMGG-HHMM`. Si scrive solo lì: mai
+sui dischi del computer. Serve una volta sola, allo sviluppatore, per
+controllare che la regola dei pacchetti non lasci indietro niente di
+importante. Senza chiavetta la prova va avanti uguale.
+
+| File sulla chiavetta | Che cosa c'è |
+|---|---|
+| `rsync-elenco.txt` | ogni file che la copia cambierebbe (`rsync --itemize-changes`) |
+| `togliere-regola-pacchetti.txt` | i file che la regola dei pacchetti toglierebbe |
+| `tenuti-non-di-pacchetti.txt` | i file che `rsync --delete` toglierebbe in più, e che restano |
+| `registro.txt`, `os-release-disco.txt`, `build-iso.txt` | registro dello script e versioni |
+
+### Lo spazio
+
+Lo spazio necessario si calcola da rsync («Total transferred file size»: quanto
+copierebbe), con 512 MB di margine: i file sostituiti si liberano man mano.
 
 ## I file
 
