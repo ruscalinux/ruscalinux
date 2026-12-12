@@ -1,6 +1,13 @@
 #!/bin/sh
 # ===========================================================================
-# RuscaLinux — «Update RuscaLinux», FASE 0 (PROVA): NON SCRIVE NIENTE SUL DISCO.
+# RuscaLinux — «Update RuscaLinux»: aggiornare dalla ISO nuova senza perdere
+# niente.
+#
+# Due voci nel menu di avvio della ISO (hook 9020, steps/30-custom.sh):
+#   «Update RuscaLinux (test)»          fase 0: NON SCRIVE NIENTE SUL DISCO
+#   «Update RuscaLinux (experimental)»  fase 1: dopo la stessa prova e una
+#                                       seconda conferma, aggiorna davvero
+#                                       (rusca.update=experimental)
 #
 # Parte dalla voce «Update RuscaLinux» del menu di avvio della ISO: il
 # preseed update.cfg (steps/30-custom.sh) lo lancia con partman/early_command,
@@ -19,7 +26,9 @@
 #   4. confronta che cosa toglierebbe «rsync --delete» con la regola dei
 #      pacchetti (si tolgono solo i file dei programmi che non ci sono piu');
 #   5. mostra il risultato; se c'e' una chiavetta USB (FAT), chiede se
-#      salvarci gli elenchi (si scrive solo li'); riavvia.
+#      salvarci gli elenchi (si scrive solo li');
+#   6. solo con la voce «experimental», e dopo una seconda conferma:
+#      aggiorna davvero (aggiorna_davvero, piu' sotto); riavvia.
 #
 # Serve a rispondere alle domande della fase 0 (docs/UPDATE.md): l'installer
 # lascia fare domande e mostrare la barra a uno script del preseed? rsync del
@@ -41,6 +50,10 @@ CONFMODULE=${RUSCALINUX_CONFMODULE:-/usr/share/debconf/confmodule}
 PARTITIONS=${RUSCALINUX_PARTITIONS:-/proc/partitions}
 DEV=${RUSCALINUX_DEV:-/dev}
 ATTESA=${RUSCALINUX_ATTESA:-900}  # senza interfaccia: secondi prima del riavvio
+CMDLINE=${RUSCALINUX_CMDLINE:-/proc/cmdline}
+# La scrittura vera solo con la voce «experimental» del menu di avvio.
+VERO=0
+grep -qw "rusca.update=experimental" "$CMDLINE" 2> /dev/null && VERO=1
 LOG=$WORK/registro
 KEEP=$CDROM/ruscalinux-update.keep
 TEMPLATES=$CDROM/ruscalinux-update.templates
@@ -253,6 +266,42 @@ raggruppa() {
 # righe FILE: quante righe (0 se il file non c'e').
 righe() {
     if [ -f "$1" ]; then wc -l < "$1" | tr -d ' '; else echo 0; fi
+}
+
+
+# stanze_pacchetti STATUS NOMI: le voci (stanze) di dpkg/status dei pacchetti
+# elencati in NOMI. Servono per rimettere nell'elenco di dpkg i pacchetti che
+# ha solo il disco e che restano, dopo che la copia ha sostituito lo status.
+stanze_pacchetti() {
+    awk -v nomi="$2" '
+        BEGIN { while ((getline r < nomi) > 0) n[r] = 1 }
+        /^Package: / { tieni = ($2 in n) }
+        /^$/ { if (tieni) print ""; tieni = 0; next }
+        tieni { print }
+        END { }
+    ' "$1"
+}
+
+# deb_dalla_pool CDROM NOME: il .deb di NOME in pool/ (il piu' recente, se ce
+# n'e' piu' d'uno), con il percorso dentro la ISO.
+deb_dalla_pool() {
+    find "$1"/pool -name "$2_*.deb" 2> /dev/null | sort | tail -n 1
+}
+
+# alimentatore_ok: falso solo se c'e' una batteria e nessun alimentatore
+# collegato (i computer fissi non hanno batteria).
+alimentatore_ok() {
+    ps=${RUSCALINUX_SYS:-/sys}/class/power_supply
+    batteria=0
+    for d in "$ps"/*; do
+        [ -d "$d" ] || continue
+        tipo=$(cat "$d/type" 2> /dev/null)
+        case "$tipo" in
+            Battery) batteria=1 ;;
+            Mains|USB|USB_C|USB_PD) [ "$(cat "$d/online" 2> /dev/null)" = "1" ] && return 0 ;;
+        esac
+    done
+    [ "$batteria" = 0 ]
 }
 
 
@@ -691,6 +740,171 @@ EOT
 }
 
 
+# --- 5. L'aggiornamento vero (fase 1, voce «experimental») ------------------------
+#
+# Solo dopo la prova (prova_copia: tutti gli elenchi sono gia' pronti in
+# $WORK) e una seconda conferma. Ordine:
+#   1. il disco in scrittura; una copia di /etc, dello status di dpkg e degli
+#      elenchi in /var/backups/ruscalinux-update-<data>/;
+#   2. la copia: rsync SENZA --delete, con l'elenco di cio' che si conserva;
+#   3. la regola dei pacchetti: via i file dei programmi che non ci sono piu';
+#   4. i pacchetti che ha solo il disco e la ISO no: le loro voci tornano
+#      nello status di dpkg (la copia lo ha sostituito);
+#   5. via i pacchetti «solo live» (live/filesystem.packages-remove), come fa
+#      l'installer;
+#   6. GRUB, shim, efibootmgr... dalla ISO (/cdrom/pool), come l'installer;
+#   7. locale-gen, ldconfig, ruscalinux-postinstall.sh --update (initramfs,
+#      update-grub, apt spento, UEFI, driver);
+#   8. il registro in /var/log/ruscalinux-update.log.
+
+# in_target COMANDO...: dentro il sistema aggiornato.
+in_target() {
+    chroot "$R" /usr/bin/env DEBIAN_FRONTEND=noninteractive LANG=C.UTF-8 \
+        PATH=/usr/sbin:/usr/bin:/sbin:/bin "$@" >> "$LOG" 2>&1
+}
+
+avviso() {
+    log "AVVISO: $1"
+    AVVISI="${AVVISI:+$AVVISI; }$1"
+}
+
+aggiorna_davvero() {
+    part=$1
+    R=$SQ/mnt                 # il sistema da aggiornare
+    AVVISI=""
+    [ "$UI" = 1 ] && db_progress START 0 100 "$Q/progress-title-real"
+
+    passo 2 "Opening /dev/$part for writing"
+    umount "$R" 2>> "$LOG" || { fallito "cannot close /dev/$part"; return 1; }
+    monta -t ext4 -o rw "$DEV/$part" "$R" || { fallito "cannot open /dev/$part for writing"; return 1; }
+
+    # 1. Copie di sicurezza (piccole: /etc e gli elenchi, non i programmi).
+    passo 4 "Saving a copy of the settings"
+    B=/var/backups/ruscalinux-update-$(date -u +%Y%m%d-%H%M 2> /dev/null || echo copia)
+    copiato=1
+    { mkdir -p "$R$B" && cp -a "$R/etc" "$R$B/etc" && cp "$R/var/lib/dpkg/status" "$R$B/dpkg-status"; } \
+        || copiato=0
+    cp "$R/usr/lib/os-release" "$R$B/os-release" 2> /dev/null || true
+    for f in pk-disco pk-iso pk-dalla-iso pk-restano pk-nuovi da-togliere-pacchetti; do
+        cp "$WORK/$f" "$R$B/$f.txt" 2>> "$LOG" || copiato=0
+    done
+    if [ "$copiato" != 1 ]; then
+        fallito "cannot save the copy of the settings in $B: nothing else was changed"
+        return 1
+    fi
+    stanze_pacchetti "$R/var/lib/dpkg/status" "$WORK/pk-restano" > "$R$B/status-pacchetti-che-restano"
+    log "copie di sicurezza: $B"
+
+    # 2. La copia.
+    passo 8 "Copying the new system"
+    chroot "$SQ" /usr/bin/rsync -aHAX --stats --exclude-from=/tmp/keep / /mnt/ \
+        > "$WORK/rsync-vero.out" 2>> "$LOG" &
+    pid=$!
+    p=8
+    while kill -0 "$pid" 2> /dev/null; do
+        sleep 2
+        [ "$p" -lt 68 ] && p=$((p + 1))
+        [ "$UI" = 1 ] && db_progress SET "$p"
+    done
+    wait "$pid"
+    codice=$?
+    log "rsync: codice $codice"
+    tail -n 16 "$WORK/rsync-vero.out" >> "$LOG"
+    if [ "$codice" -ne 0 ] && [ "$codice" -ne 24 ]; then
+        fallito "the copy stopped (rsync code $codice): the system on /dev/$part may be half updated. Run Update RuscaLinux again with this disc; the copy of the settings is in $B"
+        return 1
+    fi
+
+    # 3. La regola dei pacchetti.
+    passo 70 "Removing the files of programs that are no longer there"
+    while IFS= read -r f; do
+        case "$f" in /*) rm -f "$R$f" ;; esac
+    done < "$WORK/da-togliere-pacchetti"
+    log "regola dei pacchetti: tolti $(righe "$WORK/da-togliere-pacchetti") file"
+
+    # 4. I pacchetti che restano tornano nello status di dpkg.
+    if [ -s "$R$B/status-pacchetti-che-restano" ]; then
+        { echo; cat "$R$B/status-pacchetti-che-restano"; } >> "$R/var/lib/dpkg/status"
+        log "rimessi nello status: $(elenco_breve "$WORK/pk-restano" 40)"
+    fi
+
+    # Il sistema aggiornato, pronto per i comandi dentro di esso.
+    monta -t proc proc "$R/proc" || true
+    monta -o bind /dev "$R/dev" || true
+    monta -o bind /sys "$R/sys" || true
+    monta -t tmpfs tmpfs "$R/run" || true
+    mkdir -p "$R/media/ruscalinux-cdrom"
+    monta -o bind "$CDROM" "$R/media/ruscalinux-cdrom" || { fallito "cannot reach this disc from the updated system"; return 1; }
+    if [ -d /sys/firmware/efi ]; then
+        in_target mount /boot/efi || avviso "EFI partition not mounted"
+        in_target mount -t efivarfs efivarfs /sys/firmware/efi/efivars || true
+    fi
+    # Niente servizi avviati dentro il sistema aggiornato durante i passi.
+    printf '#!/bin/sh\nexit 101\n' > "$R/usr/sbin/policy-rc.d"
+    chmod 755 "$R/usr/sbin/policy-rc.d"
+
+    # 5. Via i pacchetti «solo live».
+    passo 74 "Removing the packages of the live session"
+    if [ -f "$CDROM/live/filesystem.packages-remove" ]; then
+        pacchetti_installati "$R" > "$WORK/pk-dopo-copia"
+        tr ' ' '\n' < "$CDROM/live/filesystem.packages-remove" | sed '/^$/d' | sort -u > "$WORK/pk-solo-live"
+        solo_live=$(in_tutti_e_due "$WORK/pk-solo-live" "$WORK/pk-dopo-copia" | tr '\n' ' ')
+        if [ -n "$solo_live" ]; then
+            # shellcheck disable=SC2086
+            in_target apt-get -y --purge remove $solo_live || avviso "live packages not removed"
+        fi
+        log "pacchetti solo live tolti: $solo_live"
+    else
+        avviso "this disc has no live/filesystem.packages-remove"
+    fi
+
+    # 6. GRUB, shim... dalla ISO, come l'installer.
+    passo 80 "Reinstalling GRUB and shim from this disc"
+    debs=""
+    while IFS= read -r nome; do
+        [ -n "$nome" ] || continue
+        deb=$(deb_dalla_pool "$CDROM" "$nome")
+        if [ -n "$deb" ]; then
+            debs="$debs /media/ruscalinux-cdrom${deb#"$CDROM"}"
+        else
+            avviso "$nome not found on this disc"
+        fi
+    done < "$WORK/pk-dalla-iso"
+    if [ -n "$debs" ]; then
+        # shellcheck disable=SC2086
+        in_target dpkg -i --force-confold $debs || avviso "GRUB packages not reinstalled"
+    fi
+
+    # 7. I passi finali.
+    passo 88 "Final steps: languages, initramfs, GRUB, drivers"
+    in_target locale-gen || avviso "locale-gen failed"
+    in_target ldconfig || true
+    mkdir -p "$R/tmp"
+    cp "$CDROM/ruscalinux-postinstall.sh" "$R/tmp/ruscalinux-postinstall.sh" \
+        && chmod 755 "$R/tmp/ruscalinux-postinstall.sh" \
+        || { fallito "cannot copy ruscalinux-postinstall.sh"; return 1; }
+    if [ -f "$R/etc/default/grub.d/90-ruscalinux-nvidia.cfg" ]; then
+        : > "$R/tmp/ruscalinux-driver-nvidia"
+    fi
+    in_target /tmp/ruscalinux-postinstall.sh --update || avviso "post-update steps reported an error"
+
+    # 8. Fine: pulizia e registro.
+    passo 98 "Finishing"
+    rm -f "$R/usr/sbin/policy-rc.d" "$R/tmp/ruscalinux-postinstall.sh" "$R/tmp/ruscalinux-driver-nvidia"
+    if [ -d /sys/firmware/efi ]; then
+        in_target umount /sys/firmware/efi/efivars || true
+        in_target umount /boot/efi || true
+    fi
+    mkdir -p "$R/var/log"
+    { echo "=== $(date -u 2> /dev/null): $VECCHIO -> $NUOVO"; cat "$LOG"; } >> "$R/var/log/ruscalinux-update.log"
+    sync
+    passo 100 "Done"
+    avanzamento_fine
+    log "aggiornamento finito${AVVISI:+, con avvisi: $AVVISI}"
+    return 0
+}
+
+
 # --- Il programma -------------------------------------------------------------
 
 log "Update RuscaLinux, fase 0 (prova): $(date 2> /dev/null)"
@@ -734,7 +948,15 @@ V=$(verdetto "$VER_ISO" "$VAR_ISO" "$BUILD_ISO" \
     "$(osr_get "$OSR" VERSION_ID)" "$(osr_get "$OSR" VARIANT_ID)" "$(osr_get "$OSR" BUILD_ID)")
 log "scelta /dev/$PART: $VECCHIO -> $NUOVO: $V"
 
-for d in confirm refused result; do
+if [ "$VERO" = 1 ]; then
+    MODO_TESTO="EXPERIMENTAL VERSION: first the update is simulated and the result is shown, then you will be asked again before anything is written to the disk."
+else
+    MODO_TESTO="TEST VERSION: nothing will be written to the disk. The update is only simulated, to check that it can work. Your files and settings are not touched."
+fi
+subst confirm MODETEXT "$MODO_TESTO"
+log "modo: $([ "$VERO" = 1 ] && echo sperimentale, scrive || echo prova, non scrive)"
+
+for d in confirm refused result confirm-real done; do
     subst "$d" PART "/dev/$PART"
     subst "$d" OLD "$VECCHIO"
     subst "$d" NEW "$NUOVO"
@@ -771,5 +993,34 @@ if prova_copia "$PART"; then
     subst result CHECKS "$CONTROLLI"
     chiedi result || true
     salva_chiavetta
+    if [ "$VERO" = 1 ]; then
+        if [ "$V" = "testing" ]; then
+            log "dalla stabile a una Paperjet: la conferma lo dice"
+        fi
+        if ! alimentatore_ok; then
+            subst refused VERDICT "The laptop is running on battery. Connect it to power and start Update RuscaLinux again."
+            chiedi refused || true
+            exit 0
+        fi
+        case "$CONTROLLI" in
+            *"NOT ENOUGH"*)
+                subst refused VERDICT "There is not enough free space on /dev/$PART."
+                chiedi refused || true
+                exit 0
+                ;;
+        esac
+        subst confirm-real VERDICT "$(verdetto_testo "$V")"
+        chiedi confirm-real || exit 0
+        if [ "$RET" != "true" ]; then
+            log "aggiornamento vero: l'utente non ha confermato"
+            exit 0
+        fi
+        log "aggiornamento vero: confermato"
+        if aggiorna_davvero "$PART"; then
+            subst done WARNINGS "${AVVISI:-none}"
+            subst done BACKUP "$B"
+            chiedi done || true
+        fi
+    fi
 fi
 exit 0

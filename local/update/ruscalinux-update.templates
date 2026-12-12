@@ -19,9 +19,7 @@ Description: Update RuscaLinux on ${PART}?
  .
  ${VERDICT}
  .
- TEST VERSION: nothing will be written to the disk. The update is only
- simulated, to check that it can work. Your files and settings are not
- touched.
+ ${MODETEXT}
 
 Template: ruscalinux-update/none
 Type: error
@@ -105,3 +103,37 @@ Description: Lists saved on the USB key
  The lists are in the folder ${FOLDER} on the USB key ${KEY}.
  .
  The computer will restart.
+
+Template: ruscalinux-update/confirm-real
+Type: boolean
+Default: false
+Description: Update RuscaLinux on ${PART} now, for real?
+ EXPERIMENTAL VERSION. This time the disk IS written.
+ .
+ ${OLD} -> ${NEW}
+ .
+ ${VERDICT}
+ .
+ The users' files and settings are kept. Before starting, a copy of the
+ system settings (/etc) and of the list of programs is saved on the disk,
+ in /var/backups.
+ .
+ If something goes wrong, the computer may not start any more and RuscaLinux
+ will have to be installed again. Make sure your files are also saved
+ somewhere else. Keep the computer connected to power until the end.
+
+Template: ruscalinux-update/progress-title-real
+Type: text
+Description: Updating RuscaLinux (do not switch off the computer)
+
+Template: ruscalinux-update/done
+Type: note
+Description: RuscaLinux has been updated
+ ${PART}: ${OLD} -> ${NEW}
+ .
+ Warnings: ${WARNINGS}
+ .
+ A copy of the old settings is in ${BACKUP}. The log of the update is in
+ /var/log/ruscalinux-update.log.
+ .
+ Remove the USB key: the computer will restart with the new version.

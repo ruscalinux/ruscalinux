@@ -93,6 +93,11 @@
 /etc/default/grub.d/90-ruscalinux-nvidia.cfg
 /etc/grub.d/25_ruscalinux_free_drivers
 
+# --- Le risposte date all'installazione (debconf): GRUB (dischi, copia in
+# EFI/BOOT), lingue, tastiera... Servono quando si reinstallano GRUB e shim
+# dalla ISO; quelle della sessione live non sono di questo computer. ---
+/var/cache/debconf/
+
 # --- Registri e copie di sicurezza ---
 /var/log/
 /var/backups/

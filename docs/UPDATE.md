@@ -9,9 +9,9 @@ Il progetto completo (che cosa si copia, che cosa si conserva, i passi finali,
 NVIDIA e Secure Boot) è nella proposta `PROPOSTA-UPDATE-DAL-MENU-DI-AVVIO` del
 progetto. Questa pagina dice com'è fatto adesso e come si prova.
 
-## Stato: fase 0, una prova che non scrive niente
+## Fase 0: la prova che non scrive niente
 
-La voce si chiama **«Update RuscaLinux (test)»** e per ora **non aggiorna**:
+La voce **«Update RuscaLinux (test)»** **non aggiorna**:
 
 1. cerca sui dischi le installazioni di RuscaLinux;
 2. confronta versione e build con quelle della ISO e lo dice;
@@ -44,6 +44,7 @@ Serve a rispondere alle domande da cui dipende il resto:
 | 11 dicembre 2026, Paperjet su un portatile | Interfaccia: **sì** (domande e finestre dell'installer da `partman/early_command`). Disco: **sì** (trovata la Paperjet su `/dev/sda2`, letta la versione, confronto giusto: il sistema senza `BUILD_ID` risulta più vecchio). Sistema della ISO: **no**, «cannot open /cdrom/live/filesystem.squashfs». |
 | 11 dicembre 2026, stesso portatile, build 2125 su build 1911 | **Tutto sì.** Sistema della ISO aperto, rsync dalla ISO: OK. 5205 file da copiare, 845 da togliere con `rsync --delete`. Riconosciuti driver NVIDIA e avvio UEFI. Da correggere: «the new system needs 0 MB» (nella ISO non c'è `live/filesystem.size`). |
 | 12 dicembre 2026, stesso portatile, build 2248 su build 1911, elenchi sulla chiavetta | Tutto sì; 1063 MB da copiare. **Trovato un problema serio:** i 500 file che la regola dei pacchetti toglieva erano tutti di GRUB, shim ed efibootmgr: il sistema della ISO non li ha, li mette l'installer alla fine. Corretto (vedi «I pacchetti che ha solo il disco»). I 285 file in più di `rsync --delete` sono tutti da tenere (cache, stato di systemd, configurazione di GRUB…). Dall'elenco di rsync, altri file da conservare: `adjtime`, `locale.gen`, `mailname`, `console-setup`, `network/interfaces`, `initramfs-tools/conf.d/`, `default/grub`, regole di `ufw`. |
+| 12 dicembre 2026, stesso portatile, build 0652 su build 1911 | **Come atteso: fase 0 finita.** 0 file da togliere; 12 pacchetti da reinstallare dalla ISO (GRUB, shim, efibootmgr, libefiboot); 0 pacchetti che restano; 0 nuovi; 1075 MB da copiare. |
 
 Dopo la prima prova lo script apre il sistema della ISO in più modi: carica i
 moduli `loop` e `squashfs` (con `modprobe` e, se non basta, dal pacchetto
@@ -197,9 +198,71 @@ costruisci di nuovo la ISO (avrà un `BUILD_ID` più recente) e aggiorna dalla
 ISO nuova. Con la stessa ISO usata per installare deve dire che non c'è niente
 da aggiornare.
 
+## Fase 1: l'aggiornamento vero (voce «experimental»)
+
+Nel menu di avvio c'è una seconda voce, **«Update RuscaLinux (experimental)»**
+(`rusca.update=experimental`). Fa tutta la prova della fase 0 e mostra il
+risultato; poi, **solo se il portatile è collegato all'alimentatore e c'è
+spazio**, chiede una seconda volta («Update RuscaLinux on /dev/… now, for
+real?», con la risposta predefinita **No**). Solo dopo il «Sì» scrive:
+
+1. apre il disco in scrittura e salva in `/var/backups/ruscalinux-update-<data>/`
+   una copia di `/etc`, dello status di dpkg e degli elenchi della prova;
+2. copia il sistema della ISO con rsync **senza `--delete`**, rispettando
+   `ruscalinux-update.keep`;
+3. toglie i file dei programmi che non ci sono più (regola dei pacchetti);
+4. rimette nello status di dpkg i pacchetti che ha solo il disco e la ISO no;
+5. toglie i pacchetti «solo live» (`live/filesystem.packages-remove`), come
+   l'installer;
+6. reinstalla GRUB, shim, efibootmgr… da `/cdrom/pool`, come l'installer (con
+   la partizione EFI montata e le risposte di debconf dell'installazione);
+7. `locale-gen`, `ldconfig` e `ruscalinux-postinstall.sh --update`: tema e
+   initramfs, `update-grub`, repository e timer di apt spenti, ordine UEFI,
+   driver (NVIDIA se il sistema lo usava);
+8. scrive il registro in `/var/log/ruscalinux-update.log`, mostra «RuscaLinux
+   has been updated» con gli eventuali avvisi, e riavvia.
+
+`ruscalinux-postinstall.sh` ora ha due modi: senza argomenti fa tutto, come
+prima (installazione); con `--update` **non** tocca nome del computer, utenti,
+lingua e accesso automatico (l'eliminazione dell'utente provvisorio
+cancellerebbe l'utente vero).
+
+La voce «Update RuscaLinux (test)» resta com'era: non scrive mai.
+
+### Come provarla sul portatile di prova
+
+Prima di cominciare:
+
+- sul portatile non deve esserci niente che non sia copiato altrove;
+- tieni una chiavetta con una ISO che funziona (per esempio quella della build
+  installata adesso): se il computer non riparte, si reinstalla da lì;
+- alimentatore collegato.
+
+Poi:
+
+1. avvia dalla ISO nuova e scegli **Update RuscaLinux (experimental)**;
+2. «Sì» alla prima domanda, guarda il risultato della prova, Continua;
+3. alla seconda domanda («now, for real?») scegli **Sì**;
+4. aspetta la fine (qualche minuto), fotografa la schermata finale, togli la
+   chiavetta, riavvia.
+
+Che cosa controllare dopo il riavvio:
+
+- parte RuscaLinux, con il tema e senza errori; con NVIDIA, il driver NVIDIA
+  (`nvidia-smi`) e, se Secure Boot è attivo, senza richieste della chiave;
+- `grep BUILD_ID /etc/os-release` dice la build nuova;
+- l'utente entra come prima (accesso automatico), lingua e tastiera giuste;
+- Firefox e Thunderbird con account e password, lo sfondo, le impostazioni;
+- reti Wi-Fi salvate, stampanti, Bluetooth;
+- le app RuscaLinux partono;
+- `sudo update-grub` e `efibootmgr` funzionano (GRUB reinstallato).
+
+Da mandare: la foto della schermata finale e il file
+`/var/log/ruscalinux-update.log`.
+
 ## Le fasi dopo
 
-1. **Fase 1**: la copia vera, in una VM, con `ruscalinux-postinstall.sh` diviso
+1. **Fase 1** (fatta, da provare: vedi sopra): la copia vera, con `ruscalinux-postinstall.sh` diviso
    in funzioni (l'aggiornamento non deve mai cancellare l'utente) e i passi
    finali: pacchetti «solo live» tolti; i pacchetti che ha solo il disco
    reinstallati da `/cdrom/pool` (GRUB, shim, efibootmgr) o rimessi
