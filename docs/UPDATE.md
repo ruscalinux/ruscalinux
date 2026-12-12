@@ -43,6 +43,7 @@ Serve a rispondere alle domande da cui dipende il resto:
 |---|---|
 | 11 dicembre 2026, Paperjet su un portatile | Interfaccia: **sì** (domande e finestre dell'installer da `partman/early_command`). Disco: **sì** (trovata la Paperjet su `/dev/sda2`, letta la versione, confronto giusto: il sistema senza `BUILD_ID` risulta più vecchio). Sistema della ISO: **no**, «cannot open /cdrom/live/filesystem.squashfs». |
 | 11 dicembre 2026, stesso portatile, build 2125 su build 1911 | **Tutto sì.** Sistema della ISO aperto, rsync dalla ISO: OK. 5205 file da copiare, 845 da togliere con `rsync --delete`. Riconosciuti driver NVIDIA e avvio UEFI. Da correggere: «the new system needs 0 MB» (nella ISO non c'è `live/filesystem.size`). |
+| 12 dicembre 2026, stesso portatile, build 2248 su build 1911, elenchi sulla chiavetta | Tutto sì; 1063 MB da copiare. **Trovato un problema serio:** i 500 file che la regola dei pacchetti toglieva erano tutti di GRUB, shim ed efibootmgr: il sistema della ISO non li ha, li mette l'installer alla fine. Corretto (vedi «I pacchetti che ha solo il disco»). I 285 file in più di `rsync --delete` sono tutti da tenere (cache, stato di systemd, configurazione di GRUB…). Dall'elenco di rsync, altri file da conservare: `adjtime`, `locale.gen`, `mailname`, `console-setup`, `network/interfaces`, `initramfs-tools/conf.d/`, `default/grub`, regole di `ufw`. |
 
 Dopo la prima prova lo script apre il sistema della ISO in più modi: carica i
 moduli `loop` e `squashfs` (con `modprobe` e, se non basta, dal pacchetto
@@ -79,6 +80,26 @@ La prova calcola tutte e due le cose e le mostra nel risultato: quanti file
 toglierebbe la regola dei pacchetti, e quanti in più toglierebbe `rsync
 --delete` (che restano), con le cartelle che ne hanno di più.
 
+### I pacchetti che ha solo il disco
+
+Il sistema della ISO è la sessione live: alcuni pacchetti non li ha, perché li
+installa l'installer alla fine, prendendoli dalla ISO (`/cdrom/pool`): GRUB,
+shim, efibootmgr. Sul disco quindi ci sono pacchetti che il sistema della ISO
+non ha, e **non sono programmi tolti** (la terza prova lo ha mostrato: senza
+questa distinzione la regola avrebbe tolto tutto GRUB e il computer non si
+sarebbe più avviato).
+
+- La regola dei pacchetti guarda solo i pacchetti che ci sono **prima e dopo**.
+- Un pacchetto che ha solo il disco e il cui `.deb` è nella ISO si
+  **reinstalla da lì**, nella versione nuova, come fa l'installer (fase 1).
+- Un pacchetto che ha solo il disco e che la ISO non ha (per esempio un `.deb`
+  installato a mano) **resta com'è**, e il risultato lo elenca.
+- Dopo la copia di `/var/lib/dpkg` dalla ISO, i pacchetti che restano vanno
+  rimessi nell'elenco di dpkg (le loro voci di `status`): fase 1.
+
+Il risultato della prova dice quanti pacchetti si reinstallerebbero dalla ISO,
+quanti resterebbero e quanti sono nuovi, con i nomi.
+
 ### Gli elenchi su una chiavetta (facoltativo)
 
 Se c'è una **seconda chiavetta USB formattata FAT** (non quella da cui parte la
@@ -93,6 +114,9 @@ importante. Senza chiavetta la prova va avanti uguale.
 | `rsync-elenco.txt` | ogni file che la copia cambierebbe (`rsync --itemize-changes`) |
 | `togliere-regola-pacchetti.txt` | i file che la regola dei pacchetti toglierebbe |
 | `tenuti-non-di-pacchetti.txt` | i file che `rsync --delete` toglierebbe in più, e che restano |
+| `pacchetti-reinstallati-dalla-iso.txt` | solo sul disco, il `.deb` è nella ISO: si reinstallano |
+| `pacchetti-che-restano.txt` | solo sul disco, non nella ISO: restano |
+| `pacchetti-nuovi.txt` | nuovi nella versione della ISO |
 | `registro.txt`, `os-release-disco.txt`, `build-iso.txt` | registro dello script e versioni |
 
 ### Lo spazio
@@ -177,8 +201,12 @@ da aggiornare.
 
 1. **Fase 1**: la copia vera, in una VM, con `ruscalinux-postinstall.sh` diviso
    in funzioni (l'aggiornamento non deve mai cancellare l'utente) e i passi
-   finali (pacchetti «solo live», repository spenti, driver NVIDIA,
-   initramfs, GRUB).
+   finali: pacchetti «solo live» tolti; i pacchetti che ha solo il disco
+   reinstallati da `/cdrom/pool` (GRUB, shim, efibootmgr) o rimessi
+   nell'elenco di dpkg; `locale-gen` con il `locale.gen` conservato (la copia
+   sostituisce `/usr/lib/locale/locale-archive`); `ldconfig`; repository e
+   timer di apt di nuovo spenti (la copia li riaccende); niente di
+   `/etc/live/`; driver NVIDIA; initramfs; GRUB.
 2. **Fase 2**: prova completa sui computer di prova, con Firefox e Thunderbird
    configurati, con driver liberi e NVIDIA, UEFI e BIOS; poi sulla stabile
    (1.99.3 → 1.99.4).

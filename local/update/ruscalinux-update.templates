@@ -54,6 +54,11 @@ Description: Test complete: nothing was changed
   - copy or replace ${COPIED} files of the system;
   - remove ${PKGREMOVED} files of programs that the new version no longer
     has (${PKGGROUPS});
+  - reinstall from this disc ${REINSTALLED} packages that the installer adds
+    at the end (${REINSTALLEDNAMES});
+  - leave as they are ${OTHERS} packages that this disc does not have
+    (${OTHERNAMES});
+  - add ${NEWPKGS} new packages;
   - keep the users' files and settings, the list of things to keep and every
     file that does not belong to a program.
  .
