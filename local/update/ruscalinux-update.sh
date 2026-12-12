@@ -164,9 +164,50 @@ normalizza_percorsi() {
         -e 's|^/lib32/|/usr/lib32/|' -e 's|^/lib64/|/usr/lib64/|' -e 's|^/libx32/|/usr/libx32/|'
 }
 
-# file_pacchetti RADICE: i file dei pacchetti installati in RADICE.
+# file_pacchetti RADICE [NOMI]: i file dei pacchetti installati in RADICE;
+# con NOMI (un file, un nome per riga) solo quelli dei pacchetti elencati.
 file_pacchetti() {
-    cat "$1"/var/lib/dpkg/info/*.list 2> /dev/null | normalizza_percorsi | sort -u
+    if [ -z "${2:-}" ]; then
+        cat "$1"/var/lib/dpkg/info/*.list 2> /dev/null | normalizza_percorsi | sort -u
+        return
+    fi
+    for f in "$1"/var/lib/dpkg/info/*.list; do
+        [ -f "$f" ] || continue
+        nome=${f##*/}
+        nome=${nome%.list}
+        nome=${nome%%:*}
+        grep -qxF "$nome" "$2" && cat "$f"
+    done | normalizza_percorsi | sort -u
+}
+
+# pacchetti_installati RADICE: i nomi (senza architettura) dei pacchetti
+# installati, da var/lib/dpkg/status.
+pacchetti_installati() {
+    awk '
+        /^Package: / { p = $2 }
+        /^Status: / { s = $0 }
+        /^$/ { if (p != "" && s ~ / installed$/) print p; p = ""; s = "" }
+        END { if (p != "" && s ~ / installed$/) print p }
+    ' "$1/var/lib/dpkg/status" 2> /dev/null | sort -u
+}
+
+# nomi_pool CDROM: i nomi dei pacchetti .deb che la ISO ha in pool/ (quelli
+# che l'installer installa alla fine, come GRUB e shim).
+nomi_pool() {
+    find "$1"/pool -name '*.deb' 2> /dev/null | sed -e 's|.*/||' -e 's|_.*||' | sort -u
+}
+
+# in_tutti_e_due A B: le righe di A che ci sono anche in B.
+in_tutti_e_due() {
+    awk -v b="$2" 'BEGIN { while ((getline r < b) > 0) s[r] = 1 } ($0 in s)' "$1"
+}
+
+# elenco_breve FILE [N]: «grub-common, shim-signed, ... (+12)».
+elenco_breve() {
+    n=$(righe "$1")
+    head -n "${2:-8}" "$1" | awk '{ printf "%s%s", (NR > 1 ? ", " : ""), $0 }'
+    [ "$n" -gt "${2:-8}" ] && printf ' (+%s)' "$((n - ${2:-8}))"
+    printf '\n'
 }
 
 # conffiles RADICE: i file di configurazione dei pacchetti.
@@ -540,7 +581,26 @@ prova_copia() {                   # prova_copia PARTIZIONE
     fi
 
     passo 97 "Checking which files belong to programs"
-    file_pacchetti "$SQ/mnt" > "$WORK/pacchetti-vecchi"
+    # I pacchetti. Quelli che il disco ha e il sistema della ISO no non sono
+    # «programmi tolti»: GRUB, shim ed efibootmgr li mette l'installer alla
+    # fine dell'installazione, prendendoli da /cdrom/pool (terza prova, 12
+    # dicembre 2026: senza questa distinzione la regola avrebbe tolto tutto
+    # GRUB). Se il .deb e' nella ISO si reinstallano da li', nella versione
+    # nuova; se no (un .deb messo a mano) restano come sono.
+    pacchetti_installati "$SQ/mnt" > "$WORK/pk-disco"
+    pacchetti_installati "$SQ" > "$WORK/pk-iso"
+    nomi_pool "$CDROM" > "$WORK/pk-pool"
+    in_tutti_e_due "$WORK/pk-disco" "$WORK/pk-iso" > "$WORK/pk-comuni"
+    solo_in "$WORK/pk-disco" "$WORK/pk-iso" > "$WORK/pk-solo-disco"
+    in_tutti_e_due "$WORK/pk-solo-disco" "$WORK/pk-pool" > "$WORK/pk-dalla-iso"
+    solo_in "$WORK/pk-solo-disco" "$WORK/pk-pool" > "$WORK/pk-restano"
+    solo_in "$WORK/pk-iso" "$WORK/pk-disco" > "$WORK/pk-nuovi"
+    log "pacchetti: $(righe "$WORK/pk-disco") sul disco, $(righe "$WORK/pk-iso") nella ISO, $(righe "$WORK/pk-comuni") in comune"
+    log "solo sul disco, dalla ISO (pool): $(elenco_breve "$WORK/pk-dalla-iso" 40)"
+    log "solo sul disco, restano: $(elenco_breve "$WORK/pk-restano" 40)"
+    log "nuovi nella ISO: $(elenco_breve "$WORK/pk-nuovi" 40)"
+    # La regola: solo i file dei pacchetti che ci sono prima e dopo.
+    file_pacchetti "$SQ/mnt" "$WORK/pk-comuni" > "$WORK/pacchetti-vecchi"
     file_pacchetti "$SQ" > "$WORK/pacchetti-nuovi"
     conffiles "$SQ/mnt" > "$WORK/conffiles-vecchi"
     da_togliere "$WORK/pacchetti-vecchi" "$WORK/pacchetti-nuovi" "$WORK/conffiles-vecchi" \
@@ -559,6 +619,11 @@ prova_copia() {                   # prova_copia PARTIZIONE
     TENUTI=$(righe "$WORK/tenuti-non-pacchetti")
     GRUPPI_TENUTI=$(raggruppa "$WORK/tenuti-non-pacchetti")
     GRUPPI_PACCHETTI=$(raggruppa "$WORK/da-togliere-pacchetti" 5)
+    N_DALLA_ISO=$(righe "$WORK/pk-dalla-iso")
+    DALLA_ISO=$(elenco_breve "$WORK/pk-dalla-iso")
+    N_RESTANO=$(righe "$WORK/pk-restano")
+    RESTANO=$(elenco_breve "$WORK/pk-restano")
+    N_NUOVI=$(righe "$WORK/pk-nuovi")
     CONTROLLI="kernel on this disc: ${nuovo_k:-?}; kernel on the disk: ${vecchio_k:-?}; $driver; $spazio; boot: $efi; rsync from this disc: OK"
     return 0
 }
@@ -591,6 +656,9 @@ salva_chiavetta() {
             && cp "$WORK/rsync.out" "$dest/rsync-elenco.txt" \
             && cp "$WORK/da-togliere-pacchetti" "$dest/togliere-regola-pacchetti.txt" \
             && cp "$WORK/tenuti-non-pacchetti" "$dest/tenuti-non-di-pacchetti.txt" \
+            && cp "$WORK/pk-dalla-iso" "$dest/pacchetti-reinstallati-dalla-iso.txt" \
+            && cp "$WORK/pk-restano" "$dest/pacchetti-che-restano.txt" \
+            && cp "$WORK/pk-nuovi" "$dest/pacchetti-nuovi.txt" \
             && cp "$WORK/os-release-$PART" "$dest/os-release-disco.txt" \
             && cp "$CDROM/.disk/ruscalinux-build" "$dest/build-iso.txt" \
             && cp "$LOG" "$dest/registro.txt"; then
@@ -603,6 +671,11 @@ rsync-elenco.txt                ogni file che la copia cambierebbe
 togliere-regola-pacchetti.txt   i file che la regola dei pacchetti toglierebbe
 tenuti-non-di-pacchetti.txt     i file che rsync --delete toglierebbe in piu':
                                 non sono di nessun pacchetto, restano
+pacchetti-reinstallati-dalla-iso.txt
+                                solo sul disco, il .deb e' nella ISO
+                                (GRUB, shim...): si reinstallano da li'
+pacchetti-che-restano.txt       solo sul disco, non nella ISO: restano
+pacchetti-nuovi.txt             nuovi nella versione della ISO
 registro.txt                    il registro dello script
 EOT
             sync
@@ -690,6 +763,11 @@ if prova_copia "$PART"; then
     subst result PKGGROUPS "${GRUPPI_PACCHETTI:-none}"
     subst result KEPT "$TENUTI"
     subst result KEPTGROUPS "${GRUPPI_TENUTI:-none}"
+    subst result REINSTALLED "$N_DALLA_ISO"
+    subst result REINSTALLEDNAMES "${DALLA_ISO:-none}"
+    subst result OTHERS "$N_RESTANO"
+    subst result OTHERNAMES "${RESTANO:-none}"
+    subst result NEWPKGS "$N_NUOVI"
     subst result CHECKS "$CONTROLLI"
     chiedi result || true
     salva_chiavetta

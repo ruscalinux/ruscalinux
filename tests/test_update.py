@@ -158,6 +158,37 @@ class FunctionsTest(unittest.TestCase):
                   f'conffiles "{old}" > "{base}/c"; da_togliere "{base}/v" "{base}/n" "{base}/c" "{old}"')
         self.assertEqual(sorted(out.split()), ["/usr/bin/tolto", "/usr/lib/link"])
 
+    def test_packages(self):
+        base = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, base)
+        root = os.path.join(base, "radice")
+        info = os.path.join(root, "var", "lib", "dpkg", "info")
+        os.makedirs(info)
+        with open(os.path.join(root, "var", "lib", "dpkg", "status"), "w") as f:
+            f.write("Package: grub-common\nStatus: install ok installed\nArchitecture: amd64\n\n"
+                    "Package: tolto-a-meta\nStatus: deinstall ok config-files\n\n"
+                    "Package: shim-signed\nStatus: install ok installed\nArchitecture: amd64\n")
+        self.assertEqual(_sh(f'pacchetti_installati "{root}"').split(), ["grub-common", "shim-signed"])
+        with open(os.path.join(info, "grub-common.list"), "w") as f:
+            f.write("/usr/sbin/grub-install\n")
+        with open(os.path.join(info, "shim-signed:amd64.list"), "w") as f:
+            f.write("/usr/lib/shim/shimx64.efi.signed\n")
+        with open(os.path.join(base, "nomi"), "w") as f:
+            f.write("shim-signed\n")
+        self.assertEqual(_sh(f'file_pacchetti "{root}" "{base}/nomi"'), "/usr/lib/shim/shimx64.efi.signed")
+        pool = os.path.join(base, "cdrom", "pool", "main", "g", "grub2")
+        os.makedirs(pool)
+        open(os.path.join(pool, "grub-common_2.12-9_amd64.deb"), "w").close()
+        open(os.path.join(pool, "grub-efi-amd64-signed_1+2.12+9_amd64.deb"), "w").close()
+        self.assertEqual(_sh(f'nomi_pool "{base}/cdrom"').split(), ["grub-common", "grub-efi-amd64-signed"])
+        with open(os.path.join(base, "a"), "w") as f:
+            f.write("".join(f"p{i}\n" for i in range(12)))
+        with open(os.path.join(base, "b"), "w") as f:
+            f.write("p1\np3\nx\n")
+        self.assertEqual(_sh(f'in_tutti_e_due "{base}/a" "{base}/b"').split(), ["p1", "p3"])
+        self.assertEqual(_sh(f'elenco_breve "{base}/a" 3'), "p0, p1, p2 (+9)")
+        self.assertEqual(_sh(f'elenco_breve "{base}/b"'), "p1, p3, x")
+
     def test_rsync_deleted_and_groups(self):
         folder = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, folder)
@@ -271,7 +302,10 @@ class KeepListTest(unittest.TestCase):
             "var/lib/flatpak/repo/config", "var/lib/ruscalinux/autologin.done",
             "usr/local/sbin/ruscalinux-setup-autologin",
             "etc/default/grub.d/90-ruscalinux-nvidia.cfg", "boot/grub/grub.cfg",
-            "boot/efi/EFI/debian/grubx64.efi", "var/log/syslog", "var/tmp/nvidia-mem")
+            "boot/efi/EFI/debian/grubx64.efi", "var/log/syslog", "var/tmp/nvidia-mem",
+            "etc/locale.gen", "etc/adjtime", "etc/mailname", "etc/network/interfaces",
+            "etc/initramfs-tools/conf.d/resume", "etc/default/grub", "etc/ufw/user.rules",
+            "etc/default/console-setup")
 
     def setUp(self):
         self.base = tempfile.mkdtemp()
@@ -450,6 +484,12 @@ class RunTest(unittest.TestCase):
         os.makedirs(info)
         with open(os.path.join(info, "prova.list"), "w") as f:
             f.write("/usr/bin/resta\n")
+        with open(os.path.join(self.t, "sistema_iso", "var", "lib", "dpkg", "status"), "w") as f:
+            f.write("Package: prova\nStatus: install ok installed\n\n"
+                    "Package: nuovo\nStatus: install ok installed\n")
+        pool = os.path.join(self.cdrom, "pool", "main", "g", "grub2")
+        os.makedirs(pool)
+        open(os.path.join(pool, "grub-common_2.12-9_amd64.deb"), "w").close()
         # /sys finto: sdc e' una chiavetta USB (FAT se c'e' $T/chiavette/sdc1)
         self.sys = os.path.join(self.t, "sys")
         target = os.path.join(self.t, "devices", "usb1", "sdc")
@@ -474,9 +514,18 @@ class RunTest(unittest.TestCase):
         os.makedirs(info)
         with open(os.path.join(info, "prova.list"), "w") as f:
             f.write("/usr/bin/resta\n/usr/bin/tolto\n")
+        # GRUB: solo sul disco (lo mette l'installer), il .deb e' nella ISO
+        with open(os.path.join(info, "grub-common.list"), "w") as f:
+            f.write("/usr/sbin/grub-install\n")
+        with open(os.path.join(info, "mio-programma.list"), "w") as f:
+            f.write("/usr/bin/mio\n")
+        with open(os.path.join(root, "var", "lib", "dpkg", "status"), "w") as f:
+            for name in ("grub-common", "mio-programma", "prova"):
+                f.write(f"Package: {name}\nStatus: install ok installed\n\n")
         os.makedirs(os.path.join(root, "usr", "bin"))
-        for name in ("resta", "tolto"):
-            open(os.path.join(root, "usr", "bin", name), "w").close()
+        os.makedirs(os.path.join(root, "usr", "sbin"))
+        for rel in ("usr/bin/resta", "usr/bin/tolto", "usr/bin/mio", "usr/sbin/grub-install"):
+            open(os.path.join(root, rel), "w").close()
         if os_release:
             with open(os.path.join(root, "usr", "lib", "os-release"), "w") as f:
                 f.write(os_release)
@@ -526,7 +575,12 @@ class RunTest(unittest.TestCase):
         self.assertIn("--dry-run", calls)
         self.assertIn("subst ruscalinux-update/result COPIED=98765", calls)
         self.assertIn("subst ruscalinux-update/result DELETED=1234", calls)
-        self.assertIn("subst ruscalinux-update/result PKGREMOVED=1", calls)
+        self.assertIn("subst ruscalinux-update/result PKGREMOVED=1", calls)   # solo /usr/bin/tolto
+        self.assertIn("subst ruscalinux-update/result REINSTALLED=1", calls)
+        self.assertIn("subst ruscalinux-update/result REINSTALLEDNAMES=grub-common", calls)
+        self.assertIn("subst ruscalinux-update/result OTHERS=1", calls)
+        self.assertIn("subst ruscalinux-update/result OTHERNAMES=mio-programma", calls)
+        self.assertIn("subst ruscalinux-update/result NEWPKGS=1", calls)
         self.assertIn("subst ruscalinux-update/result KEPT=3", calls)
         self.assertIn("KEPTGROUPS=/var/cache/ 2; /etc/ 1", calls)
         self.assertIn("the update copies 2048 MB", calls)
@@ -550,7 +604,9 @@ class RunTest(unittest.TestCase):
         self.assertEqual(len(saved), 1)
         folder = os.path.join(self.t, "lavoro", "chiavetta", saved[0])
         self.assertEqual(sorted(os.listdir(folder)),
-                         ["LEGGIMI.txt", "build-iso.txt", "os-release-disco.txt", "registro.txt",
+                         ["LEGGIMI.txt", "build-iso.txt", "os-release-disco.txt",
+                          "pacchetti-che-restano.txt", "pacchetti-nuovi.txt",
+                          "pacchetti-reinstallati-dalla-iso.txt", "registro.txt",
                           "rsync-elenco.txt", "tenuti-non-di-pacchetti.txt",
                           "togliere-regola-pacchetti.txt"])
         self.assertEqual(_read(os.path.join(folder, "togliere-regola-pacchetti.txt")), "/usr/bin/tolto\n")

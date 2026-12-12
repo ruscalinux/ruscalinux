@@ -50,12 +50,29 @@
 /var/lib/dbus/machine-id
 /etc/ssh/ssh_host_*
 
-# --- Lingua, tastiera, fuso orario ---
+# --- Lingua, tastiera, fuso orario, orologio ---
+# (locale.gen: le lingue generate; dopo la copia si rilancia locale-gen)
 /etc/locale.conf
 /etc/default/locale
+/etc/locale.gen
 /etc/default/keyboard
+/etc/default/console-setup
 /etc/timezone
 /etc/localtime
+/etc/adjtime
+
+# --- Scritti dall'installazione (terza prova, 12 dicembre 2026) ---
+/etc/mailname
+/etc/network/interfaces
+/etc/resolv.conf
+/etc/initramfs-tools/conf.d/
+/etc/default/grub
+/etc/security/opasswd
+
+# --- Firewall: le regole e l'accensione scelte dall'utente ---
+/etc/ufw/ufw.conf
+/etc/ufw/user.rules
+/etc/ufw/user6.rules
 
 # --- Accesso automatico (ruscalinux-postinstall.sh) ---
 /etc/gdm3/daemon.conf
