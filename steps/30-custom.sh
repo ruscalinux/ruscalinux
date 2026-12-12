@@ -1948,8 +1948,25 @@ EOF
 # ---------------------------------------------------------------------------
 cat <<'POSTINSTALL' > .work/config/includes.binary/ruscalinux-postinstall.sh
 #!/bin/sh
+# ===========================================================================
+# Post-installazione di RuscaLinux, in due modi:
+#
+#   ruscalinux-postinstall.sh            installazione (late_command): tutto
+#   ruscalinux-postinstall.sh --update   aggiornamento dal menu di avvio
+#                                        («Update RuscaLinux», local/update/):
+#                                        solo le parti sicure
+#
+# Con --update NON si fanno: nome del computer, eliminazione dell'utente
+# provvisorio (cancellerebbe l'utente vero con la sua home: userdel -r del
+# primo utente in /home), lingua, creazione dell'accesso automatico. Nome,
+# lingua e accesso automatico l'aggiornamento li conserva (ruscalinux-update.keep).
+# ===========================================================================
 set -e
 
+MODO=installazione
+[ "${1:-}" = "--update" ] && MODO=aggiornamento
+
+tema_e_initramfs() {
 # ---------------------------------------------------------------------------
 # TEMA PLYMOUTH — forza la selezione e rigenera l'initramfs nel sistema installato
 # Necessario perché il Debian Installer rigenera l'initramfs PRIMA di late_command,
@@ -1966,7 +1983,9 @@ fi
 
 # Rigenera l'initramfs per tutti i kernel installati con il tema corretto
 update-initramfs -u -k all || true
+}
 
+nome_computer() {
 # ===========================================================================
 # HOSTNAME — quello scelto dall'installer dal modello della macchina (vedi
 # set-hostname.sh). Se in /etc/hostname c'e' un nome di ripiego (debian,
@@ -1991,7 +2010,9 @@ else
     printf '127.0.1.1\t%s\n' "$NOME" >> /etc/hosts
 fi
 echo ">>> Hostname: $NOME"
+}
 
+utente_provvisorio_e_lingua() {
 # ===========================================================================
 # MODALITÀ OEM: FORZA GNOME INITIAL SETUP COMPLETO AL PRIMO AVVIO
 # ===========================================================================
@@ -2021,7 +2042,9 @@ fi
 INST_LANG=$(grep '^LANG=' /etc/default/locale 2>/dev/null | cut -d= -f2 | head -1)
 [ -z "$INST_LANG" ] && INST_LANG="en_US.UTF-8"
 printf 'LANG=%s\n' "$INST_LANG" > /etc/locale.conf
+}
 
+accesso_automatico() {
 # ===========================================================================
 # AUTOLOGIN PER IL PRIMO UTENTE REALE
 # ===========================================================================
@@ -2101,11 +2124,15 @@ WantedBy=multi-user.target
 AUTOUNIT
 
 systemctl enable ruscalinux-autologin.service 2>/dev/null || true
+}
 
+grub_aggiorna() {
 # GRUB: tema e "quiet splash" sono in /etc/default/grub.d/99-ruscalinux.cfg,
 # gia' nel sistema copiato dalla live (steps/30-custom.sh, FIX 1).
 update-grub || true
+}
 
+apt_spento() {
 # Disabilita repository e aggiornamenti automatici
 echo "# Repository disabilitate da ruscalinux installer" > /etc/apt/sources.list
 rm -f /etc/apt/sources.list.d/*.list
@@ -2120,11 +2147,15 @@ if [ -f /etc/apt/apt.conf.d/20auto-upgrades ]; then
     printf 'APT::Periodic::Update-Package-Lists "0";\nAPT::Periodic::Unattended-Upgrade "0";\n' \
         > /etc/apt/apt.conf.d/20auto-upgrades
 fi
+}
 
+residui_live() {
 # Rimuovi lo script live-config di g-i-s: sul sistema installato
 # live-config non gira mai, il file sarebbe solo un residuo inerte.
 rm -f /usr/lib/live/config/2000-ruscalinux-gis
+}
 
+uefi_ordine() {
 # UEFI: RuscaLinux per prima nell'ordine di avvio del firmware. efibootmgr
 # di trixie stampa il percorso dopo il nome, separato da una tabulazione:
 # il nome e' il primo campo. Le altre
@@ -2153,13 +2184,39 @@ if [ -d /sys/firmware/efi ] && command -v efibootmgr > /dev/null; then
         fi
     done
 fi
+}
 
+driver() {
 # Driver: liberi oppure NVIDIA, secondo la voce scelta nel menu
 # dell'installer (il late_command lascia /tmp/ruscalinux-driver-nvidia).
 # Gira per ultimo perche' aggiunge una voce a GRUB e rilancia update-grub.
 if [ -x /usr/lib/ruscalinux/nvidia-postinstall ]; then
     /usr/lib/ruscalinux/nvidia-postinstall || true
 fi
+}
+
+if [ "$MODO" = "aggiornamento" ]; then
+    # Stesso ordine dell'installazione, senza le parti che toccano utenti,
+    # nome e lingua. I driver per ultimi: aggiungono una voce a GRUB.
+    tema_e_initramfs
+    grub_aggiorna
+    apt_spento
+    residui_live
+    uefi_ordine
+    driver
+    echo ">>> Post-aggiornamento ruscalinux completato."
+    exit 0
+fi
+
+tema_e_initramfs
+nome_computer
+utente_provvisorio_e_lingua
+accesso_automatico
+grub_aggiorna
+apt_spento
+residui_live
+uefi_ordine
+driver
 
 echo ">>> Post-installazione ruscalinux  completata."
 POSTINSTALL
@@ -2241,7 +2298,9 @@ d-i debian-installer/title string @NOME@ — Update (test)
 d-i partman/early_command string sh /cdrom/ruscalinux-update.sh
 EOF
 
-# Hook binario: la voce «Update RuscaLinux (test)» nei menu, subito dopo la
+# Hook binario: le voci «Update RuscaLinux (test)» e «Update RuscaLinux
+# (experimental)» (con rusca.update=experimental: scrive davvero, dopo la
+# prova e una seconda conferma) nei menu, subito dopo la
 # prima voce d'installazione (quella dei driver liberi, non NVIDIA, non
 # esperto/ripristino/automatica/tema scuro): stessa voce, con update.cfg al
 # posto di preseed.cfg. Gira dopo 9000 (voci NVIDIA) e 9010 (tema GRUB).
@@ -2251,8 +2310,10 @@ set -e
 [ -d binary ] && cd binary
 
 TITOLO="Update RuscaLinux (test)"
+TITOLO_VERO="Update RuscaLinux (experimental)"
 PRESEED="file=/cdrom/preseed.cfg"
 UPDATE="file=/cdrom/update.cfg"
+VERO="rusca.update=experimental"
 ESCLUSE="speakup|priority=low|rescue/enable|auto=true|theme=dark|rusca.driver=nvidia"
 FATTO=0
 
@@ -2262,7 +2323,8 @@ FATTO=0
 }
 
 grub_update() {
-    awk -v titolo="$TITOLO" -v preseed="$PRESEED" -v update="$UPDATE" -v escluse="$ESCLUSE" '
+    awk -v titolo="$TITOLO" -v titolo2="$TITOLO_VERO" -v vero="$VERO" \
+        -v preseed="$PRESEED" -v update="$UPDATE" -v escluse="$ESCLUSE" '
         function adatto(testo) {
             return index(testo, "/install/") > 0 && index(testo, preseed) > 0 && testo !~ escluse
         }
@@ -2275,17 +2337,21 @@ grub_update() {
                 for (i = 1; i <= n; i++) { print blocco[i]; testo = testo blocco[i] "\n" }
                 if (adatto(testo)) {
                     fatto = 1
-                    for (i = 1; i <= n; i++) {
-                        riga = blocco[i]
-                        if (i == 1) {
-                            if (match(riga, /"[^"]*"/) || match(riga, /'"'"'[^'"'"']*'"'"'/))
-                                riga = substr(riga, 1, RSTART) titolo substr(riga, RSTART + RLENGTH - 1)
-                            gsub(/[ \t]--hotkey=[^ \t]*/, "", riga)
+                    # due voci: la prova (titolo) e la sperimentale (titolo2,
+                    # con rusca.update=experimental)
+                    for (copia = 1; copia <= 2; copia++) {
+                        for (i = 1; i <= n; i++) {
+                            riga = blocco[i]
+                            if (i == 1) {
+                                if (match(riga, /"[^"]*"/) || match(riga, /'"'"'[^'"'"']*'"'"'/))
+                                    riga = substr(riga, 1, RSTART) (copia == 1 ? titolo : titolo2) substr(riga, RSTART + RLENGTH - 1)
+                                gsub(/[ \t]--hotkey=[^ \t]*/, "", riga)
+                            }
+                            p = index(riga, preseed)
+                            if (p > 0)
+                                riga = substr(riga, 1, p - 1) update (copia == 2 ? " " vero : "") substr(riga, p + length(preseed))
+                            print riga
                         }
-                        p = index(riga, preseed)
-                        if (p > 0)
-                            riga = substr(riga, 1, p - 1) update substr(riga, p + length(preseed))
-                        print riga
                     }
                 }
             }
@@ -2302,7 +2368,8 @@ grub_update() {
 }
 
 isolinux_update() {
-    awk -v titolo="$TITOLO" -v preseed="$PRESEED" -v update="$UPDATE" -v escluse="$ESCLUSE" '
+    awk -v titolo="$TITOLO" -v titolo2="$TITOLO_VERO" -v vero="$VERO" \
+        -v preseed="$PRESEED" -v update="$UPDATE" -v escluse="$ESCLUSE" '
         function adatto(testo) {
             return index(testo, "/install/") > 0 && index(testo, preseed) > 0 && testo !~ escluse
         }
@@ -2311,20 +2378,22 @@ isolinux_update() {
             for (i = 1; i <= n; i++) { print blocco[i]; testo = testo blocco[i] "\n" }
             if (!fatto && adatto(testo)) {
                 fatto = 1
-                print ""
-                for (i = 1; i <= n; i++) {
-                    riga = blocco[i]
-                    if (riga ~ /^[ \t]*$/) continue
-                    if (riga ~ /^[ \t]*menu[ \t]+default/) continue
-                    if (riga ~ /^label[ \t]/) riga = "label ruscalinux-update"
-                    if (riga ~ /^[ \t]*menu[ \t]+label[ \t]/) {
-                        match(riga, /^[ \t]*menu[ \t]+label[ \t]+/)
-                        riga = substr(riga, 1, RLENGTH) titolo
+                for (copia = 1; copia <= 2; copia++) {
+                    print ""
+                    for (i = 1; i <= n; i++) {
+                        riga = blocco[i]
+                        if (riga ~ /^[ \t]*$/) continue
+                        if (riga ~ /^[ \t]*menu[ \t]+default/) continue
+                        if (riga ~ /^label[ \t]/) riga = (copia == 1 ? "label ruscalinux-update" : "label ruscalinux-update-experimental")
+                        if (riga ~ /^[ \t]*menu[ \t]+label[ \t]/) {
+                            match(riga, /^[ \t]*menu[ \t]+label[ \t]+/)
+                            riga = substr(riga, 1, RLENGTH) (copia == 1 ? titolo : titolo2)
+                        }
+                        p = index(riga, preseed)
+                        if (p > 0)
+                            riga = substr(riga, 1, p - 1) update (copia == 2 ? " " vero : "") substr(riga, p + length(preseed))
+                        print riga
                     }
-                    p = index(riga, preseed)
-                    if (p > 0)
-                        riga = substr(riga, 1, p - 1) update substr(riga, p + length(preseed))
-                    print riga
                 }
             }
             n = 0; dentro = 0
