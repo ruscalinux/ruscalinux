@@ -243,6 +243,28 @@ class FunctionsTest(unittest.TestCase):
             self.assertEqual(_sh(f"disco_di {dev}"), want)
 
 
+    def test_remove_through_symlink(self):
+        # 14 dicembre 2026: /usr/share/X11/xkb da cartella a collegamento
+        base = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, base)
+        r = os.path.join(base, "radice")
+        nuova = os.path.join(r, "usr", "share", "xkeyboard-config-2", "symbols")
+        os.makedirs(nuova)
+        open(os.path.join(nuova, "us"), "w").close()
+        os.makedirs(os.path.join(r, "usr", "share", "X11"))
+        os.symlink("../xkeyboard-config-2", os.path.join(r, "usr", "share", "X11", "xkb"))
+        os.makedirs(os.path.join(r, "usr", "bin"))
+        open(os.path.join(r, "usr", "bin", "vecchio"), "w").close()
+        os.symlink("vecchio", os.path.join(r, "usr", "bin", "collegamento"))
+        elenco = os.path.join(base, "elenco")
+        with open(elenco, "w") as f:
+            f.write("/usr/share/X11/xkb/symbols/us\n/usr/bin/vecchio\n/usr/bin/collegamento\n/usr/bin/manca\n")
+        out = _sh(f'togli_file "{r}" "{elenco}"; echo "$TOLTI $SALTATI"')
+        self.assertEqual(out, "2 1")
+        self.assertTrue(os.path.exists(os.path.join(nuova, "us")))
+        self.assertFalse(os.path.lexists(os.path.join(r, "usr", "bin", "vecchio")))
+        self.assertFalse(os.path.lexists(os.path.join(r, "usr", "bin", "collegamento")))
+
     def test_power(self):
         # 14 dicembre 2026: sull'Acer di prova l'installer ha detto «a batteria»
         base = tempfile.mkdtemp()
@@ -305,7 +327,8 @@ class SafetyTest(unittest.TestCase):
             self.assertNotIn(word, self.real)
         self.assertEqual(len(re.findall(r"-t ext4 -o rw", self.real)), 1)
         self.assertIn('monta -t ext4 -o rw "$DEV/$part" "$R"', self.real)
-        self.assertIn('rm -f "$R$f"', self.real)
+        self.assertIn('togli_file "$R" "$WORK/da-togliere-pacchetti"', self.real)
+        self.assertEqual(self.full.count('togli_file "'), 1)
         self.assertIn("ruscalinux-postinstall.sh --update", self.real)
         # la copia di sicurezza prima della copia
         self.assertLess(self.real.index('cp -a "$R/etc"'), self.real.index("rsync -aHAX"))
@@ -723,7 +746,7 @@ class RunTest(unittest.TestCase):
         target = os.path.join(self.t, "lavoro", "sistema", "mnt")
         steps = ["mount -t ext4 -o ro,noload", "input ruscalinux-update/result",
                  "input ruscalinux-update/confirm-real", "mount -t ext4 -o rw",
-                 "rsync -aHAX --stats --exclude-from=/tmp/keep / /mnt/",
+                 "rsync -aHAX --force --stats --exclude-from=/tmp/keep / /mnt/",
                  "apt-get -y --purge remove prova",
                  "dpkg -i --force-confold /media/ruscalinux-cdrom/pool/main/g/grub2/grub-common_2.12-9_amd64.deb",
                  "locale-gen", "/tmp/ruscalinux-postinstall.sh --update",
