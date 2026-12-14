@@ -969,8 +969,10 @@ class PostinstallTest(unittest.TestCase):
 
     def test_update_mode(self):
         block = re.search(r'if \[ "\$MODO" = "aggiornamento" \]; then(.*?)\nfi\n', self.script, re.S).group(1)
-        for step in ("tema_e_initramfs", "grub_aggiorna", "apt_spento", "residui_live", "uefi_ordine", "driver"):
+        for step in ("pacchetti_live", "tema_e_initramfs", "grub_aggiorna", "apt_spento", "residui_live",
+                     "uefi_ordine", "driver"):
             self.assertIn(step, block)
+        self.assertLess(block.index("pacchetti_live"), block.index("tema_e_initramfs"))
         for step in ("nome_computer", "utente_provvisorio_e_lingua", "accesso_automatico"):
             self.assertNotIn(step, block)
         self.assertIn("exit 0", block)
@@ -982,10 +984,36 @@ class PostinstallTest(unittest.TestCase):
 
     def test_install_mode_unchanged(self):
         tail = self.script.split('    exit 0\nfi\n')[-1]
-        order = ["tema_e_initramfs", "nome_computer", "utente_provvisorio_e_lingua", "accesso_automatico",
+        order = ["pacchetti_live", "tema_e_initramfs", "nome_computer", "utente_provvisorio_e_lingua", "accesso_automatico",
                  "grub_aggiorna", "apt_spento", "residui_live", "uefi_ordine", "driver"]
         pos = [tail.index("\n" + name + "\n") for name in order]
         self.assertEqual(pos, sorted(pos))
+
+
+    def test_live_packages(self):
+        # 14 dicembre 2026: live-boot restava sul sistema installato
+        body = re.search(r"^pacchetti_live\(\) \{.*?\n\}", self.script, re.S | re.M).group(0)
+        base = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, base)
+        for name, code in (
+            ("dpkg-query", '#!/bin/sh\ncase "$4" in live-boot|live-config|live-config-systemd) printf "install ok installed" ;; *) exit 1 ;; esac\n'),
+            ("dpkg", '#!/bin/sh\necho "dpkg $*" >> "%s/chiamate"\n[ -z "$RIFIUTA" ]\n' % base),
+        ):
+            path = os.path.join(base, name)
+            with open(path, "w") as f:
+                f.write(code)
+            os.chmod(path, 0o755)
+        env = dict(os.environ, PATH=base + ":" + os.environ["PATH"])
+        out = subprocess.run(["sh", "-c", body + "\npacchetti_live"], env=env, capture_output=True, text=True)
+        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertEqual(_read(os.path.join(base, "chiamate")).strip(),
+                         "dpkg --purge live-config-systemd live-config live-boot")
+        self.assertIn("tolti", out.stdout)
+        env["RIFIUTA"] = "1"
+        out = subprocess.run(["sh", "-ec", body + "\npacchetti_live"], env=env, capture_output=True, text=True)
+        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertIn("non tolti", out.stdout)
+        self.assertNotIn("apt-get", body)
 
 
 class BuildIdTest(unittest.TestCase):

@@ -2098,6 +2098,31 @@ set -e
 MODO=installazione
 [ "${1:-}" = "--update" ] && MODO=aggiornamento
 
+pacchetti_live() {
+# ---------------------------------------------------------------------------
+# PACCHETTI DELL'AVVIO LIVE — servono solo alla chiavetta. lb config li mette
+# in package-lists/live.list.chroot (non «_live»), quindi l'installer non li
+# toglie: sul sistema installato erano inerti, ma live-boot entrava in ogni
+# initramfs. Per costruire una ISO non servono (live-build li installa nel
+# suo chroot). dpkg --purge e non apt: se un altro pacchetto ne dipendesse,
+# dpkg rifiuta invece di togliere anche quello. Prima dell'initramfs.
+# ---------------------------------------------------------------------------
+LIVE=""
+for p in live-config-systemd live-config live-boot-initramfs-tools live-boot live-tools; do
+    if dpkg-query -W -f '${Status}' "$p" 2> /dev/null | grep -q " installed$"; then
+        LIVE="$LIVE $p"
+    fi
+done
+if [ -n "$LIVE" ]; then
+    # shellcheck disable=SC2086
+    if dpkg --purge $LIVE; then
+        echo ">>> Pacchetti dell'avvio live tolti:$LIVE"
+    else
+        echo ">>> ATTENZIONE: pacchetti dell'avvio live non tolti:$LIVE"
+    fi
+fi
+}
+
 tema_e_initramfs() {
 # ---------------------------------------------------------------------------
 # TEMA PLYMOUTH — forza la selezione e rigenera l'initramfs nel sistema installato
@@ -2330,6 +2355,7 @@ fi
 if [ "$MODO" = "aggiornamento" ]; then
     # Stesso ordine dell'installazione, senza le parti che toccano utenti,
     # nome e lingua. I driver per ultimi: aggiungono una voce a GRUB.
+    pacchetti_live
     tema_e_initramfs
     grub_aggiorna
     apt_spento
@@ -2340,6 +2366,7 @@ if [ "$MODO" = "aggiornamento" ]; then
     exit 0
 fi
 
+pacchetti_live
 tema_e_initramfs
 nome_computer
 utente_provvisorio_e_lingua
