@@ -296,6 +296,9 @@ class SafetyTest(unittest.TestCase):
         self.assertIn('togli_file "$R" "$WORK/da-togliere-pacchetti"', self.real)
         self.assertEqual(self.full.count('togli_file "'), 1)
         self.assertIn("ruscalinux-postinstall.sh --update", self.real)
+        # ambiente pulito dentro il sistema: niente debconf dell'installer
+        body = re.search(r"^in_target\(\) \{(.*?)\n\}", self.full, re.S | re.M).group(1)
+        self.assertIn("/usr/bin/env -i DEBIAN_FRONTEND=noninteractive", body)
         # la copia di sicurezza prima della copia
         self.assertLess(self.real.index('cp -a "$R/etc"'), self.real.index("rsync -aHAX"))
 
