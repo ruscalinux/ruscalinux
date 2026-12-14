@@ -78,6 +78,17 @@ Description: Test stopped: nothing was changed
  "cat /tmp/ruscalinux-update/registro" (back here: Ctrl+Alt+F5).
  The computer will restart.
 
+Template: ruscalinux-update/failed-real
+Type: error
+Description: Update stopped: the disk WAS changed
+ ${ERROR}
+ .
+ First errors: ${DETAILS}
+ .
+ The full log is on the disk, in /var/log/ruscalinux-update.log.
+ Please take a photo of this screen for the RuscaLinux developer.
+ The computer will restart.
+
 Template: ruscalinux-update/progress-title
 Type: text
 Description: Update RuscaLinux (test, nothing is written)
