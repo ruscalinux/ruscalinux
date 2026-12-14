@@ -402,6 +402,11 @@ class KeepListTest(unittest.TestCase):
         for rel in self.KEPT:
             self._write(self.disk, rel, "vecchio, dell'utente")
             self._write(self.new, rel, "della ISO")
+        for rel in ("boot/grub/grubenv", "boot/grub/x86_64-efi/normal.mod"):
+            self._write(self.disk, rel, "vecchio, dell'utente")
+            self._write(self.new, rel, "della ISO")
+        self._write(self.disk, "boot/grub/themes/ruscalinux/theme.txt", "RuscaLinux 1.99.3")
+        self._write(self.new, "boot/grub/themes/ruscalinux/theme.txt", "della ISO")
         self._write(self.disk, "usr/bin/vecchio-programma", "da togliere")
         self._write(self.disk, "usr/lib/os-release", 'VERSION_ID="2.00.0"\n')
         self._write(self.new, "usr/lib/os-release", 'VERSION_ID="2.00.1"\n')
@@ -449,12 +454,17 @@ class KeepListTest(unittest.TestCase):
         self.assertNotIn("usr/bin/vecchio-programma", after)
         self.assertEqual(after["usr/bin/nuovo-programma"], "nuovo")
         self.assertEqual(after["usr/lib/os-release"], 'VERSION_ID="2.00.1"\n')
+        # il tema di GRUB e' della versione nuova; il resto di /boot/grub resta
+        self.assertEqual(after["boot/grub/themes/ruscalinux/theme.txt"], "della ISO")
+        self.assertEqual(after["boot/grub/grubenv"], "vecchio, dell'utente")
+        self.assertEqual(after["boot/grub/x86_64-efi/normal.mod"], "vecchio, dell'utente")
 
     def test_list_format(self):
         for line in _read(KEEP).splitlines():
             if line.strip() and not line.startswith("#"):
                 with self.subTest(line=line):
-                    self.assertTrue(line.startswith("/"), "ogni riga parte dalla radice")
+                    self.assertTrue(line.startswith("/") or line.startswith("+ /"),
+                                    "ogni riga parte dalla radice")
                     self.assertEqual(line, line.strip())
 
 
