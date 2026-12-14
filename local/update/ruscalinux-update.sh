@@ -379,6 +379,29 @@ chiavette() {
     done
 }
 
+# togli_file RADICE ELENCO: cancella i file dell'ELENCO sotto RADICE, ma
+# solo se nessuna cartella del percorso e' un collegamento. 14 dicembre
+# 2026, 1.99.3 -> 2.00.0: cartelle come /usr/share/X11/xkb sono diventate
+# collegamenti (a ../xkeyboard-config-2); il vecchio file
+# /usr/share/X11/xkb/symbols/us, passando dal collegamento, sarebbe stato
+# quello NUOVO di xkeyboard-config-2.
+togli_file() {
+    base=$(readlink -f "$1")
+    TOLTI=0
+    SALTATI=0
+    while IFS= read -r f; do
+        case "$f" in /*) ;; *) continue ;; esac
+        cartella=${f%/*}
+        if [ "$(readlink -f "$1$cartella" 2> /dev/null)" != "$base$cartella" ]; then
+            SALTATI=$((SALTATI + 1))
+            continue
+        fi
+        if [ -L "$1$f" ] || [ -f "$1$f" ]; then
+            rm -f "$1$f" && TOLTI=$((TOLTI + 1))
+        fi
+    done < "$2"
+}
+
 if [ -n "${RUSCALINUX_UPDATE_LIB:-}" ]; then
     return 0 2> /dev/null || exit 0
 fi
@@ -656,7 +679,7 @@ prova_copia() {                   # prova_copia PARTIZIONE
 
     passo 15 "Comparing the two systems (nothing is written)"
     chroot "$SQ" /usr/bin/rsync --version 2>> "$LOG" | head -n 1 >> "$LOG"
-    chroot "$SQ" /usr/bin/rsync -aHAX --delete --dry-run --stats --itemize-changes \
+    chroot "$SQ" /usr/bin/rsync -aHAX --force --delete --dry-run --stats --itemize-changes \
         --exclude-from=/tmp/keep / /mnt/ > "$WORK/rsync.out" 2>> "$LOG" &
     pid=$!
     p=15
@@ -853,7 +876,7 @@ aggiorna_davvero() {
     # 2. La copia. Da qui in poi il disco cambia davvero.
     passo 8 "Copying the new system"
     SCRITTO=1
-    chroot "$SQ" /usr/bin/rsync -aHAX --stats --exclude-from=/tmp/keep / /mnt/ \
+    chroot "$SQ" /usr/bin/rsync -aHAX --force --stats --exclude-from=/tmp/keep / /mnt/ \
         > "$WORK/rsync-vero.out" 2> "$WORK/rsync-vero.err" &
     pid=$!
     p=8
@@ -874,10 +897,8 @@ aggiorna_davvero() {
 
     # 3. La regola dei pacchetti.
     passo 70 "Removing the files of programs that are no longer there"
-    while IFS= read -r f; do
-        case "$f" in /*) rm -f "$R$f" ;; esac
-    done < "$WORK/da-togliere-pacchetti"
-    log "regola dei pacchetti: tolti $(righe "$WORK/da-togliere-pacchetti") file"
+    togli_file "$R" "$WORK/da-togliere-pacchetti"
+    log "regola dei pacchetti: tolti $TOLTI file, saltati $SALTATI (dentro cartelle diventate collegamenti)"
 
     # 4. I pacchetti che restano tornano nello status di dpkg.
     if [ -s "$R$B/status-pacchetti-che-restano" ]; then

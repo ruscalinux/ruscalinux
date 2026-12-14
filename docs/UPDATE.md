@@ -303,4 +303,19 @@ il **codice 23** (alcuni file non trasferiti). Problemi trovati:
 - il consiglio «rilancia Update RuscaLinux» era sbagliato: `os-release` è già
   quello nuovo, quindi un secondo giro risponderebbe «stessa versione».
 
-Quale file abbia fermato rsync non si sa ancora: lo dirà la prossima prova.
+Rifacendo la copia a mano da una sessione live si è visto il perché: 11
+cartelle che nella versione nuova sono diventate **collegamenti**
+(`usr/share/X11/xkb`, `usr/lib/frei0r-1`, `usr/lib/firmware/nvidia/ad103`…
+`ad107`, `usr/share/bug/linux-image-amd64`, quattro cartelle di
+`usr/share/doc`). Senza `--force` rsync non cancella una cartella piena per
+metterci un collegamento («could not make way for new symlink»). Tutto il
+resto era stato copiato. Correzioni:
+
+- rsync con `--force` (anche nella prova), così la cartella vecchia lascia
+  il posto al collegamento. I file esclusi dall'elenco di ciò che si
+  conserva restano protetti: una cartella che ne contiene non si cancella;
+- la regola dei pacchetti (`togli_file`) non cancella più un file se una
+  cartella del suo percorso è un collegamento: il vecchio
+  `/usr/share/X11/xkb/symbols/us`, passando dal collegamento
+  `xkb -> ../xkeyboard-config-2`, sarebbe stato il file **nuovo** della
+  tastiera.
