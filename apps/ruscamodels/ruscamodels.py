@@ -107,9 +107,31 @@ def theme_has_icon(name=APP_ID):
     return display is not None and Gtk.IconTheme.get_for_display(display).has_icon(name)
 
 
-def ensure_icon():
-    dest = os.path.join(GLib.get_user_data_dir(), "icons", "hicolor", "scalable",
+SYSTEM_ICON = os.path.join("/usr/share/icons/hicolor/scalable/apps", f"{APP_ID}.svg")
+
+
+def user_icon_path():
+    return os.path.join(GLib.get_user_data_dir(), "icons", "hicolor", "scalable",
                         "apps", f"{APP_ID}.svg")
+
+
+def drop_stale_user_icon(system_icon=SYSTEM_ICON):
+    """Toglie la copia dell'icona nella home se c'e' quella del pacchetto.
+
+    Fino alla 1.99.4 ensure_icon() partiva sempre, anche con il pacchetto
+    installato: la copia in ~/.local/share/icons restava quella del primo
+    avvio e copriva l'icona di sistema, anche dopo un aggiornamento con
+    l'icona nuova (14 dicembre 2026)."""
+    dest = user_icon_path()
+    if os.path.isfile(system_icon) and os.path.isfile(dest):
+        try:
+            os.remove(dest)
+        except OSError:
+            pass
+
+
+def ensure_icon():
+    dest = user_icon_path()
     if os.path.exists(dest) or not os.path.isfile(ICON_SRC):
         return
     try:
@@ -771,7 +793,9 @@ class ModelsApp(Adw.Application):
         Adw.Application.do_startup(self)
         GLib.set_application_name(APP_NAME)
         apply_color_scheme(load_settings()["theme"])
-        ensure_icon()
+        drop_stale_user_icon()
+        if not theme_has_icon():         # avviato dai sorgenti, senza pacchetto
+            ensure_icon()
         models.migrate({"diffusion": old_image_folders()})
         if os.path.isfile(STYLE_SRC):
             provider = Gtk.CssProvider()
