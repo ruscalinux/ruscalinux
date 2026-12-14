@@ -21,7 +21,7 @@ Si trova nel repository in `docs/SPECIFICHE-RUSCALINUX-OS-APPS.md`. Durante lo s
 | Desktop | GNOME 48 (Wayland) |
 | OS di riferimento | Debian - The universal operating system (debian.org) |
 | Autore | Nunzio Curcuruto (ruscalinux-dev) |
-| Versione attuale | 1.99.3 |
+| Versione attuale | 1.99.4 |
 | Licenza codice | GPL-3.0 — https://www.gnu.org/licenses/gpl-3.0.html |
 | Prefisso App ID | `org.ruscalinux.` |
 
@@ -185,7 +185,7 @@ RuscaMark detta nel documento, trascrive un file audio o video in Markdown e leg
 6. **Lingua.** «Come il documento» (predefinita) è la lingua del dizionario ortografico per la dettatura e **«Automatica» per i file**, per la regola della sezione 1.3 (un audio in un’altra lingua trascritto con `-l` sbagliato diventa un testo inventato); si può scegliere una delle 24 lingue di Whisper o «Automatica». Con Vosk la lingua la decide il modello: con «Scelta automatica» il più grande della lingua parlata, altrimenti il più grande.
 7. **Processore o scheda grafica (Whisper).** «Esegui su: Processore (CPU) | Scheda grafica (Vulkan)», processore se non cambiato, come la trascrizione di RuscaVox. Sul processore `-ng` e driver Vulkan nascosti (`VK_DRIVER_FILES`, `VK_ICD_FILENAMES` = `/dev/null`); sulla scheda, «Scheda da usare» elenca le schede di `list_devices()` (processo a parte, con la memoria), si salva per nome e si passa con `GGML_VK_VISIBLE_DEVICES`. Vosk e Piper lavorano sempre sul processore, e le Preferenze lo dicono.
 8. **Whisper ricarica il modello a ogni frase** (`whisper-cli` legge un file ed esce: sezione 1.7, «Perché questi motori»). È il prezzo di non avere un server: con la scheda grafica e un modello grande una frase arriva in un paio di secondi; per dettare sul processore il manuale consiglia un modello piccolo. A ogni frase `whisper-cli` riceve con `--prompt` gli ultimi 200 caratteri già scritti, per la continuità di stile e punteggiatura. Valgono `-sns`, il VAD Silero se c’è, `collapse_repeats()` e la regola dell’uscita con errore dopo il lavoro della sezione 1.3.
-9. **Nessuna parola persa con Vosk.** Il microfono si legge in un thread a parte che mette l'audio in coda (`_frames()`): se il riconoscimento resta indietro rispetto al parlato recupera dopo, e PipeWire non scarta mai l'audio per un tubo pieno (con il modello grande e il riconoscimento nello stesso thread succedeva, e mancavano parole). «Ferma» chiude il microfono dopo 0,4 s (`STOP_GRACE`) e si riconosce tutto l'audio rimasto nel tubo. Fra il risultato finale di Vosk e il testo parziale vale quello con più parole (`longer()`): con il modello grande il finale chiesto a metà può arrivare vuoto o più corto. Il testo parziale, che costa tanto più quanto è lunga la frase in corso, si chiede solo se in coda c'è meno di 0,3 s d'audio (`PARTIAL_MAX_BACKLOG`): quando Vosk è indietro ne chiede uno solo ogni secondo d'audio (`PARTIAL_SLOW`) e recupera; senza questa regola, in una dettatura lunga senza pause il ritardo cresceva fino a sembrare che non scrivesse più. **La fine della frase non dipende dal parziale.** Nella 1.99.3 la pausa si misurava solo sul testo parziale: dopo la prima frase il risultato finale, che costa, lasciava indietro il riconoscimento di qualche decimo di secondo, i parziali non si chiedevano più, Vosk con il rumore di fondo non chiudeva la frase da solo, e la dettatura **dopo la prima frase non scriveva più niente** (la frase cresceva, il riconoscimento rallentava e non recuperava più). Ora la fine si sente anche dall'energia dell'audio dato a Vosk (`VoiceMeter`: la soglia di `SpeechCutter`, tre volte il rumore di fondo degli ultimi 5 s, a blocchi di 20 ms; voce = almeno 60 ms di fila sopra la soglia), indipendente dal ritardo; una frase si chiude comunque dopo 20 s d'audio, e dopo 10 s di solo rumore (`VOSK_IDLE`) il riconoscitore riparte da capo (`reset()`), così non si porta dietro un'«enunciazione» di rumore sempre più lunga. Il terminale (`RUSCAMARK_VOICE_DEBUG`) dice perché ogni frase si è chiusa: Vosk, silenzio, parziale fermo, frase lunga, pausa, stop. Con `RUSCAMARK_VOICE_DEBUG=1` RuscaMark scrive sul terminale, per ogni frase, l'audio, il ritardo, il tempo del risultato e le parole del finale e del parziale; con `=2` anche il testo. Mai nella finestra né su disco.
+9. **Nessuna parola persa con Vosk.** Il microfono si legge in un thread a parte che mette l'audio in coda (`_frames()`): se il riconoscimento resta indietro rispetto al parlato recupera dopo, e PipeWire non scarta mai l'audio per un tubo pieno (con il modello grande e il riconoscimento nello stesso thread succedeva, e mancavano parole). «Ferma» chiude il microfono dopo 0,4 s (`STOP_GRACE`) e si riconosce tutto l'audio rimasto nel tubo. Fra il risultato finale di Vosk e il testo parziale vale quello con più parole (`longer()`): con il modello grande il finale chiesto a metà può arrivare vuoto o più corto. Il testo parziale, che costa tanto più quanto è lunga la frase in corso, si chiede solo se in coda c'è meno di 0,3 s d'audio (`PARTIAL_MAX_BACKLOG`): quando Vosk è indietro ne chiede uno solo ogni secondo d'audio (`PARTIAL_SLOW`) e recupera; senza questa regola, in una dettatura lunga senza pause il ritardo cresceva fino a sembrare che non scrivesse più. **La fine della frase non dipende dal parziale.** Nella 1.99.4 la pausa si misurava solo sul testo parziale: dopo la prima frase il risultato finale, che costa, lasciava indietro il riconoscimento di qualche decimo di secondo, i parziali non si chiedevano più, Vosk con il rumore di fondo non chiudeva la frase da solo, e la dettatura **dopo la prima frase non scriveva più niente** (la frase cresceva, il riconoscimento rallentava e non recuperava più). Ora la fine si sente anche dall'energia dell'audio dato a Vosk (`VoiceMeter`: la soglia di `SpeechCutter`, tre volte il rumore di fondo degli ultimi 5 s, a blocchi di 20 ms; voce = almeno 60 ms di fila sopra la soglia), indipendente dal ritardo; una frase si chiude comunque dopo 20 s d'audio, e dopo 10 s di solo rumore (`VOSK_IDLE`) il riconoscitore riparte da capo (`reset()`), così non si porta dietro un'«enunciazione» di rumore sempre più lunga. Il terminale (`RUSCAMARK_VOICE_DEBUG`) dice perché ogni frase si è chiusa: Vosk, silenzio, parziale fermo, frase lunga, pausa, stop. Con `RUSCAMARK_VOICE_DEBUG=1` RuscaMark scrive sul terminale, per ogni frase, l'audio, il ritardo, il tempo del risultato e le parole del finale e del parziale; con `=2` anche il testo. Mai nella finestra né su disco.
 10. **Il modello Vosk resta caricato** fra una dettatura e l’altra e si libera alla chiusura della finestra, solo dopo che il thread si è fermato (sezione 1.7.3); la trascrizione di un file con lo stesso modello lo prende in prestito (`borrow_recognizer()`) invece di caricarlo di nuovo.
 11. **Motori mancanti.** Il pacchetto `ruscamark` **raccomanda** i motori, `pipewire-bin` e `ffmpeg`, non li richiede: senza, i comandi restano e un messaggio dice che cosa installare (`err_no_vosk`, `err_no_whisper`, `err_no_piper`, `err_no_mic`, `err_no_ffmpeg`…); la pagina «Voce» delle Preferenze mostra che cosa manca.
 
@@ -223,7 +223,7 @@ python3 -m unittest tests/test_ruscavox_tts.py
 
 ### 1.4.1 RuscaVox: una finestra, due modalità
 
-RuscaVox (`apps/ruscavox/`, versione 1.99.3) unisce la trascrizione (sezione 1.3) e la lettura ad alta voce (sezione 1.4): dalla voce al testo e dal testo alla voce. Sostituisce RuscaTranscriber e RuscaNarrator, che non sono mai state pubblicate in una ISO: per questo il pacchetto `ruscavox` non dichiara `Replaces`, `Conflicts` né `Provides`, la metainfo non ha `<replaces>` e niente si copia dalle impostazioni di prima. Le due app avevano lo stesso schema (apri, scegli la lingua, Ctrl+Invio, salva), metà del codice della finestra uguale (tema, traduzioni, Informazioni, dimensione del testo, schede grafiche, sorveglianza dei modelli) e lavoravano sullo stesso materiale in due direzioni.
+RuscaVox (`apps/ruscavox/`, versione 1.99.4) unisce la trascrizione (sezione 1.3) e la lettura ad alta voce (sezione 1.4): dalla voce al testo e dal testo alla voce. Sostituisce RuscaTranscriber e RuscaNarrator, che non sono mai state pubblicate in una ISO: per questo il pacchetto `ruscavox` non dichiara `Replaces`, `Conflicts` né `Provides`, la metainfo non ha `<replaces>` e niente si copia dalle impostazioni di prima. Le due app avevano lo stesso schema (apri, scegli la lingua, Ctrl+Invio, salva), metà del codice della finestra uguale (tema, traduzioni, Informazioni, dimensione del testo, schede grafiche, sorveglianza dei modelli) e lavoravano sullo stesso materiale in due direzioni.
 
 | Parte | Dove | Cosa fa |
 |---|---|---|
@@ -676,7 +676,7 @@ python3 -m unittest tests/test_ruscallisse.py
 
 ### 1.9 Il doppiaggio
 
-**Stato: fase 1 nella 1.99.3.** RuscaDubbing (`apps/ruscadubbing/`, versione 1.99.3) è la sala di doppiaggio di RuscaLinux: da un video nella sua lingua ottiene i sottotitoli nelle due lingue, l’audio doppiato e il video doppiato. Non ha motori né modelli propri: usa quelli delle altre app.
+**Stato: fase 1 nella 1.99.3.** RuscaDubbing (`apps/ruscadubbing/`, versione 1.99.4) è la sala di doppiaggio di RuscaLinux: da un video nella sua lingua ottiene i sottotitoli nelle due lingue, l’audio doppiato e il video doppiato. Non ha motori né modelli propri: usa quelli delle altre app.
 
 | Passo | Motore | Modulo (copia identica di) | Modelli |
 |---|---|---|---|
@@ -850,7 +850,7 @@ Fino alla versione 1.99.1 RuscaMark usava l’App ID `org.ruscalinux.ruscamark`.
 | Markdown | CommonMark 0.30 con le estensioni della sezione 1.2, tramite `python3-markdown-it` (>= 3.0), `python3-mdit-py-plugins` (>= 0.4) e `python3-linkify-it` (>= 2.0) |
 | Distro base | Debian Stable |
 | Formato pacchetti | deb, `Architecture: all` (`amd64` per ruscallama-engine, ruscawhisper-engine, ruscadiffusion-engine, ruscavosk-engine e ruscapiper-engine, che sono compilati) |
-| Versione tool | 1.99.3 |
+| Versione tool | 1.99.4 |
 
 Regole tecniche:
 
@@ -940,7 +940,7 @@ Regole:
 | Codice, percorsi | `monospace` |
 
 3. I caratteri del marchio (Syne, DM Sans) restano riservati a sito, logo e materiale grafico, non all’interfaccia delle applicazioni.
-4. Il **testo dei documenti** negli editor non è interfaccia: può avere un carattere proprio, incluso nel pacchetto con la sua licenza e registrato solo per il processo (`FcConfigAppFontAddFile`), mai installato nel sistema. RuscaWriter usa EB Garamond e Courier Prime; RuscaMark usa **Literata** (editor, anteprima, PDF e tema di export predefinito), disegnata per la lettura lunga sullo schermo e comoda anche stampata. Il PDF incorpora il carattere; l’HTML lo nomina con dei ripieghi (`"Literata", "DejaVu Serif", "Georgia", serif`). Fino alla 1.99.3 il carattere predefinito di RuscaMark era «Sans», salvato con le altre impostazioni anche se nessuno l’aveva scelto: chi non l’ha mai cambiato nelle Preferenze (`font_chosen`) passa a Literata.
+4. Il **testo dei documenti** negli editor non è interfaccia: può avere un carattere proprio, incluso nel pacchetto con la sua licenza e registrato solo per il processo (`FcConfigAppFontAddFile`), mai installato nel sistema. RuscaWriter usa EB Garamond e Courier Prime; RuscaMark usa **Literata** (editor, anteprima, PDF e tema di export predefinito), disegnata per la lettura lunga sullo schermo e comoda anche stampata. Il PDF incorpora il carattere; l’HTML lo nomina con dei ripieghi (`"Literata", "DejaVu Serif", "Georgia", serif`). Fino alla 1.99.4 il carattere predefinito di RuscaMark era «Sans», salvato con le altre impostazioni anche se nessuno l’aveva scelto: chi non l’ha mai cambiato nelle Preferenze (`font_chosen`) passa a Literata.
 
 ### 3.6 Icone
 
@@ -1100,7 +1100,7 @@ Ogni tool include lo stesso file `style.css`, installato in `/usr/share/ruscafoo
 La palette chiara e quella scura sono legate alle classi `rusca-light` e `rusca-dark`, che il programma mette sulle proprie finestre seguendo `Adw.StyleManager:dark` (sezione 4.6). Non si usa `@media (prefers-color-scheme: dark)`: il modo in cui GTK valuta questa condizione per i fogli di stile delle applicazioni cambia tra GTK 4.18 (trixie) e GTK 4.20 e successivi, e nelle versioni recenti la palette scura non verrebbe applicata. Con le classi il risultato è identico su tutte le versioni.
 
 ```css
-/* RuscaLinux OS Apps — style.css — 1.99.3 — GPL-3.0
+/* RuscaLinux OS Apps — style.css — 1.99.4 — GPL-3.0
  * Tema comune Prugna/Rosa. File identico in tutti i tool: si modifica una
  * volta sola e si copia. Ridefinisce solo i colori di libadwaita (>= 1.6),
  * non la forma dei widget. Contrasti verificati: vedi le specifiche, sez. 4.2.
@@ -1185,7 +1185,7 @@ gi.require_version("Adw", "1")
 from gi.repository import Adw, Gdk, Gio, Gtk
 
 APP_ID = "org.ruscalinux.RuscaFoo"
-APP_VERSION = "1.99.3"
+APP_VERSION = "1.99.4"
 BASE_DIR = os.path.dirname(os.path.realpath(__file__))   # /usr/share/ruscafoo
 STYLE_SRC = os.path.join(BASE_DIR, "style.css")
 
@@ -1325,7 +1325,7 @@ Serve perché il tool compaia correttamente in GNOME Software. Contenuto minimo:
   <url type="homepage">https://www.ruscalinux.org</url>
   <content_rating type="oars-1.1"/>
   <releases>
-    <release version="1.99.3" date="2026-01-01"/>
+    <release version="1.99.4" date="2026-01-01"/>
   </releases>
 </component>
 ```
@@ -1353,9 +1353,9 @@ Componenti esterni in uso:
 |---|---|---|---|---|
 | EB Garamond e Courier Prime (caratteri tipografici) | inclusi nei sorgenti | SIL Open Font License 1.1 | `apps/ruscawriter/assets/`, installati in `/usr/share/ruscawriter/assets/` con il testo della licenza | RuscaWriter |
 | Literata (carattere tipografico, © The Literata Project Authors) | 3.103, file statici non modificati (commit `0c2761b` di googlefonts/literata) | SIL Open Font License 1.1 | `apps/ruscamark/fonts/`, installati in `/usr/share/ruscamark/fonts/` con il testo della licenza e la provenienza (`README.md`) | RuscaMark |
-| llama.cpp (con ggml e le librerie che include: nlohmann/json e cpp-httplib MIT, xxHash BSD-2-Clause, stb, miniaudio, sha1 e sha256 di pubblico dominio) | ultima release stabile al momento della build (1.99.2: 0.9.0; 1.99.3: 1.0.0), scritta nella descrizione del pacchetto e in `/usr/share/doc/ruscallama-engine/README.md.gz` | MIT | Compilato nel pacchetto `ruscallama-engine`, in `/usr/lib/ruscallama-engine/` | RuscaLLama, RuscaTranslator, RuscaVox e RuscaDubbing (`llama-tts`) |
-| whisper.cpp (con ggml e le librerie compilate nei programmi impacchettati: sgemm di llamafile, MIT; miniaudio, pubblico dominio o MIT-0; stb_vorbis, pubblico dominio o MIT) | ultima release stabile al momento della build (1.99.3: 1.9.5), scritta nella descrizione del pacchetto e in `/usr/share/doc/ruscawhisper-engine/README.md.gz` | MIT | Compilato nel pacchetto `ruscawhisper-engine`, in `/usr/lib/ruscawhisper-engine/` | RuscaVox, RuscaDubbing, RuscaMark |
-| stable-diffusion.cpp (con la sua copia di ggml, leejet/ggml, e le librerie compilate in `sd-cli`: nlohmann/json, miniz e sgemm di llamafile, MIT; zip di kuba--, Unlicense; stb, pubblico dominio o MIT; darts-clone, BSD-3-Clause; Oniguruma, BSD-2-Clause; utf8proc, MIT e licenza dei dati Unicode) | ultima release al momento della build (tag `master-<numero>-<commit>`; 1.99.3: master-1106-532d2c1), scritta nella descrizione del pacchetto e in `/usr/share/doc/ruscadiffusion-engine/README.md.gz` | MIT | Compilato nel pacchetto `ruscadiffusion-engine`, in `/usr/lib/ruscadiffusion-engine/` | RuscaLLama (viste Immagini e Video) |
+| llama.cpp (con ggml e le librerie che include: nlohmann/json e cpp-httplib MIT, xxHash BSD-2-Clause, stb, miniaudio, sha1 e sha256 di pubblico dominio) | ultima release stabile al momento della build (1.99.2: 0.9.0; 1.99.4: 1.0.0), scritta nella descrizione del pacchetto e in `/usr/share/doc/ruscallama-engine/README.md.gz` | MIT | Compilato nel pacchetto `ruscallama-engine`, in `/usr/lib/ruscallama-engine/` | RuscaLLama, RuscaTranslator, RuscaVox e RuscaDubbing (`llama-tts`) |
+| whisper.cpp (con ggml e le librerie compilate nei programmi impacchettati: sgemm di llamafile, MIT; miniaudio, pubblico dominio o MIT-0; stb_vorbis, pubblico dominio o MIT) | ultima release stabile al momento della build (1.99.4: 1.9.5), scritta nella descrizione del pacchetto e in `/usr/share/doc/ruscawhisper-engine/README.md.gz` | MIT | Compilato nel pacchetto `ruscawhisper-engine`, in `/usr/lib/ruscawhisper-engine/` | RuscaVox, RuscaDubbing, RuscaMark |
+| stable-diffusion.cpp (con la sua copia di ggml, leejet/ggml, e le librerie compilate in `sd-cli`: nlohmann/json, miniz e sgemm di llamafile, MIT; zip di kuba--, Unlicense; stb, pubblico dominio o MIT; darts-clone, BSD-3-Clause; Oniguruma, BSD-2-Clause; utf8proc, MIT e licenza dei dati Unicode) | ultima release al momento della build (tag `master-<numero>-<commit>`; 1.99.4: master-1106-532d2c1), scritta nella descrizione del pacchetto e in `/usr/share/doc/ruscadiffusion-engine/README.md.gz` | MIT | Compilato nel pacchetto `ruscadiffusion-engine`, in `/usr/lib/ruscadiffusion-engine/` | RuscaLLama (viste Immagini e Video) |
 | Vosk (vosk-api), con Kaldi (ramo `vosk`) e OpenFst di Alpha Cephei compilati in `libvosk.so`; OpenBLAS di Debian collegato dinamicamente | versioni fissate in `make-deb.sh` (Vosk 0.3.50, Kaldi `bc5baf142316`, OpenFst `18e94e63870e`), scritte nella descrizione del pacchetto e in `/usr/share/doc/ruscavosk-engine/README.md.gz` | Apache 2.0 (Vosk, Kaldi, OpenFst); OpenBLAS (BSD-3-Clause) è un pacchetto di Debian | Compilato nel pacchetto `ruscavosk-engine`, in `/usr/lib/ruscavosk-engine/` | RuscaLLisse, RuscaMark |
 | Piper (piper1-gpl), con espeak-ng | ultima release stabile al momento della build, scritta nella descrizione del pacchetto e in `/usr/share/doc/ruscapiper-engine/README.md.gz` | GPL-3.0 | Compilato nel pacchetto `ruscapiper-engine`, in `/usr/lib/ruscapiper-engine/` | RuscaLLisse, RuscaMark |
 | Regola dell’evidenziato, porting del plugin markdown-it-mark (© Vitaly Puzrin e Alex Kocharin) con la struttura della regola del barrato di markdown-it-py (© ExecutableBookProject) | — | MIT (Expat) | `markdown_it_mark.py`, file a sé accanto a `rusca_markdown.py`; dichiarato nel file `copyright` del pacchetto, nella finestra Informazioni e nei manuali | RuscaLLama, RuscaMark, RuscaWriter, RuscaTranslator, RuscaVox, RuscaLLisse, RuscaDubbing |
@@ -1458,7 +1458,7 @@ Esempio di output:
 
 ```text
 build-deb/
-├── ruscacleaner-ruscalinux_1.99.3_all.deb
+├── ruscacleaner-ruscalinux_1.99.4_all.deb
 └── SHA256SUMS
 ```
 
@@ -1466,7 +1466,7 @@ Esempio di file `DEBIAN/control`:
 
 ```text
 Package: ruscafoo
-Version: 1.99.3
+Version: 1.99.4
 Section: utils
 Priority: optional
 Architecture: all
@@ -1505,7 +1505,7 @@ La versione di tutte le RuscaLinux OS Apps è identica alla versione di RuscaLin
 Versione attuale:
 
 ```text
-1.99.3
+1.99.4
 ```
 
 ---
@@ -1840,13 +1840,13 @@ sha256sum -c SHA256SUMS
 Installazione consigliata:
 
 ```bash
-sudo apt install ./nome-tool-ruscalinux_1.99.3_all.deb
+sudo apt install ./nome-tool-ruscalinux_1.99.4_all.deb
 ```
 
 Installazione alternativa:
 
 ```bash
-sudo dpkg -i nome-tool-ruscalinux_1.99.3_all.deb
+sudo dpkg -i nome-tool-ruscalinux_1.99.4_all.deb
 sudo apt -f install    # solo se mancano dipendenze
 ```
 
@@ -2035,7 +2035,7 @@ Tutti i dati elaborati dalle RuscaLinux OS Apps rimangono in locale. Nessun dato
 | Base distribution | Debian Stable |
 | Desktop | GNOME |
 | Author | Nunzio Curcuruto (ruscalinux-dev) |
-| Current version | 1.99.3 |
+| Current version | 1.99.4 |
 | Code license | GPL-3.0 — https://www.gnu.org/licenses/gpl-3.0.html |
 
 ## 🛠️ Included tools
@@ -2082,13 +2082,13 @@ sha256sum -c SHA256SUMS
 Recommended installation:
 
 ```bash
-sudo apt install ./tool-name-ruscalinux_1.99.3_all.deb
+sudo apt install ./tool-name-ruscalinux_1.99.4_all.deb
 ```
 
 Alternative installation:
 
 ```bash
-sudo dpkg -i tool-name-ruscalinux_1.99.3_all.deb
+sudo dpkg -i tool-name-ruscalinux_1.99.4_all.deb
 sudo apt -f install    # only if dependencies are missing
 ```
 

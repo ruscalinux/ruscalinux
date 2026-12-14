@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-# rusca_speech.py — RuscaLinux OS Apps 1.99.3 — GPL-3.0-or-later
+# rusca_speech.py — RuscaLinux OS Apps 1.99.4 — GPL-3.0-or-later
 #
 # Il testo che va alla voce, che non è sempre quello dei sottotitoli:
 #
