@@ -19,8 +19,14 @@
 /boot/efi/
 /swapfile
 # GRUB installato sul disco (moduli, grubenv, grub.cfg): lo rifanno
-# update-grub e, se serve, grub-install, non la copia.
-/boot/grub/
+# update-grub e, se serve, grub-install, non la copia. Il tema RuscaLinux
+# (/boot/grub/themes/) invece si copia: e' della nuova versione, con il suo
+# numero (14 dicembre 2026: dopo l'aggiornamento il menu mostrava ancora
+# il tema e il numero della versione vecchia). La prima regola che
+# corrisponde vince: le due righe «+» vengono prima di /boot/grub/*.
++ /boot/grub/themes/
++ /boot/grub/themes/**
+/boot/grub/*
 # File temporanei che sopravvivono al riavvio (anche la memoria video del
 # driver NVIDIA durante la sospensione).
 /var/tmp/

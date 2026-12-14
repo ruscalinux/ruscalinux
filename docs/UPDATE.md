@@ -319,3 +319,12 @@ resto era stato copiato. Correzioni:
   `/usr/share/X11/xkb/symbols/us`, passando dal collegamento
   `xkb -> ../xkeyboard-config-2`, sarebbe stato il file **nuovo** della
   tastiera.
+
+### 14 dicembre 2026, pomeriggio: il primo aggiornamento vero riuscito
+
+Sull'Acer (il sistema rimasto a metà dalla prova del mattino, build
+20261214.0909-e8f415f) la voce «experimental» con la ISO 20261214.1109-c7ac31e:
+5176 file copiati, 13 tolti con la regola dei pacchetti, «Warnings: none»,
+riavvio nella versione nuova. Unico difetto: il menu di GRUB aveva ancora il
+tema e il numero della 1.99.3, perché `/boot/grub/` era escluso per intero.
+Ora l'elenco esclude `/boot/grub/*` tranne `/boot/grub/themes/`, che si copia.
