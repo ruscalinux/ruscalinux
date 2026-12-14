@@ -10,7 +10,7 @@ Si controllano, senza installer e senza dischi veri:
   * l'elenco di cio' che si conserva (ruscalinux-update.keep): con rsync
     vero, una copia fra due cartelle finte lascia intatto tutto cio' che e'
     nell'elenco e sostituisce il resto; --dry-run non cambia niente;
-  * l'hook che aggiunge la voce «Update RuscaLinux (test)» ai menu GRUB e
+  * l'hook che aggiunge la voce «Update RuscaLinux» ai menu GRUB e
     isolinux, su menu finti come quelli di live-build;
   * la regola dei pacchetti (si tolgono solo i file dei programmi che non
     ci sono piu') e il salvataggio facoltativo degli elenchi su chiavetta;
@@ -298,9 +298,9 @@ class FunctionsTest(unittest.TestCase):
 
 
 class SafetyTest(unittest.TestCase):
-    """Fuori da aggiorna_davvero (fase 1, voce «experimental») lo script non
-    scrive sul disco; aggiorna_davvero parte solo con la voce sperimentale e
-    dopo la seconda conferma. Lo si controlla nel testo."""
+    """Fuori da aggiorna_davvero lo script non scrive sul disco;
+    aggiorna_davvero parte solo senza rusca.update=test e dopo la seconda
+    conferma. Lo si controlla nel testo."""
 
     def setUp(self):
         full = "\n".join(l for l in _read(SCRIPT).splitlines() if not l.lstrip().startswith("#"))
@@ -311,7 +311,7 @@ class SafetyTest(unittest.TestCase):
         self.code = re.sub(r"^in_target\(\) \{.*?\n\}", "", self.code, flags=re.S | re.M)
 
     def test_real_update_only_after_two_confirmations(self):
-        self.assertIn('grep -qw "rusca.update=experimental" "$CMDLINE"', self.full)
+        self.assertIn('VERO=1\ngrep -qw "rusca.update=test" "$CMDLINE" 2> /dev/null && VERO=0', self.full)
         main = self.full.split("# --- Il programma")[-1] if "# --- Il programma" in self.full else self.full
         idx_call = self.full.index('if aggiorna_davvero "$PART"')
         before = self.full[:idx_call]
@@ -741,9 +741,10 @@ class RunTest(unittest.TestCase):
         self.assertEqual(os.listdir(os.path.join(self.t, "lavoro", "chiavetta")), [])
 
     def test_test_entry_never_writes(self):
+        # rusca.update=test aggiunto a mano alla riga di avvio: solo la prova
         self.disk("sda2", self.OLD)
         self.answers = {"confirm": "true", "confirm-real": "true"}
-        calls = self.run_script()
+        calls = self.run_script(CMDLINE="rusca.update=test")
         self.assertNotIn("confirm-real", calls.replace("subst ruscalinux-update/confirm-real", ""))
         self.assertNotIn("-t ext4 -o rw", calls)
         self.assertNotIn("dpkg -i", calls)
@@ -751,7 +752,7 @@ class RunTest(unittest.TestCase):
     def test_real_update(self):
         self.disk("sda2", self.OLD)
         self.answers = {"confirm": "true", "confirm-real": "true"}
-        calls = self.run_script(CMDLINE="rusca.update=experimental")
+        calls = self.run_script()
         self.assertIn("input ruscalinux-update/confirm-real", calls)
         target = os.path.join(self.t, "lavoro", "sistema", "mnt")
         steps = ["mount -t ext4 -o ro,noload", "input ruscalinux-update/result",
@@ -784,7 +785,7 @@ class RunTest(unittest.TestCase):
         # diceva «nothing was changed»; il registro si e' perso al riavvio.
         self.disk("sda2", self.OLD)
         self.answers = {"confirm": "true", "confirm-real": "true"}
-        calls = self.run_script(CMDLINE="rusca.update=experimental", RSYNC_23="1")
+        calls = self.run_script(RSYNC_23="1")
         self.assertIn("input ruscalinux-update/failed-real", calls)
         self.assertNotIn("input ruscalinux-update/failed ", calls + " ")
         self.assertIn("Directory not empty", calls)
@@ -805,7 +806,7 @@ class RunTest(unittest.TestCase):
                 with open(os.path.join(d, "online"), "w") as f:
                     f.write(online + "\n")
         self.answers = {"confirm": "true", "confirm-real": "true"}
-        calls = self.run_script(CMDLINE="rusca.update=experimental")
+        calls = self.run_script()
         self.assertIn("running on battery", calls)
         self.assertNotIn("input ruscalinux-update/confirm-real", calls)
         self.assertNotIn("-t ext4 -o rw", calls)
@@ -813,7 +814,7 @@ class RunTest(unittest.TestCase):
     def test_real_update_not_confirmed(self):
         self.disk("sda2", self.OLD)
         self.answers = {"confirm": "true", "confirm-real": "false"}
-        calls = self.run_script(CMDLINE="rusca.update=experimental")
+        calls = self.run_script()
         self.assertIn("input ruscalinux-update/confirm-real", calls)
         self.assertNotIn("-t ext4 -o rw", calls)
         self.assertNotIn("dpkg -i", calls)
@@ -923,25 +924,23 @@ class MenuHookTest(unittest.TestCase):
     def test_entries(self):
         self._run()
         grub = _read(self.grub)
-        self.assertEqual(grub.count('menuentry "Update RuscaLinux (test)" {'), 1)
-        self.assertEqual(grub.count('menuentry "Update RuscaLinux (experimental)" {'), 1)
-        test = grub.split('menuentry "Update RuscaLinux (test)"')[1].split("}")[0]
-        self.assertIn("file=/cdrom/update.cfg", test)
-        self.assertNotIn("experimental", test)
-        self.assertNotIn("preseed.cfg", test)
-        self.assertNotIn("nvidia", test)
-        real = grub.split('menuentry "Update RuscaLinux (experimental)"')[1].split("}")[0]
-        self.assertIn("file=/cdrom/update.cfg rusca.update=experimental", real)
+        # 14 dicembre 2026: una voce sola, «Update RuscaLinux»
+        self.assertEqual(grub.count('menuentry "Update RuscaLinux" {'), 1)
+        self.assertEqual(grub.count("Update RuscaLinux"), 1)
+        voce = grub.split('menuentry "Update RuscaLinux"')[1].split("}")[0]
+        self.assertIn("file=/cdrom/update.cfg", voce)
+        self.assertNotIn("rusca.update", voce)
+        self.assertNotIn("preseed.cfg", voce)
+        self.assertNotIn("nvidia", voce)
         # la voce dell'installazione resta com'era, e predefinita
         self.assertIn('menuentry "Start installer" --hotkey=i {', grub)
         self.assertEqual(grub.count("file=/cdrom/preseed.cfg"), 2)
-        self.assertEqual(grub.count("rusca.update=experimental"), 1)
         iso = _read(self.iso)
-        self.assertIn("label ruscalinux-update\n\tmenu label Update RuscaLinux (test)\n", iso)
-        self.assertIn("label ruscalinux-update-experimental\n\tmenu label Update RuscaLinux (experimental)\n", iso)
+        self.assertIn("label ruscalinux-update\n\tmenu label Update RuscaLinux\n", iso)
+        self.assertEqual(iso.count("Update RuscaLinux"), 1)
         self.assertEqual(iso.count("menu default"), 1)
-        self.assertEqual(iso.count("file=/cdrom/update.cfg"), 2)
-        self.assertEqual(iso.count("rusca.update=experimental"), 1)
+        self.assertEqual(iso.count("file=/cdrom/update.cfg"), 1)
+        self.assertNotIn("rusca.update", iso)
 
     def test_twice(self):
         self._run()

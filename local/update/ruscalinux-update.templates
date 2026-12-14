@@ -45,10 +45,10 @@ Description: This disc cannot update ${PART}
 
 Template: ruscalinux-update/result
 Type: note
-Description: Test complete: nothing was changed
+Description: Check complete: nothing has been changed yet
  ${PART}: ${OLD} -> ${NEW}
  .
- A real update would:
+ The update:
   - copy or replace ${COPIED} files of the system;
   - remove ${PKGREMOVED} files of programs that the new version no longer
     has (${PKGGROUPS});
@@ -91,7 +91,7 @@ Description: Update stopped: the disk WAS changed
 
 Template: ruscalinux-update/progress-title
 Type: text
-Description: Update RuscaLinux (test, nothing is written)
+Description: Checking the update (nothing is written yet)
 
 Template: ruscalinux-update/progress-info
 Type: text
@@ -118,8 +118,8 @@ Description: Lists saved on the USB key
 Template: ruscalinux-update/confirm-real
 Type: boolean
 Default: false
-Description: Update RuscaLinux on ${PART} now, for real?
- EXPERIMENTAL VERSION. This time the disk IS written.
+Description: Update RuscaLinux on ${PART} now?
+ If you answer Yes, the disk is updated now.
  .
  ${OLD} -> ${NEW}
  .
