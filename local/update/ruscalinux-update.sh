@@ -3,11 +3,11 @@
 # RuscaLinux — «Update RuscaLinux»: aggiornare dalla ISO nuova senza perdere
 # niente.
 #
-# Due voci nel menu di avvio della ISO (hook 9020, steps/30-custom.sh):
-#   «Update RuscaLinux (test)»          fase 0: NON SCRIVE NIENTE SUL DISCO
-#   «Update RuscaLinux (experimental)»  fase 1: dopo la stessa prova e una
-#                                       seconda conferma, aggiorna davvero
-#                                       (rusca.update=experimental)
+# Una voce nel menu di avvio della ISO (hook 9020, steps/30-custom.sh),
+# «Update RuscaLinux»: prima la prova (non scrive niente), poi, dopo una
+# seconda conferma, l'aggiornamento vero. Con «rusca.update=test» aggiunto a
+# mano alla riga di avvio (tasto «e» in GRUB) fa solo la prova. Fino al 14
+# dicembre 2026 le voci erano due, «(test)» e «(experimental)».
 #
 # Parte dalla voce «Update RuscaLinux» del menu di avvio della ISO: il
 # preseed update.cfg (steps/30-custom.sh) lo lancia con partman/early_command,
@@ -27,7 +27,7 @@
 #      pacchetti (si tolgono solo i file dei programmi che non ci sono piu');
 #   5. mostra il risultato; se c'e' una chiavetta USB (FAT), chiede se
 #      salvarci gli elenchi (si scrive solo li');
-#   6. solo con la voce «experimental», e dopo una seconda conferma:
+#   6. salvo rusca.update=test, e dopo una seconda conferma:
 #      aggiorna davvero (aggiorna_davvero, piu' sotto); riavvia.
 #
 # Serve a rispondere alle domande della fase 0 (docs/UPDATE.md): l'installer
@@ -51,10 +51,9 @@ PARTITIONS=${RUSCALINUX_PARTITIONS:-/proc/partitions}
 DEV=${RUSCALINUX_DEV:-/dev}
 ATTESA=${RUSCALINUX_ATTESA:-900}  # senza interfaccia: secondi prima del riavvio
 CMDLINE=${RUSCALINUX_CMDLINE:-/proc/cmdline}
-# La scrittura vera solo con la voce «experimental» del menu di avvio.
-VERO=0
-SCRITTO=0
-grep -qw "rusca.update=experimental" "$CMDLINE" 2> /dev/null && VERO=1
+# La scrittura vera sempre, dopo la seconda conferma; con rusca.update=test mai.
+VERO=1
+grep -qw "rusca.update=test" "$CMDLINE" 2> /dev/null && VERO=0
 LOG=$WORK/registro
 KEEP=$CDROM/ruscalinux-update.keep
 TEMPLATES=$CDROM/ruscalinux-update.templates
@@ -818,7 +817,7 @@ EOT
 }
 
 
-# --- 5. L'aggiornamento vero (fase 1, voce «experimental») ------------------------
+# --- 5. L'aggiornamento vero (dopo la seconda conferma) -------------------------
 #
 # Solo dopo la prova (prova_copia: tutti gli elenchi sono gia' pronti in
 # $WORK) e una seconda conferma. Ordine:
@@ -1025,12 +1024,12 @@ V=$(verdetto "$VER_ISO" "$VAR_ISO" "$BUILD_ISO" \
 log "scelta /dev/$PART: $VECCHIO -> $NUOVO: $V"
 
 if [ "$VERO" = 1 ]; then
-    MODO_TESTO="EXPERIMENTAL VERSION: first the update is simulated and the result is shown, then you will be asked again before anything is written to the disk."
+    MODO_TESTO="First the update is checked and the result is shown; then you will be asked again before anything is written to the disk."
 else
     MODO_TESTO="TEST VERSION: nothing will be written to the disk. The update is only simulated, to check that it can work. Your files and settings are not touched."
 fi
 subst confirm MODETEXT "$MODO_TESTO"
-log "modo: $([ "$VERO" = 1 ] && echo sperimentale, scrive || echo prova, non scrive)"
+log "modo: $([ "$VERO" = 1 ] && echo aggiornamento, scrive dopo la conferma || echo prova, non scrive)"
 
 for d in confirm refused result confirm-real done; do
     subst "$d" PART "/dev/$PART"

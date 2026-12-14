@@ -9,9 +9,17 @@ Il progetto completo (che cosa si copia, che cosa si conserva, i passi finali,
 NVIDIA e Secure Boot) è nella proposta `PROPOSTA-UPDATE-DAL-MENU-DI-AVVIO` del
 progetto. Questa pagina dice com'è fatto adesso e come si prova.
 
+> **Dal 14 dicembre 2026 la voce è una sola**, «Update RuscaLinux»: fa prima
+> la prova (fase 0, non scrive niente), mostra il risultato e poi, dopo una
+> seconda conferma, aggiorna davvero (fase 1). Prima c'erano due voci,
+> «(test)» e «(experimental)». Per fare **solo la prova**, nel menu GRUB si
+> preme `e` sulla voce e si aggiunge `rusca.update=test` alla riga `linux`
+> (poi Ctrl+X).
+
 ## Fase 0: la prova che non scrive niente
 
-La voce **«Update RuscaLinux (test)»** **non aggiorna**:
+La prova (fino al 14 dicembre la voce «Update RuscaLinux (test)», ora
+`rusca.update=test` o la prima parte di «Update RuscaLinux») **non aggiorna**:
 
 1. cerca sui dischi le installazioni di RuscaLinux;
 2. confronta versione e build con quelle della ISO e lo dice;
@@ -169,7 +177,8 @@ build della stessa versione.
 
 1. Costruisci la ISO: `~/ruscalinux-forky.sh costruisci` (Paperjet).
 2. Su un computer (o una VM) con una RuscaLinux già installata, avvia dalla ISO
-   nuova e scegli **Update RuscaLinux (test)**.
+   nuova e scegli **Update RuscaLinux** (aggiungendo `rusca.update=test`, se
+   vuoi solo la prova).
 3. L'installer può chiedere prima la lingua o la tastiera: rispondi come vuoi,
    prima del partizionamento non scrive niente sul disco.
 4. Dovresti vedere, nell'ordine:
@@ -198,13 +207,13 @@ costruisci di nuovo la ISO (avrà un `BUILD_ID` più recente) e aggiorna dalla
 ISO nuova. Con la stessa ISO usata per installare deve dire che non c'è niente
 da aggiornare.
 
-## Fase 1: l'aggiornamento vero (voce «experimental»)
+## Fase 1: l'aggiornamento vero
 
-Nel menu di avvio c'è una seconda voce, **«Update RuscaLinux (experimental)»**
-(`rusca.update=experimental`). Fa tutta la prova della fase 0 e mostra il
-risultato; poi, **solo se il portatile è collegato all'alimentatore e c'è
-spazio**, chiede una seconda volta («Update RuscaLinux on /dev/… now, for
-real?», con la risposta predefinita **No**). Solo dopo il «Sì» scrive:
+La voce **«Update RuscaLinux»** (fino al 14 dicembre «Update RuscaLinux
+(experimental)», con `rusca.update=experimental`) fa tutta la prova della fase
+0 e mostra il risultato; poi, **solo se il portatile è collegato all'alimentatore e c'è
+spazio**, chiede una seconda volta («Update RuscaLinux on /dev/… now?», con
+la risposta predefinita **No**). Solo dopo il «Sì» scrive:
 
 > **Come si capisce se c'è l'alimentatore.** In `/sys/class/power_supply`
 > vale la voce dell'alimentatore (tipo `Mains` o `USB`, file `online`). Se
@@ -237,7 +246,7 @@ prima (installazione); con `--update` **non** tocca nome del computer, utenti,
 lingua e accesso automatico (l'eliminazione dell'utente provvisorio
 cancellerebbe l'utente vero).
 
-La voce «Update RuscaLinux (test)» resta com'era: non scrive mai.
+Con `rusca.update=test` lo script si ferma dopo la prova: non scrive mai.
 
 ### Come provarla sul portatile di prova
 
@@ -250,9 +259,9 @@ Prima di cominciare:
 
 Poi:
 
-1. avvia dalla ISO nuova e scegli **Update RuscaLinux (experimental)**;
+1. avvia dalla ISO nuova e scegli **Update RuscaLinux**;
 2. «Sì» alla prima domanda, guarda il risultato della prova, Continua;
-3. alla seconda domanda («now, for real?») scegli **Sì**;
+3. alla seconda domanda («now?») scegli **Sì**;
 4. aspetta la fine (qualche minuto), fotografa la schermata finale, togli la
    chiavetta, riavvia.
 

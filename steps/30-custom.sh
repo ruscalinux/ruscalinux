@@ -2452,14 +2452,14 @@ d-i passwd/username string oem
 d-i passwd/user-password password oem1234
 d-i passwd/user-password-again password oem1234
 
-d-i debian-installer/title string @NOME@ — Update (test)
+d-i debian-installer/title string @NOME@ — Update
 
 d-i partman/early_command string sh /cdrom/ruscalinux-update.sh
 EOF
 
-# Hook binario: le voci «Update RuscaLinux (test)» e «Update RuscaLinux
-# (experimental)» (con rusca.update=experimental: scrive davvero, dopo la
-# prova e una seconda conferma) nei menu, subito dopo la
+# Hook binario: la voce «Update RuscaLinux» (prima la prova, poi, dopo una
+# seconda conferma, l'aggiornamento vero; con rusca.update=test aggiunto a
+# mano alla riga di avvio fa solo la prova) nei menu, subito dopo la
 # prima voce d'installazione (quella dei driver liberi, non NVIDIA, non
 # esperto/ripristino/automatica/tema scuro): stessa voce, con update.cfg al
 # posto di preseed.cfg. Gira dopo 9000 (voci NVIDIA) e 9010 (tema GRUB).
@@ -2468,11 +2468,9 @@ cat <<'EOF' > .work/config/hooks/normal/9020-ruscalinux-update-menu.hook.binary
 set -e
 [ -d binary ] && cd binary
 
-TITOLO="Update RuscaLinux (test)"
-TITOLO_VERO="Update RuscaLinux (experimental)"
+TITOLO="Update RuscaLinux"
 PRESEED="file=/cdrom/preseed.cfg"
 UPDATE="file=/cdrom/update.cfg"
-VERO="rusca.update=experimental"
 ESCLUSE="speakup|priority=low|rescue/enable|auto=true|theme=dark|rusca.driver=nvidia"
 FATTO=0
 
@@ -2482,7 +2480,7 @@ FATTO=0
 }
 
 grub_update() {
-    awk -v titolo="$TITOLO" -v titolo2="$TITOLO_VERO" -v vero="$VERO" \
+    awk -v titolo="$TITOLO" \
         -v preseed="$PRESEED" -v update="$UPDATE" -v escluse="$ESCLUSE" '
         function adatto(testo) {
             return index(testo, "/install/") > 0 && index(testo, preseed) > 0 && testo !~ escluse
@@ -2496,21 +2494,17 @@ grub_update() {
                 for (i = 1; i <= n; i++) { print blocco[i]; testo = testo blocco[i] "\n" }
                 if (adatto(testo)) {
                     fatto = 1
-                    # due voci: la prova (titolo) e la sperimentale (titolo2,
-                    # con rusca.update=experimental)
-                    for (copia = 1; copia <= 2; copia++) {
-                        for (i = 1; i <= n; i++) {
-                            riga = blocco[i]
-                            if (i == 1) {
-                                if (match(riga, /"[^"]*"/) || match(riga, /'"'"'[^'"'"']*'"'"'/))
-                                    riga = substr(riga, 1, RSTART) (copia == 1 ? titolo : titolo2) substr(riga, RSTART + RLENGTH - 1)
-                                gsub(/[ \t]--hotkey=[^ \t]*/, "", riga)
-                            }
-                            p = index(riga, preseed)
-                            if (p > 0)
-                                riga = substr(riga, 1, p - 1) update (copia == 2 ? " " vero : "") substr(riga, p + length(preseed))
-                            print riga
+                    for (i = 1; i <= n; i++) {
+                        riga = blocco[i]
+                        if (i == 1) {
+                            if (match(riga, /"[^"]*"/) || match(riga, /'"'"'[^'"'"']*'"'"'/))
+                                riga = substr(riga, 1, RSTART) titolo substr(riga, RSTART + RLENGTH - 1)
+                            gsub(/[ \t]--hotkey=[^ \t]*/, "", riga)
                         }
+                        p = index(riga, preseed)
+                        if (p > 0)
+                            riga = substr(riga, 1, p - 1) update substr(riga, p + length(preseed))
+                        print riga
                     }
                 }
             }
@@ -2527,7 +2521,7 @@ grub_update() {
 }
 
 isolinux_update() {
-    awk -v titolo="$TITOLO" -v titolo2="$TITOLO_VERO" -v vero="$VERO" \
+    awk -v titolo="$TITOLO" \
         -v preseed="$PRESEED" -v update="$UPDATE" -v escluse="$ESCLUSE" '
         function adatto(testo) {
             return index(testo, "/install/") > 0 && index(testo, preseed) > 0 && testo !~ escluse
@@ -2537,22 +2531,20 @@ isolinux_update() {
             for (i = 1; i <= n; i++) { print blocco[i]; testo = testo blocco[i] "\n" }
             if (!fatto && adatto(testo)) {
                 fatto = 1
-                for (copia = 1; copia <= 2; copia++) {
-                    print ""
-                    for (i = 1; i <= n; i++) {
-                        riga = blocco[i]
-                        if (riga ~ /^[ \t]*$/) continue
-                        if (riga ~ /^[ \t]*menu[ \t]+default/) continue
-                        if (riga ~ /^label[ \t]/) riga = (copia == 1 ? "label ruscalinux-update" : "label ruscalinux-update-experimental")
-                        if (riga ~ /^[ \t]*menu[ \t]+label[ \t]/) {
-                            match(riga, /^[ \t]*menu[ \t]+label[ \t]+/)
-                            riga = substr(riga, 1, RLENGTH) (copia == 1 ? titolo : titolo2)
-                        }
-                        p = index(riga, preseed)
-                        if (p > 0)
-                            riga = substr(riga, 1, p - 1) update (copia == 2 ? " " vero : "") substr(riga, p + length(preseed))
-                        print riga
+                print ""
+                for (i = 1; i <= n; i++) {
+                    riga = blocco[i]
+                    if (riga ~ /^[ \t]*$/) continue
+                    if (riga ~ /^[ \t]*menu[ \t]+default/) continue
+                    if (riga ~ /^label[ \t]/) riga = "label ruscalinux-update"
+                    if (riga ~ /^[ \t]*menu[ \t]+label[ \t]/) {
+                        match(riga, /^[ \t]*menu[ \t]+label[ \t]+/)
+                        riga = substr(riga, 1, RLENGTH) titolo
                     }
+                    p = index(riga, preseed)
+                    if (p > 0)
+                        riga = substr(riga, 1, p - 1) update substr(riga, p + length(preseed))
+                    print riga
                 }
             }
             n = 0; dentro = 0
