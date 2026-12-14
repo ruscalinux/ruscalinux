@@ -4,42 +4,28 @@
 # niente.
 #
 # Una voce nel menu di avvio della ISO (hook 9020, steps/30-custom.sh),
-# «Update RuscaLinux»: prima la prova (non scrive niente), poi, dopo una
-# seconda conferma, l'aggiornamento vero. Con «rusca.update=test» aggiunto a
-# mano alla riga di avvio (tasto «e» in GRUB) fa solo la prova. Fino al 14
-# dicembre 2026 le voci erano due, «(test)» e «(experimental)».
-#
-# Parte dalla voce «Update RuscaLinux» del menu di avvio della ISO: il
-# preseed update.cfg (steps/30-custom.sh) lo lancia con partman/early_command,
-# cioe' dentro l'installer, prima del partizionamento. Finisce SEMPRE con il
-# riavvio: il partizionamento non compare mai.
+# «Update RuscaLinux». Il preseed update.cfg (steps/30-custom.sh) lancia questo
+# script con partman/early_command, cioe' dentro l'installer, prima del
+# partizionamento. Finisce SEMPRE con il riavvio: il partizionamento non
+# compare mai.
 #
 # Cosa fa:
 #   1. cerca sui dischi le installazioni di RuscaLinux (ext4, montate in sola
-#      lettura e senza rileggere il journal: niente si scrive);
+#      lettura e senza rileggere il journal);
 #   2. confronta versione e build con quelle della ISO (.disk/ruscalinux-build)
-#      e lo dice; ne chiede una se ne trova piu' d'una;
-#   3. chiede conferma, poi monta il sistema della ISO e lancia da li' rsync
-#      con --dry-run verso il disco montato in sola lettura: conta i file che
-#      un aggiornamento vero copierebbe e toglierebbe, rispettando l'elenco
-#      delle cose da conservare (ruscalinux-update.keep);
-#   4. confronta che cosa toglierebbe «rsync --delete» con la regola dei
-#      pacchetti (si tolgono solo i file dei programmi che non ci sono piu');
-#   5. mostra il risultato; se c'e' una chiavetta USB (FAT), chiede se
-#      salvarci gli elenchi (si scrive solo li');
-#   6. salvo rusca.update=test, e dopo una seconda conferma:
-#      aggiorna davvero (aggiorna_davvero, piu' sotto); riavvia.
+#      e lo dice; ne chiede una se ne trova piu' d'una; chiede conferma;
+#   3. controlla l'alimentatore;
+#   4. prepara, senza scrivere niente: monta il sistema della ISO e lancia da
+#      li' rsync con --dry-run verso il disco in sola lettura (file da copiare,
+#      spazio), calcola la regola dei pacchetti (si tolgono solo i file dei
+#      programmi che non ci sono piu') e i pacchetti da prendere dalla ISO;
+#   5. chiede la conferma finale, con un riepilogo;
+#   6. aggiorna (aggiorna_davvero, piu' sotto) e riavvia.
 #
-# Serve a rispondere alle domande della fase 0 (docs/UPDATE.md): l'installer
-# lascia fare domande e mostrare la barra a uno script del preseed? rsync del
-# sistema della ISO funziona dentro l'installer?
-#
-# Gira con la shell dell'installer (busybox ash). Senza interfaccia scrive
-# solo nel registro (Ctrl+Alt+F4) e aspetta 15 minuti prima di riavviare.
-#
-# Le funzioni senza effetti (versioni, build, decisione) si provano da sole:
-#   RUSCALINUX_UPDATE_LIB=1 . local/update/ruscalinux-update.sh
-# (tests/test_update.py).
+# Fino al 14 dicembre 2026 c'erano una voce «(test)», che si fermava al
+# punto 4 e mostrava il risultato, e il salvataggio degli elenchi su una
+# chiavetta: dopo due aggiornamenti riusciti non servono piu'. Gli elenchi
+# restano nel registro (/var/log/ruscalinux-update.log sul disco).
 # ===========================================================================
 
 # Le variabili RUSCALINUX_* servono solo ai test (tests/test_update.py), che
@@ -50,10 +36,6 @@ CONFMODULE=${RUSCALINUX_CONFMODULE:-/usr/share/debconf/confmodule}
 PARTITIONS=${RUSCALINUX_PARTITIONS:-/proc/partitions}
 DEV=${RUSCALINUX_DEV:-/dev}
 ATTESA=${RUSCALINUX_ATTESA:-900}  # senza interfaccia: secondi prima del riavvio
-CMDLINE=${RUSCALINUX_CMDLINE:-/proc/cmdline}
-# La scrittura vera sempre, dopo la seconda conferma; con rusca.update=test mai.
-VERO=1
-grep -qw "rusca.update=test" "$CMDLINE" 2> /dev/null && VERO=0
 LOG=$WORK/registro
 KEEP=$CDROM/ruscalinux-update.keep
 TEMPLATES=$CDROM/ruscalinux-update.templates
@@ -329,55 +311,6 @@ alimentatore_ok() {
 }
 
 
-# --- La chiavetta per gli elenchi ------------------------------------------------
-#
-# Facoltativa: se c'e' una chiavetta USB (FAT) diversa da quella di avvio,
-# lo script chiede se salvarci gli elenchi della prova. Si scrive solo una
-# cartella sulla chiavetta: mai sui dischi del computer.
-
-# disco_di DISPOSITIVO: sda1 -> sda, nvme0n1p2 -> nvme0n1, mmcblk0p1 -> mmcblk0.
-disco_di() {
-    case "$1" in
-        nvme*|mmcblk*) printf '%s\n' "$1" | sed 's/p[0-9]*$//' ;;
-        *) printf '%s\n' "$1" | sed 's/[0-9]*$//' ;;
-    esac
-}
-
-# chiavette [PARTIZIONE]: le partizioni (o i dischi senza partizioni) dei
-# dischi USB o rimovibili, tranne il disco da cui e' partita la ISO (/cdrom)
-# e quello della PARTIZIONE da aggiornare (RuscaLinux puo' stare su un
-# disco USB: la sua partizione EFI non e' una chiavetta).
-chiavette() {
-    escluso=$(disco_di "${1:-nessuno}")
-    sys=${RUSCALINUX_SYS:-/sys}
-    avvio=$(awk '$2 == "/cdrom" { print $1 }' "${RUSCALINUX_MOUNTS:-/proc/mounts}" 2> /dev/null \
-        | head -n 1 | sed 's|.*/||')
-    avvio=$(disco_di "${avvio:-nessuno}")
-    for d in "$sys"/block/*; do
-        disco=${d##*/}
-        case "$disco" in loop*|ram*|sr*|zram*|fd*) continue ;; esac
-        [ "$disco" = "$avvio" ] && continue
-        [ "$disco" = "$escluso" ] && continue
-        # le fessure vuote di un lettore di schede: dimensione 0
-        [ "$(cat "$d/size" 2> /dev/null)" = "0" ] && continue
-        rimovibile=$(cat "$d/removable" 2> /dev/null)
-        percorso=$(readlink -f "$d" 2> /dev/null)
-        case "$rimovibile:$percorso" in
-            1:*|*/usb*) ;;
-            *) continue ;;
-        esac
-        parti=""
-        for p in "$d/$disco"*; do
-            [ -d "$p" ] && parti="$parti ${p##*/}"
-        done
-        if [ -n "$parti" ]; then
-            for p in $parti; do echo "$p"; done
-        else
-            echo "$disco"
-        fi
-    done
-}
-
 # togli_file RADICE ELENCO: cancella i file dell'ELENCO sotto RADICE, ma
 # solo se nessuna cartella del percorso e' un collegamento. 14 dicembre
 # 2026, 1.99.3 -> 2.00.0: cartelle come /usr/share/X11/xkb sono diventate
@@ -637,7 +570,7 @@ cerca() {
     log "partizioni guardate:$DISCHI"
 }
 
-# --- 3. La prova della copia ----------------------------------------------------
+# --- 3. La preparazione: confronto senza scrivere niente ------------------------
 
 prova_copia() {                   # prova_copia PARTIZIONE
     part=$1
@@ -676,7 +609,7 @@ prova_copia() {                   # prova_copia PARTIZIONE
     [ -d /sys/firmware/efi ] && efi="UEFI"
     log "kernel nuovo: $nuovo_k; kernel sul disco: $vecchio_k; $driver; libero $((libero / 1024)) MB; avvio $efi"
 
-    passo 15 "Comparing the two systems (nothing is written)"
+    passo 15 "Comparing the two systems (nothing is written yet)"
     chroot "$SQ" /usr/bin/rsync --version 2>> "$LOG" | head -n 1 >> "$LOG"
     chroot "$SQ" /usr/bin/rsync -aHAX --force --delete --dry-run --stats --itemize-changes \
         --exclude-from=/tmp/keep / /mnt/ > "$WORK/rsync.out" 2>> "$LOG" &
@@ -701,10 +634,12 @@ prova_copia() {                   # prova_copia PARTIZIONE
     byte=$(conta_rsync "$WORK/rsync.out" "Total transferred file size")
     case "$byte" in ''|*[!0-9]*) byte=0 ;; esac
     serve=$((byte / 1048576))
+    SERVE=$serve
     spazio="free $((libero / 1024)) MB, the update copies $serve MB"
     if [ "$((libero / 1024))" -lt "$((serve + 512))" ]; then
         spazio="$spazio (NOT ENOUGH)"
     fi
+    SPAZIO=$spazio
 
     passo 97 "Checking which files belong to programs"
     # I pacchetti. Quelli che il disco ha e il sistema della ISO no non sono
@@ -755,69 +690,7 @@ prova_copia() {                   # prova_copia PARTIZIONE
 }
 
 
-# --- 4. Gli elenchi sulla chiavetta (facoltativo) --------------------------------
-
-salva_chiavetta() {
-    carica_modulo vfat fat-modules || return 0
-    CHIAVE=$WORK/chiavetta
-    mkdir -p "$CHIAVE"
-    usb=""
-    for c in $(chiavette "$PART"); do
-        if monta -t vfat -o rw "$DEV/$c" "$CHIAVE"; then
-            usb=$c
-            break
-        fi
-    done
-    if [ -z "$usb" ]; then
-        log "chiavetta: nessuna (FAT, USB, diversa da quella di avvio)"
-        return 0
-    fi
-    log "chiavetta: /dev/$usb"
-    cartella=ruscalinux-update-test-$(date -u +%Y%m%d-%H%M 2> /dev/null || echo elenchi)
-    subst save-usb KEY "/dev/$usb"
-    subst save-usb FOLDER "$cartella"
-    if chiedi save-usb && [ "$RET" = "true" ]; then
-        dest=$CHIAVE/$cartella
-        if mkdir -p "$dest" \
-            && cp "$WORK/rsync.out" "$dest/rsync-elenco.txt" \
-            && cp "$WORK/da-togliere-pacchetti" "$dest/togliere-regola-pacchetti.txt" \
-            && cp "$WORK/tenuti-non-pacchetti" "$dest/tenuti-non-di-pacchetti.txt" \
-            && cp "$WORK/pk-dalla-iso" "$dest/pacchetti-reinstallati-dalla-iso.txt" \
-            && cp "$WORK/pk-restano" "$dest/pacchetti-che-restano.txt" \
-            && cp "$WORK/pk-nuovi" "$dest/pacchetti-nuovi.txt" \
-            && cp "$WORK/os-release-$PART" "$dest/os-release-disco.txt" \
-            && cp "$CDROM/.disk/ruscalinux-build" "$dest/build-iso.txt" \
-            && cp "$LOG" "$dest/registro.txt"; then
-            cat > "$dest/LEGGIMI.txt" <<EOT
-Update RuscaLinux, fase 0 (prova): elenchi di /dev/$PART.
-$VECCHIO -> $NUOVO
-
-rsync-elenco.txt                ogni file che la copia cambierebbe
-                                (rsync --itemize-changes --dry-run)
-togliere-regola-pacchetti.txt   i file che la regola dei pacchetti toglierebbe
-tenuti-non-di-pacchetti.txt     i file che rsync --delete toglierebbe in piu':
-                                non sono di nessun pacchetto, restano
-pacchetti-reinstallati-dalla-iso.txt
-                                solo sul disco, il .deb e' nella ISO
-                                (GRUB, shim...): si reinstallano da li'
-pacchetti-che-restano.txt       solo sul disco, non nella ISO: restano
-pacchetti-nuovi.txt             nuovi nella versione della ISO
-registro.txt                    il registro dello script
-EOT
-            sync
-            log "chiavetta: salvato in $cartella"
-            subst saved KEY "/dev/$usb"
-            subst saved FOLDER "$cartella"
-            chiedi saved || true
-        else
-            fallito "cannot write the lists on the USB key /dev/$usb"
-        fi
-    fi
-    umount "$CHIAVE" 2>> "$LOG" || true
-}
-
-
-# --- 5. L'aggiornamento vero (dopo la seconda conferma) -------------------------
+# --- 4. L'aggiornamento ---------------------------------------------------------
 #
 # Solo dopo la prova (prova_copia: tutti gli elenchi sono gia' pronti in
 # $WORK) e una seconda conferma. Ordine:
@@ -1023,15 +896,9 @@ V=$(verdetto "$VER_ISO" "$VAR_ISO" "$BUILD_ISO" \
     "$(osr_get "$OSR" VERSION_ID)" "$(osr_get "$OSR" VARIANT_ID)" "$(osr_get "$OSR" BUILD_ID)")
 log "scelta /dev/$PART: $VECCHIO -> $NUOVO: $V"
 
-if [ "$VERO" = 1 ]; then
-    MODO_TESTO="First the update is checked and the result is shown; then you will be asked again before anything is written to the disk."
-else
-    MODO_TESTO="TEST VERSION: nothing will be written to the disk. The update is only simulated, to check that it can work. Your files and settings are not touched."
-fi
-subst confirm MODETEXT "$MODO_TESTO"
-log "modo: $([ "$VERO" = 1 ] && echo aggiornamento, scrive dopo la conferma || echo prova, non scrive)"
+log "aggiornamento, dopo la conferma"
 
-for d in confirm refused result confirm-real done; do
+for d in confirm refused confirm-real done; do
     subst "$d" PART "/dev/$PART"
     subst "$d" OLD "$VECCHIO"
     subst "$d" NEW "$NUOVO"
@@ -1050,56 +917,46 @@ if [ "$RET" != "true" ]; then
     log "l'utente non ha confermato"
     exit 0
 fi
+if [ "$V" = "testing" ]; then
+    log "dalla stabile a una Paperjet: la conferma lo dice"
+fi
 
+# L'alimentatore prima della preparazione: chi e' a batteria lo sa subito.
+modprobe ac > /dev/null 2>&1 || true
+if alimentatore_ok; then
+    log "alimentazione: $ALIMENTAZIONE (va bene)"
+else
+    log "alimentazione: $ALIMENTAZIONE (a batteria)"
+    subst refused VERDICT "The laptop is running on battery. Connect it to power and start Update RuscaLinux again. (power: $ALIMENTAZIONE)"
+    chiedi refused || true
+    exit 0
+fi
+
+# La preparazione non scrive niente: conta che cosa copiare e togliere, e lo
+# spazio. Gli elenchi servono all'aggiornamento (regola dei pacchetti,
+# pacchetti dalla ISO) e restano nel registro.
 avanzamento_inizio
-if prova_copia "$PART"; then
-    log "risultato: copiati $COPIATI, regola dei pacchetti $TOLTI_PACCHETTI, rsync --delete $TOLTI"
-    subst result COPIED "$COPIATI"
-    subst result DELETED "$TOLTI"
-    subst result PKGREMOVED "$TOLTI_PACCHETTI"
-    subst result PKGGROUPS "${GRUPPI_PACCHETTI:-none}"
-    subst result KEPT "$TENUTI"
-    subst result KEPTGROUPS "${GRUPPI_TENUTI:-none}"
-    subst result REINSTALLED "$N_DALLA_ISO"
-    subst result REINSTALLEDNAMES "${DALLA_ISO:-none}"
-    subst result OTHERS "$N_RESTANO"
-    subst result OTHERNAMES "${RESTANO:-none}"
-    subst result NEWPKGS "$N_NUOVI"
-    subst result CHECKS "$CONTROLLI"
-    chiedi result || true
-    salva_chiavetta
-    if [ "$VERO" = 1 ]; then
-        if [ "$V" = "testing" ]; then
-            log "dalla stabile a una Paperjet: la conferma lo dice"
-        fi
-        modprobe ac > /dev/null 2>&1 || true
-        if alimentatore_ok; then
-            log "alimentazione: $ALIMENTAZIONE (va bene)"
-        else
-            log "alimentazione: $ALIMENTAZIONE (a batteria)"
-            subst refused VERDICT "The laptop is running on battery. Connect it to power and start Update RuscaLinux again. (power: $ALIMENTAZIONE)"
-            chiedi refused || true
-            exit 0
-        fi
-        case "$CONTROLLI" in
-            *"NOT ENOUGH"*)
-                subst refused VERDICT "There is not enough free space on /dev/$PART."
-                chiedi refused || true
-                exit 0
-                ;;
-        esac
-        subst confirm-real VERDICT "$(verdetto_testo "$V")"
-        chiedi confirm-real || exit 0
-        if [ "$RET" != "true" ]; then
-            log "aggiornamento vero: l'utente non ha confermato"
-            exit 0
-        fi
-        log "aggiornamento vero: confermato"
-        if aggiorna_davvero "$PART"; then
-            subst done WARNINGS "${AVVISI:-none}"
-            subst done BACKUP "$B"
-            chiedi done || true
-        fi
-    fi
+prova_copia "$PART" || exit 0
+log "preparazione: copiare $COPIATI file, regola dei pacchetti $TOLTI_PACCHETTI, rsync --delete $TOLTI ($TENUTI non di pacchetti, restano), dalla ISO $N_DALLA_ISO, restano $N_RESTANO, nuovi $N_NUOVI"
+log "controlli: $CONTROLLI"
+case "$CONTROLLI" in
+    *"NOT ENOUGH"*)
+        subst refused VERDICT "There is not enough free space on /dev/$PART: $SPAZIO."
+        chiedi refused || true
+        exit 0
+        ;;
+esac
+
+subst confirm-real SUMMARY "$COPIATI files of the system to copy or replace ($SERVE MB), $TOLTI_PACCHETTI files of programs that are no longer there to remove, $N_NUOVI new packages."
+chiedi confirm-real || exit 0
+if [ "$RET" != "true" ]; then
+    log "aggiornamento: l'utente non ha confermato"
+    exit 0
+fi
+log "aggiornamento: confermato"
+if aggiorna_davvero "$PART"; then
+    subst done WARNINGS "${AVVISI:-none}"
+    subst done BACKUP "$B"
+    chiedi done || true
 fi
 exit 0

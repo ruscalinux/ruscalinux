@@ -19,7 +19,8 @@ Description: Update RuscaLinux on ${PART}?
  .
  ${VERDICT}
  .
- ${MODETEXT}
+ First the update is prepared (nothing is written yet, it takes a few
+ minutes); then you will be asked once more before the disk is updated.
 
 Template: ruscalinux-update/none
 Type: error
@@ -43,34 +44,10 @@ Description: This disc cannot update ${PART}
  .
  The computer will restart. Nothing was changed.
 
-Template: ruscalinux-update/result
-Type: note
-Description: Check complete: nothing has been changed yet
- ${PART}: ${OLD} -> ${NEW}
- .
- The update:
-  - copy or replace ${COPIED} files of the system;
-  - remove ${PKGREMOVED} files of programs that the new version no longer
-    has (${PKGGROUPS});
-  - reinstall from this disc ${REINSTALLED} packages that the installer adds
-    at the end (${REINSTALLEDNAMES});
-  - leave as they are ${OTHERS} packages that this disc does not have
-    (${OTHERNAMES});
-  - add ${NEWPKGS} new packages;
-  - keep the users' files and settings, the list of things to keep and every
-    file that does not belong to a program.
- .
- "rsync --delete" alone would remove ${DELETED} files: ${KEPT} of them do not
- belong to any program and are kept (${KEPTGROUPS}).
- .
- Checks: ${CHECKS}
- .
- Please take a photo of this screen for the RuscaLinux developer.
-
 Template: ruscalinux-update/failed
 Type: error
-Description: Test stopped: nothing was changed
- The test could not be completed:
+Description: Update stopped: nothing was changed
+ The update could not be prepared:
  ${ERROR}
  .
  Please send this message to the RuscaLinux developer. More details, before
@@ -91,29 +68,11 @@ Description: Update stopped: the disk WAS changed
 
 Template: ruscalinux-update/progress-title
 Type: text
-Description: Checking the update (nothing is written yet)
+Description: Preparing the update (nothing is written yet)
 
 Template: ruscalinux-update/progress-info
 Type: text
 Description: ${STEP}
-
-Template: ruscalinux-update/save-usb
-Type: boolean
-Default: true
-Description: Save the lists on the USB key ${KEY}?
- A USB key was found: ${KEY}. The detailed lists of this test (the files that
- would be copied, removed and kept) can be saved on it, in the folder
- ${FOLDER}, for the RuscaLinux developer.
- .
- Only that folder is written, on the USB key. Nothing is written on the disks
- of this computer.
-
-Template: ruscalinux-update/saved
-Type: note
-Description: Lists saved on the USB key
- The lists are in the folder ${FOLDER} on the USB key ${KEY}.
- .
- The computer will restart.
 
 Template: ruscalinux-update/confirm-real
 Type: boolean
@@ -124,6 +83,8 @@ Description: Update RuscaLinux on ${PART} now?
  ${OLD} -> ${NEW}
  .
  ${VERDICT}
+ .
+ ${SUMMARY}
  .
  The users' files and settings are kept. Before starting, a copy of the
  system settings (/etc) and of the list of programs is saved on the disk,

@@ -2274,13 +2274,13 @@ POSTINSTALL
 chmod +x .work/config/includes.binary/ruscalinux-postinstall.sh
 
 # ---------------------------------------------------------------------------
-# «UPDATE RUSCALINUX» — FASE 0, PROVA: NON SCRIVE NIENTE SUL DISCO
+# «UPDATE RUSCALINUX»
 #
-# Una voce del menu di avvio, accanto a «Start installer», che aggiornera'
+# Una voce del menu di avvio, accanto a «Start installer», che aggiorna
 # RuscaLinux dalla ISO nuova senza perdere dati e impostazioni (progetto:
-# claude/PROPOSTA-UPDATE-DAL-MENU-DI-AVVIO.md; docs/UPDATE.md). In questa
-# fase e' solo una prova: cerca le installazioni, chiede, prova la copia con
-# rsync --dry-run e riavvia. Il disco si monta solo in sola lettura.
+# claude/PROPOSTA-UPDATE-DAL-MENU-DI-AVVIO.md; docs/UPDATE.md): cerca le
+# installazioni, chiede, prepara senza scrivere (rsync --dry-run), chiede la
+# conferma finale, aggiorna e riavvia.
 #
 #   update.cfg                     il preseed della voce: le stesse risposte
 #                                  di preseed.cfg fino al partizionamento,
@@ -2304,7 +2304,7 @@ chmod 755 .work/config/includes.binary/ruscalinux-update.sh
 cat <<'EOF' > .work/config/includes.binary/update.cfg
 # =============================================================
 #  ruscalinux — preseed of the "Update RuscaLinux" boot entry
-#  PHASE 0 (TEST): nothing is written to the disk.
+#  The script prepares the update, asks for confirmation, updates.
 # =============================================================
 # Same answers as preseed.cfg up to partitioning (none of them writes to the
 # disk: they only fill the installer's memory). Then partman/early_command
@@ -2348,9 +2348,9 @@ d-i debian-installer/title string @NOME@ — Update
 d-i partman/early_command string sh /cdrom/ruscalinux-update.sh
 EOF
 
-# Hook binario: la voce «Update RuscaLinux» (prima la prova, poi, dopo una
-# seconda conferma, l'aggiornamento vero; con rusca.update=test aggiunto a
-# mano alla riga di avvio fa solo la prova) nei menu, subito dopo la
+# Hook binario: la voce «Update RuscaLinux» (prima la preparazione, che non
+# scrive niente, poi, dopo la conferma finale, l'aggiornamento) nei menu,
+# subito dopo la
 # prima voce d'installazione (quella dei driver liberi, non NVIDIA, non
 # esperto/ripristino/automatica/tema scuro): stessa voce, con update.cfg al
 # posto di preseed.cfg. Gira dopo 9000 (voci NVIDIA) e 9010 (tema GRUB).
