@@ -79,7 +79,18 @@ brasero
 qemu-system-x86
 adb
 unrar-free
+# Costruire una ISO di RuscaLinux da RuscaLinux stessa (build.sh,
+# tools/ruscalinux-forky.sh): sul sistema installato apt e' spento, quindi
+# tutto deve essere gia' qui. live-build installa xorriso e gli altri
+# strumenti della ISO nel suo chroot e poi li toglie: per questo si
+# nominano qui. debootstrap: la prima fase di live-build; mmdebstrap: il
+# contenitore forky della Paperjet; librsvg2-bin (rsvg-convert): i
+# generatori di branding/ (tema GRUB, sfondi).
 live-build
+debootstrap
+mmdebstrap
+xorriso
+librsvg2-bin
 squashfs-tools
 fastfetch
 pdftk
