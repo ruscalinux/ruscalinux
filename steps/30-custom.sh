@@ -83,6 +83,29 @@ if grep -q "set gfxmode=800x600" boot/grub/config.cfg; then
 else
     echo "ATTENZIONE: in boot/grub/config.cfg non c'e' 'set gfxmode=800x600'" >&2
 fi
+
+# Moduli che la ISO non ha. config.cfg di live-build fa «insmod efi_uga», ma
+# nella ISO della Paperjet (GRUB di Debian forky) efi_uga.mod non c'e': all'avvio
+# UEFI compariva per un istante «error: file
+# '/boot/grub/x86_64-efi/efi_uga.mod' not found» (14 dicembre 2026). Si toglie
+# ogni «insmod» di un modulo che nella ISO non c'e': non avrebbe caricato
+# niente (i moduli gia' dentro il GRUB firmato, come efi_gop, sono caricati
+# comunque).
+if [ -d boot/grub/x86_64-efi ]; then
+    for cfg in boot/grub/*.cfg; do
+        [ -f "$cfg" ] || continue
+        awk -v dir=boot/grub/x86_64-efi '
+            $1 == "insmod" && NF == 2 {
+                if (system("test -f " dir "/" $2 ".mod") != 0) {
+                    print "Tolto «insmod " $2 "» da " FILENAME " (modulo assente)" > "/dev/stderr"
+                    next
+                }
+            }
+            { print }
+        ' "$cfg" > "$cfg.nuovo"
+        if cmp -s "$cfg" "$cfg.nuovo"; then rm -f "$cfg.nuovo"; else mv "$cfg.nuovo" "$cfg"; fi
+    done
+fi
 EOF
 chmod +x .work/config/hooks/normal/9010-ruscalinux-grub-theme.hook.binary
 
