@@ -1114,6 +1114,22 @@ EOF
 chmod +x .work/config/hooks/normal/9992-remove-skel-face.hook.chroot
 
 # ---------------------------------------------------------------------------
+# CARTELLA VUOTA DI THUNDERBIRD NASCOSTA IN FILES (v@VERSION@)
+# ---------------------------------------------------------------------------
+# Dalla versione 147 Thunderbird per Linux crea a ogni avvio una cartella
+# vuota «Thunderbird» (in alcune versioni «thunderbird») nella home, e la
+# ricrea se la si cancella: bug di Mozilla 2007074,
+# https://bugzilla.mozilla.org/show_bug.cgi?id=2007074. Posta e account
+# restano in ~/.thunderbird. Succede anche con il Thunderbird di Debian 13
+# (cartella «thunderbird», visto il 14 dicembre 2026), quindi anche sulla
+# stabile. GNOME Files non mostra i nomi elencati in ~/.hidden: lo skel lo
+# mette nella home di ogni utente nuovo. Le home esistenti non si toccano (nemmeno con
+# l'aggiornamento). Da togliere quando Mozilla avra' corretto il bug.
+# ---------------------------------------------------------------------------
+mkdir -p .work/config/includes.chroot_after_packages/etc/skel
+printf 'Thunderbird\nthunderbird\n' > .work/config/includes.chroot_after_packages/etc/skel/.hidden
+
+# ---------------------------------------------------------------------------
 # APPLICAZIONI NASCOSTE NEL MENU DI GNOME (v@VERSION@)
 # ---------------------------------------------------------------------------
 # Restano installate ma non compaiono nella griglia delle applicazioni ne'
