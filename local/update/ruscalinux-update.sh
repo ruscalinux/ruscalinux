@@ -708,9 +708,15 @@ prova_copia() {                   # prova_copia PARTIZIONE
 #   8. il registro in /var/log/ruscalinux-update.log.
 
 # in_target COMANDO...: dentro il sistema aggiornato.
+# in_target: un comando dentro il sistema aggiornato, con un ambiente PULITO
+# (env -i). Lo script gira sotto il debconf dell'installer: con le sue
+# variabili (DEBIAN_HAS_FRONTEND, DEBCONF_*) gli script dei pacchetti
+# parlerebbero con il debconf dell'installer, che non ha le loro domande.
+# 14 dicembre 2026: il postinst di grub-efi-amd64 usciva con il codice 10
+# (debconf: domanda che non esiste) e il pacchetto restava «iF».
 in_target() {
-    chroot "$R" /usr/bin/env DEBIAN_FRONTEND=noninteractive LANG=C.UTF-8 \
-        PATH=/usr/sbin:/usr/bin:/sbin:/bin "$@" >> "$LOG" 2>&1
+    chroot "$R" /usr/bin/env -i DEBIAN_FRONTEND=noninteractive LANG=C.UTF-8 \
+        HOME=/root PATH=/usr/sbin:/usr/bin:/sbin:/bin "$@" >> "$LOG" 2>&1
 }
 
 avviso() {

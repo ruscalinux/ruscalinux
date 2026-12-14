@@ -341,3 +341,15 @@ Sull'Acer (il sistema rimasto a metà dalla prova del mattino, build
 riavvio nella versione nuova. Unico difetto: il menu di GRUB aveva ancora il
 tema e il numero della 1.99.3, perché `/boot/grub/` era escluso per intero.
 Ora l'elenco esclude `/boot/grub/*` tranne `/boot/grub/themes/`, che si copia.
+
+### 14 dicembre 2026, sera: la prova pulita
+
+Paperjet installata da zero (build 1247-0d6eab5), con Wi-Fi, Firefox e
+Thunderbird configurati, aggiornata alla build 1418-7d2827f con la voce unica:
+tutto conservato. Un avviso, «GRUB packages not reinstalled»: il postinst di
+`grub-efi-amd64` usciva con il codice 10 e il pacchetto restava «iF»
+(sistemato a mano con `sudo dpkg --configure -a`, che è riuscito). Causa
+probabile: i comandi dentro il sistema ereditavano l'ambiente dell'installer
+(`DEBIAN_HAS_FRONTEND`, `DEBCONF_*`) e i pacchetti parlavano con il suo debconf,
+dove le domande di GRUB non esistono (10 = domanda che non esiste). Ora
+`in_target` usa `env -i`.
