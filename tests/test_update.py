@@ -959,8 +959,13 @@ class BuildIdTest(unittest.TestCase):
         custom = _read(CUSTOM)
         self.assertIn("BUILD_ID=@BUILD_ID@\nID=ruscalinux", custom)
         self.assertIn("includes.binary/.disk/ruscalinux-build", custom)
-        forky = _read(os.path.join(REPO, "tools", "ruscalinux-forky.sh"))
-        self.assertIn("export RUSCALINUX_COMMIT RUSCALINUX_MODIFICATO", forky)
+        # Paperjet: il contenitore forky passa il commit (git e' bloccato dentro);
+        # la stabile si costruisce sul PC e build.sh chiede a git.
+        forky = os.path.join(REPO, "tools", "ruscalinux-forky.sh")
+        if os.path.exists(forky):
+            self.assertIn("export RUSCALINUX_COMMIT RUSCALINUX_MODIFICATO", _read(forky))
+        else:
+            self.assertIn("git rev-parse --short=7 HEAD", build)
 
 
 if __name__ == "__main__":
