@@ -482,7 +482,13 @@ exit 0
 echo "chroot $*" >> "$T/chiamate"
 case "$*" in
     *--dry-run*|*--version*) ;;
-    *rsync*-aHAX*) printf 'Number of regular files transferred: 98,765\n'; exit 0 ;;
+    *rsync*-aHAX*)
+        if [ -n "${RSYNC_23:-}" ]; then
+            echo 'rsync: [generator] delete_file: rmdir(usr/lib/esempio) failed: Directory not empty (39)' >&2
+            echo 'rsync error: some files/attrs were not transferred (see previous errors) (code 23)' >&2
+            exit 23
+        fi
+        printf 'Number of regular files transferred: 98,765\n'; exit 0 ;;
 esac
 case "$*" in
     *--version*) echo "rsync  version 3.4.1  protocol version 32" ;;
@@ -739,6 +745,21 @@ class RunTest(unittest.TestCase):
                         .rstrip().endswith("Package: mio-programma\nStatus: install ok installed"))
         self.assertIn("Update RuscaLinux", _read(os.path.join(target, "var", "log", "ruscalinux-update.log")))
         self.assertFalse(os.path.exists(os.path.join(target, "usr", "sbin", "policy-rc.d")))
+
+    def test_real_update_copy_stopped(self):
+        # 14 dicembre 2026, 1.99.3 -> 2.00.0: rsync codice 23 e la schermata
+        # diceva «nothing was changed»; il registro si e' perso al riavvio.
+        self.disk("sda2", self.OLD)
+        self.answers = {"confirm": "true", "confirm-real": "true"}
+        calls = self.run_script(CMDLINE="rusca.update=experimental", RSYNC_23="1")
+        self.assertIn("input ruscalinux-update/failed-real", calls)
+        self.assertNotIn("input ruscalinux-update/failed ", calls + " ")
+        self.assertIn("Directory not empty", calls)
+        self.assertNotIn("dpkg -i", calls)
+        target = os.path.join(self.t, "lavoro", "sistema", "mnt")
+        registro = _read(os.path.join(target, "var", "log", "ruscalinux-update.log"))
+        self.assertIn("rsync: codice 23", registro)
+        self.assertIn("reboot", calls)
 
     def test_real_update_refused_on_battery(self):
         self.disk("sda2", self.OLD)

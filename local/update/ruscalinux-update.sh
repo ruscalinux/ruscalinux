@@ -53,6 +53,7 @@ ATTESA=${RUSCALINUX_ATTESA:-900}  # senza interfaccia: secondi prima del riavvio
 CMDLINE=${RUSCALINUX_CMDLINE:-/proc/cmdline}
 # La scrittura vera solo con la voce «experimental» del menu di avvio.
 VERO=0
+SCRITTO=0
 grep -qw "rusca.update=experimental" "$CMDLINE" 2> /dev/null && VERO=1
 LOG=$WORK/registro
 KEEP=$CDROM/ruscalinux-update.keep
@@ -541,9 +542,37 @@ apri_sistema() {
     return 1
 }
 
+# registro_sul_disco: il registro va anche sul disco aggiornato (o
+# aggiornato a meta'): quello in /tmp si perde al riavvio.
+registro_sul_disco() {
+    [ -n "${R:-}" ] && [ -d "$R/var" ] || return 0
+    mkdir -p "$R/var/log"
+    { echo "=== $(date -u 2> /dev/null): $VECCHIO -> $NUOVO"; cat "$LOG"; } >> "$R/var/log/ruscalinux-update.log"
+    if [ -n "${B:-}" ] && [ -d "$R$B" ]; then
+        cp "$WORK/rsync-vero.out" "$R$B/rsync.txt" 2> /dev/null
+        cp "$WORK/rsync-vero.err" "$R$B/rsync-errori.txt" 2> /dev/null
+    fi
+    sync
+}
+
+# errori_rsync: le prime righe d'errore di rsync, su una riga, per la schermata.
+errori_rsync() {
+    e=$(grep -v '^rsync error: some files' "$WORK/rsync-vero.err" 2> /dev/null \
+        | head -n 4 | tr '\n' ' ' | cut -c1-600)
+    printf '%s\n' "${e:-none}"
+}
+
 fallito() {
     log "ERRORE: $1"
     avanzamento_fine
+    if [ "${SCRITTO:-0}" = 1 ]; then
+        # La copia era cominciata: il disco e' cambiato, e la schermata lo dice.
+        registro_sul_disco
+        subst failed-real ERROR "$1"
+        subst failed-real DETAILS "$(errori_rsync)"
+        chiedi failed-real || true
+        return 0
+    fi
     subst failed ERROR "$1"
     chiedi failed || true
 }
@@ -821,10 +850,11 @@ aggiorna_davvero() {
     stanze_pacchetti "$R/var/lib/dpkg/status" "$WORK/pk-restano" > "$R$B/status-pacchetti-che-restano"
     log "copie di sicurezza: $B"
 
-    # 2. La copia.
+    # 2. La copia. Da qui in poi il disco cambia davvero.
     passo 8 "Copying the new system"
+    SCRITTO=1
     chroot "$SQ" /usr/bin/rsync -aHAX --stats --exclude-from=/tmp/keep / /mnt/ \
-        > "$WORK/rsync-vero.out" 2>> "$LOG" &
+        > "$WORK/rsync-vero.out" 2> "$WORK/rsync-vero.err" &
     pid=$!
     p=8
     while kill -0 "$pid" 2> /dev/null; do
@@ -835,9 +865,10 @@ aggiorna_davvero() {
     wait "$pid"
     codice=$?
     log "rsync: codice $codice"
+    cat "$WORK/rsync-vero.err" >> "$LOG" 2> /dev/null
     tail -n 16 "$WORK/rsync-vero.out" >> "$LOG"
     if [ "$codice" -ne 0 ] && [ "$codice" -ne 24 ]; then
-        fallito "the copy stopped (rsync code $codice): the system on /dev/$part may be half updated. Run Update RuscaLinux again with this disc; the copy of the settings is in $B"
+        fallito "the copy stopped (rsync code $codice). The system on /dev/$part is only partly updated and may not start properly: do not use it for important work. The copy of the settings is in $B."
         return 1
     fi
 
@@ -921,9 +952,7 @@ aggiorna_davvero() {
         in_target umount /sys/firmware/efi/efivars || true
         in_target umount /boot/efi || true
     fi
-    mkdir -p "$R/var/log"
-    { echo "=== $(date -u 2> /dev/null): $VECCHIO -> $NUOVO"; cat "$LOG"; } >> "$R/var/log/ruscalinux-update.log"
-    sync
+    registro_sul_disco
     passo 100 "Done"
     avanzamento_fine
     log "aggiornamento finito${AVVISI:+, con avvisi: $AVVISI}"

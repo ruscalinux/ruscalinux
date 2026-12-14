@@ -283,3 +283,24 @@ Da mandare: la foto della schermata finale e il file
 2. **Fase 2**: prova completa sui computer di prova, con Firefox e Thunderbird
    configurati, con driver liberi e NVIDIA, UEFI e BIOS; poi sulla stabile
    (1.99.3 → 1.99.4).
+
+### 14 dicembre 2026: prima scrittura vera, 1.99.3 → 2.00.0 (fermata)
+
+Sull'Acer di prova, con RuscaLinux 1.99.3 (Debian 13, kernel 6.12) appena
+installata, la voce «experimental» con la ISO 2.00.0 Paperjet (build
+20261214.0909-e8f415f, Debian forky, kernel 7.3.8). La prova diceva: 219342
+file da copiare, 13263 da togliere con la regola dei pacchetti, 12 pacchetti
+di GRUB e shim dalla ISO, 318 pacchetti solo sul disco (asunder, brasero,
+cpp-14…), 332 nuovi, 11347 MB. Dopo le due conferme, rsync si è fermato con
+il **codice 23** (alcuni file non trasferiti). Problemi trovati:
+
+- la schermata d'errore diceva «Test stopped: nothing was changed», ma il
+  disco era già cambiato: ora c'è una schermata a parte, «Update stopped:
+  the disk WAS changed», con le prime righe d'errore di rsync;
+- il registro stava solo in `/tmp` e si è perso al riavvio: ora va anche
+  sul disco (`/var/log/ruscalinux-update.log`), e gli errori di rsync in
+  `/var/backups/ruscalinux-update-<data>/rsync-errori.txt`;
+- il consiglio «rilancia Update RuscaLinux» era sbagliato: `os-release` è già
+  quello nuovo, quindi un secondo giro risponderebbe «stessa versione».
+
+Quale file abbia fermato rsync non si sa ancora: lo dirà la prossima prova.
