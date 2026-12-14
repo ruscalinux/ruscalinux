@@ -9,17 +9,21 @@ Il progetto completo (che cosa si copia, che cosa si conserva, i passi finali,
 NVIDIA e Secure Boot) è nella proposta `PROPOSTA-UPDATE-DAL-MENU-DI-AVVIO` del
 progetto. Questa pagina dice com'è fatto adesso e come si prova.
 
-> **Dal 14 dicembre 2026 la voce è una sola**, «Update RuscaLinux»: fa prima
-> la prova (fase 0, non scrive niente), mostra il risultato e poi, dopo una
-> seconda conferma, aggiorna davvero (fase 1). Prima c'erano due voci,
-> «(test)» e «(experimental)». Per fare **solo la prova**, nel menu GRUB si
-> preme `e` sulla voce e si aggiunge `rusca.update=test` alla riga `linux`
-> (poi Ctrl+X).
+> **Com'è adesso (dal 14 dicembre 2026).** Nel menu c'è una voce sola,
+> «Update RuscaLinux». Dopo la prima conferma controlla l'alimentatore, poi
+> **prepara** l'aggiornamento senza scrivere niente (rsync `--dry-run`, regola
+> dei pacchetti, pacchetti dalla ISO, spazio), chiede la conferma finale con un
+> riepilogo (file da copiare, MB, file da togliere, pacchetti nuovi;
+> predefinita No) e aggiorna. Non ci sono più la voce «(test)», la schermata
+> del risultato della prova e il salvataggio degli elenchi su una chiavetta:
+> gli elenchi restano nel registro (`/var/log/ruscalinux-update.log`) e nella
+> cartella delle copie (`/var/backups/ruscalinux-update-<data>/`). Le sezioni
+> qui sotto raccontano le fasi com'erano mentre si provavano.
 
 ## Fase 0: la prova che non scrive niente
 
-La prova (fino al 14 dicembre la voce «Update RuscaLinux (test)», ora
-`rusca.update=test` o la prima parte di «Update RuscaLinux») **non aggiorna**:
+La prova (fino al 14 dicembre la voce «Update RuscaLinux (test)»; ora è la
+preparazione dentro «Update RuscaLinux») **non aggiorna**:
 
 1. cerca sui dischi le installazioni di RuscaLinux;
 2. confronta versione e build con quelle della ISO e lo dice;
@@ -177,8 +181,8 @@ build della stessa versione.
 
 1. Costruisci la ISO: `~/ruscalinux-forky.sh costruisci` (Paperjet).
 2. Su un computer (o una VM) con una RuscaLinux già installata, avvia dalla ISO
-   nuova e scegli **Update RuscaLinux** (aggiungendo `rusca.update=test`, se
-   vuoi solo la prova).
+   nuova e scegli **Update RuscaLinux** (fino al 14 dicembre:
+   «Update RuscaLinux (test)»).
 3. L'installer può chiedere prima la lingua o la tastiera: rispondi come vuoi,
    prima del partizionamento non scrive niente sul disco.
 4. Dovresti vedere, nell'ordine:
@@ -246,7 +250,7 @@ prima (installazione); con `--update` **non** tocca nome del computer, utenti,
 lingua e accesso automatico (l'eliminazione dell'utente provvisorio
 cancellerebbe l'utente vero).
 
-Con `rusca.update=test` lo script si ferma dopo la prova: non scrive mai.
+Alla conferma finale si può ancora rispondere No: non si scrive niente.
 
 ### Come provarla sul portatile di prova
 

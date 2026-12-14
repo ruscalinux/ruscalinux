@@ -13,7 +13,7 @@ Si controllano, senza installer e senza dischi veri:
   * l'hook che aggiunge la voce «Update RuscaLinux» ai menu GRUB e
     isolinux, su menu finti come quelli di live-build;
   * la regola dei pacchetti (si tolgono solo i file dei programmi che non
-    ci sono piu') e il salvataggio facoltativo degli elenchi su chiavetta;
+    ci sono piu');
   * il preseed update.cfg: niente partizionamento, niente late_command;
   * il BUILD_ID in build.sh e in os-release.
 Si lanciano dalla radice del repository:
@@ -209,40 +209,6 @@ class FunctionsTest(unittest.TestCase):
         self.assertEqual(_sh(f'righe "{folder}/d"'), "4")
         self.assertEqual(_sh(f'righe "{folder}/non-esiste"'), "0")
 
-    def test_usb_keys(self):
-        base = tempfile.mkdtemp()
-        self.addCleanup(shutil.rmtree, base)
-        sys_ = os.path.join(base, "sys")
-
-        def disk(name, removable, parts=(), usb=False):
-            target = os.path.join(base, "devices", "usb1" if usb else "pci0", name)
-            os.makedirs(target)
-            with open(os.path.join(target, "removable"), "w") as f:
-                f.write(f"{removable}\n")
-            for p in parts:
-                os.makedirs(os.path.join(target, p))
-            os.makedirs(os.path.join(sys_, "block"), exist_ok=True)
-            os.symlink(target, os.path.join(sys_, "block", name))
-
-        disk("nvme0n1", 0, ["nvme0n1p1", "nvme0n1p2"])        # interno
-        disk("sda", 0, ["sda1", "sda2"], usb=True)             # avvio (la ISO)
-        disk("sdb", 0, ["sdb1"], usb=True)                     # chiavetta
-        disk("sdc", 1)                                         # lettore SD, senza partizioni
-        disk("sdd", 0, ["sdd1", "sdd2"], usb=True)             # disco USB con RuscaLinux
-        disk("sde", 1)                                         # fessura vuota del lettore
-        with open(os.path.join(base, "devices", "pci0", "sde", "size"), "w") as f:
-            f.write("0\n")
-        disk("loop0", 0)
-        mounts = os.path.join(base, "mounts")
-        with open(mounts, "w") as f:
-            f.write("/dev/sda1 /cdrom iso9660 ro 0 0\n")
-        env = f'RUSCALINUX_SYS="{sys_}" RUSCALINUX_MOUNTS="{mounts}"'
-        self.assertEqual(_sh(f'{env} chiavette sdd2').split(), ["sdb1", "sdc"])
-        self.assertEqual(_sh(f'{env} chiavette').split(), ["sdb1", "sdc", "sdd1", "sdd2"])
-        for dev, want in (("sda1", "sda"), ("nvme0n1p2", "nvme0n1"), ("mmcblk0p1", "mmcblk0"), ("sdc", "sdc")):
-            self.assertEqual(_sh(f"disco_di {dev}"), want)
-
-
     def test_remove_through_symlink(self):
         # 14 dicembre 2026: /usr/share/X11/xkb da cartella a collegamento
         base = tempfile.mkdtemp()
@@ -299,8 +265,8 @@ class FunctionsTest(unittest.TestCase):
 
 class SafetyTest(unittest.TestCase):
     """Fuori da aggiorna_davvero lo script non scrive sul disco;
-    aggiorna_davvero parte solo senza rusca.update=test e dopo la seconda
-    conferma. Lo si controlla nel testo."""
+    aggiorna_davvero parte solo dopo l'alimentatore, la preparazione e la
+    conferma finale. Lo si controlla nel testo."""
 
     def setUp(self):
         full = "\n".join(l for l in _read(SCRIPT).splitlines() if not l.lstrip().startswith("#"))
@@ -311,16 +277,16 @@ class SafetyTest(unittest.TestCase):
         self.code = re.sub(r"^in_target\(\) \{.*?\n\}", "", self.code, flags=re.S | re.M)
 
     def test_real_update_only_after_two_confirmations(self):
-        self.assertIn('VERO=1\ngrep -qw "rusca.update=test" "$CMDLINE" 2> /dev/null && VERO=0', self.full)
-        main = self.full.split("# --- Il programma")[-1] if "# --- Il programma" in self.full else self.full
+        # conferma, alimentatore, preparazione, conferma finale, aggiornamento
         idx_call = self.full.index('if aggiorna_davvero "$PART"')
         before = self.full[:idx_call]
-        self.assertIn('if [ "$VERO" = 1 ]; then', before[before.rindex("salva_chiavetta"):])
-        self.assertIn('chiedi confirm-real || exit 0', before[before.rindex("salva_chiavetta"):])
+        order = ["chiedi confirm || exit 0", "if alimentatore_ok", 'prova_copia "$PART" || exit 0',
+                 '*"NOT ENOUGH"*)', "chiedi confirm-real || exit 0"]
+        pos = [before.rindex(x) for x in order]
+        self.assertEqual(pos, sorted(pos))
         self.assertIn('if [ "$RET" != "true" ]; then', before[before.rindex("chiedi confirm-real"):])
-        self.assertIn("alimentatore_ok", before[before.rindex("salva_chiavetta"):])
         self.assertEqual(self.full.count("aggiorna_davvero \""), 1)
-        del main
+        self.assertNotIn("rusca.update", self.full)
 
     def test_real_update_body(self):
         for word in ("rm -rf", "mkfs", "dd if=", "parted", "sfdisk", "wipefs", "userdel", "--delete"):
@@ -339,14 +305,6 @@ class SafetyTest(unittest.TestCase):
         for line in mounts:
             self.assertIn("ro,noload", line)
         self.assertNotIn("remount", self.code)
-
-    def test_writes_only_on_usb_key(self):
-        rw = [l for l in self.code.splitlines() if "-o rw" in l]
-        self.assertEqual(len(rw), 1)                      # fuori da aggiorna_davvero
-        self.assertIn("-t vfat -o rw", rw[0])
-        body = re.search(r"^salva_chiavetta\(\) \{(.*?)\n\}", self.code, re.S | re.M).group(1)
-        self.assertIn("-t vfat -o rw", body)
-        self.assertIn('chiedi save-usb && [ "$RET" = "true" ]', body)
 
     def test_rsync_dry_run_only(self):
         calls = [l for l in self.code.splitlines() if re.search(r"rsync -[a-zA-Z]", l)]
@@ -693,61 +651,24 @@ class RunTest(unittest.TestCase):
         self.assertNotIn("input ruscalinux-update/choose", calls)
         self.assertIn("mount -t squashfs -o loop,ro", calls)
         self.assertIn("--dry-run", calls)
-        self.assertIn("subst ruscalinux-update/result COPIED=98765", calls)
-        self.assertIn("subst ruscalinux-update/result DELETED=1234", calls)
-        self.assertIn("subst ruscalinux-update/result PKGREMOVED=1", calls)   # solo /usr/bin/tolto
-        self.assertIn("subst ruscalinux-update/result REINSTALLED=1", calls)
-        self.assertIn("subst ruscalinux-update/result REINSTALLEDNAMES=grub-common", calls)
-        self.assertIn("subst ruscalinux-update/result OTHERS=1", calls)
-        self.assertIn("subst ruscalinux-update/result OTHERNAMES=mio-programma", calls)
-        self.assertIn("subst ruscalinux-update/result NEWPKGS=1", calls)
-        self.assertIn("subst ruscalinux-update/result KEPT=3", calls)
-        self.assertIn("KEPTGROUPS=/var/cache/ 2; /etc/ 1", calls)
-        self.assertIn("the update copies 2048 MB", calls)
-        self.assertNotIn("NOT ENOUGH", calls)
-        self.assertIn("--itemize-changes", calls)
-        self.assertNotIn("save-usb", calls)              # nessuna chiavetta FAT
-        self.assertIn("input ruscalinux-update/result", calls)
-        self.assertIn("progress STOP", calls)
-        self.assertIn("kernel on this disc: 6.18.1-amd64", calls)
-
-    def test_lists_on_usb_key(self):
-        self.disk("sda2", self.OLD)
-        open(os.path.join(self.t, "chiavette", "sdc1"), "w").close()
-        self.answers = {"confirm": "true", "save-usb": "true"}
-        calls = self.run_script()
-        self.assertIn("mount -t vfat -o rw", calls)
-        self.assertIn("input ruscalinux-update/save-usb", calls)
-        self.assertIn("input ruscalinux-update/saved", calls)
-        saved = [d for d in os.listdir(os.path.join(self.t, "lavoro", "chiavetta"))
-                 if d.startswith("ruscalinux-update-test-")]
-        self.assertEqual(len(saved), 1)
-        folder = os.path.join(self.t, "lavoro", "chiavetta", saved[0])
-        self.assertEqual(sorted(os.listdir(folder)),
-                         ["LEGGIMI.txt", "build-iso.txt", "os-release-disco.txt",
-                          "pacchetti-che-restano.txt", "pacchetti-nuovi.txt",
-                          "pacchetti-reinstallati-dalla-iso.txt", "registro.txt",
-                          "rsync-elenco.txt", "tenuti-non-di-pacchetti.txt",
-                          "togliere-regola-pacchetti.txt"])
-        self.assertEqual(_read(os.path.join(folder, "togliere-regola-pacchetti.txt")), "/usr/bin/tolto\n")
-
-    def test_usb_key_refused(self):
-        self.disk("sda2", self.OLD)
-        open(os.path.join(self.t, "chiavette", "sdc1"), "w").close()
-        self.answers = {"confirm": "true", "save-usb": "false"}
-        calls = self.run_script()
-        self.assertIn("input ruscalinux-update/save-usb", calls)
-        self.assertNotIn("input ruscalinux-update/saved", calls)
-        self.assertEqual(os.listdir(os.path.join(self.t, "lavoro", "chiavetta")), [])
-
-    def test_test_entry_never_writes(self):
-        # rusca.update=test aggiunto a mano alla riga di avvio: solo la prova
-        self.disk("sda2", self.OLD)
-        self.answers = {"confirm": "true", "confirm-real": "true"}
-        calls = self.run_script(CMDLINE="rusca.update=test")
-        self.assertNotIn("confirm-real", calls.replace("subst ruscalinux-update/confirm-real", ""))
+        # il riepilogo nella conferma finale (predefinita No: qui non scrive)
+        self.assertIn("subst ruscalinux-update/confirm-real SUMMARY=98765 files of the system to copy "
+                      "or replace (2048 MB), 1 files of programs that are no longer there to remove, "
+                      "1 new packages.", calls)
+        self.assertIn("input ruscalinux-update/confirm-real", calls)
         self.assertNotIn("-t ext4 -o rw", calls)
-        self.assertNotIn("dpkg -i", calls)
+        self.assertIn("--itemize-changes", calls)
+        self.assertIn("progress STOP", calls)
+        self.assertNotIn("ruscalinux-update/result", calls)
+        self.assertNotIn("save-usb", calls)
+        # gli elenchi della preparazione restano nel registro
+        registro = _read(os.path.join(self.t, "lavoro", "registro"))
+        for text in ("copiare 98765 file", "regola dei pacchetti 1", "rsync --delete 1234 (3 non di pacchetti",
+                     "dalla ISO 1", "restano 1", "nuovi 1", "the update copies 2048 MB",
+                     "kernel on this disc: 6.18.1-amd64", "solo sul disco, dalla ISO (pool): grub-common",
+                     "solo sul disco, restano: mio-programma"):
+            self.assertIn(text, registro)
+        self.assertNotIn("NOT ENOUGH", registro)
 
     def test_real_update(self):
         self.disk("sda2", self.OLD)
@@ -755,7 +676,7 @@ class RunTest(unittest.TestCase):
         calls = self.run_script()
         self.assertIn("input ruscalinux-update/confirm-real", calls)
         target = os.path.join(self.t, "lavoro", "sistema", "mnt")
-        steps = ["mount -t ext4 -o ro,noload", "input ruscalinux-update/result",
+        steps = ["input ruscalinux-update/confirm", "mount -t squashfs -o loop,ro",
                  "input ruscalinux-update/confirm-real", "mount -t ext4 -o rw",
                  "rsync -aHAX --force --stats --exclude-from=/tmp/keep / /mnt/",
                  "apt-get -y --purge remove prova",
@@ -810,6 +731,8 @@ class RunTest(unittest.TestCase):
         self.assertIn("running on battery", calls)
         self.assertNotIn("input ruscalinux-update/confirm-real", calls)
         self.assertNotIn("-t ext4 -o rw", calls)
+        # lo dice prima della preparazione: niente attesa inutile
+        self.assertNotIn("squashfs", calls)
 
     def test_real_update_not_confirmed(self):
         self.disk("sda2", self.OLD)
@@ -826,7 +749,7 @@ class RunTest(unittest.TestCase):
         calls = self.run_script(NO_LOOP="1")
         self.assertIn("losetup -r /dev/loop7", calls)
         self.assertIn("mount -t squashfs -o ro /dev/loop7", calls)
-        self.assertIn("input ruscalinux-update/result", calls)
+        self.assertIn("input ruscalinux-update/confirm-real", calls)
         self.assertIn("losetup -d /dev/loop7", calls)
 
     def test_cannot_open_system(self):
