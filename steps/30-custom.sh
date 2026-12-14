@@ -1007,18 +1007,48 @@ chmod +x .work/config/hooks/normal/9992-remove-skel-face.hook.chroot
 # ---------------------------------------------------------------------------
 # CARTELLA VUOTA DI THUNDERBIRD NASCOSTA IN FILES (v@VERSION@)
 # ---------------------------------------------------------------------------
-# Dalla versione 147 Thunderbird per Linux crea a ogni avvio una cartella
-# vuota «Thunderbird» (in alcune versioni «thunderbird») nella home, e la
-# ricrea se la si cancella: bug di Mozilla 2007074,
+# Thunderbird per Linux crea a ogni avvio una cartella vuota «thunderbird»
+# (in alcune versioni «Thunderbird») nella home, e la ricrea se la si
+# cancella: bug di Mozilla 2007074,
 # https://bugzilla.mozilla.org/show_bug.cgi?id=2007074. Posta e account
-# restano in ~/.thunderbird. Succede anche con il Thunderbird di Debian 13
-# (cartella «thunderbird», visto il 14 dicembre 2026), quindi anche sulla
-# stabile. GNOME Files non mostra i nomi elencati in ~/.hidden: lo skel lo
-# mette nella home di ogni utente nuovo. Le home esistenti non si toccano (nemmeno con
-# l'aggiornamento). Da togliere quando Mozilla avra' corretto il bug.
+# restano in ~/.thunderbird. Succede anche con il Thunderbird di Debian 13.
+# GNOME Files non mostra i nomi elencati in ~/.hidden.
+#
+# Lo scrive la sessione dell'utente, una volta sola, al primo accesso dopo
+# l'installazione o l'aggiornamento: cosi' vale anche per gli utenti che
+# c'erano gia' (l'aggiornamento non scrive nelle home). Aggiunge le righe
+# che mancano e non tocca le altre; se l'utente poi le toglie, restano tolte.
+# Da togliere quando Mozilla avra' corretto il bug.
 # ---------------------------------------------------------------------------
-mkdir -p .work/config/includes.chroot_after_packages/etc/skel
-printf 'Thunderbird\nthunderbird\n' > .work/config/includes.chroot_after_packages/etc/skel/.hidden
+mkdir -p .work/config/includes.chroot_after_packages/usr/lib/ruscalinux \
+         .work/config/includes.chroot_after_packages/etc/xdg/autostart
+cat <<'EOF' > .work/config/includes.chroot_after_packages/usr/lib/ruscalinux/ruscalinux-thunderbird-hidden
+#!/bin/sh
+# RuscaLinux — nasconde in Files la cartella vuota che Thunderbird crea nella
+# home (bug di Mozilla 2007074), una volta per utente. Scritto da
+# steps/30-custom.sh; avviato da
+# /etc/xdg/autostart/ruscalinux-thunderbird-hidden.desktop.
+FATTO="${XDG_CONFIG_HOME:-$HOME/.config}/ruscalinux/thunderbird-hidden.fatto"
+[ -e "$FATTO" ] && exit 0
+[ "$(id -u)" -ge 1000 ] || exit 0                         # utenti di sistema (GDM, g-i-s)
+for nome in thunderbird Thunderbird; do
+    grep -qxF "$nome" "$HOME/.hidden" 2> /dev/null || printf '%s\n' "$nome" >> "$HOME/.hidden"
+done
+mkdir -p "$(dirname "$FATTO")"
+touch "$FATTO"
+EOF
+chmod +x .work/config/includes.chroot_after_packages/usr/lib/ruscalinux/ruscalinux-thunderbird-hidden
+
+cat <<'EOF' > .work/config/includes.chroot_after_packages/etc/xdg/autostart/ruscalinux-thunderbird-hidden.desktop
+[Desktop Entry]
+Type=Application
+Name=Thunderbird folder hidden
+Comment=Hides in Files the empty folder that Thunderbird creates in the home, once per user
+Exec=/usr/lib/ruscalinux/ruscalinux-thunderbird-hidden
+OnlyShowIn=GNOME;
+NoDisplay=true
+X-GNOME-Autostart-enabled=true
+EOF
 
 # ---------------------------------------------------------------------------
 # APPLICAZIONI NASCOSTE NEL MENU DI GNOME (v@VERSION@)
