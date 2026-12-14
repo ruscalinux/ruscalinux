@@ -278,3 +278,44 @@ class Sorgenti(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Icona(unittest.TestCase):
+    """14 dicembre 2026: dopo l'aggiornamento 1.99.3 -> 1.99.4 RuscaModels
+    aveva ancora l'icona vecchia: ensure_icon() partiva sempre e la sua copia
+    in ~/.local/share/icons copriva quella del pacchetto. Senza GTK."""
+
+    def setUp(self):
+        self.src = _read(os.path.join(APP, "ruscamodels.py"))
+
+    def test_copia_solo_senza_pacchetto(self):
+        start = self.src[self.src.index("def do_startup"):]
+        start = start[:start.index("\n    def ", 10)]
+        self.assertIn("drop_stale_user_icon()\n        if not theme_has_icon():", start)
+        self.assertNotRegex(start, r"\n        ensure_icon\(\)")
+
+    def test_copia_vecchia_tolta(self):
+        albero = ast.parse(self.src)
+        funzioni = [n for n in albero.body if isinstance(n, ast.FunctionDef)
+                    and n.name in ("user_icon_path", "drop_stale_user_icon")]
+        codice = ast.Module(body=funzioni, type_ignores=[])
+        casa = tempfile.mkdtemp()
+        self.addCleanup(lambda: __import__("shutil").rmtree(casa))
+
+        class FintoGLib:
+            @staticmethod
+            def get_user_data_dir():
+                return casa
+
+        spazio = {"os": os, "GLib": FintoGLib, "APP_ID": "org.ruscalinux.RuscaModels",
+                  "SYSTEM_ICON": os.path.join(casa, "sistema.svg")}
+        exec(compile(codice, "ruscamodels.py", "exec"), spazio)
+        copia = spazio["user_icon_path"]()
+        os.makedirs(os.path.dirname(copia))
+        open(copia, "w").close()
+        spazio["drop_stale_user_icon"](os.path.join(casa, "manca.svg"))
+        self.assertTrue(os.path.exists(copia))          # senza pacchetto resta
+        sistema = os.path.join(casa, "sistema.svg")
+        open(sistema, "w").close()
+        spazio["drop_stale_user_icon"](sistema)
+        self.assertFalse(os.path.exists(copia))         # con il pacchetto si toglie
