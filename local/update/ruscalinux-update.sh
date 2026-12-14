@@ -288,20 +288,44 @@ deb_dalla_pool() {
     find "$1"/pool -name "$2_*.deb" 2> /dev/null | sort | tail -n 1
 }
 
-# alimentatore_ok: falso solo se c'e' una batteria e nessun alimentatore
-# collegato (i computer fissi non hanno batteria).
+# alimentatore_ok: falso solo se c'e' una batteria e il computer va a
+# batteria. Se c'e' una voce dell'alimentatore (Mains, USB) si guarda quella;
+# se non c'e' (nell'installer puo' mancare il modulo «ac») si guarda lo stato
+# della batteria: «Charging», «Full» o «Not charging» vogliono dire
+# alimentatore collegato. I computer fissi non hanno batteria.
+# Scrive in $ALIMENTAZIONE quello che ha letto, per il registro e la schermata.
 alimentatore_ok() {
     ps=${RUSCALINUX_SYS:-/sys}/class/power_supply
     batteria=0
+    rete=""
+    carica=0
+    ALIMENTAZIONE=""
     for d in "$ps"/*; do
         [ -d "$d" ] || continue
         tipo=$(cat "$d/type" 2> /dev/null)
         case "$tipo" in
-            Battery) batteria=1 ;;
-            Mains|USB|USB_C|USB_PD) [ "$(cat "$d/online" 2> /dev/null)" = "1" ] && return 0 ;;
+            Battery)
+                batteria=1
+                stato=$(cat "$d/status" 2> /dev/null)
+                ALIMENTAZIONE="$ALIMENTAZIONE ${d##*/}=$stato"
+                case "$stato" in Charging|Full|"Not charging") carica=1 ;; esac
+                ;;
+            Mains|USB|USB_C|USB_PD)
+                acceso=$(cat "$d/online" 2> /dev/null)
+                ALIMENTAZIONE="$ALIMENTAZIONE ${d##*/}=online:${acceso:-?}"
+                case "$acceso" in
+                    1) rete=1 ;;
+                    0) [ "$rete" = 1 ] || rete=0 ;;
+                esac
+                ;;
         esac
     done
-    [ "$batteria" = 0 ]
+    ALIMENTAZIONE=${ALIMENTAZIONE# }
+    [ -n "$ALIMENTAZIONE" ] || ALIMENTAZIONE="no battery"
+    [ "$batteria" = 0 ] && return 0
+    [ "$rete" = 1 ] && return 0
+    [ "$rete" = 0 ] && return 1
+    [ "$carica" = 1 ]
 }
 
 
@@ -334,6 +358,8 @@ chiavette() {
         case "$disco" in loop*|ram*|sr*|zram*|fd*) continue ;; esac
         [ "$disco" = "$avvio" ] && continue
         [ "$disco" = "$escluso" ] && continue
+        # le fessure vuote di un lettore di schede: dimensione 0
+        [ "$(cat "$d/size" 2> /dev/null)" = "0" ] && continue
         rimovibile=$(cat "$d/removable" 2> /dev/null)
         percorso=$(readlink -f "$d" 2> /dev/null)
         case "$rimovibile:$percorso" in
@@ -997,8 +1023,12 @@ if prova_copia "$PART"; then
         if [ "$V" = "testing" ]; then
             log "dalla stabile a una Paperjet: la conferma lo dice"
         fi
-        if ! alimentatore_ok; then
-            subst refused VERDICT "The laptop is running on battery. Connect it to power and start Update RuscaLinux again."
+        modprobe ac > /dev/null 2>&1 || true
+        if alimentatore_ok; then
+            log "alimentazione: $ALIMENTAZIONE (va bene)"
+        else
+            log "alimentazione: $ALIMENTAZIONE (a batteria)"
+            subst refused VERDICT "The laptop is running on battery. Connect it to power and start Update RuscaLinux again. (power: $ALIMENTAZIONE)"
             chiedi refused || true
             exit 0
         fi

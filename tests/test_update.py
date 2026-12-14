@@ -229,6 +229,9 @@ class FunctionsTest(unittest.TestCase):
         disk("sdb", 0, ["sdb1"], usb=True)                     # chiavetta
         disk("sdc", 1)                                         # lettore SD, senza partizioni
         disk("sdd", 0, ["sdd1", "sdd2"], usb=True)             # disco USB con RuscaLinux
+        disk("sde", 1)                                         # fessura vuota del lettore
+        with open(os.path.join(base, "devices", "pci0", "sde", "size"), "w") as f:
+            f.write("0\n")
         disk("loop0", 0)
         mounts = os.path.join(base, "mounts")
         with open(mounts, "w") as f:
@@ -238,6 +241,38 @@ class FunctionsTest(unittest.TestCase):
         self.assertEqual(_sh(f'{env} chiavette').split(), ["sdb1", "sdc", "sdd1", "sdd2"])
         for dev, want in (("sda1", "sda"), ("nvme0n1p2", "nvme0n1"), ("mmcblk0p1", "mmcblk0"), ("sdc", "sdc")):
             self.assertEqual(_sh(f"disco_di {dev}"), want)
+
+
+    def test_power(self):
+        # 14 dicembre 2026: sull'Acer di prova l'installer ha detto «a batteria»
+        base = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, base)
+
+        def caso(nome, voci):
+            sys_ = os.path.join(base, nome)
+            for voce, valori in voci.items():
+                d = os.path.join(sys_, "class", "power_supply", voce)
+                os.makedirs(d)
+                for k, v in valori.items():
+                    with open(os.path.join(d, k), "w") as f:
+                        f.write(v + "\n")
+            return _sh(f'RUSCALINUX_SYS="{sys_}"; if alimentatore_ok; then echo si; else echo no; fi; echo "$ALIMENTAZIONE"').split("\n")
+
+        bat = lambda stato: {"type": "Battery", "status": stato}
+        rete = lambda acceso: {"type": "Mains", "online": acceso}
+        self.assertEqual(caso("fisso", {}), ["si", "no battery"])
+        self.assertEqual(caso("acer", {"ACAD": rete("1"), "BAT1": bat("Full")}),
+                         ["si", "ACAD=online:1 BAT1=Full"])
+        self.assertEqual(caso("staccato", {"ACAD": rete("0"), "BAT1": bat("Discharging")})[0], "no")
+        # la batteria dice «Full» ma l'alimentatore dice staccato: vale l'alimentatore
+        self.assertEqual(caso("staccato-pieno", {"ACAD": rete("0"), "BAT1": bat("Full")})[0], "no")
+        # nessuna voce dell'alimentatore (manca il modulo ac): vale la batteria
+        for stato, atteso in (("Charging", "si"), ("Full", "si"), ("Not charging", "si"),
+                              ("Discharging", "no"), ("Unknown", "no")):
+            self.assertEqual(caso("senza-ac-" + stato.replace(" ", ""), {"BAT1": bat(stato)})[0], atteso)
+        # USB-C collegato, la voce AC classica staccata
+        self.assertEqual(caso("usbc", {"AC": rete("0"), "ucsi": {"type": "USB", "online": "1"},
+                                       "BAT0": bat("Charging")})[0], "si")
 
 
 class SafetyTest(unittest.TestCase):

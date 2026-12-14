@@ -206,6 +206,16 @@ risultato; poi, **solo se il portatile è collegato all'alimentatore e c'è
 spazio**, chiede una seconda volta («Update RuscaLinux on /dev/… now, for
 real?», con la risposta predefinita **No**). Solo dopo il «Sì» scrive:
 
+> **Come si capisce se c'è l'alimentatore.** In `/sys/class/power_supply`
+> vale la voce dell'alimentatore (tipo `Mains` o `USB`, file `online`). Se
+> nell'installer quella voce non c'è (può mancare il modulo `ac`), vale lo
+> stato della batteria: `Charging`, `Full` o `Not charging` vogliono dire
+> collegato. Quello che lo script ha letto finisce nel registro
+> («alimentazione: …») e, se rifiuta, anche sulla schermata (`power: …`).
+> 14 dicembre 2026: sull'Acer di prova il primo tentativo è stato rifiutato
+> «a batteria»; nel sistema installato, con il cavo, si legge
+> `ACAD=online:1 BAT1=Full`.
+
 1. apre il disco in scrittura e salva in `/var/backups/ruscalinux-update-<data>/`
    una copia di `/etc`, dello status di dpkg e degli elenchi della prova;
 2. copia il sistema della ISO con rsync **senza `--delete`**, rispettando
