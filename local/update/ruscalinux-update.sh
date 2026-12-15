@@ -684,11 +684,19 @@ prova_copia() {                   # prova_copia PARTIZIONE
     # l'elenco del sistema da aggiornare (dalla 1.99.4), i pacchetti di
     # RuscaLinux che la ISO non ha piu'. 15 dicembre 2026, 1.99.4 -> 2.00.0:
     # restavano due kernel 6.12 e i pacchetti di Debian 13.
+    # Le versioni pubblicate prima dell'elenco (1.99.3) lo hanno nella ISO:
+    # $CDROM/ruscalinux-pacchetti-<versione>.txt.
+    ver_disco=$(osr_get "$SQ/mnt/usr/lib/os-release" VERSION_ID)
+    [ -n "$ver_disco" ] || ver_disco=$(osr_get "$SQ/mnt/etc/os-release" VERSION_ID)
     if [ -s "$SQ/mnt/usr/share/ruscalinux/pacchetti.txt" ]; then
         sort -u "$SQ/mnt/usr/share/ruscalinux/pacchetti.txt" > "$WORK/pk-elenco-vecchio"
+        log "elenco dei pacchetti: dal disco"
+    elif [ -n "$ver_disco" ] && [ -s "$CDROM/ruscalinux-pacchetti-$ver_disco.txt" ]; then
+        sed '/^$/d' "$CDROM/ruscalinux-pacchetti-$ver_disco.txt" | sort -u > "$WORK/pk-elenco-vecchio"
+        log "elenco dei pacchetti: dalla ISO, della $ver_disco"
     else
         : > "$WORK/pk-elenco-vecchio"
-        log "nessun elenco dei pacchetti sul disco (versione di prima della 1.99.4): si tolgono solo i kernel vecchi"
+        log "nessun elenco dei pacchetti per la ${ver_disco:-?}: si tolgono solo i kernel vecchi"
     fi
     vecchi_da_togliere "$WORK/pk-restano" "$WORK/pk-elenco-vecchio" "$nuovo_k" > "$WORK/pk-vecchi"
     log "pacchetti: $(righe "$WORK/pk-disco") sul disco, $(righe "$WORK/pk-iso") nella ISO, $(righe "$WORK/pk-comuni") in comune"

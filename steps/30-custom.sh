@@ -2355,6 +2355,9 @@ chmod +x .work/config/hooks/normal/9999-zzz-ruscalinux-pacchetti.hook.chroot
 #   ruscalinux-update.templates    domande e messaggi (debconf), in inglese
 #                                  come il resto dell'installer
 #   ruscalinux-update.keep         cio' che l'aggiornamento non tocca
+#   ruscalinux-pacchetti-X.txt     i pacchetti delle versioni pubblicate senza
+#                                  /usr/share/ruscalinux/pacchetti.txt (1.99.3,
+#                                  dal suo ruscalinux-1.99.3-amd64.packages)
 #   hook 9020                      la voce nei menu GRUB e isolinux
 # ---------------------------------------------------------------------------
 for f in ruscalinux-update.sh ruscalinux-update.templates ruscalinux-update.keep; do
@@ -2365,6 +2368,9 @@ for f in ruscalinux-update.sh ruscalinux-update.templates ruscalinux-update.keep
     install -m 644 "local/update/$f" ".work/config/includes.binary/$f"
 done
 chmod 755 .work/config/includes.binary/ruscalinux-update.sh
+for f in local/update/ruscalinux-pacchetti-*.txt; do
+    [ -f "$f" ] && install -m 644 "$f" ".work/config/includes.binary/${f##*/}"
+done
 
 cat <<'EOF' > .work/config/includes.binary/update.cfg
 # =============================================================
