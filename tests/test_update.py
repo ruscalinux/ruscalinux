@@ -209,6 +209,100 @@ class FunctionsTest(unittest.TestCase):
         self.assertEqual(_sh(f'righe "{folder}/d"'), "4")
         self.assertEqual(_sh(f'righe "{folder}/non-esiste"'), "0")
 
+    def test_old_packages(self):
+        # 15 dicembre 2026, 1.99.4 -> 2.00.0: restavano due kernel 6.12 e i
+        # pacchetti di Debian 13
+        base = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, base)
+        restano = os.path.join(base, "restano")
+        elenco = os.path.join(base, "elenco")
+        vuoto = os.path.join(base, "vuoto")
+        with open(restano, "w") as f:
+            f.write("\n".join(sorted([
+                "brasero", "cpp-14", "linux-headers-6.12.121+deb13-amd64",
+                "linux-headers-6.12.121+deb13-common", "linux-image-6.12.118+deb13-amd64",
+                "linux-image-6.12.121+deb13-amd64", "linux-image-7.3.8+deb14-amd64",
+                "linux-kbuild-6.12.121+deb13", "mio-programma"])) + "\n")
+        with open(elenco, "w") as f:
+            f.write("brasero\ncpp-14\nfirefox-esr\nlinux-image-6.12.121+deb13-amd64\n")
+        open(vuoto, "w").close()
+        kernel = ["linux-headers-6.12.121+deb13-amd64", "linux-headers-6.12.121+deb13-common",
+                  "linux-image-6.12.118+deb13-amd64", "linux-image-6.12.121+deb13-amd64",
+                  "linux-kbuild-6.12.121+deb13"]
+        # con l'elenco: kernel vecchi e pacchetti di RuscaLinux; mai quello
+        # dell'utente ne' il kernel della ISO
+        out = _sh(f'vecchi_da_togliere "{restano}" "{elenco}" "7.3.8+deb14-amd64"').split("\n")
+        self.assertEqual(out, sorted(kernel + ["brasero", "cpp-14"]))
+        # senza elenco (fino alla 1.99.3): solo i kernel vecchi
+        out = _sh(f'vecchi_da_togliere "{restano}" "{vuoto}" "7.3.8+deb14-amd64"').split("\n")
+        self.assertEqual(out, kernel)
+        # con piu' kernel nella ISO li tiene tutti, con i loro -common e kbuild
+        out = _sh(f'vecchi_da_togliere "{restano}" "{vuoto}" "7.3.8+deb14-amd64 6.12.121+deb13-amd64"')
+        self.assertEqual(out, "linux-image-6.12.118+deb13-amd64")
+
+    def test_old_packages_removed(self):
+        # togli_vecchi: dpkg --purge a giri; un pacchetto che serve a un altro
+        # resta finche' l'altro c'e'; i kernel solo se c'e' quello nuovo
+        body = re.search(r"^togli_vecchi\(\) \{.*?\n\}", _read(SCRIPT), re.S | re.M).group(0)
+        base = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, base)
+        r = os.path.join(base, "r")
+        os.makedirs(os.path.join(r, "var", "lib", "dpkg"))
+        os.makedirs(os.path.join(r, "boot"))
+        work = os.path.join(base, "w")
+        os.makedirs(work)
+
+        def stato(nomi):
+            with open(os.path.join(r, "var", "lib", "dpkg", "status"), "w") as f:
+                for n in nomi:
+                    f.write(f"Package: {n}\nStatus: install ok installed\n\n")
+
+        def prova(vecchi, installati, kernel_nuovo=True):
+            stato(installati)
+            with open(os.path.join(work, "pk-vecchi"), "w") as f:
+                f.write("\n".join(vecchi) + "\n")
+            k = os.path.join(r, "boot", "vmlinuz-7.3.8+deb14-amd64")
+            if kernel_nuovo:
+                open(k, "w").close()
+            elif os.path.exists(k):
+                os.remove(k)
+            # dpkg finto: «lib-vecchia» serve a «app-vecchia» finche' c'e'
+            finto = r"""
+in_target() {
+    shift 2
+    tieni=""
+    rest=$(awk '/^Package: /{print $2}' "$R/var/lib/dpkg/status")
+    for p in $rest; do
+        via=0
+        for q in "$@"; do [ "$p" = "$q" ] && via=1; done
+        if [ "$p" = lib-vecchia ] && printf '%s\n' $rest | grep -qx app-vecchia; then
+            for q in "$@"; do [ "$q" = app-vecchia ] && break; done
+            via=0
+        fi
+        [ "$via" = 1 ] || tieni="$tieni $p"
+    done
+    : > "$R/var/lib/dpkg/status"
+    for p in $tieni; do printf 'Package: %s\nStatus: install ok installed\n\n' "$p" >> "$R/var/lib/dpkg/status"; done
+    echo "dpkg --purge $*" >> "$WORK/chiamate"
+}
+log() { :; }
+"""
+            out = _sh(f'R="{r}"; WORK="{work}"; NUOVO_K="7.3.8+deb14-amd64"; rm -f "$WORK/chiamate"; '
+                      + finto + body + '\ntogli_vecchi; echo "$VECCHI_TOLTI|$VECCHI_RESTANO"; '
+                      'awk \'/^Package: /{print $2}\' "$R/var/lib/dpkg/status" | tr "\\n" " "')
+            return out.split("\n")
+
+        tolti, rimasti = prova(["app-vecchia", "lib-vecchia", "linux-image-6.12.121+deb13-amd64"],
+                               ["app-vecchia", "firefox", "lib-vecchia", "linux-image-6.12.121+deb13-amd64",
+                                "linux-image-7.3.8+deb14-amd64"])
+        self.assertEqual(tolti, "3|")
+        self.assertEqual(rimasti.split(), ["firefox", "linux-image-7.3.8+deb14-amd64"])
+        # senza il kernel nuovo sul disco i kernel vecchi restano
+        tolti, rimasti = prova(["app-vecchia", "linux-image-6.12.121+deb13-amd64"],
+                               ["app-vecchia", "linux-image-6.12.121+deb13-amd64"], kernel_nuovo=False)
+        self.assertEqual(tolti, "1|")
+        self.assertEqual(rimasti.split(), ["linux-image-6.12.121+deb13-amd64"])
+
     def test_remove_through_symlink(self):
         # 14 dicembre 2026: /usr/share/X11/xkb da cartella a collegamento
         base = tempfile.mkdtemp()
@@ -275,6 +369,10 @@ class SafetyTest(unittest.TestCase):
         self.real = m.group(1)
         self.code = full.replace(m.group(0), "")
         self.code = re.sub(r"^in_target\(\) \{.*?\n\}", "", self.code, flags=re.S | re.M)
+        # togli_vecchi (dpkg --purge dei pacchetti vecchi) parte solo da aggiorna_davvero
+        m2 = re.search(r"^togli_vecchi\(\) \{.*?\n\}", self.code, flags=re.S | re.M)
+        self.vecchi = m2.group(0)
+        self.code = self.code.replace(self.vecchi, "")
 
     def test_real_update_only_after_two_confirmations(self):
         # conferma, alimentatore, preparazione, conferma finale, aggiornamento
@@ -296,6 +394,10 @@ class SafetyTest(unittest.TestCase):
         self.assertIn('togli_file "$R" "$WORK/da-togliere-pacchetti"', self.real)
         self.assertEqual(self.full.count('togli_file "'), 1)
         self.assertIn("ruscalinux-postinstall.sh --update", self.real)
+        self.assertIn("\n    togli_vecchi\n", self.real)
+        self.assertEqual(self.full.count("togli_vecchi"), 2)      # definizione e chiamata
+        self.assertIn("in_target dpkg --purge", self.vecchi)
+        self.assertNotIn("apt-get", self.vecchi)
         # ambiente pulito dentro il sistema: niente debconf dell'installer
         body = re.search(r"^in_target\(\) \{(.*?)\n\}", self.full, re.S | re.M).group(1)
         self.assertIn("/usr/bin/env -i DEBIAN_FRONTEND=noninteractive", body)
@@ -657,7 +759,7 @@ class RunTest(unittest.TestCase):
         # il riepilogo nella conferma finale (predefinita No: qui non scrive)
         self.assertIn("subst ruscalinux-update/confirm-real SUMMARY=98765 files of the system to copy "
                       "or replace (2048 MB), 1 files of programs that are no longer there to remove, "
-                      "1 new packages.", calls)
+                      "1 new packages, 0 old packages to remove (old kernels: 0).", calls)
         self.assertIn("input ruscalinux-update/confirm-real", calls)
         self.assertNotIn("-t ext4 -o rw", calls)
         self.assertIn("--itemize-changes", calls)
