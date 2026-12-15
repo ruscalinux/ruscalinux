@@ -240,6 +240,21 @@ class FunctionsTest(unittest.TestCase):
         out = _sh(f'vecchi_da_togliere "{restano}" "{vuoto}" "7.3.8+deb14-amd64 6.12.121+deb13-amd64"')
         self.assertEqual(out, "linux-image-6.12.118+deb13-amd64")
 
+    def test_old_packages_list_of_1_99_3(self):
+        # la 1.99.3 e' stata pubblicata senza l'elenco: la ISO lo porta
+        elenco = os.path.join(REPO, "local", "update", "ruscalinux-pacchetti-1.99.3.txt")
+        righe = _read(elenco).split()
+        self.assertGreater(len(righe), 3000)
+        self.assertEqual(len(righe), len(set(righe)))      # un nome per riga, senza doppioni
+        for nome in ("gnome-terminal", "brasero", "firefox-esr", "ruscawriter"):
+            self.assertIn(nome, righe)
+        for riga in righe:
+            self.assertRegex(riga, r"^[a-z0-9][a-z0-9.+-]+$")
+        custom = _read(os.path.join(REPO, "steps", "30-custom.sh"))
+        self.assertIn("local/update/ruscalinux-pacchetti-*.txt", custom)
+        script = _read(SCRIPT)
+        self.assertIn('"$CDROM/ruscalinux-pacchetti-$ver_disco.txt"', script)
+
     def test_old_packages_removed(self):
         # togli_vecchi: dpkg --purge a giri; un pacchetto che serve a un altro
         # resta finche' l'altro c'e'; i kernel solo se c'e' quello nuovo

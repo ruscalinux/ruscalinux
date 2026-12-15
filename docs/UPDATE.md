@@ -375,3 +375,10 @@ Dopo il salto 1.99.4 → 2.00.0 sul PC fisso restavano 67 pacchetti di Debian 13
 Le installazioni fino alla 1.99.3 non hanno l'elenco: per loro si tolgono solo i
 kernel vecchi. Conviene che l'elenco ci sia già nella 1.99.4, da cui si passerà
 alla 2.99.0.
+
+La 1.99.3 è stata pubblicata senza l'elenco: la ISO porta
+`ruscalinux-pacchetti-1.99.3.txt` (da `ruscalinux-1.99.3-amd64.packages`, 3156
+pacchetti), che lo script usa quando sul disco l'elenco manca e la versione è la
+1.99.3. Le build di prova fatte prima di questo commit (per esempio le 1.99.4 e
+2.00.0 del 14 dicembre) non hanno né l'uno né l'altro: lì si tolgono solo i kernel
+vecchi.
