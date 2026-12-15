@@ -363,27 +363,47 @@ echo "    Controllo chiave privata: assente dalla ISO"
 # trovato alcun modulo del kernel". Meglio scoprirlo qui che dalla chiavetta.
 # La versione si legge dall'intestazione del kernel (bzImage: all'offset
 # 0x20E c'e' dove trovare la stringa della versione, a partire da 0x200).
-KERNEL_DI=$(sudo cat .work/binary/install/vmlinuz 2> /dev/null | python3 -c '
+# 15 dicembre 2026: una ISO Paperjet con l'installer a 7.3.8 e i moduli a
+# 7.3.9 e' uscita dalla build: il controllo, quando non riusciva a leggere il
+# kernel (con «sudo cat», che a fine build puo' richiedere di nuovo la
+# password), scriveva solo un avviso e andava avanti. Ora il file si legge
+# senza sudo (e' leggibile da tutti), con «file» come seconda strada, e se il
+# controllo non si puo' fare la build si ferma.
+leggi_kernel_di() {
+    cat "$1" 2> /dev/null | python3 -c '
 import struct, sys
 k = sys.stdin.buffer.read()
 if len(k) > 0x210 and k[0x202:0x206] == b"HdrS":
     i = struct.unpack_from("<H", k, 0x20E)[0] + 0x200
     print(k[i:k.index(b"\0", i)].split(b" ")[0].decode())
-' 2> /dev/null || true)
+' 2> /dev/null && return 0
+    file -b "$1" 2> /dev/null | sed -n 's/.*, version \([^ ]*\) .*/\1/p'
+}
+KERNEL_DI=$(leggi_kernel_di .work/binary/install/vmlinuz)
+[ -n "$KERNEL_DI" ] || KERNEL_DI=$(sudo cat .work/binary/install/vmlinuz > .work/vmlinuz-di 2> /dev/null \
+    && leggi_kernel_di .work/vmlinuz-di; rm -f .work/vmlinuz-di)
+MODULI_DI=$(find .work/binary/pool-udeb -name '*-di_*.udeb' ! -name 'kernel-image-*' 2> /dev/null \
+    | sed 's|.*/||; s|-di_.*||' | grep -o '[0-9][0-9.]*+deb[0-9]*-[a-z0-9]*$' | sort -u | tr '\n' ' ' | sed 's/ $//')
 if [ -z "$KERNEL_DI" ] || [ ! -d .work/binary/pool-udeb ]; then
-    echo "    ATTENZIONE: kernel o moduli dell'installer non trovati: non verificati"
+    echo
+    echo "ERRORE: non riesco a controllare l'installer (kernel: ${KERNEL_DI:-?};"
+    echo "  moduli: ${MODULI_DI:-?}). Senza il controllo la ISO potrebbe fermarsi con"
+    echo "  \"Non e' stato trovato alcun modulo del kernel\"."
+    echo "  Per costruirla lo stesso: RUSCALINUX_SENZA_CONTROLLO_INSTALLER=1 ./build.sh"
+    [ "${RUSCALINUX_SENZA_CONTROLLO_INSTALLER:-}" = 1 ] || exit 1
 elif find .work/binary/pool-udeb -name "*-$KERNEL_DI-di_*.udeb" ! -name 'kernel-image-*' 2> /dev/null | grep -q .; then
     echo "    Controllo installer: kernel $KERNEL_DI, moduli presenti"
 else
     echo
-    echo "ERRORE: l'installer ha il kernel $KERNEL_DI, ma nella ISO non ci sono"
-    echo "  i suoi moduli. La parte live funziona; l'installer si fermerebbe con"
+    echo "ERRORE: l'installer ha il kernel $KERNEL_DI, ma nella ISO i moduli sono"
+    echo "  per: ${MODULI_DI:-nessun kernel}. La parte live funziona; l'installer e"
+    echo "  Update RuscaLinux si fermerebbero con"
     echo "  \"Non e' stato trovato alcun modulo del kernel\"."
-    echo "  Kernel dei moduli nella ISO:"
-    find .work/binary/pool-udeb -name 'kernel-image-*-di_*.udeb' 2> /dev/null \
-        | sed 's|.*/kernel-image-||; s|-di_.*||; s|^|    |' | sort -u
-    echo "  Di solito e' un giorno di passaggio fra due kernel in Debian: riprova"
-    echo "  domani. Se continua, guarda DI_SUITE in release.conf."
+    echo "  Di solito e' un giorno di passaggio fra due kernel in Debian (l'installer"
+    echo "  giornaliero arriva dopo l'archivio): riprova domani. Se continua, guarda"
+    echo "  DI_SUITE in release.conf."
+    rm -f ".work/$ISO"
+    echo "  La ISO e' stata tolta, perche' non si installerebbe."
     exit 1
 fi
 
