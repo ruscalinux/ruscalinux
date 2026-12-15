@@ -2429,6 +2429,25 @@ POSTINSTALL
 chmod +x .work/config/includes.binary/ruscalinux-postinstall.sh
 
 # ---------------------------------------------------------------------------
+# ELENCO DEI PACCHETTI DI RUSCALINUX (v@VERSION@)
+# ---------------------------------------------------------------------------
+# /usr/share/ruscalinux/pacchetti.txt: i pacchetti del sistema della ISO, uno
+# per riga. Resta nel sistema installato. All'aggiornamento successivo dice
+# quali pacchetti vecchi erano di RuscaLinux: quelli che la ISO nuova non ha
+# piu' si tolgono, quelli installati dall'utente no (non sono nell'elenco).
+# Ultimo hook chroot: i pacchetti sono quelli definitivi.
+# ---------------------------------------------------------------------------
+cat <<'EOF' > .work/config/hooks/normal/9999-zzz-ruscalinux-pacchetti.hook.chroot
+#!/bin/sh
+set -e
+mkdir -p /usr/share/ruscalinux
+dpkg-query -W -f '${Package} ${Status}\n' \
+    | awk '$NF == "installed" { print $1 }' | sort -u > /usr/share/ruscalinux/pacchetti.txt
+echo "Elenco dei pacchetti: $(wc -l < /usr/share/ruscalinux/pacchetti.txt) in /usr/share/ruscalinux/pacchetti.txt"
+EOF
+chmod +x .work/config/hooks/normal/9999-zzz-ruscalinux-pacchetti.hook.chroot
+
+# ---------------------------------------------------------------------------
 # «UPDATE RUSCALINUX»
 #
 # Una voce del menu di avvio, accanto a «Start installer», che aggiorna

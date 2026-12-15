@@ -264,6 +264,30 @@ stanze_pacchetti() {
     ' "$1"
 }
 
+# vecchi_da_togliere RESTANO ELENCO_VECCHIO KERNEL_NUOVI: tra i pacchetti
+# che il disco ha e la ISO no (RESTANO), quelli da togliere:
+#   * i kernel vecchi (linux-image-, linux-headers-, linux-modules-,
+#     linux-kbuild- con un numero di versione), tranne quelli dei kernel della
+#     ISO (KERNEL_NUOVI, separati da spazi);
+#   * i pacchetti che erano di RuscaLinux (ELENCO_VECCHIO, il pacchetti.txt
+#     del sistema da aggiornare; manca fino alla 1.99.3).
+# Quelli installati dall'utente non sono nell'elenco: restano.
+vecchi_da_togliere() {
+    {
+        grep -E '^linux-(image|headers|modules|kbuild)-[0-9]' "$1" 2> /dev/null \
+            | while IFS= read -r p; do
+                tieni=0
+                for k in $3; do
+                    # 7.3.8+deb14-amd64 -> 7.3.8+deb14: anche -common e kbuild
+                    case "$p" in *"${k%-*}"*) tieni=1 ;; esac
+                done
+                [ "$tieni" = 0 ] && printf '%s\n' "$p"
+            done
+        [ -s "$2" ] && in_tutti_e_due "$1" "$2" \
+            | grep -v -E '^linux-(image|headers|modules|kbuild)-[0-9]'
+    } | sort -u
+}
+
 # deb_dalla_pool CDROM NOME: il .deb di NOME in pool/ (il piu' recente, se ce
 # n'e' piu' d'uno), con il percorso dentro la ISO.
 deb_dalla_pool() {
@@ -656,10 +680,22 @@ prova_copia() {                   # prova_copia PARTIZIONE
     in_tutti_e_due "$WORK/pk-solo-disco" "$WORK/pk-pool" > "$WORK/pk-dalla-iso"
     solo_in "$WORK/pk-solo-disco" "$WORK/pk-pool" > "$WORK/pk-restano"
     solo_in "$WORK/pk-iso" "$WORK/pk-disco" > "$WORK/pk-nuovi"
+    # I pacchetti vecchi da togliere dopo la copia: i kernel vecchi e, con
+    # l'elenco del sistema da aggiornare (dalla 1.99.4), i pacchetti di
+    # RuscaLinux che la ISO non ha piu'. 15 dicembre 2026, 1.99.4 -> 2.00.0:
+    # restavano due kernel 6.12 e i pacchetti di Debian 13.
+    if [ -s "$SQ/mnt/usr/share/ruscalinux/pacchetti.txt" ]; then
+        sort -u "$SQ/mnt/usr/share/ruscalinux/pacchetti.txt" > "$WORK/pk-elenco-vecchio"
+    else
+        : > "$WORK/pk-elenco-vecchio"
+        log "nessun elenco dei pacchetti sul disco (versione di prima della 1.99.4): si tolgono solo i kernel vecchi"
+    fi
+    vecchi_da_togliere "$WORK/pk-restano" "$WORK/pk-elenco-vecchio" "$nuovo_k" > "$WORK/pk-vecchi"
     log "pacchetti: $(righe "$WORK/pk-disco") sul disco, $(righe "$WORK/pk-iso") nella ISO, $(righe "$WORK/pk-comuni") in comune"
     log "solo sul disco, dalla ISO (pool): $(elenco_breve "$WORK/pk-dalla-iso" 40)"
     log "solo sul disco, restano: $(elenco_breve "$WORK/pk-restano" 40)"
     log "nuovi nella ISO: $(elenco_breve "$WORK/pk-nuovi" 40)"
+    log "vecchi da togliere: $(elenco_breve "$WORK/pk-vecchi" 40)"
     # La regola: solo i file dei pacchetti che ci sono prima e dopo.
     file_pacchetti "$SQ/mnt" "$WORK/pk-comuni" > "$WORK/pacchetti-vecchi"
     file_pacchetti "$SQ" > "$WORK/pacchetti-nuovi"
@@ -685,6 +721,10 @@ prova_copia() {                   # prova_copia PARTIZIONE
     N_RESTANO=$(righe "$WORK/pk-restano")
     RESTANO=$(elenco_breve "$WORK/pk-restano")
     N_NUOVI=$(righe "$WORK/pk-nuovi")
+    N_VECCHI=$(righe "$WORK/pk-vecchi")
+    N_KERNEL_VECCHI=$(grep -c '^linux-image-[0-9]' "$WORK/pk-vecchi" 2> /dev/null)
+    N_KERNEL_VECCHI=${N_KERNEL_VECCHI:-0}
+    NUOVO_K=$nuovo_k
     CONTROLLI="kernel on this disc: ${nuovo_k:-?}; kernel on the disk: ${vecchio_k:-?}; $driver; $spazio; boot: $efi; rsync from this disc: OK"
     return 0
 }
@@ -724,6 +764,35 @@ avviso() {
     AVVISI="${AVVISI:+$AVVISI; }$1"
 }
 
+togli_vecchi() {
+    VECCHI_TOLTI=0
+    VECCHI_RESTANO=""
+    [ -s "$WORK/pk-vecchi" ] || return 0
+    cp "$WORK/pk-vecchi" "$WORK/pk-vecchi-ora"
+    nuovo_ok=0
+    for k in $NUOVO_K; do
+        [ -e "$R/boot/vmlinuz-$k" ] && nuovo_ok=1
+    done
+    if [ "$nuovo_ok" != 1 ]; then
+        grep -v -E '^linux-(image|headers|modules|kbuild)-[0-9]' "$WORK/pk-vecchi" > "$WORK/pk-vecchi-ora"
+        log "il kernel della ISO non e' sul disco: i kernel vecchi restano"
+    fi
+    giro=1
+    while [ "$giro" -le 5 ] && [ -s "$WORK/pk-vecchi-ora" ]; do
+        prima=$(righe "$WORK/pk-vecchi-ora")
+        # shellcheck disable=SC2046
+        in_target dpkg --purge $(cat "$WORK/pk-vecchi-ora") || true
+        pacchetti_installati "$R" > "$WORK/pk-dopo-pulizia"
+        in_tutti_e_due "$WORK/pk-vecchi-ora" "$WORK/pk-dopo-pulizia" > "$WORK/pk-vecchi-ancora"
+        mv "$WORK/pk-vecchi-ancora" "$WORK/pk-vecchi-ora"
+        dopo=$(righe "$WORK/pk-vecchi-ora")
+        VECCHI_TOLTI=$((VECCHI_TOLTI + prima - dopo))
+        [ "$dopo" -lt "$prima" ] || break
+        giro=$((giro + 1))
+    done
+    VECCHI_RESTANO=$(elenco_breve "$WORK/pk-vecchi-ora" 40)
+}
+
 aggiorna_davvero() {
     part=$1
     R=$SQ/mnt                 # il sistema da aggiornare
@@ -741,7 +810,7 @@ aggiorna_davvero() {
     { mkdir -p "$R$B" && cp -a "$R/etc" "$R$B/etc" && cp "$R/var/lib/dpkg/status" "$R$B/dpkg-status"; } \
         || copiato=0
     cp "$R/usr/lib/os-release" "$R$B/os-release" 2> /dev/null || true
-    for f in pk-disco pk-iso pk-dalla-iso pk-restano pk-nuovi da-togliere-pacchetti; do
+    for f in pk-disco pk-iso pk-dalla-iso pk-restano pk-nuovi pk-vecchi da-togliere-pacchetti; do
         cp "$WORK/$f" "$R$B/$f.txt" 2>> "$LOG" || copiato=0
     done
     if [ "$copiato" != 1 ]; then
@@ -831,7 +900,15 @@ aggiorna_davvero() {
         in_target dpkg -i --force-confold $debs || avviso "GRUB packages not reinstalled"
     fi
 
-    # 7. I passi finali.
+    # 7. Via i pacchetti vecchi e i kernel vecchi, con dpkg e non con apt:
+    # se un altro pacchetto ne dipende, dpkg rifiuta invece di togliere anche
+    # quello. Piu' giri, perche' togliere un pacchetto puo' liberarne un
+    # altro. I kernel solo se c'e' quello nuovo.
+    passo 84 "Removing old packages and kernels"
+    togli_vecchi
+    log "pacchetti vecchi tolti: $VECCHI_TOLTI; restano (servono ad altri pacchetti): ${VECCHI_RESTANO:-nessuno}"
+
+    # 8. I passi finali.
     passo 88 "Final steps: languages, initramfs, GRUB, drivers"
     in_target locale-gen || avviso "locale-gen failed"
     in_target ldconfig || true
@@ -844,7 +921,7 @@ aggiorna_davvero() {
     fi
     in_target /tmp/ruscalinux-postinstall.sh --update || avviso "post-update steps reported an error"
 
-    # 8. Fine: pulizia e registro.
+    # 9. Fine: pulizia e registro.
     passo 98 "Finishing"
     rm -f "$R/usr/sbin/policy-rc.d" "$R/tmp/ruscalinux-postinstall.sh" "$R/tmp/ruscalinux-driver-nvidia"
     if [ -d /sys/firmware/efi ]; then
@@ -953,7 +1030,7 @@ case "$CONTROLLI" in
         ;;
 esac
 
-subst confirm-real SUMMARY "$COPIATI files of the system to copy or replace ($SERVE MB), $TOLTI_PACCHETTI files of programs that are no longer there to remove, $N_NUOVI new packages."
+subst confirm-real SUMMARY "$COPIATI files of the system to copy or replace ($SERVE MB), $TOLTI_PACCHETTI files of programs that are no longer there to remove, $N_NUOVI new packages, $N_VECCHI old packages to remove (old kernels: $N_KERNEL_VECCHI)."
 chiedi confirm-real || exit 0
 if [ "$RET" != "true" ]; then
     log "aggiornamento: l'utente non ha confermato"

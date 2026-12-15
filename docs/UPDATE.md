@@ -353,3 +353,25 @@ probabile: i comandi dentro il sistema ereditavano l'ambiente dell'installer
 (`DEBIAN_HAS_FRONTEND`, `DEBCONF_*`) e i pacchetti parlavano con il suo debconf,
 dove le domande di GRUB non esistono (10 = domanda che non esiste). Ora
 `in_target` usa `env -i`.
+
+### 15 dicembre 2026: pacchetti vecchi e kernel vecchi
+
+Dopo il salto 1.99.4 → 2.00.0 sul PC fisso restavano 67 pacchetti di Debian 13
+(per difetto) e i kernel `6.12.118` e `6.12.121`. Ora:
+
+- ogni ISO lascia nel sistema installato `/usr/share/ruscalinux/pacchetti.txt`,
+  l'elenco dei pacchetti del sistema della ISO (hook chroot
+  `9999-zzz-ruscalinux-pacchetti`);
+- nella preparazione, tra i pacchetti che il disco ha e la ISO no, si scelgono
+  i **kernel vecchi** (`linux-image-`, `linux-headers-`, `linux-modules-`,
+  `linux-kbuild-` di una versione diversa da quella della ISO) e, se il sistema
+  da aggiornare ha l'elenco, i **pacchetti di RuscaLinux** che la ISO non ha più.
+  I pacchetti installati dall'utente non sono nell'elenco e restano. Il numero
+  compare nella conferma finale;
+- dopo GRUB e shim dalla ISO si tolgono con `dpkg --purge`, a giri: se un altro
+  pacchetto ne dipende, dpkg rifiuta e il pacchetto resta (nel registro). I
+  kernel vecchi solo se il kernel della ISO è sul disco.
+
+Le installazioni fino alla 1.99.3 non hanno l'elenco: per loro si tolgono solo i
+kernel vecchi. Conviene che l'elenco ci sia già nella 1.99.4, da cui si passerà
+alla 2.99.0.
