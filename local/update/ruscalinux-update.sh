@@ -852,6 +852,35 @@ rimetti_condivisi() {
     elenco_breve "$WORK/file-da-rimettere" 40 >> "$LOG"
 }
 
+# rimetti_cartelle: le cartelle dei pacchetti che restano che la ISO ha e che
+# dopo la pulizia mancano sul disco, rimesse dalla ISO (vuote, con i loro
+# permessi). Le toglie lo script di purge di un pacchetto vecchio, non dpkg:
+# per esempio il pezzo che dh_apparmor mette nel postrm (evince, ...) fa
+# «rmdir /etc/apparmor.d/disable» se la cartella e' vuota, anche se e' di
+# apparmor. 16 dicembre 2026, Acer dalla 1.99.4 alla Paperjet: mancava
+# /etc/apparmor.d/disable. Succede anche su Debian; qui si rimette.
+rimetti_cartelle() {
+    [ -s "$WORK/file-che-restano" ] || return 0
+    find "$SQ" -xdev -type d 2> /dev/null \
+        | awk -v l="${#SQ}" 'length($0) > l { print substr($0, l + 1) }' \
+        | sort -u > "$WORK/cartelle-iso"
+    in_tutti_e_due "$WORK/cartelle-iso" "$WORK/file-che-restano" > "$WORK/cartelle-pacchetti"
+    while IFS= read -r d; do
+        { [ -d "$R$d" ] || [ -L "$R$d" ]; } && continue
+        printf '%s\n' "${d#/}"
+    done < "$WORK/cartelle-pacchetti" > "$WORK/cartelle-da-rimettere"
+    n=$(righe "$WORK/cartelle-da-rimettere")
+    [ "$n" -gt 0 ] || return 0
+    # Con --files-from rsync non entra nelle cartelle (niente -r): crea solo
+    # quelle elencate.
+    cp "$WORK/cartelle-da-rimettere" "$SQ/tmp/cartelle"
+    if chroot "$SQ" /usr/bin/rsync -aHAX --files-from=/tmp/cartelle / /mnt/ >> "$LOG" 2>&1; then
+        log "cartelle tolte dagli script dei pacchetti vecchi, rimesse dalla ISO: $n ($(elenco_breve "$WORK/cartelle-da-rimettere" 20))"
+    else
+        avviso "$n folders of the new system removed with the old packages: NOT put back"
+    fi
+}
+
 togli_vecchi() {
     VECCHI_TOLTI=0
     VECCHI_RESTANO=""
@@ -880,6 +909,7 @@ togli_vecchi() {
         giro=$((giro + 1))
     done
     rimetti_condivisi
+    rimetti_cartelle
     VECCHI_RESTANO=$(elenco_breve "$WORK/pk-vecchi-ora" 40)
 }
 
