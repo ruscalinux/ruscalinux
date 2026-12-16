@@ -772,6 +772,86 @@ avviso() {
     AVVISI="${AVVISI:+$AVVISI; }$1"
 }
 
+# proteggi_condivisi: prima di togliere i pacchetti vecchi (pk-vecchi-ora),
+# toglie dai loro elenchi di dpkg (info/NOME.list e i Conffiles dello status)
+# i file che ha anche un pacchetto che resta. Dopo la copia, il database ha
+# il pacchetto vecchio del disco e quello nuovo della ISO, e tutti e due
+# dicono che il file e' loro: «dpkg --purge» del vecchio lo cancellerebbe.
+# 16 dicembre 2026, PC fisso dalla 1.99.4 alla Paperjet: dopo la pulizia di
+# molti pacchetti di Debian 13 mancavano dei file del sistema nuovo e GDM
+# non partiva (schermo nero).
+# I percorsi si confrontano con /usr unito (/lib/x e /usr/lib/x sono lo
+# stesso file). In $WORK/file-condivisi i percorsi tolti dagli elenchi.
+proteggi_condivisi() {
+    : > "$WORK/file-condivisi"
+    # Tutti i pacchetti dello status, anche quelli non configurati del tutto.
+    awk '/^Package: / { print $2 }' "$R/var/lib/dpkg/status" | sort -u > "$WORK/pk-ora"
+    solo_in "$WORK/pk-ora" "$WORK/pk-vecchi-ora" > "$WORK/pk-che-restano"
+    file_pacchetti "$R" "$WORK/pk-che-restano" > "$WORK/file-che-restano"
+    while IFS= read -r nome; do
+        for f in "$R/var/lib/dpkg/info/$nome.list" "$R/var/lib/dpkg/info/$nome":*.list; do
+            [ -f "$f" ] && printf '%s\n' "$f"
+        done
+    done < "$WORK/pk-vecchi-ora" > "$WORK/elenchi-vecchi"
+    if [ -s "$WORK/elenchi-vecchi" ]; then
+        # Un solo awk per tutti gli elenchi: scrive NOME.list.ruscalinux.
+        # shellcheck disable=SC2046
+        awk -v tieni="$WORK/file-che-restano" -v condivisi="$WORK/file-condivisi" '
+            function usr(p) {
+                if (p ~ /^\/(bin|sbin|lib|lib32|lib64|libx32)\//) p = "/usr" p
+                return p
+            }
+            BEGIN { while ((getline r < tieni) > 0) t[r] = 1 }
+            FNR == 1 { if (out != "") close(out); out = FILENAME ".ruscalinux"; printf "" > out }
+            (usr($0) in t) { print usr($0) >> condivisi; next }
+            { print > out }
+        ' $(cat "$WORK/elenchi-vecchi")
+        while IFS= read -r f; do
+            [ -f "$f.ruscalinux" ] && mv "$f.ruscalinux" "$f"
+        done < "$WORK/elenchi-vecchi"
+    fi
+    # I Conffiles dello status: --purge cancella anche quelli.
+    awk -v vecchi="$WORK/pk-vecchi-ora" -v tieni="$WORK/file-che-restano" '
+        function usr(p) {
+            if (p ~ /^\/(bin|sbin|lib|lib32|lib64|libx32)\//) p = "/usr" p
+            return p
+        }
+        BEGIN {
+            while ((getline r < vecchi) > 0) v[r] = 1
+            while ((getline r < tieni) > 0) t[r] = 1
+        }
+        /^Package: / { suo = ($2 in v) }
+        /^$/ { suo = 0; conf = 0 }
+        suo && /^Conffiles:/ { conf = 1; print; next }
+        conf && /^ / { if (usr($1) in t) next; print; next }
+        { conf = 0; print }
+    ' "$R/var/lib/dpkg/status" > "$R/var/lib/dpkg/status.ruscalinux" \
+        && mv "$R/var/lib/dpkg/status.ruscalinux" "$R/var/lib/dpkg/status"
+    sort -u "$WORK/file-condivisi" -o "$WORK/file-condivisi"
+    log "file dei pacchetti vecchi che sono anche di quelli che restano (protetti): $(righe "$WORK/file-condivisi")"
+}
+
+# rimetti_condivisi: se dopo la pulizia manca uno dei file protetti, lo
+# rimette dalla ISO (una rete di sicurezza: non dovrebbe servire).
+rimetti_condivisi() {
+    [ -s "$WORK/file-condivisi" ] || return 0
+    while IFS= read -r p; do
+        { [ -e "$R$p" ] || [ -L "$R$p" ]; } && continue
+        { [ -e "$SQ$p" ] || [ -L "$SQ$p" ]; } || continue
+        [ -d "$SQ$p" ] && continue
+        printf '%s\n' "${p#/}"
+    done < "$WORK/file-condivisi" > "$WORK/file-da-rimettere"
+    n=$(righe "$WORK/file-da-rimettere")
+    [ "$n" -gt 0 ] || return 0
+    cp "$WORK/file-da-rimettere" "$SQ/tmp/rimettere"
+    if chroot "$SQ" /usr/bin/rsync -aHAX --files-from=/tmp/rimettere / /mnt/ >> "$LOG" 2>&1; then
+        avviso "$n files of the new system removed with the old packages: put back from this disc"
+    else
+        avviso "$n files of the new system removed with the old packages: NOT put back"
+    fi
+    elenco_breve "$WORK/file-da-rimettere" 40 >> "$LOG"
+}
+
 togli_vecchi() {
     VECCHI_TOLTI=0
     VECCHI_RESTANO=""
@@ -785,6 +865,7 @@ togli_vecchi() {
         grep -v -E '^linux-(image|headers|modules|kbuild)-[0-9]' "$WORK/pk-vecchi" > "$WORK/pk-vecchi-ora"
         log "il kernel della ISO non e' sul disco: i kernel vecchi restano"
     fi
+    [ -s "$WORK/pk-vecchi-ora" ] && proteggi_condivisi
     giro=1
     while [ "$giro" -le 5 ] && [ -s "$WORK/pk-vecchi-ora" ]; do
         prima=$(righe "$WORK/pk-vecchi-ora")
@@ -798,6 +879,7 @@ togli_vecchi() {
         [ "$dopo" -lt "$prima" ] || break
         giro=$((giro + 1))
     done
+    rimetti_condivisi
     VECCHI_RESTANO=$(elenco_breve "$WORK/pk-vecchi-ora" 40)
 }
 
