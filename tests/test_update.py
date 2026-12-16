@@ -318,6 +318,33 @@ log() { :; }
         self.assertEqual(tolti, "1|")
         self.assertEqual(rimasti.split(), ["linux-image-6.12.121+deb13-amd64"])
 
+    def test_old_packages_folders_put_back(self):
+        # 16 dicembre 2026, Acer 1.99.4 -> Paperjet: il postrm di un pacchetto
+        # vecchio (dh_apparmor) toglie /etc/apparmor.d/disable, cartella vuota
+        # di apparmor. rimetti_cartelle la rimette dalla ISO; non rimette le
+        # cartelle che nessun pacchetto che resta ha, ne' quelle che ci sono.
+        base = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, base)
+        sq = os.path.join(base, "sq")
+        r = os.path.join(sq, "mnt")
+        work = os.path.join(base, "w")
+        for d in ("etc/apparmor.d/disable", "etc/apparmor.d/local", "usr/lib/live", "tmp", "mnt"):
+            os.makedirs(os.path.join(sq, d), exist_ok=True)
+        for d in ("etc/apparmor.d/local", "var/lib/dpkg"):
+            os.makedirs(os.path.join(r, d))
+        os.makedirs(work)
+        with open(os.path.join(work, "file-che-restano"), "w") as f:
+            f.write("/etc\n/etc/apparmor.d\n/etc/apparmor.d/disable\n/etc/apparmor.d/local\n"
+                    "/etc/apparmor.d/usr.bin.foo\n")
+        corpo = re.search(r"^rimetti_cartelle\(\) \{.*?\n\}", _read(SCRIPT), re.S | re.M).group(0)
+        finto = ('chroot() { cp "$1/tmp/cartelle" "$WORK/rsync-chiamato"; }\n'
+                 'log() { echo "LOG $1"; }\navviso() { echo "AVVISO $1"; }\n')
+        out = _sh(f'R="{r}"; SQ="{sq}"; WORK="{work}"; LOG=/dev/null; ' + finto + corpo
+                  + '\nrimetti_cartelle')
+        self.assertEqual(_read(os.path.join(work, "rsync-chiamato")), "etc/apparmor.d/disable\n")
+        self.assertIn("LOG cartelle tolte dagli script dei pacchetti vecchi, rimesse dalla ISO: 1", out)
+        self.assertNotIn("AVVISO", out)
+
     @unittest.skipUnless(shutil.which("dpkg") and shutil.which("dpkg-deb"), "serve dpkg")
     def test_old_packages_keep_shared_files(self):
         # 16 dicembre 2026, PC fisso 1.99.4 -> Paperjet: un file passato da un
@@ -379,7 +406,7 @@ log() { :; }
                  '--log=/dev/null "$@" > /dev/null 2>&1; }\nlog() { :; }\navviso() { echo "AVVISO $1"; }\n')
         testo_script = _read(SCRIPT)
         corpi = "\n".join(re.search(r"^" + n + r"\(\) \{.*?\n\}", testo_script, re.S | re.M).group(0)
-                          for n in ("proteggi_condivisi", "rimetti_condivisi", "togli_vecchi"))
+                          for n in ("proteggi_condivisi", "rimetti_condivisi", "rimetti_cartelle", "togli_vecchi"))
         out = _sh(f'R="{r}"; WORK="{work}"; SQ="{base}/sq"; NUOVO_K=""; LOG=/dev/null; '
                   + finto + corpi + '\ntogli_vecchi; echo "$VECCHI_TOLTI|$VECCHI_RESTANO"; '
                   'wc -l < "$WORK/file-condivisi"')
@@ -465,7 +492,7 @@ class SafetyTest(unittest.TestCase):
         self.vecchi = m2.group(0)
         self.code = self.code.replace(self.vecchi, "")
         # proteggi_condivisi e rimetti_condivisi scrivono sul disco: solo da togli_vecchi
-        for nome in ("proteggi_condivisi", "rimetti_condivisi"):
+        for nome in ("proteggi_condivisi", "rimetti_condivisi", "rimetti_cartelle"):
             m3 = re.search(r"^" + nome + r"\(\) \{.*?\n\}", self.code, flags=re.S | re.M)
             self.code = self.code.replace(m3.group(0), "")
             self.assertEqual(self.full.count(nome), 2)              # definizione e chiamata

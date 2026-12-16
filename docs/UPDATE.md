@@ -409,3 +409,24 @@ mancano il file, il conffile e il file con `/lib`. Con la correzione restano, e
 
 Un sistema rotto in questo modo si ripara con un update da una build più nuova:
 rsync rimette i file che mancano.
+
+### 16 dicembre 2026: le cartelle tolte dagli script dei pacchetti vecchi
+
+Acer con NVIDIA, dalla 1.99.4 alla Paperjet con la protezione dei file condivisi:
+322 pacchetti vecchi tolti, 743 percorsi protetti, «Warnings: none», NVIDIA
+attivo, un solo kernel. `dpkg -V` dava 460 file mancanti invece di 459: in più
+`/etc/apparmor.d/disable`, cartella vuota di `apparmor`.
+
+Non l'ha tolta dpkg ma lo script di purge di un pacchetto vecchio: il pezzo che
+`dh_apparmor` mette nel `postrm` (per esempio in evince) fa
+`rmdir /etc/apparmor.d/disable` se la cartella è vuota, anche se è di apparmor.
+Succede anche su Debian. Sul PC fisso non si era visto perché l'update di
+riparazione l'aveva rimessa con la copia.
+
+Ora, dopo la pulizia, `rimetti_cartelle` cerca le cartelle dei pacchetti che
+restano che la ISO ha e che mancano sul disco, e le rimette dalla ISO (vuote,
+con i loro permessi; rsync con `--files-from` non entra nelle cartelle). Il
+registro le elenca. Test: `test_old_packages_folders_put_back`.
+
+Il valore normale di `dpkg -V | grep -c missing` sulla Paperjet resta 459 (458
+file della grafica di `desktop-base` e la deviazione di `os-release`).
