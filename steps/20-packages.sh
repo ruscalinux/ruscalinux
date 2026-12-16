@@ -28,6 +28,10 @@ gcolor3
 eog
 # Sviluppo dei RAW delle fotocamere
 darktable
+# Modellazione, animazione e rendering 3D (al posto del solitario aisleriot,
+# come nella Paperjet). In Debian 13 c'e' la versione di trixie; se mancasse
+# dall'archivio la build si ferma: in quel caso si toglie da qui.
+blender
 # Riconoscimento del testo (OCR) da immagini e PDF scansionati, con Tesseract
 # in tutte le lingue e scritture che conosce (tesseract-ocr-all: un
 # pacchetto per lingua, piu' di cento)
@@ -70,7 +74,6 @@ guvcview
 gaupol
 
 # Giochi
-aisleriot
 dolphin-emu
 
 # Strumenti
