@@ -8,8 +8,8 @@ disegnato con sfumature: una scopa, un ciak, una lama, un televisore...
 
 Solo forme e sfumature, senza filtri ne' maschere: le icone si vedono uguali
 in GNOME (librsvg) e come icona della finestra di RuscaPinball (pygame, che
-legge gli SVG con nanosvg). RuscaLLisse ha la sua icona, il ritratto di
-Ellittica (branding/generators/ruscallisse-volto/genera_volto.py).
+legge gli SVG con nanosvg). RuscaLLisse ha la sua icona, il ritratto 3D di
+Ellittica (branding/generators/ruscallisse-volto-3d/genera_volto_3d.py).
 
 Uso: python3 ruscalinux-tool-icons.py <cartella-di-uscita>
 Scrive <tool>.svg (128 px, disegnati in uno spazio 512) per ogni tool. Le

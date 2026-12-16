@@ -11,4 +11,5 @@ Camminavo in tondo per ore. La sera avevo le vertigini.
 Alla fine delle riprese il regista mi regalò un copricapo a raggiera,
 le stecche aperte come i raggi di un sole. «Adesso sei tu il sole», mi disse.
 Da allora tutti mi chiamarono Ellittica, e io lasciai il mio vero nome
-in camerino. Il film è andato perduto. La raggiera no: la porto ancora.
+in camerino. Il film è andato perduto, e la raggiera è rimasta in quella
+vita. Oggi intorno a me non girano stecche, ma parole.

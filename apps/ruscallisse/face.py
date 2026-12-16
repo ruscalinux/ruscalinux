@@ -1,20 +1,21 @@
 # -*- coding: utf-8 -*-
 # face.py — RuscaLinux OS Apps 2.00.0 — GPL-3.0-or-later
 #
-# Il volto di Ellittica (specifiche, sezione 1.7.8): una diva del cinema
-# muto con la cuffia aderente e il grande copricapo a raggiera, disegnata
-# come il ritratto vettoriale di branding/generators/ruscallisse-volto/.
-# Il suo gesto: ogni tanto una palpebra sola cala, pesante e storta, mentre
-# l'altro occhio si spalanca e il sopracciglio si alza.
+# Il volto di Ellittica (specifiche, sezione 1.7.8): una donna degli anni
+# Venti che vive in un mondo di parole, renderizzata in 3D con Blender da
+# branding/generators/ruscallisse-volto-3d/ (genera_volto_3d.py).
+# Il suo gesto: ogni tanto la palpebra sinistra di Ellittica (a destra di
+# chi guarda) cala, pesante e storta; il volto resta dolce.
 #
 # Come e' fatto:
-#   - la parte ferma (raggiera, cuffia, viso con le ombre, vestito, effetti
-#     di pellicola) e' un'immagine gia' disegnata, volto/volto-base.png, con
-#     gli occhi chiusi e senza sopracciglia e labbra (genera_volto.py);
-#   - a ogni fotogramma Cairo disegna sopra, nello stesso stile, gli occhi
-#     (che si aprono sulla palpebra chiusa), le sopracciglia e la bocca;
-#   - quando ascolta la raggiera si accende con il microfono, quando pensa
-#     delle scintille corrono lungo le stecche;
+#   - le immagini sono gia' renderizzate, in volto/: la base (posa neutra),
+#     i due bulbi, le palpebre a passi (con il buco dove si vede l'occhio),
+#     le sopracciglia a passi, la meta' bassa del viso per ogni forma della
+#     bocca e sorriso; volto3d.json dice dove va ognuna;
+#   - a ogni fotogramma Cairo le compone: il bulbo spostato dallo sguardo
+#     sotto la palpebra, fra due passi una dissolvenza, i bordi sfumati;
+#   - quando ascolta il volto si illumina di rosa con il microfono, quando
+#     pensa delle scintille corrono lungo l'orbita delle parole;
 #   - all'avvio si materializza: scie di luce si raccolgono nella sua sagoma
 #     e il ritratto compare.
 #
@@ -51,7 +52,6 @@ POSE = {"stupita": {"gaze": (0.0, -1.5), "mouth": (.42, .32, .8)},
 APPEAR_TIME = 2.8          # secondi della materializzazione
 ODD_EVERY = (6.0, 14.0)    # secondi fra una palpebra strana e l'altra (a riposo)
 ODD_HOLD = (1.6, 3.2)      # quanto resta abbassata
-ODD_LID = .62              # quanto copre l'occhio destro, da 0 a 1
 
 
 def _approach(cur, target, k, dt):
@@ -94,8 +94,8 @@ class FaceModel:
         self.appear = 1.0 if self.reduce_motion else 0.0
 
     def start_odd_lid(self, seconds=None):
-        """Il gesto di Ellittica: la palpebra destra cala lenta e storta,
-        l'occhio sinistro si spalanca."""
+        """Il gesto di Ellittica: la sua palpebra sinistra (a destra di chi
+        guarda) cala lenta e storta; l'altro occhio si apre appena."""
         self.odd_until = self.t + (seconds if seconds is not None else self._rnd.uniform(*ODD_HOLD))
 
     def set_emotion(self, emotion, seconds=4.0):
@@ -183,8 +183,9 @@ class FaceModel:
         return max(b, self.squint)
 
     def lid_of(self, side):
-        """Chiusura di un occhio (side -1 sinistro, 1 destro): la destra
-        porta anche la palpebra strana, la sinistra si apre di più."""
+        """Chiusura di un occhio (side -1 a sinistra di chi guarda, 1 a
+        destra): a destra c'e' anche la palpebra strana (self.odd, disegnata
+        a parte), a sinistra l'occhio si apre di piu'."""
         lid = self.lid
         if side > 0:
             return lid
@@ -200,19 +201,14 @@ class FaceModel:
 
 
 # ── disegno ────────────────────────────────────────────────────────────────
-# Spazio di disegno 1000 x 1000 (quello del ritratto), scalato sulla finestra.
+# Spazio di disegno 1000 x 1000 (quello delle immagini), scalato sulla finestra.
 import cairo  # noqa: E402  (python3-cairo, dipendenza di python3-gi-cairo)
 
 QUI = os.path.dirname(os.path.realpath(__file__))
 VOLTO = os.path.join(QUI, "volto")
-with open(os.path.join(VOLTO, "colori.json"), encoding="utf-8") as _f:
-    _DATI = json.load(_f)
-C = _DATI["colori"]
-G = _DATI["geometria"]
-
-S = G["scala"]                   # la figura, rimpicciolita come nel ritratto
-OCCHI_Y = G["occhi_y"]
-GAZE = 2.4                       # lo sguardo di FaceModel (spazio 400) negli occhi del ritratto
+with open(os.path.join(VOLTO, "volto3d.json"), encoding="utf-8") as _f:
+    D = json.load(_f)
+LATI = (("sx", -1), ("dx", 1))       # a sinistra e a destra di chi guarda
 
 
 def _rgb(hexa, a=1.0):
@@ -229,294 +225,125 @@ def _smooth(x):
     return x * x * (3 - 2 * x)
 
 
-def _lerp(a, b, t):
-    return (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
+# ── le immagini, caricate una volta ──────────────────────────────────────────
+_IMG = {}
 
 
-def _bez(p0, p1, p2, p3, t):
-    u = 1 - t
-    return (u ** 3 * p0[0] + 3 * u * u * t * p1[0] + 3 * u * t * t * p2[0] + t ** 3 * p3[0],
-            u ** 3 * p0[1] + 3 * u * u * t * p1[1] + 3 * u * t * t * p2[1] + t ** 3 * p3[1])
+def _img(name):
+    s = _IMG.get(name)
+    if s is None:
+        s = _IMG[name] = cairo.ImageSurface.create_from_png(os.path.join(VOLTO, name))
+    return s
 
 
-def _figura(cr):
-    """Dallo spazio del ritratto (figura grande) allo spazio 1000 x 1000."""
-    cr.translate(500, 440)
-    cr.scale(S, S)
-    cr.translate(-500, -OCCHI_Y)
+_FEATHER = {}
 
 
-# ── la raggiera (per le luci): stessa geometria di volto/ritratto2.py ──────────
-_K = 280 / 147
+def _feather(w, h):
+    """Maschera con i bordi sfumati per uno strato di w x h: si fonde nella base."""
+    key = (w, h)
+    m = _FEATHER.get(key)
+    if m is None:
+        stride = cairo.ImageSurface.format_stride_for_width(cairo.FORMAT_A8, w)
+        data = bytearray(stride * h)
+        f = max(6.0, min(w, h) * .12)
+        for y in range(h):
+            ay = min(1.0, min(y, h - 1 - y) / f)
+            row = y * stride
+            for x in range(w):
+                a = min(ay, min(1.0, min(x, w - 1 - x) / f))
+                data[row + x] = int(255 * a * a * (3 - 2 * a))
+        m = _FEATHER[key] = cairo.ImageSurface.create_for_data(data, cairo.FORMAT_A8, w, h, stride)
+    return m
 
 
-def _ell(c, rx, ry, th):
-    return c[0] + rx * math.sin(th), c[1] - ry * math.cos(th)
-
-
-def _raggi(n):
-    cuf = (500, 478 + (265 - 300) * _K)
-    rag = (500, 478 + (262 - 300) * _K)
-    out = []
-    for i in range(n):
-        u = -1 + 2 * i / (n - 1)
-        out.append((_ell(cuf, 124 * _K - 18, 158 * _K - 18, u * math.radians(103)),
-                    _ell(rag, 305 * _K, 257 * _K, u * math.radians(112))))
-    return out
-
-
-RAGGI = _raggi(58)
-
-
-# ── occhi ─────────────────────────────────────────────────────────────────────
-def _occhio_punti(s, extra=(0, 0)):
-    cx, cy = 500 + s * G["occhi_dx"], OCCHI_Y
-    w, h = G["occhio_w"], G["apertura"]
-    ix_ = -s
-    pa, pb = (cx - w, cy + 2), (cx + w, cy - 2)
-    c1 = (cx - w * 0.45 + ix_ * w * 0.1, cy - h * 1.12)
-    c2 = (cx + w * 0.45 + ix_ * w * 0.1, cy - h * 1.05)
-    l1 = (cx + w * 0.45 - ix_ * w * 0.15, cy + h * 0.78)
-    l2 = (cx - w * 0.45 - ix_ * w * 0.15, cy + h * 0.78)
-    return cx, cy, w, h, pa, pb, c1, c2, l1, l2
-
-
-def _occhio(cr, m, s):
-    cx, cy, w, h, pa, pb, c1, c2, l1, l2 = _occhio_punti(s)
-    odd = m.odd
-    lid = m.lid_of(s)
-    apre = max(0.0, 1 - lid * 1.02) * (1 + (.10 * odd if s < 0 else 0))
-    if s > 0:                                   # la palpebra strana: solo la destra
-        apre *= 1 - .55 * odd
-    if apre < .04:
-        return
-    # la palpebra superiore scende dalla sua curva verso quella inferiore;
-    # con la palpebra strana scende storta, piu' bassa verso l'esterno
-    u1 = _lerp(l2, c1, min(apre, 1.08))
-    u2 = _lerp(l1, c2, min(apre, 1.08))
-    if s > 0 and odd > 0:
-        u2 = (u2[0], u2[1] + odd * h * .35)
-    # occhi in alto quando sorride: le guance spingono
-    sq = m.squint
-    l1b = (l1[0], l1[1] - sq * h * .25)
-    l2b = (l2[0], l2[1] - sq * h * .25)
-
-    def apertura():
-        cr.new_path()
-        cr.move_to(*pa)
-        cr.curve_to(*u1, *u2, *pb)
-        cr.curve_to(*l1b, *l2b, *pa)
-        cr.close_path()
-
-    cr.save()
-    apertura()
-    cr.clip()
-    # bianco dell'occhio, in ombra sotto la palpebra e ai lati
-    g = cairo.LinearGradient(0, cy - h, 0, cy + h)
-    g.add_color_stop_rgba(0, *_rgb(C["sclera_ombra"]))
-    g.add_color_stop_rgba(.42, *_rgb(C["sclera"]))
-    g.add_color_stop_rgba(1, *_rgb(C["sclera"]))
-    cr.set_source(g)
-    cr.paint()
-    for lato in (-1, 1):
-        r = cairo.RadialGradient(cx + lato * w * .9, cy, 0, cx + lato * w * .9, cy, w * .55)
-        r.add_color_stop_rgba(0, *_rgb(C["sclera_ombra"], .45))
-        r.add_color_stop_rgba(1, *_rgb(C["sclera_ombra"], 0))
-        cr.set_source(r)
+def _paint(cr, name, x, y, alpha=1.0):
+    cr.set_source_surface(_img(name), x, y)
+    cr.get_source().set_filter(cairo.FILTER_GOOD)
+    if alpha >= .999:
         cr.paint()
-    # iride, con l'anello del colore del marchio, le fibre, la pupilla
-    gx, gy = m.gaze
-    ix, iy = cx + G["sguardo_x"] + gx * GAZE, cy + G["sguardo_y"] + gy * GAZE
-    R = G["iride_r"]
-    rg = cairo.RadialGradient(ix, iy, 0, ix, iy, R)
-    rg.add_color_stop_rgba(0, *_rgb(C["iride_media"]))
-    rg.add_color_stop_rgba(.55, *_rgb(C["iride_chiara"]))
-    rg.add_color_stop_rgba(1, *_rgb(C["iride_scura"]))
-    cr.set_source(rg)
-    cr.arc(ix, iy, R, 0, 2 * math.pi)
-    cr.fill()
-    rg = cairo.RadialGradient(ix, iy, 0, ix, iy, R)
-    rg.add_color_stop_rgba(.22, *_rgb(C["iride_colore"], 0))
-    rg.add_color_stop_rgba(.32, *_rgb(C["iride_colore"], C["iride_op"]))
-    rg.add_color_stop_rgba(.85, *_rgb(C["iride_colore"], C["iride_op"]))
-    rg.add_color_stop_rgba(1, .06, .02, .04, .6)
-    cr.set_source(rg)
-    cr.arc(ix, iy, R, 0, 2 * math.pi)
-    cr.fill()
-    for k in range(40):
-        a = 2 * math.pi * k / 40 + (k % 3) * .03
-        cr.move_to(ix + 7 * math.cos(a), iy + 7 * math.sin(a))
-        cr.line_to(ix + (14 + (k * 7) % 5) * math.cos(a), iy + (14 + (k * 7) % 5) * math.sin(a))
-    _src(cr, C["iride_chiara"], .28)
-    cr.set_line_width(.7)
-    cr.stroke()
-    cr.arc(ix, iy, R, 0, 2 * math.pi)
-    _src(cr, C["iride_bordo"])
-    cr.set_line_width(2.2)
-    cr.stroke()
-    pup = G["pupilla"] * (1.15 if m.state == "listening" else 1.0)
-    cr.arc(ix, iy, pup, 0, 2 * math.pi)
-    _src(cr, C["pupilla"])
-    cr.fill()
-    # ombra della palpebra sull'occhio, poi i riflessi
-    cr.new_path()
-    cr.move_to(pa[0] - 4, pa[1])
-    cr.curve_to(u1[0], u1[1] - 2, u2[0], u2[1] - 2, pb[0] + 4, pb[1])
-    cr.curve_to(u2[0], u2[1] + h * .5, u1[0], u1[1] + h * .5, pa[0] - 4, pa[1])
-    cr.close_path()
-    _src(cr, "#1a0510", .28)
-    cr.fill()
-    cr.arc(ix - 5, iy - 6, 3.6, 0, 2 * math.pi)
-    _src(cr, "#ffffff", .95)
-    cr.fill()
-    cr.arc(ix + 6, iy + 5, 1.4, 0, 2 * math.pi)
-    _src(cr, "#ffffff", .7)
-    cr.fill()
-    # angolo interno
-    cr.arc(cx - s * (w - 6), cy, 6, 0, 2 * math.pi)
-    _src(cr, C["caruncola"], .7)
-    cr.fill()
-    cr.restore()
-
-    # la rima di kohl lungo la palpebra, e le ciglia
-    cr.move_to(*pa)
-    cr.curve_to(*u1, *u2, *pb)
-    _src(cr, C["rima"], .45)
-    cr.set_line_width(6.5)
-    cr.stroke()
-    cr.move_to(*pa)
-    cr.curve_to(*u1, *u2, *pb)
-    _src(cr, C["rima"])
-    cr.set_line_width(3.2)
-    cr.stroke()
-    if apre > .2:
-        for k in range(46):
-            t = .04 + .94 * k / 45
-            x, y = _bez(pa, u1, u2, pb, t)
-            u = 1 - t if s < 0 else t                # da 0 all'angolo interno a 1 all'esterno
-            lung = G["ciglia"] * (.55 + .95 * u) * (.85 + .3 * ((k * 37) % 7) / 6) * min(1.0, apre)
-            dx, dy = s * (u - .3) * 1.4, -.62
-            n = math.hypot(dx, dy)
-            dx, dy = dx / n * lung, dy / n * lung
-            cr.move_to(x, y)
-            cr.curve_to(x + dx * .15, y + dy * .5, x + dx * .5, y + dy * .95, x + dx, y + dy * .9)
-        _src(cr, C["ciglia"], .92)
-        cr.set_line_width(1.3)
-        cr.stroke()
-    # ciglia di sotto, corte e rade
-    for k in range(9):
-        t = .18 + .7 * k / 8
-        x, y = _bez(pa, l2b, l1b, pb, t)
-        u = 1 - t if s < 0 else t
-        cr.move_to(x, y + 1)
-        cr.line_to(x + s * (u - .4) * 3, y + 4 + u * 3)
-    _src(cr, C["ciglia_sotto"], .6)
-    cr.set_line_width(.9)
-    cr.stroke()
+    elif alpha > .001:
+        cr.paint_with_alpha(alpha)
 
 
-def _sopracciglio(cr, m, s):
-    cx = 500 + s * G["occhi_dx"]
-    odd = m.odd
-    # quanto si alza: le espressioni, e con la palpebra strana il sinistro su
-    # e il destro giu'. Mai sotto il bordo della cuffia.
-    alza = m.brow * 6.5 + (9 * odd if s < 0 else -5 * odd)
-    alza = max(-6.0, min(10.0, alza))
-    by = OCCHI_Y - G["sopr_alto"] - alza
-    arco = G["sopr_arco"] + (3 * odd if s < 0 else 0)
-    p0 = (cx - s * 52, by + 16)
-    p1 = (cx - s * 30, by - arco)
-    p2 = (cx + s * 20, by - arco - 2)
-    p3 = (cx + s * 62, by + 12)
-    cr.move_to(*p0)
-    cr.curve_to(*p1, *p2, *p3)
-    _src(cr, C["sopracciglia"][3], .45)
-    cr.set_line_width(4)
-    cr.stroke()
-    for k in range(70):
-        t = k / 69
-        x, y = _bez(p0, p1, p2, p3, t)
-        ln = (5 + (k * 13) % 5) * (1.2 - .6 * t)
-        cr.move_to(x - s * 2, y + 1.5)
-        cr.line_to(x + s * ln, y - ln * .25)
-        cr.set_source_rgba(*_rgb(C["sopracciglia"][k % 3], .75))
-        cr.set_line_width(.9)
-        cr.stroke()
+def _between(levels, v):
+    """(i, f): v sta fra levels[i] e levels[i+1], a una frazione f."""
+    v = min(levels[-1], max(levels[0], v))
+    for i in range(len(levels) - 1):
+        if v <= levels[i + 1]:
+            return i, (v - levels[i]) / (levels[i + 1] - levels[i])
+    return len(levels) - 2, 1.0
 
 
-# ── bocca ─────────────────────────────────────────────────────────────────────
+def _series(cr, files, levels, v, x, y):
+    """Due passi vicini con una dissolvenza: il primo pieno, il secondo sopra."""
+    i, f = _between(levels, v)
+    _paint(cr, files[i], x, y)
+    _paint(cr, files[i + 1], x, y, f)
+
+
+def _layer(cr, box, body):
+    """Disegna lo strato (body) nel riquadro, poi lo fonde con i bordi sfumati."""
+    x0, y0, x1, y1 = box
+    cr.push_group()
+    body()
+    cr.pop_group_to_source()
+    cr.mask_surface(_feather(x1 - x0, y1 - y0), x0, y0)
+
+
+# ── occhi, sopracciglia, bocca ───────────────────────────────────────────────
+def _occhio(cr, m, lato, s):
+    o = D["occhi"][lato]
+    x0, y0 = o["box"][:2]
+    lid = m.lid_of(s)
+
+    def body():
+        gx, gy = m.gaze
+        k = D["sguardo_px"]
+        _paint(cr, o["bulbo"], x0 + gx * k, y0 + gy * k)
+        if s > 0 and m.odd > .01 and lid < .5:
+            # la palpebra strana: dalla palpebra aperta alla palpebra tutta giù
+            _series(cr, [o["chiuso"][0]] + o["strana"], [0.0] + o["livelli_strana"], m.odd, x0, y0)
+        else:
+            _series(cr, o["chiuso"], o["livelli"], lid, x0, y0)
+            if s < 0 and m.odd > .01 and lid < .2:
+                _paint(cr, o["aperto"], x0, y0, m.odd * (1 - lid * 5))
+    _layer(cr, o["box"], body)
+
+
+def _sopracciglio(cr, m, lato, s):
+    o = D["sopracciglia"][lato]
+    # con la palpebra strana il sopracciglio dell'altro occhio sale appena
+    b = m.brow + (.35 * m.odd if s < 0 else 0.0)
+    _layer(cr, o["box"], lambda: _series(cr, o["file"], o["livelli"], b, *o["box"][:2]))
+
+
 def _bocca(cr, m):
-    my = G["bocca_y"]
-    rnd = m.mouth_round
-    L = G["bocca_l"] * (1 + (m.mouth_w - .64) * .6) * (1 - .3 * rnd)
-    gap = max(0.0, m.mouth_h) * 17 * (1 + .25 * rnd)
-    go, gl = gap * .4, gap * .6
-    yc = my + G["angoli"] - m.smile * 6.5             # gli angoli: in su quando sorride
-    # labbro superiore
-    cr.new_path()
-    cr.move_to(500 - L, yc)
-    cr.curve_to(500 - .7 * L, my - 10 - go * .3, 500 - .45 * L, my - 20 - go * .3, 500 - .22 * L, my - 19 - go * .3)
-    cr.curve_to(500 - .1 * L, my - 18 - go * .3, 496, my - 10 - go * .3, 500, my - 9 - go * .3)
-    cr.curve_to(504, my - 10 - go * .3, 500 + .1 * L, my - 18 - go * .3, 500 + .22 * L, my - 19 - go * .3)
-    cr.curve_to(500 + .45 * L, my - 20 - go * .3, 500 + .7 * L, my - 10 - go * .3, 500 + L, yc)
-    cr.curve_to(500 + .5 * L, my + 2 - go, 500 - .5 * L, my + 2 - go, 500 - L, yc)
-    cr.close_path()
-    sup = cairo.LinearGradient(0, my - 20, 0, my + 2)
-    sup.add_color_stop_rgba(0, *_rgb(C["labbro_sopra"]))
-    sup.add_color_stop_rgba(1, *_rgb(C["labbra_riga"]))
-    cr.set_source(sup)
-    cr.fill()
-    # l'interno, quando parla
-    if gap > .6:
-        cr.new_path()
-        cr.move_to(500 - .92 * L, yc + .5)
-        cr.curve_to(500 - .5 * L, my + 2 - go, 500 + .5 * L, my + 2 - go, 500 + .92 * L, yc + .5)
-        cr.curve_to(500 + .5 * L, my + 4 + gl, 500 - .5 * L, my + 4 + gl, 500 - .92 * L, yc + .5)
-        cr.close_path()
-        cr.save()
-        _src(cr, C["bocca_dentro"])
-        cr.fill_preserve()
-        cr.clip()
-        cr.rectangle(500 - L, my - go - 2, 2 * L, min(7.0, 3 + gap * .3))
-        _src(cr, C["denti"], .85)
-        cr.fill()
-        cr.arc(500, my + 4 + gl + 4, L * .45, math.pi, 2 * math.pi)
-        _src(cr, C["lingua"], .55)
-        cr.fill()
-        cr.restore()
-    # labbro inferiore, pieno, con la luce
-    cr.new_path()
-    cr.move_to(500 - .92 * L, yc + 1)
-    cr.curve_to(500 - .5 * L, my + 4 + gl, 500 + .5 * L, my + 4 + gl, 500 + .92 * L, yc + 1)
-    cr.curve_to(500 + .6 * L, my + 26 + gl, 500 + .25 * L, my + 30 + gl, 500, my + 30 + gl)
-    cr.curve_to(500 - .25 * L, my + 30 + gl, 500 - .6 * L, my + 26 + gl, 500 - .92 * L, yc + 1)
-    cr.close_path()
-    inf = cairo.LinearGradient(0, my + gl, 0, my + 30 + gl)
-    inf.add_color_stop_rgba(0, *_rgb(C["labbra_riga"]))
-    inf.add_color_stop_rgba(.35, *_rgb(C["labbro_sotto"]))
-    inf.add_color_stop_rgba(1, *_rgb(C["labbro_sopra"]))
-    cr.set_source(inf)
-    cr.fill()
-    luce = cairo.RadialGradient(500, my + 15 + gl, 0, 500, my + 15 + gl, L * .45)
-    luce.add_color_stop_rgba(0, 1, 1, 1, .32)
-    luce.add_color_stop_rgba(1, 1, 1, 1, 0)
-    cr.set_source(luce)
-    cr.save()
-    cr.translate(0, my + 15 + gl)
-    cr.scale(1, .35)
-    cr.translate(0, -(my + 15 + gl))
-    cr.arc(500, my + 15 + gl, L * .45, 0, 2 * math.pi)
-    cr.restore()
-    cr.fill()
-    if gap <= .6:                                # la riga fra le labbra
-        cr.move_to(500 - L, yc)
-        cr.curve_to(500 - .5 * L, my + 3, 500 + .5 * L, my + 3, 500 + L, yc)
-        _src(cr, C["labbra_riga"])
-        cr.set_line_width(2.2)
-        cr.stroke()
+    o = D["bocca"]
+    x0, y0 = o["box"][:2]
+    # le due forme più vicine (larghezza, apertura, arrotondamento), pesate
+    w, h, r = m.mouth_w, m.mouth_h, m.mouth_round
+    near = sorted(((math.sqrt((f["w"] - w) ** 2 + (1.5 * (f["h"] - h)) ** 2 + (f["r"] - r) ** 2), f)
+                   for f in o["forme"]), key=lambda t: t[0])[:2]
+    (da, fa), (db, fb) = near
+    wb = da / (da + db) if da + db > 1e-6 else 0.0
+    i, fs = _between(o["sorrisi"], m.smile)
+
+    def forma(k):
+        _paint(cr, fa["file"][k], x0, y0)
+        _paint(cr, fb["file"][k], x0, y0, wb)
+
+    def body():
+        forma(i)
+        if fs > .001:
+            cr.push_group()
+            forma(i + 1)
+            cr.pop_group_to_source()
+            cr.paint_with_alpha(fs)
+    _layer(cr, o["box"], body)
 
 
-# ── luci sulla raggiera ──────────────────────────────────────────────────────
+# ── luci: ascolto e pensiero ────────────────────────────────────────────────
 def _stella(cr, x, y, r, a):
     cr.move_to(x, y - r)
     for px, py in ((.22, -.22), (1, 0), (.22, .22), (0, 1), (-.22, .22), (-1, 0), (-.22, -.22), (0, -1)):
@@ -533,63 +360,48 @@ def _stella(cr, x, y, r, a):
 
 
 def _luci(cr, m):
-    """Ascolta: la raggiera si accende con il microfono. Pensa: scintille
-    che corrono lungo le stecche. A riposo, ogni tanto una perlina brilla."""
+    """Ascolta: una luce rosa si accende con il microfono. Pensa: scintille che
+    corrono lungo l'orbita delle parole. A riposo, ogni tanto una parola brilla."""
     ring = m.ring
+    orb = D["orbita"]
     cr.save()
     cr.set_operator(cairo.OPERATOR_SCREEN)
     if ring > 0:
-        g = cairo.RadialGradient(500, 300, 120, 500, 300, 560)
+        g = cairo.RadialGradient(500, 470, 150, 500, 470, 620)
         g.add_color_stop_rgba(0, *_rgb("#f2a7c8", 0))
-        g.add_color_stop_rgba(.55, *_rgb("#f2a7c8", min(.5, .12 + ring * .35)))
+        g.add_color_stop_rgba(.5, *_rgb("#f2a7c8", min(.45, .1 + ring * .32)))
         g.add_color_stop_rgba(1, *_rgb("#f2a7c8", 0))
         cr.set_source(g)
         cr.paint()
     if not m.reduce_motion:
-        t = m.t
+        t, n = m.t, len(orb)
         if m.state == "thinking":
-            for k in range(10):
-                (x0, y0), (x1, y1) = RAGGI[(k * 13 + int(t * 3)) % len(RAGGI)]
-                f = (t * .9 + k * .37) % 1.0
-                _stella(cr, x0 + (x1 - x0) * f, y0 + (y1 - y0) * f, 9, math.sin(f * math.pi))
+            for k in range(6):
+                f = (t * .16 + k / 6) % 1.0
+                x, y, front = orb[int(f * n) % n]
+                _stella(cr, x, y, 9 if front else 6, .9 if front else .45)
         else:
-            for k in range(3):
-                ciclo = 3.7 + k * 1.3
-                f = ((t + k * 1.9) % ciclo) / ciclo
+            for k in range(2):
+                ciclo = 4.3 + k * 1.7
+                f = ((t + k * 2.3) % ciclo) / ciclo
                 if f < .25:
-                    (x0, y0), (x1, y1) = RAGGI[(k * 19 + int((t + k * 1.9) / ciclo) * 7) % len(RAGGI)]
-                    _stella(cr, x0 + (x1 - x0) * .7, y0 + (y1 - y0) * .7, 10, math.sin(f / .25 * math.pi))
+                    x, y, front = orb[(k * 37 + int((t + k * 2.3) / ciclo) * 23) % n]
+                    _stella(cr, x, y, 9, math.sin(f / .25 * math.pi) * (1 if front else .5))
     cr.restore()
 
 
 # ── l'immagine ferma, in memoria ─────────────────────────────────────────────
-_BASE = None
 _CACHE = {}
 _MAX = 8
 TILT_STEP = .004
 
 
 def _base():
-    global _BASE
-    if _BASE is None:
-        _BASE = cairo.ImageSurface.create_from_png(os.path.join(VOLTO, "volto-base.png"))
-    return _BASE
-
-
-_FONDO = None
+    return _img(D["base"])
 
 
 def _colore_fondo():
-    """Il colore del fondo del ritratto, letto vicino a un angolo."""
-    global _FONDO
-    if _FONDO is None:
-        b = _base()
-        dati = b.get_data()
-        st = b.get_stride()
-        x, y = 12, b.get_height() - 12                  # in basso a sinistra, fuori dalla figura
-        bgr = dati[y * st + x * 4: y * st + x * 4 + 3]
-        _FONDO = (bgr[2] / 255, bgr[1] / 255, bgr[0] / 255)
-    return _FONDO
+    return tuple(c / 255 for c in D.get("fondo", (35, 7, 22)))
 
 
 def _scaled(px, tilt):
@@ -672,12 +484,12 @@ def draw(cr, width, height, m):
         if tq:
             cr.scale(1.03, 1.03)                         # come l'immagine ferma inclinata
         cr.translate(-500, -900)
-        _luci(cr, m)
-        _figura(cr)
-        for s in (-1, 1):
-            _occhio(cr, m, s)
-            _sopracciglio(cr, m, s)
+        for lato, s in LATI:
+            _occhio(cr, m, lato, s)
+        for lato, s in LATI:
+            _sopracciglio(cr, m, lato, s)
         _bocca(cr, m)
+        _luci(cr, m)
         cr.restore()
         if reveal < 1:
             cr.pop_group_to_source()
@@ -689,39 +501,18 @@ def draw(cr, width, height, m):
 
 # ── la materializzazione ──────────────────────────────────────────────────
 def _targets():
-    """Punti della sagoma verso cui volano le scie (spazio 1000): il bordo
-    della raggiera, la cuffia, il viso, gli occhi, la bocca, gli orecchini,
-    il collo e le spalle."""
-    pts = []
-    for i in range(70):                                 # il bordo della raggiera
-        a = math.radians(-6 + 192 * i / 69)
-        pts.append((500 + math.cos(a) * 412, 478 - math.sin(a) * 436))
-    for s in (-1, 1):                                   # le punte, verso la cuffia
-        for i in range(8):
-            t = i / 7
-            pts.append((500 + s * (392 - 222 * t), 518 - 70 * t))
-    for i in range(30):                                 # la cuffia
-        a = math.radians(180 + 180 * i / 29)
-        pts.append((500 + math.cos(a) * 168, 390 + math.sin(a) * 212))
-    for i in range(12):
-        pts.append((345 + i * 310 / 11, 398))
-    for i in range(22):                                 # il viso
-        a = math.radians(10 + 160 * i / 21)
-        pts.append((500 + math.cos(a) * 100, 470 + math.sin(a) * 168))
-    for s in (-1, 1):
-        for i in range(12):                             # gli occhi
+    """Punti della sagoma verso cui volano le scie (spazio 1000): il contorno
+    della figura (capelli, viso, spalle), gli occhi, la bocca, l'orbita."""
+    pts = [tuple(p) for p in D["sagoma"]]
+    for cx, cy in D["punti"]["occhi"]:
+        for i in range(12):
             a = 2 * math.pi * i / 12
-            pts.append((500 + s * G["occhi_dx"] * S + math.cos(a) * 36, 440 + math.sin(a) * 12))
-        for i in range(5):                              # gli orecchini
-            pts.append((500 + s * 122, 492 + i * 22))
-        for i in range(5):                              # il collo
-            pts.append((500 + s * 72, 600 + i * 14))
-    for i in range(10):                                 # la bocca
-        pts.append((478 + i * 5, 608 + math.sin(i / 9 * math.pi) * 6))
-    for i in range(36):                                 # le spalle
-        t = i / 35
-        x = 110 + t * 780
-        pts.append((x, 675 + 165 * (abs(x - 500) / 390) ** 4))
+            pts.append((cx + math.cos(a) * 30, cy + math.sin(a) * 10))
+    bx, by = D["punti"]["bocca"]
+    for i in range(10):
+        pts.append((bx - 22 + i * 5, by + math.sin(i / 9 * math.pi) * 6))
+    orb = D["orbita"]
+    pts += [tuple(orb[i][:2]) for i in range(0, len(orb), 4)]
     return pts
 
 

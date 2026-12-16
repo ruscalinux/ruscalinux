@@ -270,6 +270,56 @@ class TestVolto(unittest.TestCase):
             data = bytes(surf.get_data())
             self.assertTrue(any(data[3::4]), state)     # qualcosa è stato disegnato
 
+    def test_immagini_del_volto(self):
+        """Ogni immagine di volto3d.json c'è, ed è grande quanto il suo riquadro."""
+        import face
+        d = face.D
+
+        def check(name, box):
+            s = face._img(name)
+            self.assertEqual((s.get_width(), s.get_height()), (box[2] - box[0], box[3] - box[1]), name)
+        b = face._img(d["base"])
+        self.assertEqual((b.get_width(), b.get_height()), (d["lato"], d["lato"]))
+        for lato in ("sx", "dx"):
+            o = d["occhi"][lato]
+            for n in [o["bulbo"]] + o["chiuso"]:
+                check(n, o["box"])
+            self.assertEqual(len(o["chiuso"]), len(o["livelli"]))
+            for n in o["file"] if "file" in o else []:
+                check(n, o["box"])
+            so = d["sopracciglia"][lato]
+            self.assertEqual(len(so["file"]), len(so["livelli"]))
+            for n in so["file"]:
+                check(n, so["box"])
+        # la palpebra strana è a destra di chi guarda; a sinistra l'occhio si apre un poco
+        self.assertEqual(len(d["occhi"]["dx"]["strana"]), len(d["occhi"]["dx"]["livelli_strana"]))
+        for n in d["occhi"]["dx"]["strana"] + [d["occhi"]["sx"]["aperto"]]:
+            check(n, d["occhi"]["dx" if "dx" in n else "sx"]["box"])
+        forme = {f["nome"] for f in d["bocca"]["forme"]}
+        self.assertIn("chiusa", forme)
+        for f in d["bocca"]["forme"]:
+            self.assertEqual(len(f["file"]), len(d["bocca"]["sorrisi"]))
+            for n in f["file"]:
+                check(n, d["bocca"]["box"])
+        self.assertTrue(d["orbita"] and d["sagoma"])
+
+    def test_tempo_di_disegno(self):
+        """Il volto non deve togliere il processore ai motori (sezione 1.7.8)."""
+        import time
+        import face
+        m = face.FaceModel(seed=2)
+        m.set_state("speaking")
+        m.speech = (0.08, "A")
+        surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, 700, 700)
+        cr = cairo.Context(surf)
+        face.draw(cr, 700, 700, m)                    # il primo carica e scala le immagini
+        t = time.perf_counter()
+        for _ in range(30):
+            m.step(1 / 60)
+            face.draw(cr, 700, 700, m)
+        ms = (time.perf_counter() - t) / 30 * 1000
+        self.assertLess(ms, 40, f"{ms:.1f} ms a fotogramma")
+
 
 @unittest.skipUnless(HAVE_GI, "serve PyGObject")
 class TestTurno(unittest.TestCase):

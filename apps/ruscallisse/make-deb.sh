@@ -26,9 +26,25 @@ FILES="rusca_models.py ruscallisse.py conversation.py entity.py knowledge.py fac
 die() { echo "ERRORE: $*" >&2; exit 1; }
 for l in en it; do [ -f "lang/$l.json" ] || die "manca lang/$l.json"; done
 for f in $FILES style.css "$PKG.svg" "$PKG-symbolic.svg" pronunce.tsv entities/ellittica.md \
-         docs/MANUAL_it.md docs/MANUAL_en.md volto/volto-base.png volto/colori.json; do
+         docs/MANUAL_it.md docs/MANUAL_en.md volto/base.png volto/volto3d.json; do
     [ -e "$f" ] || die "manca $f"
 done
+# Il volto 3D (sezione 1.7.8): ogni immagine nominata da volto3d.json deve
+# esserci (le genera branding/generators/ruscallisse-volto-3d/).
+python3 - <<'PYEOF' || die "mancano immagini del volto (genera_volto_3d.py)"
+import json, os, sys
+d = json.load(open("volto/volto3d.json"))
+nomi = [d["base"]]
+for o in d["occhi"].values():
+    nomi += [o["bulbo"]] + o["chiuso"] + o.get("strana", []) + ([o["aperto"]] if "aperto" in o else [])
+for o in d["sopracciglia"].values():
+    nomi += o["file"]
+for f in d["bocca"]["forme"]:
+    nomi += f["file"]
+manca = [n for n in nomi if not os.path.exists(os.path.join("volto", n))]
+print("\n".join(manca), file=sys.stderr)
+sys.exit(1 if manca else 0)
+PYEOF
 # L'identità completa di Ellittica (sezioni 1.7.5 e 1.7.11): i suoi ricordi
 # e la sua biblioteca di schede.
 ls memories/ellittica/*.md >/dev/null 2>&1 || die "mancano i ricordi di Ellittica"
@@ -94,7 +110,7 @@ chmod 755 "$SHARE/$PKG.py"
 install -m 644 style.css "$PKG.svg" pronunce.tsv "$SHARE/"
 install -m 644 entities/*.md "$SHARE/entities/"
 install -d "$SHARE/volto"
-install -m 644 volto/volto-base.png volto/colori.json "$SHARE/volto/"
+install -m 644 volto/*.png volto/volto3d.json "$SHARE/volto/"
 install -d "$SHARE/memories/ellittica" "$SHARE/libraries/ellittica/schede"
 install -m 644 memories/ellittica/*.md "$SHARE/memories/ellittica/"
 install -m 644 libraries/ellittica/schede/*.md "$SHARE/libraries/ellittica/schede/"
