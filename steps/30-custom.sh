@@ -1164,7 +1164,11 @@ EOF
 # ---------------------------------------------------------------------------
 # Restano installate ma non compaiono nella griglia delle applicazioni ne'
 # nella ricerca:
-#  • per pacchetto: Totem (Video) ed Eye of GNOME (eog), che resta il
+#  • per pacchetto: Totem e Showtime (Video: da GNOME 49, in forky, il
+#    riproduttore video di GNOME e' Showtime; c'e' gia' SMPlayer), Aiuto
+#    (yelp: in forky il file e' org.gnome.Yelp.desktop, non piu' yelp.desktop;
+#    Yelp resta installato, F1 e le voci "Aiuto" dei programmi continuano ad
+#    aprire i manuali), Eye of GNOME (eog), che resta il
 #    visualizzatore predefinito delle immagini (vedi APPLICAZIONI
 #    PREDEFINITE) e si apre con un doppio clic; la Guida di riferimento
 #    Debian, se la rimozione in 9993-remove-debian-artwork non e' riuscita.
@@ -1175,8 +1179,8 @@ EOF
 #    c'e' texlive, Snapshot, Estensioni, mpv, "Mozc Setup" (chi scrive in
 #    giapponese lo apre dalle preferenze della sorgente di input; il
 #    pacchetto ha gia' ibus-setup-mozc-jp.desktop, nascosto, per quell'uso)
-#    e "Aiuto" (yelp): Yelp resta installato, F1 e le voci "Aiuto" dei
-#    programmi continuano ad aprire i manuali.
+#    e, per sicurezza anche per nome, Aiuto (yelp.desktop in Debian 13,
+#    org.gnome.Yelp.desktop in forky) e Showtime (org.gnome.Showtime.desktop).
 #
 # Non si modificano i file .desktop in /usr/share/applications: il prossimo
 # aggiornamento del pacchetto li riscriverebbe. Se ne mette invece una copia
@@ -1201,7 +1205,7 @@ nascondi() {                      # nascondi FILE.desktop [PACCHETTO]
     echo "nascosto nel menu: $(basename "$1")${2:+ ($2)}"
 }
 
-for PKG in totem eog $(dpkg-query -W -f '${Package}\n' 'debian-reference*' 2>/dev/null); do
+for PKG in totem showtime yelp eog $(dpkg-query -W -f '${Package}\n' 'debian-reference*' 2>/dev/null); do
     dpkg -L "$PKG" 2>/dev/null | grep '^/usr/share/applications/.*\.desktop$' |
     while read -r F; do
         nascondi "$F" "$PKG"
@@ -1213,6 +1217,8 @@ for F in /usr/share/applications/display-im*.desktop \
          /usr/share/applications/org.gnome.Snapshot.desktop \
          /usr/share/applications/org.gnome.Extensions.desktop \
          /usr/share/applications/yelp.desktop \
+         /usr/share/applications/org.gnome.Yelp.desktop \
+         /usr/share/applications/org.gnome.Showtime.desktop \
          /usr/share/applications/mpv.desktop \
          /usr/share/applications/setup-mozc.desktop; do
     nascondi "$F"
