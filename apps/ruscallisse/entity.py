@@ -51,9 +51,11 @@ LABELS = {
 # Impronte (SHA-256) delle versioni predefinite di prima, mai modificate
 # dall'utente: queste copie si sostituiscono con la versione nuova. Fino
 # alla prima 1.99.3 Ellittica aveva il quid da scrivere («Il tratto centrale
-# che decidi tu»); ora ha la sua identità completa.
+# che decidi tu»); ora ha la sua identità completa. Nella 2.00.0 si aggiunge
+# la versione della 1.99.3, senza il nome del suo creatore e senza RuscaLinux.
 OLD_DEFAULTS = {
-    "ellittica.md": {"9b67364470c2e20392a6e345f19e89bb854e77ddcde9fb236891603d999e91d8"},
+    "ellittica.md": {"9b67364470c2e20392a6e345f19e89bb854e77ddcde9fb236891603d999e91d8",
+                     "ddc0153fb80c89bdab7b54cf0aa50d5d8dc0a1a5afa95544998452048dd99404"},
 }
 
 

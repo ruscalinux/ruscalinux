@@ -119,6 +119,11 @@ class TestEntita(unittest.TestCase):
         self.assertFalse(entity.quid_missing(e))          # ha la sua identità completa
         self.assertIn("cinema muto", e["quid"])
         self.assertIn("Trieste nel 1903", e["story"])
+        # il suo creatore e la sua casa (la Storia resta sotto le 350 parole)
+        self.assertIn("Nunzio Curcuruto", e["quid"])
+        self.assertIn("RuscaLinux", e["story"])
+        self.assertLess(len(e["story"].split()), 350)
+        self.assertIn("L'unica eccezione è il suo creatore", e["never"])
         self.assertAlmostEqual(e["speed"], 0.95)
         self.assertIn("Chiaro e semplice", e["speech"])
         p = entity.system_prompt(e, "it", 80)
@@ -798,7 +803,7 @@ class TestBibliotecaPredefinita(unittest.TestCase):
     def test_schede_complete(self):
         import knowledge
         names = sorted(n for n in os.listdir(self.DIR) if n.endswith(".md"))
-        self.assertEqual(len(names), 20)
+        self.assertEqual(len(names), 21)
         for n in names:
             text = open(os.path.join(self.DIR, n), encoding="utf-8").read()
             title, meta, body = knowledge.split_header(text, n)
@@ -811,7 +816,7 @@ class TestBibliotecaPredefinita(unittest.TestCase):
         import knowledge
         d = os.path.join(APP, "memories", "ellittica")
         names = sorted(n for n in os.listdir(d) if n.endswith(".md"))
-        self.assertEqual(len(names), 11)
+        self.assertEqual(len(names), 12)
         for n in names:
             title, meta, body = knowledge.split_header(open(os.path.join(d, n), encoding="utf-8").read(), n)
             self.assertNotEqual(title, n, n)
@@ -820,6 +825,7 @@ class TestBibliotecaPredefinita(unittest.TestCase):
         kn = knowledge.Knowledge("ellittica", tempfile.mkdtemp())
         self.assertEqual([m[0] for m in kn.search("ti ricordi di metropolis")[0]], ["La donna-macchina"])
         self.assertEqual([m[0] for m in kn.search("hai paura della morte")[0]], ["L'ultimo inverno"])
+        self.assertIn("Il nome del mio creatore", [m[0] for m in kn.search("chi ti ha creata")[0]])
 
     def test_ricerca_nelle_schede(self):
         import knowledge
@@ -833,6 +839,10 @@ class TestBibliotecaPredefinita(unittest.TestCase):
             self.assertEqual(mem, [])
             self.assertTrue(lib, question)
             self.assertIn(expected, lib[0][0], question)
+        # RuscaLinux: la scheda, e può tornarle in mente il ricordo del suo creatore
+        mem, lib = kn.search("che cos'è RuscaLinux")
+        self.assertIn("RuscaLinux", lib[0][0])
+        self.assertTrue(all(m[0] == "Il nome del mio creatore" for m in mem))
         self.assertEqual(kn.search("che tempo fa domani"), ([], []))
         self.assertEqual(kn.search("ciao come stai"), ([], []))
 
