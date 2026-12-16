@@ -852,23 +852,39 @@ rimetti_condivisi() {
     elenco_breve "$WORK/file-da-rimettere" 40 >> "$LOG"
 }
 
-# rimetti_cartelle: le cartelle dei pacchetti che restano che la ISO ha e che
-# dopo la pulizia mancano sul disco, rimesse dalla ISO (vuote, con i loro
-# permessi). Le toglie lo script di purge di un pacchetto vecchio, non dpkg:
-# per esempio il pezzo che dh_apparmor mette nel postrm (evince, ...) fa
-# «rmdir /etc/apparmor.d/disable» se la cartella e' vuota, anche se e' di
-# apparmor. 16 dicembre 2026, Acer dalla 1.99.4 alla Paperjet: mancava
-# /etc/apparmor.d/disable. Succede anche su Debian; qui si rimette.
-rimetti_cartelle() {
+# cartelle_mancanti FILE: in FILE le cartelle dei pacchetti che restano che
+# la ISO ha e che mancano sul disco (senza la / iniziale, in ordine).
+cartelle_mancanti() {
+    : > "$1"
     [ -s "$WORK/file-che-restano" ] || return 0
-    find "$SQ" -xdev -type d 2> /dev/null \
-        | awk -v l="${#SQ}" 'length($0) > l { print substr($0, l + 1) }' \
-        | sort -u > "$WORK/cartelle-iso"
-    in_tutti_e_due "$WORK/cartelle-iso" "$WORK/file-che-restano" > "$WORK/cartelle-pacchetti"
+    [ -s "$WORK/cartelle-pacchetti" ] || {
+        find "$SQ" -xdev -type d 2> /dev/null \
+            | awk -v l="${#SQ}" 'length($0) > l { print substr($0, l + 1) }' \
+            | sort -u > "$WORK/cartelle-iso"
+        in_tutti_e_due "$WORK/cartelle-iso" "$WORK/file-che-restano" > "$WORK/cartelle-pacchetti"
+    }
     while IFS= read -r d; do
         { [ -d "$R$d" ] || [ -L "$R$d" ]; } && continue
         printf '%s\n' "${d#/}"
-    done < "$WORK/cartelle-pacchetti" > "$WORK/cartelle-da-rimettere"
+    done < "$WORK/cartelle-pacchetti" > "$1"
+}
+
+# rimetti_cartelle: le cartelle dei pacchetti che restano che sono sparite
+# durante la pulizia (mancano adesso, c'erano prima: cartelle-mancanti-prima)
+# rimesse dalla ISO, vuote e con i loro permessi. Le toglie lo script di
+# purge di un pacchetto vecchio, non dpkg: per esempio il pezzo che
+# dh_apparmor mette nel postrm (evince, ...) fa «rmdir /etc/apparmor.d/disable»
+# se la cartella e' vuota, anche se e' di apparmor. 16 dicembre 2026, Acer
+# dalla 1.99.4 alla Paperjet: mancava /etc/apparmor.d/disable. Succede anche
+# su Debian; qui si rimette.
+# Le cartelle che mancavano gia' prima non si toccano: sono nei posti che la
+# copia conserva apposta (16 dicembre 2026, PC fisso dalla 1.99.3 alla 1.99.4:
+# veniva creata /var/log/nvidia-mps, che la copia non porta perche' /var/log
+# resta quello del disco).
+rimetti_cartelle() {
+    [ -s "$WORK/file-che-restano" ] || return 0
+    cartelle_mancanti "$WORK/cartelle-mancanti-dopo"
+    solo_in "$WORK/cartelle-mancanti-dopo" "$WORK/cartelle-mancanti-prima" > "$WORK/cartelle-da-rimettere"
     n=$(righe "$WORK/cartelle-da-rimettere")
     [ "$n" -gt 0 ] || return 0
     # Con --files-from rsync non entra nelle cartelle (niente -r): crea solo
@@ -895,6 +911,8 @@ togli_vecchi() {
         log "il kernel della ISO non e' sul disco: i kernel vecchi restano"
     fi
     [ -s "$WORK/pk-vecchi-ora" ] && proteggi_condivisi
+    : > "$WORK/cartelle-mancanti-prima"
+    [ -s "$WORK/pk-vecchi-ora" ] && cartelle_mancanti "$WORK/cartelle-mancanti-prima"
     giro=1
     while [ "$giro" -le 5 ] && [ -s "$WORK/pk-vecchi-ora" ]; do
         prima=$(righe "$WORK/pk-vecchi-ora")
