@@ -72,6 +72,9 @@ OPZIONI_USATE="-m --host --port --api-key-file --no-webui --jinja -ngl
 # qui sotto. Se una release ne aggiunge una, la build si ferma: va aggiunta
 # al file copyright (specifiche, sezione 6) e a questo elenco.
 VENDOR_DICHIARATI="cpp-httplib hash miniaudio nlohmann sheredom stb wuffs"
+# Dalla 1.2.0 il backend Vulkan compila dentro il motore Shaderc e le sue tre
+# dipendenze (sezione «Shaderc» qui sotto): anche queste vanno dichiarate.
+SHADERC_DICHIARATI="shaderc glslang spirv-tools spirv-headers"
 
 PKG="ruscallama-engine"
 ARCH="amd64"
@@ -292,6 +295,56 @@ else
         done
     fi
 
+    # Shaderc. Dalla 1.2.0 il backend Vulkan compila gli shader mentre gira,
+    # con Shaderc (e glslang, SPIRV-Tools, SPIRV-Headers) compilato dentro il
+    # motore. llama.cpp ne fissa le versioni nel suo sorgente, gia' verificato
+    # qui sopra: indirizzo e impronta SHA-256 in sources.json. Si scaricano
+    # adesso, prima della compilazione senza rete, si controllano con quelle
+    # impronte e si danno a CMake come cartella locale
+    # (GGML_VULKAN_SHADERC_SOURCE_DIR): la compilazione non scarica niente.
+    SHADERC_ARGS=()
+    MANIFEST="$SORG/ggml/src/ggml-vulkan/cmake/shaderc/sources.json"
+    if [ "$BACKEND" = vulkan ] && [ -f "$MANIFEST" ]; then
+        command -v python3 >/dev/null || die "serve python3 per leggere le versioni di Shaderc"
+        SC="$BUILD/shaderc"
+        mkdir -p "$CACHE/src/shaderc" "$TMP/licenze"
+        while read -r nome url sha; do
+            [ -n "$nome" ] || continue
+            case " $SHADERC_DICHIARATI " in
+                *" $nome "*) ;;
+                *) die "llama.cpp $TAG compila per Vulkan una libreria nuova: $nome
+        Aggiungila al file copyright in make-deb.sh, alle specifiche
+        (sezione 6) e a SHADERC_DICHIARATI, poi rilancia." ;;
+            esac
+            arch="$CACHE/src/shaderc/$nome-$sha.tar.gz"
+            if [ ! -f "$arch" ]; then
+                say "Scarico $nome (per Shaderc, versione fissata da llama.cpp $TAG)"
+                if command -v wget >/dev/null; then
+                    wget -q -O "$TMP/sc.tar.gz" "$url" || die "download non riuscito ($url)"
+                else
+                    curl -sfL -o "$TMP/sc.tar.gz" "$url" || die "download non riuscito ($url)"
+                fi
+                mv "$TMP/sc.tar.gz" "$arch"
+            fi
+            if [ "$(sha256sum "$arch" | cut -d' ' -f1)" != "$sha" ]; then
+                rm -f "$arch"
+                die "$nome non corrisponde all'impronta fissata da llama.cpp $TAG
+        Il file e' stato cancellato dalla cache: rilancia per riscaricarlo."
+            fi
+            dest="$SC"
+            [ "$nome" = shaderc ] || dest="$SC/third_party/$nome"
+            mkdir -p "$dest"
+            tar -xzf "$arch" -C "$dest" --strip-components=1
+            lic=$(find "$dest" -maxdepth 1 -name 'LICENSE*' -type f | sort | head -1)
+            [ -n "$lic" ] || die "$nome: manca il file della licenza"
+            cp "$lic" "$TMP/licenze/LICENSE.$nome"
+        done < <(python3 -c 'import json, sys
+for k, v in json.load(open(sys.argv[1])).items():
+    print(k, v["url"], v["sha256"])' "$MANIFEST")
+        SHADERC_ARGS=(-DGGML_VULKAN_SHADERC_SOURCE_DIR="$SC")
+        say "Shaderc e dipendenze verificati"
+    fi
+
     SENZA_RETE=()
     if unshare -rn true 2>/dev/null; then
         SENZA_RETE=(unshare -rn)
@@ -313,7 +366,8 @@ else
         -DLLAMA_BUILD_IS_DEV=OFF \
         -DLLAMA_BUILD_COMMIT="${COMMIT:0:7}" \
         -DCMAKE_BUILD_WITH_INSTALL_RPATH=ON \
-        -DCMAKE_INSTALL_RPATH="/${LIBDIR}"
+        -DCMAKE_INSTALL_RPATH="/${LIBDIR}" \
+        "${SHADERC_ARGS[@]}"
     # shellcheck disable=SC2086
     "${SENZA_RETE[@]}" cmake --build "$SORG/build" --config Release -j"$JOBS" --target $KEEP_BINARIES
 
@@ -330,6 +384,7 @@ else
     done
     mkdir -p "$STAGE_CACHE/licenses"
     cp "$SORG/LICENSE" "$STAGE_CACHE/licenses/LICENSE.llama.cpp"
+    cp "$TMP"/licenze/LICENSE.* "$STAGE_CACHE/licenses/" 2>/dev/null || true
     touch "$STAGE_CACHE/.completo"
     rm -rf "$BUILD"
 fi
@@ -489,6 +544,31 @@ Copyright: 2023 The Wuffs Authors
 License: MIT or Apache-2.0
 Comment: Decodes images (since llama.cpp 1.2.0); dual-licensed by its authors.
 
+Files: shaderc/*
+Copyright: 2015-2026 Google LLC
+License: Apache-2.0
+Comment: Shaderc, compiled into the Vulkan backend since llama.cpp 1.2.0 to
+ compile shaders at run time. The versions of Shaderc and of the three
+ libraries below are pinned by llama.cpp (ggml/src/ggml-vulkan/cmake/shaderc/
+ sources.json) and checked against their SHA-256. Licence texts are in
+ LICENSE.shaderc, LICENSE.glslang, LICENSE.spirv-tools, LICENSE.spirv-headers.
+
+Files: shaderc/third_party/spirv-tools/*
+Copyright: 2015-2026 The Khronos Group Inc. and other contributors
+License: Apache-2.0
+
+Files: shaderc/third_party/glslang/*
+Copyright: 2002-2026 3Dlabs Inc. Ltd., Google Inc., The Khronos Group Inc.,
+ LunarG Inc. and other contributors
+License: BSD-3-Clause and BSD-2-Clause and MIT and Apache-2.0
+Comment: A few parts carry other permissive licences or the GPL-3+ with the
+ Bison exception; all of them are listed in LICENSE.glslang.
+
+Files: shaderc/third_party/spirv-headers/*
+Copyright: 2015-2026 The Khronos Group Inc.
+License: MIT
+Comment: The Khronos MIT-style licence; full text in LICENSE.spirv-headers.
+
 Files: debian/* etc/apparmor.d/*
 Copyright: 2026 Nunzio Curcuruto
 License: GPL-3+
@@ -536,6 +616,14 @@ License: BSD-2-Clause
  ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
  POSSIBILITY OF SUCH DAMAGE.
 
+License: BSD-3-Clause
+ Redistribution and use in source and binary forms, with or without
+ modification, are permitted under the terms of the 3-clause BSD licence.
+ .
+ On Debian systems, the complete text can be found in
+ "/usr/share/common-licenses/BSD"; the exact text used by glslang is in
+ LICENSE.glslang.
+
 License: Apache-2.0
  Licensed under the Apache License, Version 2.0 (the "License"); you may not
  use this file except in compliance with the License.
@@ -552,7 +640,7 @@ License: GPL-3+
  On Debian systems, the complete text of the GNU General Public License
  version 3 can be found in "/usr/share/common-licenses/GPL-3".
 COPYRIGHT
-install -m 644 "$STAGE_CACHE/licenses/LICENSE.llama.cpp" "$DOC/LICENSE.llama.cpp"
+install -m 644 "$STAGE_CACHE"/licenses/LICENSE.* "$DOC/"
 
 cat <<CHANGELOG | gzip -9n > "$DOC/changelog.gz"
 $PKG ($VER) unstable; urgency=medium
