@@ -71,7 +71,7 @@ OPZIONI_USATE="-m --host --port --api-key-file --no-webui --jinja -ngl
 # Librerie incluse da llama.cpp in vendor/ e dichiarate nel file copyright
 # qui sotto. Se una release ne aggiunge una, la build si ferma: va aggiunta
 # al file copyright (specifiche, sezione 6) e a questo elenco.
-VENDOR_DICHIARATI="cpp-httplib hash miniaudio nlohmann sheredom stb"
+VENDOR_DICHIARATI="cpp-httplib hash miniaudio nlohmann sheredom stb wuffs"
 
 PKG="ruscallama-engine"
 ARCH="amd64"
@@ -484,6 +484,11 @@ License: public-domain
  These files are dedicated to the public domain by their authors
  (stb_image and miniaudio also offer MIT/MIT-0 as an alternative).
 
+Files: vendor/wuffs/*
+Copyright: 2023 The Wuffs Authors
+License: MIT or Apache-2.0
+Comment: Decodes images (since llama.cpp 1.2.0); dual-licensed by its authors.
+
 Files: debian/* etc/apparmor.d/*
 Copyright: 2026 Nunzio Curcuruto
 License: GPL-3+
@@ -530,6 +535,13 @@ License: BSD-2-Clause
  CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
  ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
  POSSIBILITY OF SUCH DAMAGE.
+
+License: Apache-2.0
+ Licensed under the Apache License, Version 2.0 (the "License"); you may not
+ use this file except in compliance with the License.
+ .
+ On Debian systems, the complete text of the Apache License, Version 2.0
+ can be found in "/usr/share/common-licenses/Apache-2.0".
 
 License: GPL-3+
  This program is free software: you can redistribute it and/or modify it
