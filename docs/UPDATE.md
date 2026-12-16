@@ -382,3 +382,30 @@ pacchetti), che lo script usa quando sul disco l'elenco manca e la versione è l
 1.99.3. Le build di prova fatte prima di questo commit (per esempio le 1.99.4 e
 2.00.0 del 14 dicembre) non hanno né l'uno né l'altro: lì si tolgono solo i kernel
 vecchi.
+
+### 16 dicembre 2026: i file passati da un pacchetto all'altro
+
+PC fisso, dalla 1.99.4 alla Paperjet (prima pulizia di molti pacchetti di
+Debian 13, non solo kernel): l'update finiva bene, ma al riavvio GDM non partiva
+e restava lo schermo nero.
+
+La causa: dopo la copia, il database di dpkg ha sia il pacchetto vecchio del
+disco sia quello nuovo della ISO. Se un file è passato dal primo al secondo
+(pacchetto rinominato o diviso), tutti e due dicono che è loro, e
+`dpkg --purge` del vecchio lo cancella anche se ora serve al nuovo. Lo stesso
+per i conffile e per i file scritti con `/lib` invece di `/usr/lib`. Verificato
+con dpkg vero.
+
+Ora, prima di togliere i pacchetti vecchi, `proteggi_condivisi` toglie dai loro
+elenchi (`info/NOME.list` e i `Conffiles` dello status) i file che ha anche un
+pacchetto che resta, confrontandoli con `/usr` unito. Dopo la pulizia,
+`rimetti_condivisi` controlla quei file e, se ne manca qualcuno, lo rimette
+dalla ISO (con un avviso: non dovrebbe succedere). Il registro dice quanti file
+sono stati protetti.
+
+Il test `test_old_packages_keep_shared_files` usa dpkg vero. Senza la correzione
+mancano il file, il conffile e il file con `/lib`. Con la correzione restano, e
+`dpkg -V` del pacchetto nuovo non segnala niente.
+
+Un sistema rotto in questo modo si ripara con un update da una build più nuova:
+rsync rimette i file che mancano.

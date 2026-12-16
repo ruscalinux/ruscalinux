@@ -318,6 +318,82 @@ log() { :; }
         self.assertEqual(tolti, "1|")
         self.assertEqual(rimasti.split(), ["linux-image-6.12.121+deb13-amd64"])
 
+    @unittest.skipUnless(shutil.which("dpkg") and shutil.which("dpkg-deb"), "serve dpkg")
+    def test_old_packages_keep_shared_files(self):
+        # 16 dicembre 2026, PC fisso 1.99.4 -> Paperjet: un file passato da un
+        # pacchetto vecchio a uno nuovo; dopo la copia il database li da' a
+        # tutti e due e «dpkg --purge» del vecchio lo cancellava (GDM non
+        # partiva). Con dpkg vero: il file, il conffile e il file con /lib
+        # (/usr unito) restano; il file solo del vecchio se ne va.
+        base = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, base)
+        r = os.path.join(base, "r")
+        work = os.path.join(base, "w")
+        os.makedirs(work)
+        for d in ("var/lib/dpkg/info", "var/lib/dpkg/updates", "var/lib/dpkg/triggers", "usr/lib", "boot"):
+            os.makedirs(os.path.join(r, d))
+        os.symlink("usr/lib", os.path.join(r, "lib"))
+        for n in ("status", "available"):
+            open(os.path.join(r, "var/lib/dpkg", n), "w").close()
+
+        def deb(nome, files, conf=()):
+            d = os.path.join(base, nome)
+            os.makedirs(os.path.join(d, "DEBIAN"))
+            with open(os.path.join(d, "DEBIAN", "control"), "w") as f:
+                f.write(f"Package: {nome}\nVersion: 1\nArchitecture: all\n"
+                        "Maintainer: x <x@x>\nDescription: x\n")
+            if conf:
+                with open(os.path.join(d, "DEBIAN", "conffiles"), "w") as f:
+                    f.write("".join(c + "\n" for c in conf))
+            for p in files:
+                os.makedirs(os.path.dirname(d + p), exist_ok=True)
+                with open(d + p, "w") as f:
+                    f.write(nome + "\n")
+            subprocess.run(["dpkg-deb", "-b", d], check=True, capture_output=True)
+            return d + ".deb"
+
+        dpkg = ["dpkg", f"--root={r}", "--force-not-root", "--force-script-chrootless", "--log=/dev/null"]
+        vecchio = deb("app-vecchia", ["/usr/lib/x/comune.so", "/usr/lib/x/solo-vecchio",
+                                      "/usr/lib/y/unito.so", "/etc/app.conf"], ["/etc/app.conf"])
+        nuovo = deb("app-nuova", ["/usr/lib/x/comune.so", "/usr/lib/y/unito.so", "/etc/app.conf"],
+                    ["/etc/app.conf"])
+        subprocess.run(dpkg + ["-i", vecchio], check=True, capture_output=True)
+        subprocess.run(dpkg + ["--force-overwrite", "--force-confnew", "-i", nuovo],
+                       check=True, capture_output=True)
+        # Come dopo la copia dell'update: il pacchetto vecchio ha ancora
+        # tutti i suoi file (uno scritto con /lib) e il suo conffile.
+        info = os.path.join(r, "var/lib/dpkg/info/app-vecchia.list")
+        with open(info, "a") as f:
+            f.write("/usr/lib/x/comune.so\n/lib/y/unito.so\n/etc/app.conf\n")
+        st = os.path.join(r, "var/lib/dpkg/status")
+        testo = _read(st)
+        stanza = re.search(r"Package: app-vecchia\n.*?(?=\n\n|\Z)", testo, re.S).group(0)
+        if "Conffiles:" not in stanza:
+            nuova = stanza + "\nConffiles:\n /etc/app.conf 00000000000000000000000000000000"
+            testo = testo.replace(stanza, nuova)
+        with open(st, "w") as f:
+            f.write(testo)
+        with open(os.path.join(work, "pk-vecchi"), "w") as f:
+            f.write("app-vecchia\n")
+        finto = ('in_target() { shift; dpkg --root="$R" --force-not-root --force-script-chrootless '
+                 '--log=/dev/null "$@" > /dev/null 2>&1; }\nlog() { :; }\navviso() { echo "AVVISO $1"; }\n')
+        testo_script = _read(SCRIPT)
+        corpi = "\n".join(re.search(r"^" + n + r"\(\) \{.*?\n\}", testo_script, re.S | re.M).group(0)
+                          for n in ("proteggi_condivisi", "rimetti_condivisi", "togli_vecchi"))
+        out = _sh(f'R="{r}"; WORK="{work}"; SQ="{base}/sq"; NUOVO_K=""; LOG=/dev/null; '
+                  + finto + corpi + '\ntogli_vecchi; echo "$VECCHI_TOLTI|$VECCHI_RESTANO"; '
+                  'wc -l < "$WORK/file-condivisi"')
+        righe = out.split("\n")
+        self.assertEqual(righe[0], "1|")
+        self.assertGreaterEqual(int(righe[1]), 3)
+        for p in ("usr/lib/x/comune.so", "usr/lib/y/unito.so", "etc/app.conf"):
+            with self.subTest(p=p):
+                self.assertEqual(_read(os.path.join(r, p)), "app-nuova\n")
+        self.assertFalse(os.path.exists(os.path.join(r, "usr/lib/x/solo-vecchio")))
+        self.assertNotIn("app-vecchia", _read(st))
+        verifica = subprocess.run(dpkg + ["-V", "app-nuova"], capture_output=True, text=True)
+        self.assertEqual(verifica.stdout, "")
+
     def test_remove_through_symlink(self):
         # 14 dicembre 2026: /usr/share/X11/xkb da cartella a collegamento
         base = tempfile.mkdtemp()
@@ -388,6 +464,12 @@ class SafetyTest(unittest.TestCase):
         m2 = re.search(r"^togli_vecchi\(\) \{.*?\n\}", self.code, flags=re.S | re.M)
         self.vecchi = m2.group(0)
         self.code = self.code.replace(self.vecchi, "")
+        # proteggi_condivisi e rimetti_condivisi scrivono sul disco: solo da togli_vecchi
+        for nome in ("proteggi_condivisi", "rimetti_condivisi"):
+            m3 = re.search(r"^" + nome + r"\(\) \{.*?\n\}", self.code, flags=re.S | re.M)
+            self.code = self.code.replace(m3.group(0), "")
+            self.assertEqual(self.full.count(nome), 2)              # definizione e chiamata
+            self.assertIn(nome, self.vecchi)
 
     def test_real_update_only_after_two_confirmations(self):
         # conferma, alimentatore, preparazione, conferma finale, aggiornamento
