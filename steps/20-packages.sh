@@ -35,6 +35,12 @@ gcolor3
 eog
 # Sviluppo dei RAW delle fotocamere
 darktable
+# Modellazione, animazione e rendering 3D (in Paperjet al posto del solitario
+# aisleriot). Debian l'ha tolto da testing piu' volte prima di una versione
+# nuova (l'ultima il 27 ottobre 2026); il 20 novembre 2026 e' tornato con la
+# 5.2.3. Se manca da testing la build si ferma: in quel caso si toglie da qui
+# finche' non torna.
+blender
 # Riconoscimento del testo (OCR) da immagini e PDF scansionati, con Tesseract
 # in tutte le lingue e scritture che conosce (tesseract-ocr-all: un
 # pacchetto per lingua, piu' di cento)
@@ -85,7 +91,6 @@ libdecor-0-plugin-1-gtk
 gaupol
 
 # Giochi
-aisleriot
 dolphin-emu
 
 # Strumenti
