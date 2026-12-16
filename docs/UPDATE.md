@@ -430,3 +430,18 @@ registro le elenca. Test: `test_old_packages_folders_put_back`.
 
 Il valore normale di `dpkg -V | grep -c missing` sulla Paperjet resta 459 (458
 file della grafica di `desktop-base` e la deviazione di `os-release`).
+
+### 16 dicembre 2026, sera: solo le cartelle sparite durante la pulizia
+
+PC fisso con BIOS, dalla 1.99.3 alla 1.99.4 (1831-8840706): 7 pacchetti vecchi
+tolti (il kernel `6.12.118`, `aisleriot`, `guile-3.0-libs`, `libgc1`), 239
+percorsi protetti, Blender 4.3.2 installato, solo il kernel `6.12.122`,
+`dpkg -V`: 459. Ma `rimetti_cartelle` aveva creato `/var/log/nvidia-mps`: è di un
+pacchetto NVIDIA della ISO, e mancava perché la copia non porta `/var/log` (resta
+quello del disco), non perché l'avesse tolta uno script.
+
+Ora `rimetti_cartelle` rimette solo le cartelle che mancano dopo la pulizia e
+c'erano prima (`cartelle-mancanti-prima`, preso subito prima dei `dpkg --purge`).
+Le cartelle che mancavano già sono nei posti che la copia conserva apposta e
+non si toccano. Il test `test_old_packages_folders_put_back` ha anche questo
+caso.
