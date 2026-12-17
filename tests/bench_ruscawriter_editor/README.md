@@ -36,6 +36,16 @@ modello per ogni passo. `valuta` ricalcola le misure dalle risposte salvate
 
 ## Sulla macchina RuscaLinux, senza repository
 
+Il modo più semplice è lo script `prova-editor.sh`: controlla pacchetto,
+motore e modello, fa due giri delle due letture, le confronta e mette tutto
+in `~/prova-editor-<data>.tar.gz` (opzioni `--gpu`, `--veloce`, `--giri N`).
+
+```bash
+bash prova-editor.sh
+```
+
+A mano:
+
 Basta il pacchetto `ruscawriter` della 0008 (o successivo) installato, con un
 modello importato da RuscaModels. Copia questa cartella (`bench.py`,
 `passi.json`, `README.md`), per esempio su una chiavetta, e lanciala da lì:
