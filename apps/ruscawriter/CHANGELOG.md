@@ -9,6 +9,11 @@ One line per change.
 
 ## [Unreleased]
 
+- **Fixed** — the right column no longer squeezes the text: its pages
+  (Sheet, Sources, Notes, Review, Editor) are icons with the name as a
+  tooltip, and the open page's name is written beside them. Five word tabs
+  made the column at least 672 px wide; now about 220. A right column saved
+  that wide goes back to its default width once
 - **Added** — *Editor*: each note now also says how to fix the problem
   (split, move, explain, document, remove), without writing the sentence;
   new *Assessment of the part*: what works and up to three priorities, in

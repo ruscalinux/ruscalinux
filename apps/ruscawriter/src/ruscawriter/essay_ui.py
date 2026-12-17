@@ -366,7 +366,7 @@ class EssayMixin:
         if hasattr(self, "right_switcher"):
             # la Scheda c'è solo nel saggio; Fonti e Note sempre
             self.right_switcher.set_visible(True)
-            self.lbl_right.set_visible(False)
+            self.lbl_right.set_visible(True)
             sheet = self.right_stack.get_child_by_name("sheet")
             self.right_stack.get_page(sheet).set_visible(essay)
             if not essay and self.right_stack.get_visible_child_name() == "sheet":
@@ -377,6 +377,8 @@ class EssayMixin:
             self._run_review()
         if hasattr(self, "_ed_sync_page"):
             self._ed_sync_page()
+        if hasattr(self, "_on_right_page"):
+            self._on_right_page()
         self.lbl_left.set_text(self.t("col_parts" if essay else "col_chapters"))
         for b, key in getattr(self, "_header_buttons", ()):
             if key == "mi_add":

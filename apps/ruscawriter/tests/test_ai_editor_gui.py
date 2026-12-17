@@ -195,6 +195,24 @@ def run_checks(win, app):
     check("compare la pagina Editor", page_visible(win))
     check("il motore non parte finché non si chiede qualcosa", engines == [])
     check("nel saggio c'è anche l'obiezione", win.ed_buttons["objection"].get_visible())
+    win.lookup_action("review").activate(None)
+    pump()
+    minimo = win.right_panel.measure(Gtk.Orientation.HORIZONTAL, -1)[0]
+    check(f"con tutte le pagine la colonna di destra resta stretta ({minimo} px)",
+          minimo <= 320)
+    tips = []
+    c = win.right_switcher.get_first_child()
+    while c is not None:
+        tips.append(c.get_tooltip_text())
+        c = c.get_next_sibling()
+    check("le icone hanno il nome della pagina come suggerimento",
+          tips == ["Scheda", "Fonti", "Note", "Revisione", "Editor"])
+    check("e il nome della pagina aperta è scritto accanto",
+          win.lbl_right.get_visible()
+          and win.lbl_right.get_text() == win.right_stack.get_page(
+              win.right_stack.get_visible_child()).get_title())
+    win.lookup_action("review").activate(None)
+    pump()
 
     print("\n== Note dell'editor ==")
     c = [i for i, ch in enumerate(p.chapters) if not ch.is_cover]
