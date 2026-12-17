@@ -514,5 +514,10 @@
   "fn_order": "urutan",
   "fn_reformulation": "penegasan ulang",
   "fn_conclusion": "kesimpulan",
-  "outline_sign_tip": "Kata penghubung pembuka paragraf dan fungsinya. Teks yang hanya berisi penambahan adalah daftar, bukan penalaran."
+  "outline_sign_tip": "Kata penghubung pembuka paragraf dan fungsinya. Teks yang hanya berisi penambahan adalah daftar, bukan penalaran.",
+  "ed_summary_notes": "Hal yang perlu dilihat di “{part}”: {n}",
+  "ed_count": "{i} dari {n}",
+  "ed_goto": "Ke bagian ini",
+  "ed_mark_done": "Selesai",
+  "ed_mark_undo": "Belum"
 }

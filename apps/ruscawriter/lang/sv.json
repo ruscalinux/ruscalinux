@@ -514,5 +514,10 @@
   "fn_order": "ordning",
   "fn_reformulation": "omformulering",
   "fn_conclusion": "slutsats",
-  "outline_sign_tip": "Sambandsordet som inleder stycket och dess funktion. En text med bara tillägg är en lista, inte ett resonemang."
+  "outline_sign_tip": "Sambandsordet som inleder stycket och dess funktion. En text med bara tillägg är en lista, inte ett resonemang.",
+  "ed_summary_notes": "Punkter att se över i ”{part}”: {n}",
+  "ed_count": "{i} av {n}",
+  "ed_goto": "Gå till stället",
+  "ed_mark_done": "Klar",
+  "ed_mark_undo": "Inte klar"
 }

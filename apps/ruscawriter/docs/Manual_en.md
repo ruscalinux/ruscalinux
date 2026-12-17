@@ -178,7 +178,7 @@ A language model running **on this computer** can read the text like a publisher
 1. Import a GGUF model with **RuscaModels** (the `ruscallama-engine` package is needed too).
 2. Main menu → **Preferences** (Ctrl+,) → **Editor** → choose the model. The default is **No model**: as long as it stays so, RuscaWriter starts nothing and opens no connection.
 3. The **Editor** page appears on the right:
-   - **Editor's notes**: where a reader would stop in the open part (clarity, logic, evidence and sources, terms to explain, reader's level, order). Each note quotes the passage, says what the problem is and **how to fix it** ("split the sentence in two", "move the figure after the example", "add the source"); a click selects the passage. Notes that propose rewritten sentences, or quote a passage that is not there, are dropped;
+   - **Editor's notes** (one card per note, with its kind, the quoted passage, the problem and, highlighted, how to fix it; **Go to passage** selects it, **Done** dims the note): where a reader would stop in the open part (clarity, logic, evidence and sources, terms to explain, reader's level, order). Each note quotes the passage, says what the problem is and **how to fix it** ("split the sentence in two", "move the figure after the example", "add the source"); a click selects the passage. Notes that propose rewritten sentences, or quote a passage that is not there, are dropped;
    - **Assessment of the part**: what works and up to three changes, in order of importance, each with how to make it, plus an overall sentence;
    - **Reverse outline**: what each paragraph really says, to compare with what you meant;
    - **Reader's questions**: three questions of a sceptical reader;
@@ -194,6 +194,8 @@ Markdown follows the CommonMark standard, as in RuscaMark and RuscaLLama: previe
 ---
 
 ## 6. View and appearance
+
+When the writing area is wider than the reading column, the text sits on a **sheet** laid on a desk one shade darker, in the colours of the chosen theme (dark mode too). In essays, a thin bar under each part's name shows the words written against the part's target, and a bar at the bottom those of the whole essay; once a target is reached the bar turns quieter. Review findings are a thin line under the words, not the red wave of spelling mistakes.
 
 | Action | Shortcut |
 |---|---|

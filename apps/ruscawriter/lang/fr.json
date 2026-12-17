@@ -514,5 +514,10 @@
   "fn_order": "ordre",
   "fn_reformulation": "reformulation",
   "fn_conclusion": "conclusion",
-  "outline_sign_tip": "Le connecteur qui ouvre le paragraphe et sa fonction. Un texte fait seulement d'ajouts est une liste, pas un raisonnement."
+  "outline_sign_tip": "Le connecteur qui ouvre le paragraphe et sa fonction. Un texte fait seulement d'ajouts est une liste, pas un raisonnement.",
+  "ed_summary_notes": "Points à revoir dans « {part} » : {n}",
+  "ed_count": "{i} sur {n}",
+  "ed_goto": "Aller au passage",
+  "ed_mark_done": "Fait",
+  "ed_mark_undo": "À revoir"
 }

@@ -4174,7 +4174,36 @@ def theme_palette(theme=DEFAULT_THEME, dark=False):
     theme = resolve_theme(theme)
     p = _standard_palette(theme_hues(theme), dark)
     _comfort(p, dark)
+    _desk(p, dark)
     return p
+
+
+# EN — THE DESK AND THE SHEET. When the writing area is wider than the
+#      reading column, the text sits on a sheet (the paper colour) laid on a
+#      desk a shade darker, with a hairline edge: the eye knows at once where
+#      one writes. Both colours come from the palette, so every theme and
+#      the dark mode get a desk of their own.
+# IT — LA SCRIVANIA E IL FOGLIO. Quando l'area di scrittura è più larga
+#      della colonna di lettura, il testo sta su un foglio (il colore della
+#      carta) appoggiato su una scrivania un poco più scura, con un bordo
+#      sottile: l'occhio sa subito dove si scrive. I due colori vengono dalla
+#      tavolozza, così ogni tema e il modo scuro hanno la loro scrivania.
+DESK_LIGHT_MIX = 0.75      # carta verso la fascia del tema
+DESK_DARK_SHADE = 0.22     # carta verso il nero, nel modo scuro
+PAGE_EDGE_MIX = 0.14       # bordo: carta verso l'inchiostro
+
+
+def _desk(p, dark):
+    paper, ink = p.get("editor_bg"), p.get("editor_fg")
+    if not (_is_hex(paper) and _is_hex(ink)):
+        p["desk_bg"], p["page_edge"] = paper, paper
+        return
+    band = p.get("header_b")
+    if dark or not _is_hex(band):
+        p["desk_bg"] = _mix_hex(paper, "#000000", DESK_DARK_SHADE)
+    else:
+        p["desk_bg"] = _mix_hex(paper, band, DESK_LIGHT_MIX)
+    p["page_edge"] = _mix_hex(paper, ink, PAGE_EDGE_MIX)
 
 
 # ---------------------------------------------------------------------------
@@ -4381,6 +4410,47 @@ textview.notes-editor, textview.notes-editor text {{
 textview.text-editor text selection, textview.notes-editor text selection {{
     background-color: {p["sel_bg"]};
     color: {p["sel_fg"]};
+}}
+progressbar.rw-progress trough {{
+    min-height: 4px;
+    border-radius: 2px;
+    background-color: {p["page_edge"]};
+}}
+progressbar.rw-progress progress {{
+    min-height: 4px;
+    border-radius: 2px;
+    background-color: {p["head"]};
+}}
+progressbar.rw-progress.rw-done progress {{
+    background-color: {p["marker"]};
+}}
+.rw-chip {{
+    color: {p["head"]};
+    background-color: alpha({p["head"]}, 0.12);
+    border-radius: 6px;
+    padding: 1px 8px;
+}}
+.rw-quote {{
+    font-style: italic;
+    border-left: 2px solid alpha({p["head"]}, 0.45);
+    padding-left: 10px;
+}}
+.rw-advice {{
+    color: {p["head"]};
+}}
+.rw-rank {{
+    color: {p["head"]};
+    background-color: alpha({p["head"]}, 0.12);
+    border-radius: 999px;
+    min-width: 24px;
+    min-height: 24px;
+    font-weight: bold;
+}}
+.rw-note {{
+    padding: 12px 14px;
+}}
+.rw-note-done {{
+    opacity: 0.55;
 }}
 """
 

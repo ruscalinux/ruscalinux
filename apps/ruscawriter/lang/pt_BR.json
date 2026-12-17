@@ -514,5 +514,10 @@
   "fn_order": "ordem",
   "fn_reformulation": "reformulação",
   "fn_conclusion": "conclusão",
-  "outline_sign_tip": "O conectivo que abre o parágrafo e sua função. Um texto feito só de adições é uma lista, não um raciocínio."
+  "outline_sign_tip": "O conectivo que abre o parágrafo e sua função. Um texto feito só de adições é uma lista, não um raciocínio.",
+  "ed_summary_notes": "Pontos a revisar em “{part}”: {n}",
+  "ed_count": "{i} de {n}",
+  "ed_goto": "Ir para o trecho",
+  "ed_mark_done": "Feito",
+  "ed_mark_undo": "A revisar"
 }

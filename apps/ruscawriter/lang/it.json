@@ -514,5 +514,10 @@
   "fn_order": "ordine",
   "fn_reformulation": "riformulazione",
   "fn_conclusion": "conclusione",
-  "outline_sign_tip": "Il connettivo che apre il paragrafo e la sua funzione. Un testo con sole aggiunte è un elenco, non un ragionamento."
+  "outline_sign_tip": "Il connettivo che apre il paragrafo e la sua funzione. Un testo con sole aggiunte è un elenco, non un ragionamento.",
+  "ed_summary_notes": "Punti da guardare in «{part}»: {n}",
+  "ed_count": "{i} di {n}",
+  "ed_goto": "Vai al passo",
+  "ed_mark_done": "Fatto",
+  "ed_mark_undo": "Da rivedere"
 }

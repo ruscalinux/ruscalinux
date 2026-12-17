@@ -514,5 +514,10 @@
   "fn_order": "thứ tự",
   "fn_reformulation": "diễn đạt lại",
   "fn_conclusion": "kết luận",
-  "outline_sign_tip": "Từ nối mở đầu đoạn và chức năng của nó. Văn bản chỉ toàn bổ sung là một danh sách, không phải lập luận."
+  "outline_sign_tip": "Từ nối mở đầu đoạn và chức năng của nó. Văn bản chỉ toàn bổ sung là một danh sách, không phải lập luận.",
+  "ed_summary_notes": "Điểm cần xem trong “{part}”: {n}",
+  "ed_count": "{i}/{n}",
+  "ed_goto": "Đến đoạn này",
+  "ed_mark_done": "Xong",
+  "ed_mark_undo": "Chưa xong"
 }

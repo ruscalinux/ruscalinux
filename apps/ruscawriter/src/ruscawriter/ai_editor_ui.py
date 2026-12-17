@@ -47,7 +47,7 @@ import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Adw, GLib, Gtk  # noqa: E402
+from gi.repository import Adw, GLib, Gtk, Pango  # noqa: E402
 
 from . import ai_editor as ae
 from . import editor_guide  # noqa: E402
@@ -402,19 +402,16 @@ class AiEditorMixin:
             self._ed_render_assessment(g, items)
             g = None
         elif kind == "notes":
-            for n in items:
-                where = self.t("ed_kind_" + n["kind"]) + " · «" + n["quote"] + "»"
-                sub = (self.t("ed_how", t=n["advice"]) + "\n" + where) if n.get("advice") else where
-                row = Adw.ActionRow(
-                    title=GLib.markup_escape_text(n["question"]),
-                    subtitle=GLib.markup_escape_text(sub),
-                    activatable=True)
-                row.set_title_lines(6)
-                row.set_subtitle_lines(6)
-                row.connect("activated", lambda _r, c=ci, note=n: self._ed_goto_note(c, note))
-                row._rw_note = n
-                g.add(row)
-                self._ed_rows.append(row)
+            # una scheda per nota: tipo, passo citato, problema, come fare
+            head = Gtk.Label(label=self.t("ed_summary_notes", n=len(items), part=part),
+                             xalign=0, wrap=True)
+            head.add_css_class("heading")
+            self.ed_results.append(head)
+            for k, n in enumerate(items, 1):
+                card = self._ed_note_card(ci, n, k, len(items))
+                self.ed_results.append(card)
+                self._ed_rows.append(card)
+            g = None
         elif kind == "summaries":
             for k, ((bi, plain), summary) in enumerate(zip(paras, items), 1):
                 first = plain.split(". ")[0][:80]
@@ -445,6 +442,62 @@ class AiEditorMixin:
             lab.add_css_class("caption")
             self.ed_results.append(lab)
 
+    def _ed_note_card(self, ci, n, k, total):
+        """Una nota come scheda: in alto il tipo e il numero, poi il passo
+        citato, il problema per il lettore e, in evidenza, come intervenire.
+        «Vai al passo» seleziona il testo; «Fatto» la attenua, così si vede
+        quanto resta."""
+        card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        card.add_css_class("card")
+        card.add_css_class("rw-note")
+        top = Gtk.Box(spacing=8)
+        chip = Gtk.Label(label=self.t("ed_kind_" + n["kind"]), xalign=0)
+        chip.add_css_class("rw-chip")
+        chip.add_css_class("caption")
+        top.append(chip)
+        count = Gtk.Label(label=self.t("ed_count", i=k, n=total), xalign=1, hexpand=True)
+        count.add_css_class("dim-label")
+        count.add_css_class("caption")
+        count.add_css_class("numeric")
+        top.append(count)
+        card.append(top)
+        quote = Gtk.Label(label=n["quote"], xalign=0, wrap=True,
+                          wrap_mode=Pango.WrapMode.WORD_CHAR)
+        quote.add_css_class("rw-quote")
+        card.append(quote)
+        question = Gtk.Label(label=n["question"], xalign=0, wrap=True,
+                             wrap_mode=Pango.WrapMode.WORD_CHAR)
+        card.append(question)
+        advice = None
+        if n.get("advice"):
+            advice = Gtk.Label(label="→ " + n["advice"], xalign=0, wrap=True,
+                               wrap_mode=Pango.WrapMode.WORD_CHAR)
+            advice.add_css_class("rw-advice")
+            card.append(advice)
+        actions = Gtk.Box(spacing=6)
+        go = Gtk.Button(label=self.t("ed_goto"))
+        go.add_css_class("flat")
+        go.connect("clicked", lambda _b: self._ed_goto_note(ci, n))
+        actions.append(go)
+        done = Gtk.ToggleButton(label=self.t("ed_mark_done"))
+        done.add_css_class("flat")
+        done.connect("toggled", lambda b: self._ed_note_done(card, b))
+        actions.append(done)
+        card.append(actions)
+        card._rw_note = n
+        card._rw_advice = advice
+        card._rw_done = done
+        card._rw_goto = lambda: self._ed_goto_note(ci, n)
+        return card
+
+    def _ed_note_done(self, card, button):
+        on = button.get_active()
+        button.set_label(self.t("ed_mark_undo" if on else "ed_mark_done"))
+        if on:
+            card.add_css_class("rw-note-done")
+        else:
+            card.remove_css_class("rw-note-done")
+
     def _ed_render_assessment(self, g, a):
         """Il giudizio: la frase d'insieme, che cosa funziona, e le priorità
         in ordine, ognuna con il modo di intervenire."""
@@ -457,17 +510,24 @@ class AiEditorMixin:
             for x in a["strengths"]:
                 row = Adw.ActionRow(title=GLib.markup_escape_text(x))
                 row.set_title_lines(6)
+                ok = Gtk.Image.new_from_icon_name("object-select-symbolic")
+                ok.add_css_class("rw-advice")
+                row.add_prefix(ok)
                 gs.add(row)
                 self._ed_rows.append(row)
             self.ed_results.append(gs)
         if a["priorities"]:
             gp = Adw.PreferencesGroup(title=self.t("ed_priorities"))
             for k, p in enumerate(a["priorities"], 1):
-                row = Adw.ActionRow(title=GLib.markup_escape_text(f"{k}. {p['what']}"),
+                row = Adw.ActionRow(title=GLib.markup_escape_text(p["what"]),
                                     subtitle=GLib.markup_escape_text(
-                                        self.t("ed_how", t=p["how"]) if p["how"] else ""))
+                                        "→ " + p["how"] if p["how"] else ""))
                 row.set_title_lines(6)
                 row.set_subtitle_lines(6)
+                num = Gtk.Label(label=str(k), valign=Gtk.Align.CENTER)
+                num.add_css_class("rw-rank")
+                num.add_css_class("numeric")
+                row.add_prefix(num)
                 row._rw_priority = p
                 gp.add(row)
                 self._ed_rows.append(row)

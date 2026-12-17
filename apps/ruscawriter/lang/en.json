@@ -514,5 +514,10 @@
   "fn_order": "sequence",
   "fn_reformulation": "rephrasing",
   "fn_conclusion": "conclusion",
-  "outline_sign_tip": "The connective that opens the paragraph and its function. A text made only of additions is a list, not reasoning."
+  "outline_sign_tip": "The connective that opens the paragraph and its function. A text made only of additions is a list, not reasoning.",
+  "ed_summary_notes": "Points to look at in “{part}”: {n}",
+  "ed_count": "{i} of {n}",
+  "ed_goto": "Go to passage",
+  "ed_mark_done": "Done",
+  "ed_mark_undo": "Not done"
 }

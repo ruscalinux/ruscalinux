@@ -514,5 +514,10 @@
   "fn_order": "sorrend",
   "fn_reformulation": "átfogalmazás",
   "fn_conclusion": "összegzés",
-  "outline_sign_tip": "A bekezdést nyitó kötőszó és szerepe. A csak kiegészítésekből álló szöveg felsorolás, nem érvelés."
+  "outline_sign_tip": "A bekezdést nyitó kötőszó és szerepe. A csak kiegészítésekből álló szöveg felsorolás, nem érvelés.",
+  "ed_summary_notes": "Átnézendő pontok itt: „{part}”: {n}",
+  "ed_count": "{i}/{n}",
+  "ed_goto": "Ugrás a részhez",
+  "ed_mark_done": "Kész",
+  "ed_mark_undo": "Még nincs kész"
 }

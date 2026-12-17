@@ -250,8 +250,18 @@ def run_checks(win, app):
           any(isinstance(w, Gtk.Label) and "scartate" in (w.get_label() or "")
               for w in iter_children(win.ed_results)))
     check("la nota dice anche come intervenire",
-          rows[0].get_subtitle().startswith("Come: Togli «tutti» o porta un dato con la sua fonte."))
-    rows[0].emit("activated")
+          rows[0]._rw_advice.get_label() == "→ Togli «tutti» o porta un dato con la sua fonte.")
+    check("in testa quante note e su quale parte",
+          any(isinstance(w, Gtk.Label) and (w.get_label() or "").startswith("Punti da guardare in")
+              and w.get_label().endswith(": 1") for w in iter_children(win.ed_results)))
+    rows[0]._rw_done.set_active(True)
+    pump(30)
+    check("«Fatto» attenua la nota e si può annullare",
+          rows[0].has_css_class("rw-note-done") and rows[0]._rw_done.get_label() == "Da rivedere")
+    rows[0]._rw_done.set_active(False)
+    pump(30)
+    check("e torna com'era", not rows[0].has_css_class("rw-note-done"))
+    rows[0]._rw_goto()
     pump()
     buf = win.text_buffer
     s, e = buf.get_selection_bounds()
@@ -269,10 +279,10 @@ def run_checks(win, app):
     pump()
     check("il giudizio ha punti di forza e priorità in ordine",
           [r.get_title() for r in win._ed_rows] == [
-              "La domanda iniziale coinvolge.", "1. «Lo sanno tutti» non è dimostrato.",
-              "2. Manca il perché."])
+              "La domanda iniziale coinvolge.", "«Lo sanno tutti» non è dimostrato.",
+              "Manca il perché."])
     check("ogni priorità dice come intervenire",
-          win._ed_rows[1].get_subtitle() == "Come: Porta un dato o togli la frase.")
+          win._ed_rows[1].get_subtitle() == "→ Porta un dato o togli la frase.")
     check("e la frase d'insieme",
           any(isinstance(w, Gtk.Label) and w.get_label() == "Buon inizio, ma va documentato."
               for w in iter_children(win.ed_results)))

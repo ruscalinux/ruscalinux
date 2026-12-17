@@ -82,7 +82,7 @@ class ReviewMixin:
         tag = getattr(self, "_review_text_tag", None)
         if tag is None:
             tag = self.text_buffer.create_tag(
-                "review", underline=Pango.Underline.ERROR,
+                "review", underline=Pango.Underline.LOW,
                 underline_rgba=self._review_rgba())
             self._review_text_tag = tag
         return tag

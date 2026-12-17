@@ -514,5 +514,10 @@
   "fn_order": "順序",
   "fn_reformulation": "換言之",
   "fn_conclusion": "結論",
-  "outline_sign_tip": "段首的連接詞及其作用。只有補充的文本是羅列，而不是論證。"
+  "outline_sign_tip": "段首的連接詞及其作用。只有補充的文本是羅列，而不是論證。",
+  "ed_summary_notes": "「{part}」中需要查看的地方：{n}",
+  "ed_count": "{i}/{n}",
+  "ed_goto": "前往該處",
+  "ed_mark_done": "已處理",
+  "ed_mark_undo": "未處理"
 }

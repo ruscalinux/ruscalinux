@@ -514,5 +514,10 @@
   "fn_order": "järjestys",
   "fn_reformulation": "uudelleenmuotoilu",
   "fn_conclusion": "johtopäätös",
-  "outline_sign_tip": "Kappaleen aloittava sidesana ja sen tehtävä. Pelkistä lisäyksistä koostuva teksti on luettelo, ei päättelyä."
+  "outline_sign_tip": "Kappaleen aloittava sidesana ja sen tehtävä. Pelkistä lisäyksistä koostuva teksti on luettelo, ei päättelyä.",
+  "ed_summary_notes": "Tarkistettavia kohtia osassa ”{part}”: {n}",
+  "ed_count": "{i}/{n}",
+  "ed_goto": "Siirry kohtaan",
+  "ed_mark_done": "Valmis",
+  "ed_mark_undo": "Kesken"
 }

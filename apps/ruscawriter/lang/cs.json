@@ -514,5 +514,10 @@
   "fn_order": "pořadí",
   "fn_reformulation": "přeformulování",
   "fn_conclusion": "závěr",
-  "outline_sign_tip": "Spojovací výraz na začátku odstavce a jeho funkce. Text ze samých přidání je seznam, ne úvaha."
+  "outline_sign_tip": "Spojovací výraz na začátku odstavce a jeho funkce. Text ze samých přidání je seznam, ne úvaha.",
+  "ed_summary_notes": "Místa k revizi v „{part}“: {n}",
+  "ed_count": "{i} z {n}",
+  "ed_goto": "Přejít na pasáž",
+  "ed_mark_done": "Hotovo",
+  "ed_mark_undo": "Ještě ne"
 }
