@@ -20,7 +20,10 @@ EN: The Editor (phase 2): what RuscaWriter asks a LOCAL language model, and
     how it reads the answers. The model works like a publisher's editor: it
     reads, points at passages and asks questions; it never writes the text.
       - "notes": editor's notes on the open part, each anchored to a short
-        exact quotation of the text, with a question for the author;
+        exact quotation of the text, with the problem and concrete advice on
+        how to fix it (what to split, move, explain, document, remove);
+      - "assessment": what works in the part and up to three priorities, in
+        order of importance, each with how to act;
       - "summaries": reverse outline, one sentence per paragraph;
       - "questions": three questions of a sceptical but fair reader;
       - "objection": the strongest objection to the thesis (essays).
@@ -34,7 +37,11 @@ IT: L'Editor (fase 2): che cosa RuscaWriter chiede a un modello linguistico
     una casa editrice: legge, indica i passi e fa domande; non scrive mai il
     testo.
       - "notes": note dell'editor sulla parte aperta, ognuna legata a una
-        breve citazione esatta del testo, con una domanda per l'autore;
+        breve citazione esatta del testo, con il problema e un consiglio
+        concreto su come intervenire (che cosa dividere, spostare, spiegare,
+        documentare, togliere);
+      - "assessment": che cosa funziona nella parte e fino a tre priorità,
+        in ordine d'importanza, ognuna con il modo di intervenire;
       - "summaries": riassunto inverso, una frase per paragrafo;
       - "questions": tre domande di un lettore scettico ma in buona fede;
       - "objection": l'obiezione più forte alla tesi (saggi).
@@ -50,12 +57,14 @@ import re
 
 from . import model as _m
 
-KINDS = ("notes", "summaries", "questions", "objection")
+KINDS = ("notes", "assessment", "summaries", "questions", "objection")
 NOTE_KINDS = ("clarity", "logic", "evidence", "term", "reader", "order")
 MAX_INPUT_CHARS = 18000        # con 8192 token di contesto resta posto per la risposta
 MAX_PARAGRAPHS = 60
 MAX_NOTES = 8
 MAX_QUOTE_WORDS = 14
+MAX_ADVICE_WORDS = 45
+MAX_PRIORITIES = 3
 CONTEXT = 8192
 
 READER_DESC = {
@@ -90,18 +99,46 @@ ASK = {
                "(evidence), un termine da spiegare (term), un tono o un livello non "
                "adatti al lettore (reader), un'idea fuori posto (order). Per ogni "
                "punto: \"quote\" è una citazione ESATTA, copiata dal testo, di al "
-               "massimo {w} parole; \"kind\" è la categoria; \"question\" è una "
-               "domanda o un'osservazione per l'autore, senza proporre frasi "
-               "riscritte. Se la parte funziona, restituisci meno punti."),
+               "massimo {w} parole; \"kind\" è la categoria; \"question\" dice "
+               "con chiarezza qual è il problema per il lettore; \"advice\" è un "
+               "consiglio concreto su come intervenire, all'imperativo e in una o "
+               "due frasi (per esempio: dividi la frase in due, sposta il dato "
+               "dopo l'esempio, spiega il termine con un paragone quotidiano, "
+               "aggiungi la fonte del numero, togli la ripetizione), senza mai "
+               "scrivere tu la frase nuova. Se la parte funziona, restituisci meno "
+               "punti."),
         "en": ("Read this part of the text as {reader} would. Point out at most {n} "
                "places where the reader would stop: an unclear sentence (clarity), a "
                "missing logical step (logic), a claim that needs evidence or a source "
                "(evidence), a term to explain (term), a tone or level that does not "
                "suit the reader (reader), an idea out of place (order). For each "
                "place: \"quote\" is an EXACT quotation copied from the text, at most "
-               "{w} words; \"kind\" is the category; \"question\" is a question or "
-               "remark for the author, without proposing rewritten sentences. If the "
-               "part works, return fewer places."),
+               "{w} words; \"kind\" is the category; \"question\" says clearly what "
+               "the problem is for the reader; \"advice\" is concrete advice on how "
+               "to fix it, in the imperative and in one or two sentences (for "
+               "example: split the sentence in two, move the figure after the "
+               "example, explain the term with an everyday comparison, add the "
+               "source of the number, remove the repetition), without ever writing "
+               "the new sentence yourself. If the part works, return fewer places."),
+    },
+    "assessment": {
+        "it": ("Leggi questa parte del testo come la leggerebbe {reader} e dai "
+               "all'autore un giudizio da editor. \"strengths\": al massimo due "
+               "cose che funzionano, con il passo a cui ti riferisci. "
+               "\"priorities\": al massimo {p} interventi, in ordine di "
+               "importanza: per ognuno \"what\" dice che cosa non funziona e "
+               "perché pesa sul lettore, \"how\" dice come intervenire, in modo "
+               "concreto e all'imperativo (che cosa spostare, dividere, spiegare, "
+               "documentare, togliere), senza scrivere tu le frasi nuove. "
+               "\"verdict\": una frase sullo stato della parte."),
+        "en": ("Read this part of the text as {reader} would and give the author an "
+               "editor's assessment. \"strengths\": at most two things that work, "
+               "with the passage you mean. \"priorities\": at most {p} changes, in "
+               "order of importance: for each, \"what\" says what does not work "
+               "and why it matters to the reader, \"how\" says how to fix it, "
+               "concretely and in the imperative (what to move, split, explain, "
+               "document, remove), without writing the new sentences yourself. "
+               "\"verdict\": one sentence on the state of the part."),
     },
     "summaries": {
         "it": ("Ecco i paragrafi di una parte, numerati. Per ogni paragrafo scrivi "
@@ -140,20 +177,34 @@ SCHEMA_NOTES = {
         "type": "object",
         "properties": {"quote": {"type": "string"},
                        "kind": {"type": "string", "enum": list(NOTE_KINDS)},
-                       "question": {"type": "string"}},
-        "required": ["quote", "kind", "question"]}}},
+                       "question": {"type": "string"},
+                       "advice": {"type": "string"}},
+        "required": ["quote", "kind", "question", "advice"]}}},
     "required": ["notes"]}
+SCHEMA_ASSESSMENT = {
+    "type": "object",
+    "properties": {
+        "strengths": {"type": "array", "items": {"type": "string"}},
+        "priorities": {"type": "array", "items": {
+            "type": "object",
+            "properties": {"what": {"type": "string"}, "how": {"type": "string"}},
+            "required": ["what", "how"]}},
+        "verdict": {"type": "string"}},
+    "required": ["strengths", "priorities", "verdict"]}
 
-# Segni che una nota sta proponendo testo invece di chiedere: «potresti
-# scrivere…», «ecco una versione…». Una nota così si scarta.
+# Segni che una nota sta proponendo testo invece di indicare che cosa fare:
+# «potresti scrivere…», «ecco una versione…», «per esempio: …». Un consiglio
+# all'imperativo («dividi la frase», «riscrivi l'attacco partendo
+# dall'esempio») va bene: dice all'autore che cosa fare, non lo fa al suo
+# posto.
 _REWRITE_RE = re.compile(
-    r"\b(?:potresti|potrebbe|puoi|si può|si potrebbe)\s+(?:scrivere|dire|riformulare|"
-    r"sostituire|cambiare in)\b|\b(?:scriverei|riscriverei|riformulerei|"
-    r"suggerisco di scrivere|propongo|ecco una versione|versione alternativa|"
-    r"riscrivi(?:lo|la)?|riformula(?:lo|la)?|meglio scrivere)\b|"
-    r"\b(?:you could write|you might write|could be rewritten|rewrite (?:it|this)|"
-    r"rephrase (?:it|this|as)|here is a (?:version|rewrite)|alternative version|"
-    r"i would write|consider writing|try writing|better to write)\b",
+    r"\b(?:potresti|potrebbe|puoi|si può|si potrebbe)\s+(?:scrivere|dire|mettere)\b|"
+    r"\b(?:scriverei|direi|suggerisco di scrivere|propongo di scrivere|"
+    r"ecco una versione|versione alternativa|meglio scrivere|"
+    r"(?:così|come segue|per esempio|ad esempio|per es\.|ecco)\s*:\s*[«\"“])|"
+    r"\b(?:you could write|you might write|could be rewritten as|here is a (?:version|rewrite)|"
+    r"alternative version|i would write|consider writing|better to write|"
+    r"(?:like this|as follows|for example|e\.g\.)\s*:\s*[\"“«])",
     re.IGNORECASE)
 _QUOTED_RE = re.compile(r"«([^»]+)»|“([^”]+)”|\"([^\"]+)\"")
 
@@ -223,15 +274,17 @@ def request(kind, lang, text="", paras=(), thesis="", title="", purpose="",
     if thesis and kind != "summaries":
         head.append(("Tesi dichiarata dall'autore: " if it else "Thesis stated by the author: ")
                     + thesis)
-    if purpose and kind == "notes":
+    if purpose and kind in ("notes", "assessment"):
         head.append(("Scopo di questa parte: " if it else "Purpose of this part: ") + purpose)
     if clipped:
         head.append("(Il testo è stato accorciato.)" if it else "(The text has been shortened.)")
-    ask = ASK[kind][lang].format(n=MAX_NOTES, w=MAX_QUOTE_WORDS,
+    ask = ASK[kind][lang].format(n=MAX_NOTES, w=MAX_QUOTE_WORDS, p=MAX_PRIORITIES,
                                  reader=READER_DESC[lang].get(reader, READER_DESC[lang]["general"]))
     user = "\n".join(head + ["", ask, "", "---", body])
     if kind == "notes":
-        schema, max_tokens, temp = SCHEMA_NOTES, 90 * MAX_NOTES + 200, 0.3
+        schema, max_tokens, temp = SCHEMA_NOTES, 150 * MAX_NOTES + 200, 0.3
+    elif kind == "assessment":
+        schema, max_tokens, temp = SCHEMA_ASSESSMENT, 900, 0.4
     else:
         n = len(paras) if kind == "summaries" else 3
         schema, max_tokens = SCHEMA_ITEMS, 120 * max(1, n) + 200
@@ -275,15 +328,15 @@ def read_items(raw, expected=None):
 
 
 def rewrite_like(remark, source):
-    """True se un'osservazione propone testo invece di chiedere: una formula
-    come «potresti scrivere», o una frase fra virgolette di almeno 8 parole
-    che nel testo non c'è."""
+    """True se un'osservazione propone testo invece di indicare che cosa
+    fare: una formula come «potresti scrivere» o «per esempio: "…"», o una
+    frase fra virgolette di almeno 6 parole che nel testo non c'è."""
     if _REWRITE_RE.search(remark or ""):
         return True
     src = _norm(source)
     for m in _QUOTED_RE.finditer(remark or ""):
         q = next(g for g in m.groups() if g)
-        if len(q.split()) >= 8 and _norm(q) not in src:
+        if len(q.split()) >= 6 and _norm(q) not in src:
             return True
     return False
 
@@ -324,6 +377,7 @@ def read_notes(raw, source):
             continue
         quote = str(n.get("quote", "")).strip().strip("«»\"“”")
         question = " ".join(str(n.get("question", "")).split())
+        advice = " ".join(str(n.get("advice", "")).split())
         kind = n.get("kind") if n.get("kind") in NOTE_KINDS else "clarity"
         if not quote or not question or len(quote.split()) > MAX_QUOTE_WORDS + 4:
             dropped += 1
@@ -331,15 +385,61 @@ def read_notes(raw, source):
         if rewrite_like(question, source):
             dropped += 1
             continue
+        # un consiglio che scrive la frase al posto dell'autore si toglie,
+        # la nota resta
+        if advice and (rewrite_like(advice, source)
+                       or len(advice.split()) > MAX_ADVICE_WORDS):
+            advice = ""
         pos = find_quote(source, quote)
         if pos is None or pos in seen:
             dropped += 1
             continue
         seen.add(pos)
         out.append({"quote": quote, "kind": kind, "question": question,
-                    "start": pos[0], "end": pos[1]})
+                    "advice": advice, "start": pos[0], "end": pos[1]})
     out.sort(key=lambda x: x["start"])
     return out[:MAX_NOTES], dropped
+
+
+def read_assessment(raw, source):
+    """Il giudizio sulla parte: {"strengths": [...], "priorities": [{"what",
+    "how"}, ...], "verdict": "..."}, senza le voci che propongono testo
+    riscritto. Restituisce (giudizio, scartate)."""
+    d = _json_object(raw) or {}
+    dropped = 0
+
+    def clean(text):
+        return " ".join(str(text or "").split())
+
+    strengths = []
+    for x in d.get("strengths") if isinstance(d.get("strengths"), list) else []:
+        x = clean(x)
+        if not x:
+            continue
+        if rewrite_like(x, source):
+            dropped += 1
+            continue
+        strengths.append(x)
+    priorities = []
+    for p in d.get("priorities") if isinstance(d.get("priorities"), list) else []:
+        if not isinstance(p, dict):
+            dropped += 1
+            continue
+        what, how = clean(p.get("what")), clean(p.get("how"))
+        if not what:
+            dropped += 1
+            continue
+        if rewrite_like(what, source):
+            dropped += 1
+            continue
+        if how and (rewrite_like(how, source) or len(how.split()) > MAX_ADVICE_WORDS * 2):
+            how = ""
+        priorities.append({"what": what, "how": how})
+    verdict = clean(d.get("verdict"))
+    if verdict and rewrite_like(verdict, source):
+        verdict = ""
+    return ({"strengths": strengths[:2], "priorities": priorities[:MAX_PRIORITIES],
+             "verdict": verdict}, dropped)
 
 
 def complete(engine, body, stop=None):
@@ -358,11 +458,14 @@ def complete(engine, body, stop=None):
 def ask(engine, kind, lang, text="", paras=(), thesis="", title="", purpose="",
         reader="general", source="", stop=None):
     """Fa la richiesta e restituisce il risultato: per "notes" (note,
-    scartate), per gli altri l'elenco delle voci."""
+    scartate), per "assessment" (giudizio, scartate), per gli altri
+    l'elenco delle voci."""
     body = request(kind, lang, text, paras, thesis, title, purpose, reader)
     raw = complete(engine, body, stop)
     if kind == "notes":
         return read_notes(raw, source)
+    if kind == "assessment":
+        return read_assessment(raw, source)
     return read_items(raw, len(paras) if kind == "summaries" else None)
 
 

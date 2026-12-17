@@ -485,5 +485,11 @@
   "ed_kind_order": "Reihenfolge",
   "ed_err_no_engine": "Die Engine ruscallama-engine ist nicht installiert.",
   "ed_err_no_model": "Die Modelldatei wurde nicht gefunden.",
-  "ed_err_http": "Die Engine hat mit einem Fehler geantwortet."
+  "ed_err_http": "Die Engine hat mit einem Fehler geantwortet.",
+  "ed_assessment": "Urteil über den Teil",
+  "ed_assessment_sub": "Was funktioniert und was zuerst zu verbessern ist",
+  "ed_strengths": "Was funktioniert",
+  "ed_priorities": "Zu verbessern, nach Wichtigkeit",
+  "ed_how": "So: {t}",
+  "ed_no_assessment": "Der Lektor hat kein Urteil abgegeben: Versuchen Sie es erneut."
 }

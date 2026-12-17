@@ -485,5 +485,11 @@
   "ed_kind_order": "الترتيب",
   "ed_err_no_engine": "المحرك ruscallama-engine غير مثبّت.",
   "ed_err_no_model": "ملف النموذج غير موجود.",
-  "ed_err_http": "أجاب المحرك بخطأ."
+  "ed_err_http": "أجاب المحرك بخطأ.",
+  "ed_assessment": "تقييم الجزء",
+  "ed_assessment_sub": "ما الذي ينجح وما الذي يُحسَّن أولًا",
+  "ed_strengths": "ما الذي ينجح",
+  "ed_priorities": "للتحسين، حسب الأهمية",
+  "ed_how": "كيف: {t}",
+  "ed_no_assessment": "لم يقدّم المحرر تقييمًا: حاول مجددًا."
 }

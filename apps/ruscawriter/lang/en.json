@@ -485,5 +485,11 @@
   "ed_kind_order": "Order",
   "ed_err_no_engine": "The ruscallama-engine engine is not installed.",
   "ed_err_no_model": "The model file cannot be found.",
-  "ed_err_http": "The engine answered with an error."
+  "ed_err_http": "The engine answered with an error.",
+  "ed_assessment": "Assessment of the part",
+  "ed_assessment_sub": "What works and what to improve first",
+  "ed_strengths": "What works",
+  "ed_priorities": "To improve, in order of importance",
+  "ed_how": "How: {t}",
+  "ed_no_assessment": "The editor gave no assessment: try again."
 }

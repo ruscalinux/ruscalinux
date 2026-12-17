@@ -53,6 +53,7 @@ from . import ai_editor as ae  # noqa: E402
 from .model import block_start_line  # noqa: E402
 
 ACTIONS = (("notes", "ed_notes", "ed_notes_sub"),
+           ("assessment", "ed_assessment", "ed_assessment_sub"),
            ("summaries", "ed_summaries", "ed_summaries_sub"),
            ("questions", "ed_questions", "ed_questions_sub"),
            ("objection", "ed_objection", "ed_objection_sub"))
@@ -296,7 +297,7 @@ class AiEditorMixin:
                 self._ed_show_status(self.t("ed_empty"), False)
                 return
             args["paras"] = [p for _b, p in paras]
-        elif kind == "notes":
+        elif kind in ("notes", "assessment"):
             args["text"] = ae.part_plain(ch.text)
             if not args["text"].strip():
                 self._ed_show_status(self.t("ed_empty"), False)
@@ -366,10 +367,13 @@ class AiEditorMixin:
             self._ed_show_status(payload, False)
             return
         dropped = 0
-        if kind == "notes":
+        if kind in ("notes", "assessment"):
             payload, dropped = payload
         if kind == "notes" and not payload:
             self._ed_show_status(self.t("ed_no_notes"), False)
+        elif kind == "assessment" and not (payload["priorities"] or payload["strengths"]
+                                           or payload["verdict"]):
+            self._ed_show_status(self.t("ed_no_assessment"), False)
         else:
             self._ed_show_status(self.t("ed_done"), False)
         self._ed_render(kind, ci, paras, payload, dropped)
@@ -390,14 +394,20 @@ class AiEditorMixin:
         g = Adw.PreferencesGroup(title=self.t(title),
                                  description=GLib.markup_escape_text(part))
         self._ed_rows = []
-        if kind == "notes":
+        if kind == "assessment":
+            self.ed_results.append(g)          # titolo e parte, poi il giudizio
+            self._ed_render_assessment(g, items)
+            g = None
+        elif kind == "notes":
             for n in items:
+                where = self.t("ed_kind_" + n["kind"]) + " · «" + n["quote"] + "»"
+                sub = (self.t("ed_how", t=n["advice"]) + "\n" + where) if n.get("advice") else where
                 row = Adw.ActionRow(
                     title=GLib.markup_escape_text(n["question"]),
-                    subtitle=GLib.markup_escape_text(
-                        self.t("ed_kind_" + n["kind"]) + " · «" + n["quote"] + "»"),
+                    subtitle=GLib.markup_escape_text(sub),
                     activatable=True)
                 row.set_title_lines(6)
+                row.set_subtitle_lines(6)
                 row.connect("activated", lambda _r, c=ci, note=n: self._ed_goto_note(c, note))
                 row._rw_note = n
                 g.add(row)
@@ -419,7 +429,8 @@ class AiEditorMixin:
                 row.set_title_lines(8)
                 g.add(row)
                 self._ed_rows.append(row)
-        self.ed_results.append(g)
+        if g is not None:
+            self.ed_results.append(g)
         notes = []
         if kind == "summaries" and len(items) < len(paras):
             notes.append(self.t("ed_incomplete"))
@@ -430,6 +441,34 @@ class AiEditorMixin:
             lab.add_css_class("dim-label")
             lab.add_css_class("caption")
             self.ed_results.append(lab)
+
+    def _ed_render_assessment(self, g, a):
+        """Il giudizio: la frase d'insieme, che cosa funziona, e le priorità
+        in ordine, ognuna con il modo di intervenire."""
+        if a["verdict"]:
+            v = Gtk.Label(label=a["verdict"], xalign=0, wrap=True)
+            v.add_css_class("heading")
+            self.ed_results.append(v)
+        if a["strengths"]:
+            gs = Adw.PreferencesGroup(title=self.t("ed_strengths"))
+            for x in a["strengths"]:
+                row = Adw.ActionRow(title=GLib.markup_escape_text(x))
+                row.set_title_lines(6)
+                gs.add(row)
+                self._ed_rows.append(row)
+            self.ed_results.append(gs)
+        if a["priorities"]:
+            gp = Adw.PreferencesGroup(title=self.t("ed_priorities"))
+            for k, p in enumerate(a["priorities"], 1):
+                row = Adw.ActionRow(title=GLib.markup_escape_text(f"{k}. {p['what']}"),
+                                    subtitle=GLib.markup_escape_text(
+                                        self.t("ed_how", t=p["how"]) if p["how"] else ""))
+                row.set_title_lines(6)
+                row.set_subtitle_lines(6)
+                row._rw_priority = p
+                gp.add(row)
+                self._ed_rows.append(row)
+            self.ed_results.append(gp)
 
     def _ed_open_chapter(self, ci):
         if getattr(self, "_outline_mode", False):

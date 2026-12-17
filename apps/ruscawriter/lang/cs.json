@@ -485,5 +485,11 @@
   "ed_kind_order": "Pořadí",
   "ed_err_no_engine": "Engine ruscallama-engine není nainstalován.",
   "ed_err_no_model": "Soubor modelu nebyl nalezen.",
-  "ed_err_http": "Engine odpověděl chybou."
+  "ed_err_http": "Engine odpověděl chybou.",
+  "ed_assessment": "Hodnocení části",
+  "ed_assessment_sub": "Co funguje a co zlepšit nejdřív",
+  "ed_strengths": "Co funguje",
+  "ed_priorities": "Ke zlepšení, podle důležitosti",
+  "ed_how": "Jak: {t}",
+  "ed_no_assessment": "Redaktor nedal hodnocení: zkuste to znovu."
 }

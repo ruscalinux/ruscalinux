@@ -485,5 +485,11 @@
   "ed_kind_order": "Порядок",
   "ed_err_no_engine": "Движок ruscallama-engine не установлен.",
   "ed_err_no_model": "Файл модели не найден.",
-  "ed_err_http": "Движок ответил ошибкой."
+  "ed_err_http": "Движок ответил ошибкой.",
+  "ed_assessment": "Оценка части",
+  "ed_assessment_sub": "Что работает и что улучшить в первую очередь",
+  "ed_strengths": "Что работает",
+  "ed_priorities": "Что улучшить, по важности",
+  "ed_how": "Как: {t}",
+  "ed_no_assessment": "Редактор не дал оценки: попробуйте ещё раз."
 }

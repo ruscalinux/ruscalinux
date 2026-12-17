@@ -485,5 +485,11 @@
   "ed_kind_order": "Ordning",
   "ed_err_no_engine": "Motorn ruscallama-engine är inte installerad.",
   "ed_err_no_model": "Modellfilen hittades inte.",
-  "ed_err_http": "Motorn svarade med ett fel."
+  "ed_err_http": "Motorn svarade med ett fel.",
+  "ed_assessment": "Bedömning av delen",
+  "ed_assessment_sub": "Vad som fungerar och vad som ska förbättras först",
+  "ed_strengths": "Vad som fungerar",
+  "ed_priorities": "Att förbättra, i viktighetsordning",
+  "ed_how": "Hur: {t}",
+  "ed_no_assessment": "Redaktören gav ingen bedömning: försök igen."
 }
