@@ -1651,7 +1651,7 @@
   "tipo": "convenzione",
   "it": "f. / c. (carta)",
   "en": "fol.",
-  "rx_it": "\\b[fc]\\."
+  "rx_it": "(?<![\\w.])(f|c|cc|ff)\\.\\s*\\d+[rv]?\\b"
  },
  {
   "tipo": "convenzione",
@@ -1733,11 +1733,11 @@
  },
  {
   "tipo": "regola",
-  "it": "3 corrente / 3 c.m.",
-  "en": "the 3rd of this month",
+  "it": "N c.m. / N corrente (giorno del mese in corso)",
+  "en": "the Nth of this month, with the SAME day number as the source",
   "rx_it": "\\b\\d{1,2}\\s*(corrente|c\\.m\\.|del\\s+corrente\\s+mese)",
-  "rx_en": "the\\s+\\d{1,2}(st|nd|rd|th)\\s+of\\s+this\\s+month",
-  "warn": "non inventare mai il nome del mese se assente nella sorgente"
+  "rx_en": "\\bthe\\s+\\d{1,2}(st|nd|rd|th)\\s+of\\s+(this|the\\s+current)\\s+month",
+  "warn": "keep the day number of the source ('12 c.m.' → 'the 12th of this month'); never invent the month"
  },
  {
   "tipo": "stile",

@@ -71,7 +71,7 @@ REGOLE_QUALITA = (
     " QUALITY RULES: prefer target-language idiomatic equivalents over literal "
     "calques; preserve puns and wordplay creatively where possible; never invent "
     "or guess specifics absent from the source (dates, months, names, numbers): "
-    "render them generically (e.g. 'the 3rd of this month'); keep metaphors and "
+    "render them generically (e.g. '12 c.m.' → 'the 12th of this month'); keep metaphors and "
     "literary images intact; translate interjections and exclamations by their "
     "pragmatic force, never literally; preserve academic and professional titles "
     "(Dr., Prof., Eng.) verbatim, never downgrade them to Mr./Mrs./Ms.")
@@ -188,14 +188,17 @@ SEME = [
   "warn": "≠ 'to behave'"},
  {"tipo": "regola", "it": "Dott. / Prof. / Ing. (titoli)", "en": "Dr. / Prof. / Eng. — preserve titles verbatim",
   "rx_it": r"\b(Dott|Prof|Ing)\.",
+  "vietato_en": [r"\bM(r|rs|s|iss)\.?\s+[A-Z]"],
   "warn": "mai degradare titoli accademici/professionali a Mr./Mrs./Ms."},
  {"tipo": "letteratura", "it": "naufragar / naufragio", "en": "shipwreck / to be shipwrecked (Leopardi, L'Infinito)",
   "rx_it": r"\bnaufrag\w*", "rx_en": r"\bshipwreck\w*",
   "warn": "in poesia l'immagine è il naufragio: shipwreck, non sinking/drowning/drifting"},
- {"tipo": "regola", "it": "3 corrente / 3 c.m.", "en": "the 3rd of this month",
+ {"tipo": "regola", "it": "N c.m. / N corrente (giorno del mese in corso)",
+  "en": "the Nth of this month, with the SAME day number as the source",
   "rx_it": r"\b\d{1,2}\s*(corrente|c\.m\.|del\s+corrente\s+mese)",
-  "rx_en": r"the\s+\d{1,2}(st|nd|rd|th)\s+of\s+this\s+month",
-  "warn": "non inventare mai il nome del mese se assente nella sorgente"},
+  "rx_en": r"\bthe\s+\d{1,2}(st|nd|rd|th)\s+of\s+(this|the\s+current)\s+month",
+  "warn": "keep the day number of the source ('12 c.m.' → 'the 12th of this month'); "
+          "never invent the month"},
  {"tipo": "regola", "it": "smart working", "en": "remote work / working from home / WFH",
   "rx_it": r"\bsmart\s+working\b", "rx_en": r"\bremote\s+work\b|\bworking\s+from\s+home\b|\bWFH\b",
   "warn": "'smart working' è un italianismo inesistente in EN nativo: tradurre SEMPRE"},
@@ -261,6 +264,9 @@ RITIRATE = {
     # Virgolette -> caporali senza limite di dominio (vecchio saggistica_it_en.json):
     # vale solo la regola del seme, limitata a letteratura e dialoghi.
     "\"([^\"\\n]{1,300})\"",
+    # «12 c.m.» → «the 3rd of this month»: l'esempio della voce diventava la
+    # traduzione (banco del 17/12/2026, due esecuzioni su due).
+    r"the\s+\d{1,2}(st|nd|rd|th)\s+of\s+this\s+month",
 }
 
 # ── Spia anti-residui: marcatori DISTINTIVI della sorgente ─────────────────

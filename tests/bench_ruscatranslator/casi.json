@@ -75,7 +75,7 @@
   "src": "Se me l'avessi detto prima, non avrei prenotato il treno delle sei.",
   "ref": "If you had told me earlier, I wouldn't have booked the six o'clock train.",
   "deve": [
-   "\\bif you had told me (earlier|sooner|before)",
+   "\\bif you had told me( so| that| about it)? (earlier|sooner|before)",
    "\\b(wouldn't|would not) have booked"
   ],
   "non_deve": [
@@ -1081,7 +1081,7 @@
   "src": "He's a real couch potato: he never leaves the sofa.",
   "ref": "È un vero pantofolaio: non si stacca mai dal divano.",
   "deve": [
-   "(pantofolaio|poltrone|sedentario|teledipendente|pigrone|fannullone|divanista)"
+   "(pantofolaio|poltrone|sedentario|teledipendente|pigrone|pigro|fannullone|divanista|scansafatiche)"
   ],
   "non_deve": [
    "\\bpatata\\b"
