@@ -137,6 +137,14 @@
  },
  {
   "tipo": "grammatica",
+  "tag": "accordo_oggetto",
+  "it": "lo/la + participio",
+  "en": "him/her from the participle ending",
+  "regola": "With a direct-object pronoun (lo, la, l', li, le) and a compound tense, the past participle agrees with the object: its ending tells the gender of the person. 'l'ha vista', 'l'avrebbe chiamata' → her; 'l'ha visto', 'l'avrebbe chiamato' → him (or 'it' for a thing); 'li ha invitati' / 'le ha invitate' → them. Never guess the gender from the story: read the ending ('Se avesse aspettato ancora, non l'avrebbe chiamata più' → 'she would never have called her').",
+  "rx_it": "\\bl'(ha|ho|hai|abbiamo|avete|hanno|avev[aoi]|avevamo|avevate|avevano|avrebbe|avrebbero|avrei|avremmo|avreste|avesse|avessi|avessimo|avessero|avrà|avranno|avrò|ebbe)\\s+(?:(?:già|mai|più|ancora|anche|subito|appena|sempre|forse|proprio|davvero)\\s+)*[a-zà-ù]+(at|ut|it|s|ss|st|tt|rt|lt|nt)[aeio]\\b|\\b(la|lo|le|li)\\s+(ha|ho|hai|abbiamo|avete|hanno|aveva|avevano|avrebbe|avesse)\\s+[a-zà-ù]+[aeio]\\b"
+ },
+ {
+  "tipo": "grammatica",
   "tag": "pres_perfect_da",
   "it": "presente + da (dall'inglese)",
   "en": "present perfect continuous",

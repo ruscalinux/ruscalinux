@@ -196,6 +196,11 @@ def verifica(sorgente, tradotto, src, tgt, glossario=None, hints=()):
         if fs >= 4 and ft < fs * 0.6:
             p("frasi", "major", f"{fs} sentences in the source, {ft} in the translation: "
               "possible omission")
+    # genere dell'oggetto: «l'avrebbe chiamata» non può diventare «him»
+    if src == "it" and tgt == "en":
+        for frase, resa, _en in accordo_oggetto(sorgente, tradotto):
+            p("accordo", "major", f'"{frase}": the past participle is feminine, so the object '
+              f'is a woman ("her"), but the translation has "{resa}"')
     # glossario del documento
     for termine, resa in (glossario or {}).items():
         if not resa or not termine:
@@ -218,6 +223,56 @@ def verifica(sorgente, tradotto, src, tgt, glossario=None, hints=()):
     if raglin and raglin.contiene_residui(tradotto, src, tgt):
         p("residui", "major", "some sentences seem to be still in the source language")
     return problemi
+
+
+AUSILIARI = (r"ha|ho|hai|abbiamo|avete|hanno|avev[aoi]|avevamo|avevate|avevano|avrebbe|"
+             r"avrebbero|avrei|avremmo|avreste|avesse|avessi|avessimo|avessero|avrà|avranno|"
+             r"avrò|ebbe")
+RE_OGGETTO_F = re.compile(
+    r"\bl'(?:" + AUSILIARI + r")\s+(?:(?:già|mai|più|ancora|anche|subito|appena|sempre|forse|"
+    r"proprio|davvero)\s+)*[a-zà-ù]+(?:at|ut|it|s|ss|st|tt|rt|lt|nt)a\b", re.I)
+
+
+def _frasi_testo(testo):
+    corpo = _senza_codice(testo)
+    return [f.strip() for f in re.split(r"(?<=[.!?…])[»\"”’]?\s+", corpo) if f.strip()]
+
+
+def accordo_oggetto(sorgente, tradotto):
+    """Frasi italiane con un oggetto femminile (l'ha vista, l'avrebbe chiamata)
+    la cui traduzione, nella stessa posizione, ha «him» e non «her». Le frasi
+    si allineano per posizione relativa, con una finestra di una frase."""
+    fs, ft = _frasi_testo(sorgente), _frasi_testo(tradotto)
+    if not fs or not ft:
+        return []
+    out = []
+    for i, frase in enumerate(fs):
+        m = RE_OGGETTO_F.search(frase)
+        if not m:
+            continue
+        j = round(i * len(ft) / len(fs))
+        finestra = " ".join(ft[max(0, j - 1):j + 2])
+        vicina = ft[min(j, len(ft) - 1)]
+        if re.search(r"\bhim\b", vicina, re.I) and not re.search(r"\bher\b", vicina, re.I):
+            out.append((m.group(0), "him", vicina))
+        elif re.search(r"\bhim\b", finestra, re.I) and not re.search(r"\bher\b", finestra, re.I):
+            out.append((m.group(0), "him", None))
+    return out
+
+
+def errori_accordo(sorgente, tradotto):
+    """Correzioni proposte dal controllo dell'accordo, quando è sicuro: la
+    frase allineata ha un solo «him» (o «himself»). Passano dalla stessa
+    guardia delle correzioni del modello."""
+    out = []
+    for frase, _resa, en in accordo_oggetto(sorgente, tradotto):
+        if not en or len(re.findall(r"\bhim(self)?\b", en, re.I)) != 1 or tradotto.count(en) != 1:
+            continue
+        nuova = re.sub(r"\b(H|h)im(self)?\b",
+                       lambda m: ("H" if m.group(1) == "H" else "h") + "er" + (m.group(2) or ""), en)
+        out.append({"category": "accuracy/mistranslation", "severity": "major", "span": en,
+                    "fix": nuova, "reason": f'"{frase}": feminine participle, the object is a woman'})
+    return out
 
 
 def _ora_12(n, testo):

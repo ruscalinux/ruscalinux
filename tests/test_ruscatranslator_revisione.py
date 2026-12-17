@@ -121,6 +121,22 @@ class Verifica(Base):
                               hints=hints)
         self.assertIn("falso_amico", [x["tipo"] for x in p])
 
+    def test_accordo_oggetto_femminile(self):
+        src = "Era tardi. Se avesse aspettato ancora, non l'avrebbe chiamata più."
+        p = revisore.verifica(src, "It was late. If she waited, she would never call him.",
+                              "it", "en")
+        self.assertIn("accordo", [x["tipo"] for x in p])
+        p = revisore.verifica(src, "It was late. If she waited, she would never call her.",
+                              "it", "en")
+        self.assertNotIn("accordo", [x["tipo"] for x in p])
+        self.assertEqual(revisore.accordo_oggetto("Luca l'ha visto.", "Luca saw him."), [])
+
+    def test_correzione_sicura_dell_accordo(self):
+        e = revisore.errori_accordo("Luca l'ha vista ieri.", "Luca saw him yesterday.")
+        self.assertEqual(e[0]["fix"], "Luca saw her yesterday.")
+        self.assertEqual(revisore.errori_accordo(
+            "Luca l'ha vista ieri.", "He told him he saw him."), [])     # due «him»: no
+
     def test_glossario(self):
         p = revisore.verifica("La Soprintendenza ha deciso.", "The office decided.", "it", "en",
                               glossario={"Soprintendenza": "Superintendency"})
@@ -196,6 +212,7 @@ class Regole(Base):
         ("it", "Ho fatto riparare la bicicletta.", "fare_causativo"),
         ("it", "Il prezzo è di 1.250,50 euro.", "numeri_it"),
         ("it", "Signora Rossi, Lei ha ragione.", "cortesia_lei"),
+        ("it", "Non l'avrebbe chiamata più.", "accordo_oggetto"),
         ("en", "I've been living here since 2019.", "pres_perfect_da"),
         ("en", "The surgeon said she would call back.", "genere_dal_pronome"),
         ("en", "It is believed that the map is a copy.", "passivo_impersonale"),
@@ -255,6 +272,14 @@ class Catena(Base):
         stima = [r for r in m.richieste if r.get("response_format", {}).get(
             "json_schema", {}).get("name") == "mqm"][0]
         self.assertIn("eventually", stima["messages"][1]["content"].lower())
+
+    def test_accordo_corretto_anche_se_il_modello_non_lo_vede(self):
+        m = Copione(stream=["It was late. She would never call him."],
+                    chat=[{"topic": "", "register": "", "address": "", "terms": []},
+                          {"errors": []}])
+        out, rap = _traduci(m, "Era tardi. Non l'avrebbe chiamata più.", uso="letteratura")
+        self.assertEqual(out, "It was late. She would never call her.")
+        self.assertEqual(rap["revisioni"], 1)
 
     def test_esempi_come_turni(self):
         m = Copione(stream=["I have been living in Turin for ten years."],
