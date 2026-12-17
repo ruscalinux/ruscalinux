@@ -1,0 +1,230 @@
+{
+  "__comment": "Parti degli schemi del saggio breve: nome, scopo e domande guida. / Essay scheme parts: name, purpose and guide questions.",
+  "parts": {
+    "start_question": {
+      "name": "Starting question",
+      "purpose": "Ask the question and show the reader why it concerns them",
+      "questions": [
+        "What is the question, in plain words?",
+        "Why would the reader want to know the answer?",
+        "Which concrete example raises it?"
+      ]
+    },
+    "what_we_know": {
+      "name": "What we know",
+      "purpose": "Say what is established, and by whom",
+      "questions": [
+        "Which facts are established?",
+        "Who showed it, and where can it be checked?",
+        "What do many people believe that is not true?"
+      ]
+    },
+    "how_it_works": {
+      "name": "How it works",
+      "purpose": "Explain the mechanism, one step at a time",
+      "questions": [
+        "What are the steps, in order?",
+        "Which comparison or image helps to understand it?",
+        "Which technical term needs explaining, and how?"
+      ]
+    },
+    "still_open": {
+      "name": "What is still open",
+      "purpose": "Tell what is known from what is debated",
+      "questions": [
+        "What do experts disagree about?",
+        "What is not known yet, and why?",
+        "How could it be found out?"
+      ]
+    },
+    "why_it_matters": {
+      "name": "Why it matters",
+      "purpose": "Bring the answer back to the reader's life",
+      "questions": [
+        "What changes for the reader, knowing this?",
+        "What is the answer to the opening question, in one sentence?",
+        "What can someone who wants to know more do or read?"
+      ]
+    },
+    "intro_thesis": {
+      "name": "Introduction and thesis",
+      "purpose": "Present the problem and state the thesis",
+      "questions": [
+        "What is the problem, and why does it matter now?",
+        "What is your thesis, in one sentence?",
+        "How will the essay proceed?"
+      ]
+    },
+    "argument_1": {
+      "name": "First argument",
+      "purpose": "Support the thesis with the strongest evidence",
+      "questions": [
+        "What is the strongest argument for the thesis?",
+        "Which data, example or source supports it?",
+        "Why does it prove the thesis, and not something else?"
+      ]
+    },
+    "argument_2": {
+      "name": "Second argument",
+      "purpose": "Add evidence of a different kind",
+      "questions": [
+        "Which argument adds something new to the first?",
+        "Which data, example or source supports it?",
+        "How does it connect to the first argument?"
+      ]
+    },
+    "objection": {
+      "name": "Objection and reply",
+      "purpose": "Face the strongest criticism of the thesis",
+      "questions": [
+        "What is the strongest criticism of your thesis?",
+        "What is right about it?",
+        "Why is it not enough to refute the thesis?"
+      ]
+    },
+    "conclusion": {
+      "name": "Conclusion",
+      "purpose": "Restate the thesis in the light of what has been said",
+      "questions": [
+        "What has the essay shown, in a few lines?",
+        "How would you put the thesis now, without repeating it word for word?",
+        "What is left to do or to ask?"
+      ]
+    },
+    "introduction": {
+      "name": "Introduction",
+      "purpose": "Present the subject and say what will be covered",
+      "questions": [
+        "What is the essay about, and why is it interesting?",
+        "Which fact or example can open the text?",
+        "In what order will you proceed?"
+      ]
+    },
+    "context": {
+      "name": "Context",
+      "purpose": "Give the reader what they need to understand the rest",
+      "questions": [
+        "What does the reader need to know before starting?",
+        "Which dates, places or people matter?",
+        "Which terms need defining?"
+      ]
+    },
+    "aspect_1": {
+      "name": "First aspect",
+      "purpose": "Deal with the first aspect of the subject",
+      "questions": [
+        "What is the most important aspect?",
+        "Which example or data shows it?",
+        "Which source confirms it?"
+      ]
+    },
+    "aspect_2": {
+      "name": "Second aspect",
+      "purpose": "Deal with the second aspect of the subject",
+      "questions": [
+        "What does this aspect add to the first?",
+        "Which example or data shows it?",
+        "Which source confirms it?"
+      ]
+    },
+    "aspect_3": {
+      "name": "Third aspect",
+      "purpose": "Deal with the third aspect of the subject",
+      "questions": [
+        "What does this aspect add to the others?",
+        "Which example or data shows it?",
+        "Which source confirms it?"
+      ]
+    },
+    "synthesis": {
+      "name": "Synthesis",
+      "purpose": "Bring the aspects together into one picture",
+      "questions": [
+        "What do the aspects have in common?",
+        "What is the idea to remember?",
+        "What does this essay leave out?"
+      ]
+    },
+    "first_term": {
+      "name": "First term",
+      "purpose": "Describe the first item of the comparison",
+      "questions": [
+        "What are its main features?",
+        "Which criteria will you also use for the second?",
+        "Which source describes it?"
+      ]
+    },
+    "second_term": {
+      "name": "Second term",
+      "purpose": "Describe the second item with the same criteria",
+      "questions": [
+        "How does it fare against the same criteria?",
+        "What does it have that the first does not?",
+        "Which source describes it?"
+      ]
+    },
+    "comparison": {
+      "name": "Comparison",
+      "purpose": "Compare the two items, criterion by criterion",
+      "questions": [
+        "Where are they alike, and where do they differ?",
+        "Which difference matters most, and why?",
+        "When is one better than the other?"
+      ]
+    },
+    "presentation": {
+      "name": "Presentation",
+      "purpose": "Say what the work is, who made it and who it is for",
+      "questions": [
+        "What is the work, who made it and when?",
+        "Who is it for?",
+        "Why is it worth talking about?"
+      ]
+    },
+    "content": {
+      "name": "Content",
+      "purpose": "Sum up what the work says or shows",
+      "questions": [
+        "What does the work say or tell, in short?",
+        "What is its main idea?",
+        "How is it built?"
+      ]
+    },
+    "strengths": {
+      "name": "Strengths",
+      "purpose": "Say what works, with examples",
+      "questions": [
+        "What does it do best?",
+        "Which passage or example shows it?",
+        "Which other works does it compare well with?"
+      ]
+    },
+    "limits": {
+      "name": "Limits",
+      "purpose": "Say what does not work, with examples",
+      "questions": [
+        "What is not convincing?",
+        "Which passage or example shows it?",
+        "Is it a flaw of the work or a choice of the author?"
+      ]
+    },
+    "verdict": {
+      "name": "Verdict",
+      "purpose": "Give a reasoned judgement and say who it is for",
+      "questions": [
+        "What is your judgement, in one sentence?",
+        "What reasons is it based on?",
+        "Who would you recommend it to, and who not?"
+      ]
+    },
+    "free": {
+      "name": "Text",
+      "purpose": "",
+      "questions": [
+        "What question are you answering?",
+        "What is your answer, in one sentence?",
+        "Which example makes it concrete?"
+      ]
+    }
+  }
+}

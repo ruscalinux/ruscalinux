@@ -598,10 +598,12 @@ def build_document(book, workdir):
 
     doc = [r"\begin{document}", r"\frontmatter", r"\pagestyle{empty}",
            r"\renewcommand*{\chapterpagestyle}{empty}"]
-    doc += _cover_tex(book, workdir, pw, ph)
-    doc += _front_tex(book.get("front_lines") or [], book.get("colophon_lines") or [])
+    essay = bool(book.get("essay"))
+    if not essay:
+        doc += _cover_tex(book, workdir, pw, ph)
+        doc += _front_tex(book.get("front_lines") or [], book.get("colophon_lines") or [])
     chapters = book.get("chapters") or []
-    if chapters:
+    if chapters and not essay:
         doc += [r"\tableofcontents", r"\cleardoublepage"]
     doc += [r"\mainmatter", r"\pagestyle{scrheadings}",
             r"\renewcommand*{\chapterpagestyle}{plain.scrheadings}"]

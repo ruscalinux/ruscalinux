@@ -297,3 +297,44 @@ def apply_toolkit_language(code):
         locale.setlocale(locale.LC_MESSAGES, "")
     except Exception:
         pass        # un locale di sistema strano non deve impedire l'avvio
+
+
+# ---------------------------------------------------------------------------
+# EN: SHORT ESSAY SCHEMES. Names, purposes and guide questions of the scheme
+#     parts are writing guidance, not interface: they live in
+#     lang/essay/<code>.json, written for Italian and English (the
+#     languages of the essay analysis). Any other language gets English,
+#     part by part.
+# IT: SCHEMI DEL SAGGIO BREVE. Nomi, scopi e domande guida delle parti degli
+#     schemi sono una guida alla scrittura, non interfaccia: stanno in
+#     lang/essay/<codice>.json, scritti per italiano e inglese (le lingue
+#     dell'analisi del saggio). Ogni altra lingua riceve l'inglese, parte
+#     per parte.
+# ---------------------------------------------------------------------------
+def load_essay_parts(code):
+    """{chiave: {"name", "purpose", "questions": [..]}} nella lingua data,
+    con l'inglese per ciò che manca."""
+    def read(c):
+        try:
+            with open(os.path.join(LANG_DIR, "essay", f"{c}.json"),
+                      encoding="utf-8") as f:
+                data = json.load(f).get("parts", {})
+            return data if isinstance(data, dict) else {}
+        except (OSError, ValueError, AttributeError):
+            return {}
+    base = read("en")
+    own = read((code or "en").split("_")[0]) if code != "en" else {}
+    out = {}
+    for key in set(base) | set(own):
+        entry = {"name": key.replace("_", " ").capitalize(),
+                 "purpose": "", "questions": []}
+        for src in (base.get(key), own.get(key)):
+            if isinstance(src, dict):
+                for field in entry:
+                    v = src.get(field)
+                    if field == "questions" and isinstance(v, list):
+                        entry[field] = [str(q) for q in v]
+                    elif field != "questions" and isinstance(v, str):
+                        entry[field] = v
+        out[key] = entry
+    return out

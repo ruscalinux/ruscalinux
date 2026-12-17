@@ -23,6 +23,7 @@ bisogno di GTK, importando i moduli del pacchetto ruscawriter.
 
 Esegui dalla radice del progetto:  python3 tests/test_ruscawriter.py
 """
+import json
 import os
 import sys
 import tempfile
@@ -2253,6 +2254,167 @@ def test_comandi_di_formattazione():
         check(f"menu Formato tradotto: {code}", all(k in lang for k in keys))
 
 
+def test_saggio_breve():
+    print("saggio breve: parti, scheda, un testo solo in ogni formato")
+    from ruscawriter.model import (ESSAY_SCHEMES, ESSAY_SCHEME_ORDER,
+                                   normalize_essay, renumber_footnotes,
+                                   chapter_blocks)
+    from ruscawriter import typeset as pw_typeset
+
+    # --- schemi e stringhe -------------------------------------------------
+    check("ogni schema è proposto una volta",
+          sorted(ESSAY_SCHEME_ORDER) == sorted(ESSAY_SCHEMES))
+    it = pw_i18n.load_language("it")
+    en = pw_i18n.load_language("en")
+    chiavi = {k for parti in ESSAY_SCHEMES.values() for k in parti}
+    raw = {c: json.load(open(os.path.join(ROOT, "lang", "essay", f"{c}.json"),
+                             encoding="utf-8"))["parts"] for c in ("it", "en")}
+    mancano = [(c, k) for c in raw for k in chiavi
+               if not raw[c].get(k, {}).get("name")
+               or not raw[c][k].get("questions")
+               or ("purpose" not in raw[c][k])]
+    check("nome, scopo e domande di ogni parte in italiano e in inglese",
+          mancano == [])
+    check("nessuna parte in più negli schemi scritti",
+          all(set(raw[c]) == chiavi for c in raw))
+    parti_de = pw_i18n.load_essay_parts("de")
+    check("le altre lingue ricevono l'inglese",
+          parti_de["objection"]["name"] == "Objection and reply")
+    parti_it = pw_i18n.load_essay_parts("it")
+    check("e un nome per ogni schema",
+          all(f"scheme_{s}" in it and f"scheme_{s}" in en for s in ESSAY_SCHEMES))
+
+    # --- la scheda: sempre completa, anche da un file sbagliato -------------
+    e = normalize_essay({"reader": "marziani", "target_words": "molte",
+                         "show_part_titles": "sì", "thesis": 3})
+    check("la scheda letta male torna ai valori sicuri",
+          e["reader"] == "general" and e["target_words"] == 0
+          and e["show_part_titles"] is True and e["thesis"] == "")
+
+    # --- un saggio nuovo -------------------------------------------------------
+    p = Project()
+    p._lang = "it"
+    p.meta["font_size"] = 15
+    p.new_essay("Il cielo", "argument",
+                lambda k: (parti_it[k]["name"], parti_it[k]["purpose"]))
+    parti = [c for c in p.chapters if not c.is_cover]
+    check("il saggio ha le parti dello schema", [c.part_key for c in parti]
+          == ESSAY_SCHEMES["argument"])
+    check("con nome e scopo", parti[3].custom_title == "Obiezione e risposta"
+          and parti[3].purpose.startswith("Affrontare"))
+    check("le preferenze di scrittura restano", p.meta.get("font_size") == 15)
+    check("il titolo del saggio è nella scheda", p.essay_title() == "Il cielo")
+
+    p.set_essay_field("author", "Ada")
+    p.set_essay_field("thesis", "La luce blu si diffonde di più.")
+    parti[0].text = "# Introduzione e tesi\n\nPerché è blu?[^1]\n\n## Un dettaglio\n\nTesto.\n\n[^1]: Prima nota."
+    parti[1].text = "Ecco la prova.[^1] E un'altra.[^a]\n\n[^1]: Seconda nota.\n[^a]: Terza nota."
+    parti[1].target_words = 400
+    testo = p.essay_text()
+    check("la riga dell'autore apre il saggio", testo.startswith("*Ada*"))
+    check("ogni parte è una sezione, scritta una volta",
+          testo.count("## Introduzione e tesi") == 1
+          and "# Introduzione e tesi" not in testo.replace("## Introduzione", ""))
+    check("le sezioni di una parte scendono di un livello",
+          "### Un dettaglio" in testo)
+    check("le note sono rinumerate di seguito",
+          "[^1]: Prima nota." in testo and "[^2]: Seconda nota." in testo
+          and "[^3]: Terza nota." in testo and "Ecco la prova.[^2]" in testo)
+    check("le parti vuote non si stampano", "Obiezione" not in testo)
+    nascosti = Project()
+    nascosti.__dict__.update(p.__dict__)
+    nascosti.meta = dict(p.meta)
+    nascosti.set_essay_field("show_part_titles", False)
+    check("senza titoli delle parti, solo il testo",
+          "## " not in nascosti.essay_text().replace("## Un dettaglio", ""))
+
+    capitoli = p._ordered_chapters()
+    check("per gli export il saggio è un capitolo solo, con il suo titolo",
+          len(capitoli) == 1 and capitoli[0][0] == "Il cielo")
+    blocchi = chapter_blocks(*capitoli[0])
+    livelli = [b[1] for b in blocchi if b[0] == "heading"]
+    check("titolo 1, parti 2, sezioni 3", livelli[:3] == [1, 2, 3])
+
+    t, nxt = renumber_footnotes("a[^x]\n```\n[^x]\n```\n[^x]: n", 5)
+    check("le note nei blocchi di codice non si toccano",
+          t == "a[^5]\n```\n[^x]\n```\n[^5]: n" and nxt == 6)
+
+    # --- salva e riapri ---------------------------------------------------
+    d = tempfile.mkdtemp()
+    f = os.path.join(d, "saggio.rwr")
+    p.save(f)
+    q = Project()
+    q.load(f)
+    qp = [c for c in q.chapters if not c.is_cover]
+    check("riaperto è un saggio", q.is_essay())
+    check("con la scheda", q.essay["thesis"] == "La luce blu si diffonde di più."
+          and q.essay["author"] == "Ada")
+    check("e scopo, obiettivo e schema di ogni parte",
+          qp[1].target_words == 400 and qp[3].purpose.startswith("Affrontare")
+          and qp[3].part_key == "objection")
+    q.new("Libro")
+    check("un progetto nuovo dopo un saggio è un libro",
+          not q.is_essay() and "essay" not in q.meta and "parts" not in q.meta)
+    libro = Project()
+    libro.load(os.path.join(d, "saggio.rwr"))
+    libro.meta.pop("kind")
+    check("senza «kind» il progetto è un libro come prima",
+          not libro.is_essay() and len(libro._ordered_chapters()) == 5)
+
+    # --- gli export -------------------------------------------------------
+    q = Project()
+    q.load(f)
+    q._lang = "it"
+    for fmt, meth in (("txt", "export_txt"), ("md", "export_markdown"),
+                      ("html", "export_html"), ("odt", "export_odt"),
+                      ("docx", "export_docx"), ("pdf", "export_pdf"),
+                      ("epub", "export_epub")):
+        getattr(q, meth)(os.path.join(d, f"s.{fmt}"))
+    md = open(os.path.join(d, "s.md"), encoding="utf-8").read()
+    check("Markdown: il saggio è il «#», le parti «##»",
+          md.startswith("# Il cielo\n") and "\n## Primo argomento\n" in md
+          and "\n### Un dettaglio\n" in md)
+    check("Markdown: niente copertina né separatori",
+          "---" not in md and md.count("# Il cielo") == 1)
+    txt = open(os.path.join(d, "s.txt"), encoding="utf-8").read()
+    check("TXT: il titolo una volta sola", txt.count("Il cielo") == 1)
+    html = open(os.path.join(d, "s.html"), encoding="utf-8").read()
+    check("HTML: niente copertina e niente indice",
+          'class="cover"' not in html and 'class="toc"' not in html)
+    check("HTML: titolo h1, parti h2", "<h1" in html and "<h2" in html
+          and ">Primo argomento</h2>" in html)
+    cartella = q.export_html(os.path.join(d, "m.html"), multifile=True)
+    check("HTML a più file: una pagina sola",
+          os.listdir(cartella) == ["index.html"])
+    odt = zipfile.ZipFile(os.path.join(d, "s.odt")).read("content.xml").decode()
+    check("ODT: niente copertina, il primo titolo è il saggio",
+          'text:style-name="Title"' not in odt
+          and odt.index("Il cielo") < odt.index("Primo argomento"))
+    check("ODT: le parti sono Titolo 2",
+          'text:style-name="Heading_20_2" text:outline-level="2">Primo argomento' in odt)
+    docx = zipfile.ZipFile(os.path.join(d, "s.docx")).read("word/document.xml").decode()
+    check("DOCX: niente copertina (il titolo una volta sola)",
+          docx.count(">Il cielo<") == 1)
+    check("DOCX: le parti sono Titolo 2", 'w:val="Heading2"' in docx)
+    pdf = open(os.path.join(d, "s.pdf"), "rb").read()
+    check("PDF: una pagina, senza copertina né indice",
+          pdf.count(b"/Type /Page\n") + pdf.count(b"/Type /Page ") + pdf.count(b"/Type/Page") >= 1
+          and b"Indice" not in pdf)
+    libro_pdf = os.path.join(d, "libro.pdf")
+    libro.export_pdf(libro_pdf)
+    check("il libro ha ancora il suo indice", b"Indice" in open(libro_pdf, "rb").read())
+
+    # --- PDF tipografico: il sorgente LaTeX ----------------------------------
+    w = tempfile.mkdtemp()
+    os.makedirs(os.path.join(w, "img"), exist_ok=True)
+    tex = open(pw_typeset.build_document(q.typeset_data(), w), encoding="utf-8").read()
+    corpo = tex[tex.index(r"\begin{document}"):]
+    check("tipografico: niente copertina né indice",
+          r"\tableofcontents" not in corpo and "titlepage" not in corpo)
+    check("tipografico: il saggio è il capitolo, le parti sezioni",
+          r"\chapter{Il cielo}" in corpo and r"\section*{Primo argomento}" in corpo)
+
+
 def main():
     for fn in (test_save_load_roundtrip, test_autosave_non_mutating,
                test_chapter_title_priority, test_export_txt,
@@ -2283,7 +2445,8 @@ def main():
                test_epub_cover_png, test_simple_png, test_import_text,
                test_attached_images, test_formule_tabelle_immagini,
                test_pdf_tipografico,
-               test_titoli_dei_capitoli, test_comandi_di_formattazione):
+               test_titoli_dei_capitoli, test_comandi_di_formattazione,
+               test_saggio_breve):
         fn()
     print("\n" + "=" * 50)
     print(f"RISULTATO: {PASSED} superati, {FAILED} falliti")

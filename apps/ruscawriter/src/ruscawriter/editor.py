@@ -180,6 +180,8 @@ from .i18n import (Translator, LANGUAGES, LOCALE_ALIASES, available_languages,
 # mai GTK e usa solo la libreria standard, così il dizionario funziona a
 # macchina scollegata e non aggiunge niente da installare.
 from . import mdict as pw_mdict
+from .essay_ui import EssayMixin
+from .model import KIND_BOOK, KIND_ESSAY
 from .mdict import MdxError
 
 APP_ID = "org.ruscalinux.RuscaWriter"
@@ -777,7 +779,7 @@ def ensure_elision_dictionaries(locales):
     return written
 
 
-class RuscaWriterWindow(Adw.ApplicationWindow):
+class RuscaWriterWindow(EssayMixin, Adw.ApplicationWindow):
     def __init__(self, app):
         super().__init__(application=app, title=APP_NAME)
         self.app = app
@@ -2271,6 +2273,9 @@ class RuscaWriterWindow(Adw.ApplicationWindow):
                                       ellipsize=Pango.EllipsizeMode.END)
         self.center_title.add_css_class("heading")
         center.append(self.center_title)
+        # EN/IT: essay only: thesis, purpose and guide questions
+        # / solo saggio: tesi, scopo e domande guida
+        center.append(self._build_essay_strip())
 
         # Area di scrittura. libspelling (Spelling.TextBufferAdapter) richiede
         # un GtkSource.Buffer, non un Gtk.TextBuffer normale: quindi, se
@@ -2382,10 +2387,21 @@ class RuscaWriterWindow(Adw.ApplicationWindow):
 
         # colonna destra
         right = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        right_head = Gtk.Box(spacing=6)
         self.lbl_right = Gtk.Label(label="", xalign=0, margin_start=12,
                                    margin_top=8, margin_bottom=6)
         self.lbl_right.add_css_class("heading")
-        right.append(self.lbl_right)
+        right_head.append(self.lbl_right)
+        # EN: in an essay the right column has two pages, the sheet and the
+        #     notes; in a book only the notes, as before.
+        # IT: nel saggio la colonna di destra ha due pagine, la scheda e le
+        #     note; nel libro solo le note, come prima.
+        self.right_stack = Gtk.Stack(vexpand=True)
+        self.right_switcher = Gtk.StackSwitcher(stack=self.right_stack,
+                                                margin_start=6, margin_top=6,
+                                                margin_bottom=6, visible=False)
+        right_head.append(self.right_switcher)
+        right.append(right_head)
         self.note_view = Gtk.TextView(top_margin=12, bottom_margin=12,
                                       left_margin=12, right_margin=12)
         self.note_view.set_wrap_mode(Gtk.WrapMode.WORD)
@@ -2396,7 +2412,11 @@ class RuscaWriterWindow(Adw.ApplicationWindow):
         sw_right.set_policy(Gtk.PolicyType.AUTOMATIC, Gtk.PolicyType.AUTOMATIC)
         sw_right.set_vexpand(True)
         sw_right.set_child(self.note_view)
-        right.append(sw_right)
+        self.right_stack.add_titled(self._build_essay_sheet(), "sheet",
+                                    self.t("col_sheet"))
+        self.right_stack.add_titled(sw_right, "notes", self.t("col_notes"))
+        self.right_stack.set_visible_child_name("notes")
+        right.append(self.right_stack)
 
         self.paned_outer = paned_outer
         self.paned_inner = paned_inner
@@ -2495,8 +2515,13 @@ class RuscaWriterWindow(Adw.ApplicationWindow):
                     for c in self.project.chapters if not c.is_cover)
         total_chars = sum(self._count_chars(c.text)
                           for c in self.project.chapters if not c.is_cover)
-        self.wordcount_label.set_text(self.t("wc_chapter", n=chapter_words))
-        self.totalcount_label.set_text(self.t("wc_total", n=total))
+        if self.project.is_essay():
+            part, whole = self._essay_wordcount()
+            self.wordcount_label.set_text(part)
+            self.totalcount_label.set_text(whole)
+        else:
+            self.wordcount_label.set_text(self.t("wc_chapter", n=chapter_words))
+            self.totalcount_label.set_text(self.t("wc_total", n=total))
         pages = max(1, round(total / 250)) if total else 0
         detail = (self.t("wc_chars", n=total_chars) + "    "
                   + self.t("wc_pages", n=pages))
@@ -2507,7 +2532,9 @@ class RuscaWriterWindow(Adw.ApplicationWindow):
         self.detail_label.set_text(detail)
 
     def _chapter_title(self, ch):
-        return ch.title_with_fallback(self.t("chapter_n"), self.t("cover_label"))
+        return ch.title_with_fallback(
+            self.t("part_n" if self.project.is_essay() else "chapter_n"),
+            self.t("cover_label"))
 
     def on_ui_lang_changed(self, code):
         if code == self.lang:
@@ -2567,6 +2594,7 @@ class RuscaWriterWindow(Adw.ApplicationWindow):
         self.spell_combo.set_tooltip_text(self.t("tip_spell_lang"))
         self.lbl_left.set_text(self.t("col_chapters"))
         self.lbl_right.set_text(self.t("col_notes"))
+        self._apply_project_kind()
         if self.current is not None:
             self.center_title.set_text(self._chapter_title(self.current))
         else:
@@ -2624,9 +2652,11 @@ class RuscaWriterWindow(Adw.ApplicationWindow):
         # mano nella frase: arriva dalle voci di menu vere. Cosi' se un giorno
         # una voce cambia nome, o viene tradotta, il suggerimento la segue e
         # non puo' piu' indicare un comando che non esiste.
-        self.center_title.set_text(self.t("empty_hint",
+        essay = self.project.is_essay()
+        self.center_title.set_text(self.t("essay_empty_hint" if essay else "empty_hint",
                                           menu=self.t("main_menu"),
                                           item=self.t("mi_add")))
+        self._update_essay_strip()
         self._set_editing_enabled(False)
 
     def _set_editing_enabled(self, enabled):
@@ -2722,6 +2752,9 @@ class RuscaWriterWindow(Adw.ApplicationWindow):
         self._highlight_markdown()
         self._update_wordcount()
         self._update_format_actions()
+        if self.project.is_essay():
+            self._essay_part_load()
+            self._update_essay_strip()
         if getattr(self, "_preview_mode", False):
             self._render_preview()
 
@@ -2773,6 +2806,12 @@ class RuscaWriterWindow(Adw.ApplicationWindow):
             self.center_title.set_text(title)
         self._highlight_markdown()
         self._update_wordcount()
+        if self.project.is_essay():
+            # le domande guida restano solo finché la parte è vuota
+            empty = not self.current.text.strip()
+            if empty != getattr(self, "_essay_part_was_empty", None):
+                self._essay_part_was_empty = empty
+                self._update_essay_strip()
 
     # ---- immagini: figura vera, o riquadro per collegarla ------------------
     def _image_texture(self, name):
@@ -3083,17 +3122,24 @@ class RuscaWriterWindow(Adw.ApplicationWindow):
 
     # ---- File: nuovo / apri / salva ----------------------------------------
     def on_new(self, *_):
-        def proceed():
-            self._ask_text(self.t("dlg_new_title"), self.t("dlg_new_prompt"),
-                           self.t("default_project"), self._do_new)
-        self._guard_discard(proceed)
+        self._guard_discard(self._new_project_dialog)
 
-    def _do_new(self, title):
+    def _do_new(self, title, kind=KIND_BOOK, scheme=None):
         title = (title or "").strip() or self.t("default_project")
         self.current = None
-        self.project.new(title)
+        if kind == KIND_ESSAY:
+            self.project.new_essay(title, scheme or pw_model.ESSAY_DEFAULT_SCHEME,
+                                   self._part_label)
+            # il saggio si apre sulla prima parte, con la scheda accanto
+            first = 1 if len(self.project.chapters) > 1 else 0
+        else:
+            self.project.new(title)
+            first = 0
         self.project._lang = self.lang
-        self._refresh_chapter_list(0)
+        self._apply_project_kind()
+        self._refresh_chapter_list(first)
+        if kind == KIND_ESSAY:
+            self.right_stack.set_visible_child_name("sheet")
         self._mark_clean()
 
     def on_open(self, *_):
@@ -3130,7 +3176,9 @@ class RuscaWriterWindow(Adw.ApplicationWindow):
                 # applica la lingua ortografica del documento tramite il
                 # percorso unico (gestisce libspelling e gspell2)
                 self._set_spell_lang(sl)
-            self._refresh_chapter_list(0)
+            self._apply_project_kind()
+            self._refresh_chapter_list(1 if self.project.is_essay()
+                                       and len(self.project.chapters) > 1 else 0)
             self._mark_clean()
         except Exception as exc:
             self._error(self.t("err_open", e=exc))
