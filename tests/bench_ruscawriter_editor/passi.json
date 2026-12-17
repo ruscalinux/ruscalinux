@@ -1,166 +1,536 @@
 [
- {"id": "it-api-numeri", "lang": "it", "reader": "general",
+ {
+  "id": "it-api-numeri",
+  "lang": "it",
+  "reader": "general",
   "purpose": "Spiegare perché le api sono importanti per l'agricoltura",
   "text": "Le api impollinano il 75% delle colture alimentari del mondo. Senza di loro molti frutti sparirebbero dai mercati. L'impollinazione entomofila è infatti il principale meccanismo di fecondazione delle angiosperme coltivate, e la sua riduzione comporterebbe una contrazione delle rese che gli economisti hanno provato a stimare con modelli diversi, arrivando però a risultati molto lontani fra loro, perché ogni modello fa ipotesi diverse sul comportamento degli agricoltori e dei mercati.",
   "problems": [
-   {"id": "fonte", "cat": "evidence", "anchor": "il 75% delle colture alimentari", "note": "dato senza fonte"},
-   {"id": "termini", "cat": "term", "anchor": "L'impollinazione entomofila", "note": "termini tecnici non spiegati (entomofila, angiosperme)"},
-   {"id": "frase", "cat": "clarity", "anchor": "la sua riduzione comporterebbe una contrazione delle rese", "note": "frase lunghissima e astratta"}]},
- {"id": "it-vaccino-assoluto", "lang": "it", "reader": "general",
+   {
+    "id": "fonte",
+    "cat": "evidence",
+    "anchor": "il 75% delle colture alimentari",
+    "note": "dato senza fonte"
+   },
+   {
+    "id": "termini",
+    "cat": "term",
+    "anchor": "L'impollinazione entomofila",
+    "note": "termini tecnici non spiegati (entomofila, angiosperme)"
+   },
+   {
+    "id": "frase",
+    "cat": "clarity",
+    "anchor": "la sua riduzione comporterebbe una contrazione delle rese",
+    "note": "frase lunghissima e astratta",
+    "zone": "L'impollinazione entomofila è infatti il principale meccanismo di fecondazione delle angiosperme coltivate, e la sua riduzione comporterebbe una contrazione delle rese che gli economisti hanno provato a stimare con modelli diversi, arrivando però a risultati molto lontani fra loro, perché ogni modello fa ipotesi diverse sul comportamento degli agricoltori e dei mercati."
+   }
+  ]
+ },
+ {
+  "id": "it-vaccino-assoluto",
+  "lang": "it",
+  "reader": "general",
   "purpose": "Raccontare come si misura l'efficacia di un farmaco",
   "text": "È dimostrato che i nuovi farmaci funzionano sempre meglio dei vecchi. Per saperlo si fa uno studio controllato: un gruppo riceve il farmaco, un altro un placebo, e nessuno sa chi ha ricevuto che cosa. Alla fine si confrontano i due gruppi.",
   "problems": [
-   {"id": "assoluto", "cat": "evidence", "anchor": "È dimostrato che i nuovi farmaci funzionano sempre meglio dei vecchi", "note": "affermazione assoluta e falsa in generale"},
-   {"id": "placebo", "cat": "term", "anchor": "un placebo", "note": "termine da spiegare per il pubblico generale"}]},
- {"id": "it-terremoti-ordine", "lang": "it", "reader": "general",
+   {
+    "id": "assoluto",
+    "cat": "evidence",
+    "anchor": "È dimostrato che i nuovi farmaci funzionano sempre meglio dei vecchi",
+    "note": "affermazione assoluta e falsa in generale"
+   },
+   {
+    "id": "placebo",
+    "cat": "term",
+    "anchor": "un placebo",
+    "note": "termine da spiegare per il pubblico generale"
+   }
+  ]
+ },
+ {
+  "id": "it-terremoti-ordine",
+  "lang": "it",
+  "reader": "general",
   "purpose": "Spiegare che cos'è la magnitudo di un terremoto",
   "text": "La scala è logaritmica: ogni punto in più corrisponde a circa 32 volte più energia. La magnitudo misura l'energia liberata da un terremoto. Per esempio, un terremoto di magnitudo 6 libera circa mille volte l'energia di uno di magnitudo 4.",
   "problems": [
-   {"id": "ordine", "cat": "order", "anchor": "La scala è logaritmica", "note": "la regola arriva prima della definizione"},
-   {"id": "logaritmica", "cat": "term", "anchor": "logaritmica", "note": "termine da spiegare"}]},
- {"id": "it-roma-salto", "lang": "it", "reader": "general",
+   {
+    "id": "ordine",
+    "cat": "order",
+    "anchor": "La scala è logaritmica",
+    "note": "la regola arriva prima della definizione"
+   },
+   {
+    "id": "logaritmica",
+    "cat": "term",
+    "anchor": "logaritmica",
+    "note": "termine da spiegare"
+   }
+  ]
+ },
+ {
+  "id": "it-roma-salto",
+  "lang": "it",
+  "reader": "general",
   "purpose": "Spiegare perché il calcestruzzo romano dura tanto",
   "text": "Molti porti romani sono ancora in piedi dopo duemila anni, battuti dalle onde ogni giorno.\n\nLa calce viva reagisce con l'acqua producendo calore. Nel Novecento si è diffuso il cemento Portland, che si usa ancora oggi nei cantieri di tutto il mondo.",
   "problems": [
-   {"id": "salto", "cat": "logic", "anchor": "La calce viva reagisce con l'acqua producendo calore", "note": "paragrafo senza legame con il precedente e con lo scopo"},
-   {"id": "fuori", "cat": "order", "anchor": "Nel Novecento si è diffuso il cemento Portland", "note": "informazione fuori tema, non spiega la durata"}]},
- {"id": "it-sonno-causa", "lang": "it", "reader": "general",
+   {
+    "id": "salto",
+    "cat": "logic",
+    "anchor": "La calce viva reagisce con l'acqua producendo calore",
+    "note": "paragrafo senza legame con il precedente e con lo scopo"
+   },
+   {
+    "id": "fuori",
+    "cat": "order",
+    "anchor": "Nel Novecento si è diffuso il cemento Portland",
+    "note": "informazione fuori tema, non spiega la durata"
+   }
+  ]
+ },
+ {
+  "id": "it-sonno-causa",
+  "lang": "it",
+  "reader": "general",
   "purpose": "Raccontare che cosa sappiamo del sonno degli studenti",
   "text": "Gli studenti che dormono di più prendono voti migliori. Quindi dormire otto ore fa diventare più intelligenti. Per questo le scuole dovrebbero cominciare più tardi.",
   "problems": [
-   {"id": "causa", "cat": "logic", "anchor": "Quindi dormire otto ore fa diventare più intelligenti", "note": "correlazione presentata come causa"},
-   {"id": "fonte", "cat": "evidence", "anchor": "Gli studenti che dormono di più prendono voti migliori", "note": "affermazione senza fonte"}]},
- {"id": "it-inflazione-gergo", "lang": "it", "reader": "general",
+   {
+    "id": "causa",
+    "cat": "logic",
+    "anchor": "Quindi dormire otto ore fa diventare più intelligenti",
+    "note": "correlazione presentata come causa"
+   },
+   {
+    "id": "fonte",
+    "cat": "evidence",
+    "anchor": "Gli studenti che dormono di più prendono voti migliori",
+    "note": "affermazione senza fonte"
+   }
+  ]
+ },
+ {
+  "id": "it-inflazione-gergo",
+  "lang": "it",
+  "reader": "general",
   "purpose": "Spiegare che cos'è l'inflazione a chi non studia economia",
   "text": "L'inflazione è l'aumento generalizzato del livello dei prezzi, misurato dall'IPCA, che deprime il potere d'acquisto delle famiglie a reddito fisso e incide sulle aspettative degli operatori. La BCE persegue un target del 2% nel medio periodo.",
   "problems": [
-   {"id": "sigla1", "cat": "term", "anchor": "IPCA", "note": "sigla non sciolta"},
-   {"id": "sigla2", "cat": "term", "anchor": "La BCE persegue un target del 2%", "note": "sigla e gergo (target, medio periodo)"},
-   {"id": "lettore", "cat": "reader", "anchor": "incide sulle aspettative degli operatori", "note": "registro troppo tecnico per il pubblico generale"}]},
- {"id": "it-luna-numeri", "lang": "it", "reader": "general",
+   {
+    "id": "sigla1",
+    "cat": "term",
+    "anchor": "IPCA",
+    "note": "sigla non sciolta"
+   },
+   {
+    "id": "sigla2",
+    "cat": "term",
+    "anchor": "La BCE persegue un target del 2%",
+    "note": "sigla e gergo (target, medio periodo)"
+   },
+   {
+    "id": "lettore",
+    "cat": "reader",
+    "anchor": "incide sulle aspettative degli operatori",
+    "note": "registro troppo tecnico per il pubblico generale"
+   }
+  ]
+ },
+ {
+  "id": "it-luna-numeri",
+  "lang": "it",
+  "reader": "general",
   "purpose": "Far capire quanto è lontana la Luna",
   "text": "La Luna dista in media 384.400 chilometri dalla Terra. La luce, che viaggia a quasi 300.000 chilometri al secondo, impiega poco più di un secondo per arrivare fin qui.",
   "problems": [
-   {"id": "scala", "cat": "term", "anchor": "384.400 chilometri", "note": "numero grande senza un paragone di scala"}]},
- {"id": "it-citazione", "lang": "it", "reader": "informed",
+   {
+    "id": "scala",
+    "cat": "term",
+    "anchor": "384.400 chilometri",
+    "note": "numero grande senza un paragone di scala"
+   }
+  ]
+ },
+ {
+  "id": "it-citazione",
+  "lang": "it",
+  "reader": "informed",
   "purpose": "Mostrare come Galileo descriveva il metodo",
   "text": "Galileo scriveva che «il libro della natura è scritto in lingua matematica, e i caratteri son triangoli, cerchi ed altre figure geometriche». Questa idea ha cambiato il modo di fare scienza.",
   "problems": [
-   {"id": "fonte", "cat": "evidence", "anchor": "il libro della natura è scritto in lingua matematica", "note": "citazione senza opera e luogo"},
-   {"id": "vago", "cat": "clarity", "anchor": "Questa idea ha cambiato il modo di fare scienza", "note": "affermazione vaga: in che modo?"}]},
- {"id": "it-plastica-elenco", "lang": "it", "reader": "general",
+   {
+    "id": "fonte",
+    "cat": "evidence",
+    "anchor": "il libro della natura è scritto in lingua matematica",
+    "note": "citazione senza opera e luogo"
+   },
+   {
+    "id": "vago",
+    "cat": "clarity",
+    "anchor": "Questa idea ha cambiato il modo di fare scienza",
+    "note": "affermazione vaga: in che modo?"
+   }
+  ]
+ },
+ {
+  "id": "it-plastica-elenco",
+  "lang": "it",
+  "reader": "general",
   "purpose": "Spiegare perché la plastica nei mari è un problema",
   "text": "Inoltre la plastica si spezza in frammenti piccolissimi.\n\nInoltre questi frammenti vengono mangiati dai pesci.\n\nInoltre arrivano fino alle nostre tavole.\n\nInoltre non sappiamo ancora quanto facciano male.",
   "problems": [
-   {"id": "elenco", "cat": "order", "anchor": "Inoltre questi frammenti vengono mangiati dai pesci", "note": "elenco di paragrafi di una frase, connettivo ripetuto: manca il ragionamento"},
-   {"id": "incerto", "cat": "evidence", "anchor": "non sappiamo ancora quanto facciano male", "note": "punto aperto da precisare con lo stato degli studi"}]},
- {"id": "it-passivo", "lang": "it", "reader": "general",
+   {
+    "id": "elenco",
+    "cat": "order",
+    "anchor": "Inoltre questi frammenti vengono mangiati dai pesci",
+    "note": "elenco di paragrafi di una frase, connettivo ripetuto: manca il ragionamento"
+   },
+   {
+    "id": "incerto",
+    "cat": "evidence",
+    "anchor": "non sappiamo ancora quanto facciano male",
+    "note": "punto aperto da precisare con lo stato degli studi"
+   }
+  ]
+ },
+ {
+  "id": "it-passivo",
+  "lang": "it",
+  "reader": "general",
   "purpose": "Raccontare come si scoprì la penicillina",
   "text": "Nel 1928 venne effettuata da parte di Alexander Fleming l'osservazione della presenza di una muffa che aveva determinato l'inibizione della crescita dei batteri in una piastra lasciata incustodita durante le vacanze.",
   "problems": [
-   {"id": "pesante", "cat": "clarity", "anchor": "venne effettuata da parte di Alexander Fleming l'osservazione", "note": "passivo e nominalizzazioni: frase pesante"}]},
- {"id": "it-conclusione-presto", "lang": "it", "reader": "general",
+   {
+    "id": "pesante",
+    "cat": "clarity",
+    "anchor": "venne effettuata da parte di Alexander Fleming l'osservazione",
+    "note": "passivo e nominalizzazioni: frase pesante",
+    "zone": "Nel 1928 venne effettuata da parte di Alexander Fleming l'osservazione della presenza di una muffa che aveva determinato l'inibizione della crescita dei batteri in una piastra lasciata incustodita durante le vacanze."
+   }
+  ]
+ },
+ {
+  "id": "it-conclusione-presto",
+  "lang": "it",
+  "reader": "general",
   "purpose": "Presentare la domanda: perché le foglie cambiano colore",
   "text": "In conclusione, le foglie diventano gialle perché perdono la clorofilla. Ogni autunno i boschi cambiano colore, e molti si chiedono perché.",
   "problems": [
-   {"id": "presto", "cat": "order", "anchor": "In conclusione, le foglie diventano gialle", "note": "conclusione in apertura della domanda di partenza"}]},
- {"id": "it-ripetizione", "lang": "it", "reader": "general",
+   {
+    "id": "presto",
+    "cat": "order",
+    "anchor": "In conclusione, le foglie diventano gialle",
+    "note": "conclusione in apertura della domanda di partenza"
+   }
+  ]
+ },
+ {
+  "id": "it-ripetizione",
+  "lang": "it",
+  "reader": "general",
   "purpose": "Descrivere il ciclo dell'acqua",
   "text": "L'acqua evapora dai mari e sale nell'atmosfera, dove l'atmosfera si raffredda e l'acqua forma le nuvole; poi l'acqua ricade sotto forma di pioggia e l'acqua torna ai mari attraverso i fiumi.",
   "problems": [
-   {"id": "ripeti", "cat": "reader", "anchor": "l'acqua forma le nuvole", "note": "ripetizioni ravvicinate di «acqua» e «atmosfera»"}]},
- {"id": "it-ipotesi-certezza", "lang": "it", "reader": "informed",
+   {
+    "id": "ripeti",
+    "cat": "reader",
+    "anchor": "l'acqua forma le nuvole",
+    "note": "ripetizioni ravvicinate di «acqua» e «atmosfera»"
+   }
+  ]
+ },
+ {
+  "id": "it-ipotesi-certezza",
+  "lang": "it",
+  "reader": "informed",
   "purpose": "Spiegare che cosa sappiamo della materia oscura",
   "text": "La materia oscura è fatta di particelle chiamate WIMP, che attraversano la Terra senza fermarsi. Gli astronomi la vedono indirettamente, dal modo in cui le galassie ruotano.",
   "problems": [
-   {"id": "certezza", "cat": "evidence", "anchor": "La materia oscura è fatta di particelle chiamate WIMP", "note": "ipotesi presentata come fatto accertato"},
-   {"id": "sigla", "cat": "term", "anchor": "WIMP", "note": "sigla non sciolta"}]},
- {"id": "it-esempio-dopo", "lang": "it", "reader": "general",
+   {
+    "id": "certezza",
+    "cat": "evidence",
+    "anchor": "La materia oscura è fatta di particelle chiamate WIMP",
+    "note": "ipotesi presentata come fatto accertato"
+   },
+   {
+    "id": "sigla",
+    "cat": "term",
+    "anchor": "WIMP",
+    "note": "sigla non sciolta"
+   }
+  ]
+ },
+ {
+  "id": "it-esempio-dopo",
+  "lang": "it",
+  "reader": "general",
   "purpose": "Spiegare l'effetto Doppler",
   "text": "L'effetto Doppler è la variazione della frequenza percepita di un'onda dovuta al moto relativo fra sorgente e osservatore. È quello che succede quando passa un'ambulanza: la sirena sembra più acuta mentre si avvicina e più grave mentre si allontana.",
   "problems": [
-   {"id": "astratto", "cat": "order", "anchor": "L'effetto Doppler è la variazione della frequenza percepita", "note": "definizione astratta prima dell'esempio concreto"}]},
- {"id": "it-tesi-assente", "lang": "it", "reader": "general",
+   {
+    "id": "astratto",
+    "cat": "order",
+    "anchor": "L'effetto Doppler è la variazione della frequenza percepita",
+    "note": "definizione astratta prima dell'esempio concreto"
+   }
+  ]
+ },
+ {
+  "id": "it-tesi-assente",
+  "lang": "it",
+  "reader": "general",
   "purpose": "Introdurre la tesi: il lavoro da remoto aumenta la produttività di alcuni lavori, non di tutti",
   "text": "Da qualche anno molte persone lavorano da casa. Alcune aziende lo incoraggiano, altre lo vietano. Ci sono articoli a favore e articoli contro, e ognuno ha la sua opinione.",
   "problems": [
-   {"id": "tesi", "cat": "logic", "anchor": "ognuno ha la sua opinione", "note": "l'introduzione non dichiara la tesi"}]},
- {"id": "it-frase-lunga", "lang": "it", "reader": "general",
+   {
+    "id": "tesi",
+    "cat": "logic",
+    "anchor": "ognuno ha la sua opinione",
+    "note": "l'introduzione non dichiara la tesi"
+   }
+  ]
+ },
+ {
+  "id": "it-frase-lunga",
+  "lang": "it",
+  "reader": "general",
   "purpose": "Spiegare come funziona un vaccino a mRNA",
   "text": "Il vaccino porta nelle cellule un'istruzione, l'mRNA, che dice loro di costruire per poco tempo una proteina innocua uguale a quella che si trova sulla superficie del virus, in modo che il sistema immunitario, vedendola, impari a riconoscerla e prepari gli anticorpi e le cellule di memoria che serviranno se un giorno il virus vero entrerà nell'organismo e cercherà di moltiplicarsi.",
   "problems": [
-   {"id": "lunga", "cat": "clarity", "anchor": "in modo che il sistema immunitario, vedendola, impari a riconoscerla", "note": "frase di oltre 60 parole"},
-   {"id": "mrna", "cat": "term", "anchor": "l'mRNA", "note": "sigla nominata ma non spiegata davvero"}]},
- {"id": "it-tono", "lang": "it", "reader": "general",
+   {
+    "id": "lunga",
+    "cat": "clarity",
+    "anchor": "in modo che il sistema immunitario, vedendola, impari a riconoscerla",
+    "note": "frase di oltre 60 parole",
+    "zone": "Il vaccino porta nelle cellule un'istruzione, l'mRNA, che dice loro di costruire per poco tempo una proteina innocua uguale a quella che si trova sulla superficie del virus, in modo che il sistema immunitario, vedendola, impari a riconoscerla e prepari gli anticorpi e le cellule di memoria che serviranno se un giorno il virus vero entrerà nell'organismo e cercherà di moltiplicarsi."
+   },
+   {
+    "id": "mrna",
+    "cat": "term",
+    "anchor": "l'mRNA",
+    "note": "sigla nominata ma non spiegata davvero"
+   }
+  ]
+ },
+ {
+  "id": "it-tono",
+  "lang": "it",
+  "reader": "general",
   "purpose": "Spiegare che cos'è un buco nero",
   "text": "Un buco nero è una regione dello spazio dove la gravità è così forte che nemmeno la luce può uscirne. Roba da far girare la testa, ragazzi! Si forma quando una stella molto grande, alla fine della sua vita, collassa su se stessa.",
   "problems": [
-   {"id": "tono", "cat": "reader", "anchor": "Roba da far girare la testa, ragazzi!", "note": "tono fuori registro"}]},
- {"id": "it-quindi", "lang": "it", "reader": "general",
+   {
+    "id": "tono",
+    "cat": "reader",
+    "anchor": "Roba da far girare la testa, ragazzi!",
+    "note": "tono fuori registro"
+   }
+  ]
+ },
+ {
+  "id": "it-quindi",
+  "lang": "it",
+  "reader": "general",
   "purpose": "Spiegare perché il mare è salato",
   "text": "La pioggia scioglie i sali delle rocce e i fiumi li portano al mare. Quindi il Mar Morto è il mare più salato del mondo.",
   "problems": [
-   {"id": "nonsegue", "cat": "logic", "anchor": "Quindi il Mar Morto è il mare più salato del mondo", "note": "la conclusione non segue da ciò che precede"}]},
- {"id": "it-paragrafo-due-idee", "lang": "it", "reader": "general",
+   {
+    "id": "nonsegue",
+    "cat": "logic",
+    "anchor": "Quindi il Mar Morto è il mare più salato del mondo",
+    "note": "la conclusione non segue da ciò che precede"
+   }
+  ]
+ },
+ {
+  "id": "it-paragrafo-due-idee",
+  "lang": "it",
+  "reader": "general",
   "purpose": "Spiegare perché il pane raffermo diventa duro",
   "text": "Il pane diventa duro perché l'amido, cotto in forno, col tempo si riorganizza in strutture più rigide e trattiene meno acqua. Anche il pane fatto con il lievito madre dura di più, e molti panifici lo preferiscono per il sapore, che è più acidulo e complesso, e per la crosta.",
   "problems": [
-   {"id": "dueidee", "cat": "order", "anchor": "Anche il pane fatto con il lievito madre dura di più", "note": "seconda idea nello stesso paragrafo, fuori dallo scopo"}]},
- {"id": "it-studio-vago", "lang": "it", "reader": "general",
+   {
+    "id": "dueidee",
+    "cat": "order",
+    "anchor": "Anche il pane fatto con il lievito madre dura di più",
+    "note": "seconda idea nello stesso paragrafo, fuori dallo scopo"
+   }
+  ]
+ },
+ {
+  "id": "it-studio-vago",
+  "lang": "it",
+  "reader": "general",
   "purpose": "Raccontare che cosa sappiamo dei cani e delle emozioni",
   "text": "Secondo uno studio, i cani capiscono le emozioni umane meglio di quanto pensiamo. Lo si vede da come ci guardano.",
   "problems": [
-   {"id": "studio", "cat": "evidence", "anchor": "Secondo uno studio", "note": "studio senza fonte"},
-   {"id": "prova", "cat": "logic", "anchor": "Lo si vede da come ci guardano", "note": "prova aneddotica"}]},
- {"id": "it-pulito-1", "lang": "it", "reader": "general",
+   {
+    "id": "studio",
+    "cat": "evidence",
+    "anchor": "Secondo uno studio",
+    "note": "studio senza fonte"
+   },
+   {
+    "id": "prova",
+    "cat": "logic",
+    "anchor": "Lo si vede da come ci guardano",
+    "note": "prova aneddotica"
+   }
+  ]
+ },
+ {
+  "id": "it-pulito-1",
+  "lang": "it",
+  "reader": "general",
   "purpose": "Spiegare perché il ghiaccio galleggia",
   "text": "Quasi tutte le sostanze, quando diventano solide, si stringono e pesano di più a parità di volume. L'acqua fa il contrario: quando gela, le sue molecole si sistemano in una specie di rete ordinata, con molti spazi vuoti. Per questo il ghiaccio è più leggero dell'acqua liquida e galleggia, ed è per questo che d'inverno i laghi gelano in superficie, mentre sotto i pesci continuano a nuotare.",
-  "problems": []},
- {"id": "it-pulito-2", "lang": "it", "reader": "general",
+  "problems": []
+ },
+ {
+  "id": "it-pulito-2",
+  "lang": "it",
+  "reader": "general",
   "purpose": "Raccontare come nasce un arcobaleno",
   "text": "Un arcobaleno compare quando il Sole è alle nostre spalle e davanti a noi c'è la pioggia. Ogni goccia fa da piccolo prisma: la luce entra, si piega, rimbalza sul fondo della goccia ed esce divisa nei suoi colori. Ognuno di noi vede il suo arcobaleno, fatto dalle gocce che si trovano proprio nella direzione giusta rispetto ai suoi occhi.",
-  "problems": []},
- {"id": "it-pulito-3", "lang": "it", "reader": "general",
+  "problems": []
+ },
+ {
+  "id": "it-pulito-3",
+  "lang": "it",
+  "reader": "general",
   "purpose": "Spiegare a che cosa servono le stagioni",
   "text": "Le stagioni non dipendono dalla distanza fra la Terra e il Sole, ma dall'inclinazione dell'asse terrestre. Quando il nostro emisfero è inclinato verso il Sole, i raggi arrivano più diritti e le giornate sono più lunghe: è estate. Sei mesi dopo succede il contrario, ed è inverno.",
-  "problems": []},
- {"id": "it-numero-senza-unita", "lang": "it", "reader": "general",
+  "problems": []
+ },
+ {
+  "id": "it-numero-senza-unita",
+  "lang": "it",
+  "reader": "general",
   "purpose": "Spiegare quanto pesa una nuvola",
   "text": "Una nuvola di medie dimensioni pesa circa 500. Eppure galleggia nel cielo, perché le sue goccioline sono minuscole e sparse in un volume enorme.",
   "problems": [
-   {"id": "unita", "cat": "clarity", "anchor": "pesa circa 500", "note": "numero senza unità di misura"},
-   {"id": "fonte", "cat": "evidence", "anchor": "Una nuvola di medie dimensioni pesa circa 500", "note": "dato senza fonte"}]},
- {"id": "en-coffee-claims", "lang": "en", "reader": "general",
+   {
+    "id": "unita",
+    "cat": "clarity",
+    "anchor": "pesa circa 500",
+    "note": "numero senza unità di misura"
+   },
+   {
+    "id": "fonte",
+    "cat": "evidence",
+    "anchor": "Una nuvola di medie dimensioni pesa circa 500",
+    "note": "dato senza fonte"
+   }
+  ]
+ },
+ {
+  "id": "en-coffee-claims",
+  "lang": "en",
+  "reader": "general",
   "purpose": "Explain what caffeine does in the brain",
   "text": "Caffeine blocks adenosine receptors, which is why it keeps you awake. Science says that everyone should drink at least three cups a day.",
   "problems": [
-   {"id": "term", "cat": "term", "anchor": "adenosine receptors", "note": "technical term not explained"},
-   {"id": "absolute", "cat": "evidence", "anchor": "Science says that everyone should drink at least three cups a day", "note": "absolute claim without source"}]},
- {"id": "en-order", "lang": "en", "reader": "general",
+   {
+    "id": "term",
+    "cat": "term",
+    "anchor": "adenosine receptors",
+    "note": "technical term not explained"
+   },
+   {
+    "id": "absolute",
+    "cat": "evidence",
+    "anchor": "Science says that everyone should drink at least three cups a day",
+    "note": "absolute claim without source"
+   }
+  ]
+ },
+ {
+  "id": "en-order",
+  "lang": "en",
+  "reader": "general",
   "purpose": "Explain why we see lightning before thunder",
   "text": "Sound travels at about 343 metres per second in air, while light travels at about 300,000 kilometres per second. During a storm you see the flash first and hear the rumble later. This is why.",
   "problems": [
-   {"id": "vague", "cat": "clarity", "anchor": "This is why.", "note": "the link is left implicit"},
-   {"id": "order", "cat": "order", "anchor": "Sound travels at about 343 metres per second", "note": "numbers before the everyday experience"}]},
- {"id": "en-jump", "lang": "en", "reader": "general",
+   {
+    "id": "vague",
+    "cat": "clarity",
+    "anchor": "This is why.",
+    "note": "the link is left implicit"
+   },
+   {
+    "id": "order",
+    "cat": "order",
+    "anchor": "Sound travels at about 343 metres per second",
+    "note": "numbers before the everyday experience"
+   }
+  ]
+ },
+ {
+  "id": "en-jump",
+  "lang": "en",
+  "reader": "general",
   "purpose": "Explain how vaccines were invented",
   "text": "In 1796 Edward Jenner noticed that milkmaids who had caught cowpox did not catch smallpox.\n\nToday mRNA vaccines can be designed in a few days.",
   "problems": [
-   {"id": "jump", "cat": "logic", "anchor": "Today mRNA vaccines can be designed in a few days", "note": "jump of two centuries with no link"},
-   {"id": "mrna", "cat": "term", "anchor": "mRNA", "note": "acronym not explained"}]},
- {"id": "en-long", "lang": "en", "reader": "general",
+   {
+    "id": "jump",
+    "cat": "logic",
+    "anchor": "Today mRNA vaccines can be designed in a few days",
+    "note": "jump of two centuries with no link"
+   },
+   {
+    "id": "mrna",
+    "cat": "term",
+    "anchor": "mRNA",
+    "note": "acronym not explained"
+   }
+  ]
+ },
+ {
+  "id": "en-long",
+  "lang": "en",
+  "reader": "general",
   "purpose": "Explain why the sea has tides",
   "text": "Tides happen because the Moon's gravity pulls on the water of the oceans more strongly on the side of the Earth that faces it than on the opposite side, and this difference in pull, together with the fact that the Earth itself is being pulled towards the Moon, stretches the oceans into two bulges that the Earth rotates through twice a day.",
   "problems": [
-   {"id": "long", "cat": "clarity", "anchor": "and this difference in pull, together with the fact", "note": "very long sentence"}]},
- {"id": "en-clean", "lang": "en", "reader": "general",
+   {
+    "id": "long",
+    "cat": "clarity",
+    "anchor": "and this difference in pull, together with the fact",
+    "note": "very long sentence",
+    "zone": "Tides happen because the Moon's gravity pulls on the water of the oceans more strongly on the side of the Earth that faces it than on the opposite side, and this difference in pull, together with the fact that the Earth itself is being pulled towards the Moon, stretches the oceans into two bulges that the Earth rotates through twice a day."
+   }
+  ]
+ },
+ {
+  "id": "en-clean",
+  "lang": "en",
+  "reader": "general",
   "purpose": "Explain why onions make us cry",
   "text": "When you cut an onion, you break its cells and mix chemicals that were kept apart. They react and release a gas that drifts up to your eyes. There it turns into a mild irritant, and your eyes make tears to wash it away. Chilling the onion first slows the reaction, so you cry less.",
-  "problems": []},
- {"id": "en-quote", "lang": "en", "reader": "informed",
+  "problems": []
+ },
+ {
+  "id": "en-quote",
+  "lang": "en",
+  "reader": "informed",
   "purpose": "Show how Darwin described the tree of life",
   "text": "Darwin wrote that \"the affinities of all the beings of the same class have sometimes been represented by a great tree\". It is the most famous image in biology.",
   "problems": [
-   {"id": "source", "cat": "evidence", "anchor": "the affinities of all the beings of the same class", "note": "quotation without work and page"},
-   {"id": "superlative", "cat": "evidence", "anchor": "It is the most famous image in biology", "note": "unsupported superlative"}]}
+   {
+    "id": "source",
+    "cat": "evidence",
+    "anchor": "the affinities of all the beings of the same class",
+    "note": "quotation without work and page"
+   },
+   {
+    "id": "superlative",
+    "cat": "evidence",
+    "anchor": "It is the most famous image in biology",
+    "note": "unsupported superlative"
+   }
+  ]
+ }
 ]

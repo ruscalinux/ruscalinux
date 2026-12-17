@@ -149,45 +149,68 @@
    "id": "ex-source",
    "tags": [
     "data_no_source",
-    "evidence"
+    "evidence",
+    "term"
    ],
-   "passage": "Forty per cent of children cannot swim. This is why many towns offer free lessons in summer.",
+   "passage": "Forty per cent of children cannot swim. This is why many towns offer free aquatic-literacy lessons in summer.",
    "notes": [
     {
      "quote": "Forty per cent of children cannot swim",
      "kind": "evidence",
      "question": "The reader wonders where forty per cent comes from: without a source the figure reads like an impression.",
      "advice": "Cite who measured it and when, in the same sentence or in a footnote."
+    },
+    {
+     "quote": "aquatic-literacy lessons",
+     "kind": "term",
+     "question": "\"Aquatic literacy\" is jargon: the reader cannot tell whether it means swimming or playing in water.",
+     "advice": "Say in a few words what children do in those lessons."
     }
    ]
   },
   {
    "id": "ex-order",
    "tags": [
-    "order"
+    "order",
+    "clarity",
+    "sentence_long"
    ],
-   "passage": "Capillarity is the ability of a liquid to rise in a narrow tube against gravity. You see it when a paper towel soaks up spilt coffee.",
+   "passage": "Capillarity is the ability of a liquid to rise in a narrow tube against gravity. You see it when a paper towel soaks up spilt coffee. It is a very important phenomenon.",
    "notes": [
     {
      "quote": "Capillarity is the ability of a liquid to rise",
      "kind": "order",
      "question": "The reader meets the abstract definition first and only then the image that makes it clear.",
      "advice": "Start from the paper towel soaking up coffee and give the definition right after."
+    },
+    {
+     "quote": "It is a very important phenomenon",
+     "kind": "clarity",
+     "question": "\"Very important\" says nothing: important for what?",
+     "advice": "Replace the sentence with one concrete case where capillarity matters, such as in plants."
     }
    ]
   },
   {
    "id": "ex-cause",
    "tags": [
-    "logic"
+    "logic",
+    "evidence",
+    "absolute"
    ],
-   "passage": "In cities with more bicycles people live longer. Cycling makes you live longer.",
+   "passage": "In cities with more bicycles people live two years longer on average. Cycling makes you live longer.",
    "notes": [
     {
      "quote": "Cycling makes you live longer",
      "kind": "logic",
      "question": "That the two go together does not show that one causes the other: both may depend on something else.",
      "advice": "Present the link as a correlation and, if they exist, cite studies that show a cause."
+    },
+    {
+     "quote": "people live two years longer on average",
+     "kind": "evidence",
+     "question": "The two-year figure has no source.",
+     "advice": "Name the study or body that calculated it."
     }
    ]
   },
