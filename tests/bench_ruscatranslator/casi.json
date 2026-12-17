@@ -424,6 +424,21 @@
   "nota": "soggetto femminile, oggetto maschile: decide la desinenza di aspettato"
  },
  {
+  "id": "ie-prima-di-poter",
+  "dir": "it-en",
+  "categoria": "costrutti",
+  "uso": "letteratura",
+  "src": "Firmò il contratto in fretta, prima di ripensarci.",
+  "ref": "He signed the contract hurriedly, before he could have second thoughts.",
+  "deve": [
+   "\\bbefore (he|she) (could|had (a |the )?(chance|time) to)\\b"
+  ],
+  "non_deve": [
+   "\\bbefore (rethinking|reconsidering|having second thoughts|thinking it over|changing)\\b"
+  ],
+  "nota": "prima di + infinito per qualcosa che non avviene: before he could"
+ },
+ {
   "id": "ie-lei-cortesia",
   "dir": "it-en",
   "categoria": "cortesia",

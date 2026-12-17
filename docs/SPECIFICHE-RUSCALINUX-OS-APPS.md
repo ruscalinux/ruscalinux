@@ -868,6 +868,39 @@ Gli identificatori di ogni tool devono coincidere tra loro (vedi sezione 5.2).
 
 Fino alla versione 1.99.1 RuscaMark usava l’App ID `org.ruscalinux.ruscamark`. Dalla 1.99.2 usa `org.ruscalinux.RuscaMark`: l’aggiornamento del pacchetto rimuove il vecchio file `.desktop`, e la metainfo dichiara il vecchio identificativo con `<replaces>` perché GNOME Software riconosca l’applicazione. Le impostazioni restano in `~/.config/ruscamark/`, che prende il nome dal comando e non dall’App ID. Il nome del tool e la parte finale dell’App ID usano la stessa grafia CamelCase: `RuscaMark` → `org.ruscalinux.RuscaMark`.
 
+### 1.12 La traduzione: RuscaTranslator
+
+**Stato: nella 1.99.4 e nella Paperjet 2.00.0.** RuscaTranslator (`apps/ruscatranslator/`) traduce documenti Markdown tra le 26 lingue della sezione 9 con `llama-server` di ruscallama-engine (sezione 1.1). Il modello di riferimento è Gemma 4 26B A4B (Q4_0 QAT), sul processore.
+
+| Modulo | Ruolo | GTK |
+|---|---|---|
+| `ruscatranslator.py` | Finestra, motore, preferenze | Sì |
+| `traduzione.py` | La catena di traduzione (`Traduttore`), `build_prompt()`, `split_markdown()` | No |
+| `raglin.py` | Base di conoscenza italiano ↔ inglese, glossario, memoria di traduzione, residui, correzioni finali | No |
+| `revisore.py` | Scheda, esempi, verifica, stima degli errori, correzione mirata, guardia | No |
+| `rag/` | `saggistica_it_en.json`, `grammatica_it_en.json`, `falsi_amici_en_it.json`, `esempi_it_en.jsonl` | — |
+
+La catena non usa GTK, così il banco di prova misura esattamente quello che riceve l'utente.
+
+- **Blocchi.** `split_markdown()` taglia solo fra un blocco Markdown e l'altro (`block_ranges()`, sezione 1.2): 6000 caratteri, 3000 con la revisione.
+- **Base di conoscenza** (solo italiano ↔ inglese). Voci per espressioni regolari (`rx_it`, `rx_en`), con peso per tipo; al massimo 14 suggerimenti per blocco nel prompt di sistema. I tipi `grammatica` portano una `regola` (in inglese, nel blocco «GRAMMAR») e un `tag` di fenomeno. `vietato_en` / `vietato_it` sono le rese sbagliate di una voce: non correggono niente, le usa la verifica. Livelli: voci dell'utente (`~/.config/ruscatranslator/rag/`), poi del pacchetto, poi del programma; a parità di voce vince il livello più alto, ma `vietato_*` e `tag` dei livelli più bassi restano. Le correzioni finali si distinguono per le espressioni (fino alla 2.00.0 ne restava solo la prima). Le regole ritirate (`RITIRATE`) si ignorano anche nei file dell'utente.
+- **Revisione automatica** (Preferenze, `review`: `spenta`, `auto` predefinita, `sempre`; solo italiano ↔ inglese, con la conoscenza linguistica accesa):
+  1. **scheda** del documento, da 2000 caratteri in su: una richiesta con `response_format` `json_schema` (campi brevi, al più 10 termini; i termini che non compaiono nel testo si scartano); in cache in `~/.local/share/ruscatranslator/scheda_*.json`;
+  2. **esempi**: al più 3 coppie e 1400 caratteri per blocco, prima una per ogni fenomeno trovato (tag), poi per somiglianza (BM25 con copertura degli n-grammi); vanno al modello come turni di conversazione;
+  3. **verifica** senza modello (`verifica()`): numeri (formati italiano e inglese, ore a 12 e 24), titoli, elenchi, tabelle, note, codice identico, link, righe (versi), lunghezza e frasi (omissioni), glossario, `vietato_*`, residui, genere dell'oggetto (*l'ha vista* → her);
+  4. **stima** in MQM (categoria, gravità, span, correzione), con schema JSON; con `auto` solo se la verifica trova un problema o il blocco contiene un avviso della base;
+  5. **correzione**: span sostituiti come parola intera se compaiono una volta sola; per gli altri errori gravi una riscrittura che deve cambiare solo quelli; le correzioni sicure della verifica (un solo «him» dove il participio è femminile) si aggiungono a quelle del modello;
+  6. **guardia** (`accetta()`): la correzione resta solo se il peso dei problemi della verifica non cresce e se chrF fra bozza e correzione è almeno 45.
+- **Campionamento.** Temperatura 0,2 per la traduzione, 0,1 per scheda, glossario e riscrittura, 0 per la stima; ragionamento spento.
+- **Banco di prova** (`tests/bench_ruscatranslator/`, guida nel suo `README.md`): 67 casi e 5 documenti con riferimento scritto a mano e controlli `deve` / `non_deve`, chrF e chrF++, struttura; pipeline `nuda`, `base`, `revisione`, `completa`; `controlla`, `esegui`, `valuta`, `confronta`. Lavora senza la memoria di traduzione dell'utente. Risultati del 17 dicembre 2026 sulla stabile (Gemma 4 26B A4B Q4_0, tre esecuzioni): `revisione` 70 testi su 70 con tutti i controlli, `base` 68; tempo 1,4 volte quello di `base`. Gli esempi non devono somigliare ai casi del banco: `controlla` lo verifica.
+
+**Test.** `tests/test_ruscatranslator_revisione.py` (verifica, correzione, guardia, esempi, regole, catena con un motore finto, banco) e `tests/test_ruscatranslator_markdown.py` (divisione dei documenti):
+
+```bash
+python3 -m unittest tests/test_ruscatranslator_revisione.py tests/test_ruscatranslator_markdown.py
+python3 tests/bench_ruscatranslator/bench.py controlla
+```
+
 ---
 
 ## ⚙️ 2. SPECIFICHE TECNICHE

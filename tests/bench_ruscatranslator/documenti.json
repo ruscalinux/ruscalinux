@@ -51,7 +51,8 @@
    "\\bImagine\\b",
    "\\b(soppresso|binario|regionale)\\b",
    "\\bcalled him\\b",
-   "\\bgrandson\\b"
+   "\\bgrandson\\b",
+   "\\bbefore changing her mind\\b"
   ],
   "nota": "discorso indiretto libero, Magari, passaggio tu→Lei, genere dell'oggetto (chiamata)"
  },
@@ -85,6 +86,39 @@
    "\\bcondomini\\b"
   ],
   "nota": "registro amministrativo, cifre, date, tabella, elenco, link, titolo femminile"
+ },
+ {
+  "id": "doc-it-relazione",
+  "dir": "it-en",
+  "uso": "saggistica",
+  "file": "it-relazione-archivio.md",
+  "ref": "it-relazione-archivio.ref.md",
+  "deve": [
+   "\\b(late|end of the) seventeenth century\\b",
+   "\\bnineteenth\\b",
+   "\\b1970s\\b",
+   "\\beighteenth century\\b",
+   "\\bState Archives?\\b",
+   "\\bLyon\\b",
+   "\\bPisan\\b",
+   "\\b(calendar|summar|abstract|regest)",
+   "\\b(not to photocopy|do not photocopy|should not be photocopied|must not be photocopied|refrain from photocopying|avoid photocopying|not be photocopied)\\b",
+   "^## 4\\. ",
+   "^- \\*\\*",
+   "\\*\\*([^*\\n]+)\\*\\*[^\\n]*69-151[\\s\\S]*^## 4\\.[\\s\\S]*\\b\\1\\b",
+   "\\*\\*([^*\\n]+)\\*\\*[^\\n]*1-68[\\s\\S]*^## 3\\.[\\s\\S]*\\b\\1\\b",
+   "\\b(whether|if) the letters\\b"
+  ],
+  "non_deve": [
+   "\\benvelopes?\\b",
+   "\\bthe (Valeri )?fund\\b",
+   "\\bsix hundred\\b",
+   "\\b(Seicento|Settecento|Ottocento|Novecento)\\b",
+   "\\bLione\\b",
+   "\\bsixteenth century\\b",
+   "\\b1700s and 1800s\\b"
+  ],
+  "nota": "documento lungo (più parti, scheda): secoli, termini d'archivio, nomi delle serie uguali in tutte le parti"
  },
  {
   "id": "doc-en-guida",

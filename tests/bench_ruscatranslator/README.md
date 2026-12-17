@@ -6,8 +6,8 @@ Serve a rispondere a una domanda sola: **una modifica migliora davvero le traduz
 
 | File | Contenuto |
 |---|---|
-| `casi.json` | 66 frasi e brevi passi (45 da italiano a inglese, 21 da inglese a italiano), ognuno su un fenomeno preciso |
-| `documenti.json` e `documenti/` | 4 documenti completi con la traduzione di riferimento: un saggio sul restauro (secoli, note, tabella, bibliografia), un racconto (discorso indiretto libero, dialoghi, *Magari*, passaggio dal tu al Lei), un avviso comunale (cifre, date, elenco, tabella, link, registro amministrativo), una guida tecnica inglese (codice da non toccare, falsi amici, seconda persona) |
+| `casi.json` | 67 frasi e brevi passi (46 da italiano a inglese, 21 da inglese a italiano), ognuno su un fenomeno preciso |
+| `documenti.json` e `documenti/` | 5 documenti completi con la traduzione di riferimento: una relazione d'archivio lunga, in più parti (scheda del documento, nomi delle serie uguali in tutte le parti), un saggio sul restauro (secoli, note, tabella, bibliografia), un racconto (discorso indiretto libero, dialoghi, *Magari*, passaggio dal tu al Lei), un avviso comunale (cifre, date, elenco, tabella, link, registro amministrativo), una guida tecnica inglese (codice da non toccare, falsi amici, seconda persona) |
 | `bench.py` | Esegue, valuta, scrive il rapporto, confronta |
 
 Ogni caso ha:
