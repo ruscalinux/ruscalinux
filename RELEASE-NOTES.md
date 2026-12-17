@@ -14,6 +14,11 @@
 
 <!-- Rewrite this section for each release. Everything else is automatic. -->
 
+- **A new boot screen.** On the same plum as the boot menu, the
+  ruscalinux name; below it, the paper plane flies along a thin pink bar,
+  and little smiling stars light up as it passes. The password prompt for
+  an encrypted disk is now drawn on it, and the bar shows again (the old
+  one could not be drawn by Plymouth).
 - **Wallpapers from Paperjet.** The light and dark wallpapers now come as a
   pair: Settings → Appearance shows one RuscaLinux wallpaper that changes by
   itself with the light or dark style. Next to it, two special ones to

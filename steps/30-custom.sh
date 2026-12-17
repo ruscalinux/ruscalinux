@@ -1521,12 +1521,17 @@ EOF
 PLYMOUTH_THEME_DIR=".work/config/includes.chroot_after_packages/usr/share/plymouth/themes/ruscalinux"
 mkdir -p "$PLYMOUTH_THEME_DIR"
 
-cp local/ruscalinux-logo.png "$PLYMOUTH_THEME_DIR/logo.png"
+# Immagini da branding/generators/ruscalinux-boot-splash.py (local/plymouth/):
+# la scritta del marchio, l'aeroplanino e le tre stelline, al doppio della
+# grandezza che hanno a 1080p. preview.png serve solo per controllo.
+for img in wordmark plane star-1 star-2 star-3 bar-track bar-fill; do
+    cp "local/plymouth/$img.png" "$PLYMOUTH_THEME_DIR/$img.png"
+done
 
 cat <<'EOF' > "$PLYMOUTH_THEME_DIR/ruscalinux.plymouth"
 [Plymouth Theme]
-Name=RuscaLinux 
-Description=Schermata di avvio ufficiale di RuscaLinux 
+Name=RuscaLinux
+Description=Schermata di avvio ufficiale di RuscaLinux
 ModuleName=script
 
 [script]
@@ -1535,90 +1540,158 @@ ScriptFile=/usr/share/plymouth/themes/ruscalinux/ruscalinux.script
 EOF
 
 cat <<'EOF' > "$PLYMOUTH_THEME_DIR/ruscalinux.script"
-# ── Colori brand RuscaLinux ──────────────────────────────────────────────
-BG_R = 0.05;   BG_G = 0.01;   BG_B = 0.03;   # ~#0D0208
-BAR_R = 0.545; BAR_G = 0.082; BAR_B = 0.220;  # #8B1538
+# ── RuscaLinux: la schermata di avvio ────────────────────────────────────
+# Sul fondo prugna del menu di GRUB, la scritta del marchio; sotto, una
+# barra sottile rosa che fa da scia all'aeroplanino di carta; al suo
+# passaggio si accendono tre stelline che sorridono. Le immagini sono al
+# doppio della grandezza a 1080p: qui si riducono secondo lo schermo.
 
-# ── Sfondo pieno ─────────────────────────────────────────────────────────
-Window.SetBackgroundTopColor(BG_R, BG_G, BG_B);
-Window.SetBackgroundBottomColor(BG_R, BG_G, BG_B);
+# ── Colori del marchio (gli stessi di GRUB) ──────────────────────────────
+Window.SetBackgroundTopColor(0.176, 0.039, 0.114);      # #2d0a1d Prugna 900
+Window.SetBackgroundBottomColor(0.271, 0.067, 0.180);   # #45112e
 
-# ── Logo ─────────────────────────────────────────────────────────────────
-logo.image  = Image("logo.png");
-logo.width  = logo.image.GetWidth();
-logo.height = logo.image.GetHeight();
-logo.x      = Window.GetWidth()  / 2 - logo.width  / 2;
-logo.y      = Window.GetHeight() / 2 - logo.height / 2 - 40;
+W = Window.GetWidth();
+H = Window.GetHeight();
 
-logo.sprite = Sprite();
-logo.sprite.SetImage(logo.image);
-logo.sprite.SetX(logo.x);
-logo.sprite.SetY(logo.y);
-logo.sprite.SetZ(10);
+# ── Scala: 1 a 1920 di larghezza, tra 0.4 e 2 ────────────────────────────
+K = W / 1920;
+if (H / 1080 < K) K = H / 1080;
+if (K < 0.4) K = 0.4;
+if (K > 2) K = 2;
+S = K / 2;                       # le immagini sono al doppio
 
-# ── Barra di avanzamento ──────────────────────────────────────────────────
-BAR_FULL_W = Math.Int(Window.GetWidth() * 0.45);
-BAR_H      = 4;
-BAR_X      = Math.Int((Window.GetWidth() - BAR_FULL_W) / 2);
-BAR_Y      = Window.GetHeight() - 55;
-
-bar_bg.image = Image(BAR_FULL_W, BAR_H);
-bar_bg.image.Fill(0.15, 0.05, 0.08, 0.5);
-bar_bg.sprite = Sprite();
-bar_bg.sprite.SetImage(bar_bg.image);
-bar_bg.sprite.SetX(BAR_X);
-bar_bg.sprite.SetY(BAR_Y);
-bar_bg.sprite.SetZ(9);
-
-bar.sprite = Sprite();
-bar.sprite.SetX(BAR_X);
-bar.sprite.SetY(BAR_Y);
-bar.sprite.SetZ(10);
-
-fun plymouth_boot_progress_callback(time, progress) {
-    fill_w = Math.Int(BAR_FULL_W * progress);
-    if (fill_w < 2) fill_w = 2;
-    bar.image = Image(fill_w, BAR_H);
-    bar.image.Fill(BAR_R, BAR_G, BAR_B, 1.0);
-    bar.sprite.SetImage(bar.image);
+fun scaled(name) {
+    img = Image(name);
+    return img.Scale(Math.Int(img.GetWidth() * S), Math.Int(img.GetHeight() * S));
 }
-Plymouth.SetBootProgressFunction(plymouth_boot_progress_callback);
 
-fun plymouth_quit_callback() {
-    logo.sprite.SetOpacity(0);
-    bar.sprite.SetOpacity(0);
-    bar_bg.sprite.SetOpacity(0);
+# ── La scritta ───────────────────────────────────────────────────────────
+word.image = scaled("wordmark.png");
+word.sprite = Sprite(word.image);
+word.sprite.SetX(Math.Int(W / 2 - word.image.GetWidth() / 2));
+word.sprite.SetY(Math.Int(H / 2 - word.image.GetHeight() - 20 * K));
+word.sprite.SetZ(10);
+
+# ── La barra: binario prugna, scia rosa ──────────────────────────────────
+BAR_W = Math.Int(W * 0.45);
+BAR_H = Math.Int(4 * K);
+if (BAR_H < 2) BAR_H = 2;
+BAR_X = Math.Int((W - BAR_W) / 2);
+BAR_Y = Math.Int(H / 2 + 110 * K);
+
+# Plymouth non disegna rettangoli pieni: la barra è un'immagine di un
+# pixel di larghezza, allungata (bar-track.png #5c1a40, bar-fill.png #f2a7c8)
+track.image = Image("bar-track.png").Scale(BAR_W, BAR_H);
+track.sprite = Sprite(track.image);
+track.sprite.SetX(BAR_X);
+track.sprite.SetY(BAR_Y);
+track.sprite.SetZ(9);
+
+fill.base = Image("bar-fill.png");
+fill.sprite = Sprite();
+fill.sprite.SetX(BAR_X);
+fill.sprite.SetY(BAR_Y);
+fill.sprite.SetZ(10);
+
+# ── L'aeroplanino ────────────────────────────────────────────────────────
+plane.image = scaled("plane.png");
+plane.sprite = Sprite(plane.image);
+plane.sprite.SetZ(12);
+
+# ── Le stelline: dove sulla barra (0..1) e quanto sopra (a 1080p) ────────
+star[0].image = scaled("star-1.png"); star[0].at = 0.16; star[0].dy = 44;
+star[1].image = scaled("star-2.png"); star[1].at = 0.80; star[1].dy = 52;
+star[2].image = scaled("star-3.png"); star[2].at = 0.95; star[2].dy = 84;
+for (i = 0; i < 3; i++) {
+    star[i].sprite = Sprite(star[i].image);
+    star[i].sprite.SetX(Math.Int(BAR_X + BAR_W * star[i].at - star[i].image.GetWidth() / 2));
+    star[i].sprite.SetY(Math.Int(BAR_Y - star[i].dy * K - star[i].image.GetHeight() / 2));
+    star[i].sprite.SetZ(11);
+    star[i].sprite.SetOpacity(0);
+    star[i].light = 0;
 }
-Plymouth.SetQuitFunction(plymouth_quit_callback);
 
-# ── Animazione pulsazione logo (luminosità) ───────────────────────────────
-# refresh_callback è chiamata ~50 volte al secondo dal Plymouth.
-# Usiamo un contatore che incrementa di 1 per frame; con 50fps e 200 frame
-# totali il ciclo completo dura 4 secondi (salita 2s, discesa 2s).
-# L'opacità oscilla tra 0.35 (scuro) e 1.0 (piena luce).
-anim_frame     = 0;
-anim_direction = 1;     # +1 = sale, -1 = scende
-ANIM_STEPS     = 100;   # passi per metà ciclo (salita O discesa)
-ANIM_LOW       = 0.35;
-ANIM_HIGH      = 1.0;
-ANIM_RANGE     = ANIM_HIGH - ANIM_LOW;   # 0.65
+# ── Avanzamento ──────────────────────────────────────────────────────────
+# Plymouth stima l'avanzamento dai tempi degli avvii precedenti e a volte
+# salta: la barra lo insegue con dolcezza, così l'aeroplanino vola invece
+# di teletrasportarsi.
+target = 0;
+shown = 0;
+frame = 0;
+last_w = -1;
 
-fun refresh_callback() {
-    anim_frame = anim_frame + anim_direction;
-    if (anim_frame >= ANIM_STEPS) {
-        anim_frame     = ANIM_STEPS;
-        anim_direction = -1;
-    } else if (anim_frame <= 0) {
-        anim_frame     = 0;
-        anim_direction = 1;
+fun boot_progress(time, progress) {
+    if (progress > target) target = progress;
+}
+Plymouth.SetBootProgressFunction(boot_progress);
+
+fun refresh() {
+    frame = frame + 1;
+    shown = shown + (target - shown) * 0.06;
+    fw = Math.Int(BAR_W * shown);
+    if (fw < BAR_H) fw = BAR_H;
+    if (fw != last_w) {
+        fill.sprite.SetImage(fill.base.Scale(fw, BAR_H));
+        last_w = fw;
     }
-    # t in [0 .. 1]: quanto siamo avanzati nel semi-ciclo corrente
-    t = anim_frame / ANIM_STEPS;
-    # Curva smooth (ease-in/out): 3t² − 2t³  →  più naturale di una rampa lineare
-    smooth = t * t * (3.0 - 2.0 * t);
-    logo.sprite.SetOpacity(ANIM_LOW + smooth * ANIM_RANGE);
+    bob = Math.Sin(frame / 20) * 3 * K;
+    plane.sprite.SetX(Math.Int(BAR_X + fw - plane.image.GetWidth() + 12 * K));
+    plane.sprite.SetY(Math.Int(BAR_Y - plane.image.GetHeight() + 6 * K + bob));
+    for (i = 0; i < 3; i++) {
+        if (shown >= star[i].at && star[i].light < 1) star[i].light = star[i].light + 0.04;
+        twinkle = 0.85 + 0.15 * Math.Sin(frame / 14 + i * 2);
+        star[i].sprite.SetOpacity(star[i].light * twinkle);
+    }
 }
-Plymouth.SetRefreshFunction(refresh_callback);
+Plymouth.SetRefreshFunction(refresh);
+
+# ── Password del disco cifrato e messaggi ────────────────────────────────
+prompt.sprite = Sprite();
+prompt.sprite.SetZ(20);
+bullets.sprite = Sprite();
+bullets.sprite.SetZ(20);
+message.sprite = Sprite();
+message.sprite.SetZ(20);
+
+FONT = "Sans " + Math.Int(18 * K);
+
+fun center_text(sprite, text, y) {
+    img = Image.Text(text, 1.0, 0.969, 0.941, 1.0, FONT); # crema
+    sprite.SetImage(img);
+    sprite.SetX(Math.Int(W / 2 - img.GetWidth() / 2));
+    sprite.SetY(y);
+    sprite.SetOpacity(1);
+}
+
+fun display_password(text, count) {
+    center_text(prompt.sprite, text, Math.Int(BAR_Y + 50 * K));
+    dots = "";
+    for (i = 0; i < count; i++) dots = dots + "●";
+    if (dots == "") dots = " ";
+    center_text(bullets.sprite, dots, Math.Int(BAR_Y + 90 * K));
+}
+Plymouth.SetDisplayPasswordFunction(display_password);
+
+fun display_normal() {
+    prompt.sprite.SetOpacity(0);
+    bullets.sprite.SetOpacity(0);
+}
+Plymouth.SetDisplayNormalFunction(display_normal);
+
+fun display_message(text) {
+    center_text(message.sprite, text, Math.Int(H - 80 * K));
+}
+Plymouth.SetMessageFunction(display_message);
+
+# ── Uscita ───────────────────────────────────────────────────────────────
+fun quit() {
+    word.sprite.SetOpacity(0);
+    track.sprite.SetOpacity(0);
+    fill.sprite.SetOpacity(0);
+    plane.sprite.SetOpacity(0);
+    for (i = 0; i < 3; i++) star[i].sprite.SetOpacity(0);
+}
+Plymouth.SetQuitFunction(quit);
 EOF
 
 cat <<'EOF' > .work/config/hooks/normal/9990-set-plymouth-theme.hook.chroot
