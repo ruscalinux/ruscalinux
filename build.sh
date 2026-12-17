@@ -172,8 +172,11 @@ fi
 #
 # I .deb non stanno in git: sono prodotti da make-debs.sh a partire da
 # branding/ e apps/. Li ricostruisce se la cartella non c'e', oppure se un
-# file in branding/ o apps/ e' piu' recente dei pacchetti (le cartelle
-# build-deb/ dei tool sono escluse: sono a loro volta risultati).
+# file in branding/ o apps/, o release.conf, e' piu' recente dei pacchetti
+# (le cartelle build-deb/ dei tool sono escluse: sono a loro volta
+# risultati). release.conf conta perche' da li' viene la versione dei
+# pacchetti di branding/ (BRANDING_VERSION): cambiata solo quella, nella
+# ISO finirebbero i pacchetti con il numero vecchio.
 
 echo
 echo "==> Pacchetti"
@@ -191,9 +194,9 @@ if [ ! -d local/extra_debs ]; then
 elif [ "$PACCHETTI_PER" != "$SUITE" ]; then
     echo "    i pacchetti sono per Debian ${PACCHETTI_PER:-?}, RuscaLinux e' su $SUITE: li ricostruisco"
     ./make-debs.sh
-elif [ -n "$(find branding apps -name build-deb -prune -o \
+elif [ -n "$(find branding apps release.conf -name build-deb -prune -o \
              -type f -newer local/extra_debs -print -quit)" ]; then
-    echo "    branding/ o apps/ sono cambiati: ricostruisco i pacchetti"
+    echo "    branding/, apps/ o release.conf sono cambiati: ricostruisco i pacchetti"
     ./make-debs.sh
 fi
 
