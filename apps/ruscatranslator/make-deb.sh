@@ -251,6 +251,9 @@ $PKG ($VER) unstable; urgency=medium
   * La catena di traduzione è in traduzione.py, senza GTK: la usa anche il
     banco di prova (tests/bench_ruscatranslator/).
   * Corretto: delle correzioni finali dei file JSON restava solo la prima.
+  * Accordo del participio con lo/la: regola, esempi e controllo; se la
+    frase allineata ha «him» dove il participio è femminile (l'avrebbe
+    chiamata), la revisione propone «her».
 
  -- $MAINT  $(LC_ALL=C date -Ru -d "@$SOURCE_DATE_EPOCH")
 CHANGELOG

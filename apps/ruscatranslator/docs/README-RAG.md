@@ -79,7 +79,7 @@ python3 /usr/share/ruscatranslator/raglin.py fix tradotto.md en letteratura
 |---|---|---|
 | Scheda | Argomento, registro, forma di cortesia, voce narrante, tempo, fino a 15 termini (scartati quelli che non sono nel testo) | Una richiesta per documento, uscita vincolata a uno schema JSON |
 | Esempi | Due o tre coppie per parte, per fenomeno e per somiglianza (BM25) | No |
-| Verifica | Numeri, Markdown, codice, link, righe, lunghezza, frasi, glossario, `vietato_*`, residui | No |
+| Verifica | Numeri, Markdown, codice, link, righe, lunghezza, frasi, glossario, `vietato_*`, residui, genere dell'oggetto (*l'ha vista* → *her*) | No |
 | Stima | Elenco degli errori (MQM: categoria, gravità, span, correzione) | Una richiesta per parte (sempre, o solo se la verifica trova qualcosa) |
 | Correzione | Span sostituiti se compaiono una volta sola; per gli altri errori gravi una riscrittura | Al più una richiesta per parte |
 | Guardia | La correzione si tiene solo se la verifica non peggiora e se il testo resta vicino alla bozza (chrF ≥ 45) | No |

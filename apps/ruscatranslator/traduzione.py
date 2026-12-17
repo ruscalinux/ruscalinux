@@ -236,6 +236,11 @@ class Traduttore:
                 chunk, out, s_nome, t_nome, problemi, note, brief_txt)))
         except Exception:
             return out
+        # Le correzioni sicure dei controlli si aggiungono a quelle del modello,
+        # se il modello non ha già segnalato la stessa frase.
+        for e in revisore.errori_accordo(chunk, out):
+            if not any(x["span"] and x["span"] in e["span"] for x in errori):
+                errori.append(e)
         info["errori"] = errori
         self.rapporto["errori"] += len(errori)
         if not errori or not revisore.da_correggere(errori) or stop_event.is_set():

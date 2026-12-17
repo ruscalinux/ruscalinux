@@ -394,6 +394,36 @@
   "nota": "il genere del soggetto sottinteso si legge nel participio"
  },
  {
+  "id": "ie-oggetto-femminile",
+  "dir": "it-en",
+  "categoria": "accordo",
+  "uso": "letteratura",
+  "src": "Da quel giorno Marco non l'ha più vista, ma pensa a lei ogni mattina.",
+  "ref": "Marco hasn't seen her since that day, but he thinks about her every morning.",
+  "deve": [
+   "\\b(seen|met) her\\b"
+  ],
+  "non_deve": [
+   "\\bhim\\b"
+  ],
+  "nota": "il participio femminile (vista) dice che l'oggetto è una donna"
+ },
+ {
+  "id": "ie-oggetto-maschile",
+  "dir": "it-en",
+  "categoria": "accordo",
+  "uso": "letteratura",
+  "src": "Anna l'aveva aspettato per ore sotto la pioggia.",
+  "ref": "Anna had waited for him for hours in the rain.",
+  "deve": [
+   "\\b(for|on) him\\b"
+  ],
+  "non_deve": [
+   "\\bfor her\\b"
+  ],
+  "nota": "soggetto femminile, oggetto maschile: decide la desinenza di aspettato"
+ },
+ {
   "id": "ie-lei-cortesia",
   "dir": "it-en",
   "categoria": "cortesia",
