@@ -43,7 +43,9 @@ from gi.repository import Adw, GLib, Gtk, Pango  # noqa: E402
 
 from . import review as rv  # noqa: E402
 
-RERUN_MS = 1200          # dopo quanto, smesso di scrivere, si rianalizza
+RERUN_MS = 1200
+# lingue dell'interfaccia che scrivono i decimali con il punto
+DOT_LANGS = ("en", "zh", "ja", "ko", "hi", "ar")          # dopo quanto, smesso di scrivere, si rianalizza
 
 
 class ReviewMixin:
@@ -180,8 +182,17 @@ class ReviewMixin:
         self._review_timer = GLib.timeout_add(RERUN_MS, again)
 
     # ---- disegno ------------------------------------------------------------------
+    def _num(self, v):
+        """Un numero con la virgola decimale nelle lingue che la usano."""
+        text = str(v)
+        if (getattr(self, "lang", "") or "").split("_")[0] not in DOT_LANGS:
+            text = text.replace(".", ",")
+        return text
+
     def _review_message(self, f):
         p = dict(f["params"])
+        if isinstance(p.get("v"), float):
+            p["v"] = self._num(p["v"])
         if "reader" in p:
             p["reader"] = self.t(f"reader_{p['reader']}").lower()
         return self.t(f"rv_{f['kind']}", **p)
@@ -203,7 +214,7 @@ class ReviewMixin:
         summary = self.t("review_count", n=len(findings))
         if whole is not None:
             index = "Gulpease" if r.get("lang") == "it" else "Flesch"
-            summary += " · " + self.t("review_readability", v=whole[0], index=index)
+            summary += " · " + self.t("review_readability", v=self._num(whole[0]), index=index)
         self.review_summary.set_text(summary)
         self.review_note.set_text("" if r.get("linguistic") else self.t("review_only_it_en"))
         self.review_note.set_visible(not r.get("linguistic"))
@@ -255,7 +266,7 @@ class ReviewMixin:
             if it["auto"] is not None:
                 ok = it["auto"]
                 icon = Gtk.Image.new_from_icon_name(
-                    "emblem-ok-symbolic" if ok else "dialog-warning-symbolic")
+                    "object-select-symbolic" if ok else "dialog-warning-symbolic")
                 icon.add_css_class("success" if ok else "warning")
                 tip = self.t("cl_auto_ok" if ok else "cl_auto_warn")
                 icon.set_tooltip_text(tip)

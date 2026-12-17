@@ -166,6 +166,9 @@ def run_checks(win, app):
           rows["objection"]._rw_check["auto"] is False and rows["sources"]._rw_check["auto"] is False
           and rows["support"]._rw_check["auto"] is None)
     check("all'inizio nessuna voce spuntata", not p.meta.get("checklist"))
+    win.lang = "it"
+    check("la leggibilità con la virgola in italiano",
+          "," in win.review_summary.get_text().split("leggibilità")[-1])
     win._dirty = False
     rows["aloud"].activate()
     pump(30)

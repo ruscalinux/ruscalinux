@@ -72,7 +72,17 @@
       "in secondo luogo",
       "infine",
       "da ultimo",
-      "per prima cosa"
+      "per prima cosa",
+      "il primo",
+      "la prima",
+      "il secondo",
+      "la seconda",
+      "il terzo",
+      "la terza",
+      "l'ultimo",
+      "l'ultima",
+      "quest'ultimo",
+      "quest'ultima"
     ],
     "reformulation": [
       "cioè",
@@ -126,5 +136,12 @@
     "i dati mostrano",
     "le statistiche"
   ],
-  "stopwords": "a ad al allo ai agli all alla alle anche ancora che chi ci cioè come con contro cui da dal dallo dai dagli dall dalla dalle del dello dei degli dell della delle di dove e è ed fra gli ha hanno ho i il in io la le lei li lo loro lui ma mi mio ne negli nei nel nella nelle nello noi non nostro o per perché più poi può quale quando quanto quella quelle quelli quello questa queste questi questo se sei si sia siamo sono su sua sue sui sul sull sulla sulle suo tra tu tutti tutto un una uno vi voi era erano essere stato stata stati fare fa fatto molto poco così tanto altro altri altre altra ogni anche già solo sempre mai qui lì ciò cosa due tre essa esso esse essi c l d s un' dell' all' nell' sull' dall' quell' quest' po'"
+  "stopwords": "a ad al allo ai agli all alla alle anche ancora che chi ci cioè come con contro cui da dal dallo dai dagli dall dalla dalle del dello dei degli dell della delle di dove e è ed fra gli ha hanno ho i il in io la le lei li lo loro lui ma mi mio ne negli nei nel nella nelle nello noi non nostro o per perché più poi può quale quando quanto quella quelle quelli quello questa queste questi questo se sei si sia siamo sono su sua sue sui sul sull sulla sulle suo tra tu tutti tutto un una uno vi voi era erano essere stato stata stati fare fa fatto molto poco così tanto altro altri altre altra ogni anche già solo sempre mai qui lì ciò cosa due tre essa esso esse essi c l d s un' dell' all' nell' sull' dall' quell' quest' po'",
+  "openers": {
+    "addition": [
+      "e",
+      "ed",
+      "e poi"
+    ]
+  }
 }

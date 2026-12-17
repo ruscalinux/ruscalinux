@@ -152,6 +152,13 @@ def load_review_data(lang):
             conns.append((w.lower(), func))
     # le più lunghe prima: «in conclusione» prima di «in»
     d["conn_list"] = sorted(conns, key=lambda x: -len(x[0]))
+    # «e», «and»: legano solo come prima parola del paragrafo (dentro il
+    # paragrafo ci sono quasi sempre, e non direbbero niente)
+    opens = list(conns)
+    for func, words in (d.get("openers") or {}).items():
+        for w in words:
+            opens.append((w.lower(), func))
+    d["open_list"] = sorted(opens, key=lambda x: -len(x[0]))
     return d
 
 
@@ -282,13 +289,15 @@ def _whole_word(text, phrase):
 def _opening_connective(plain, data):
     """Il connettivo che apre il paragrafo, se c'è: (parola, funzione)."""
     t = plain.lower().lstrip(" «\"“'(—–-")
-    for w, func in data["conn_list"]:
+    for w, func in data.get("open_list", data["conn_list"]):
         if t.startswith(w) and (len(t) == len(w) or not t[len(w)].isalnum()):
             return w, func
     return None
 
 
 def _has_connective(plain, data, first_words=12):
+    if _opening_connective(plain, data):
+        return True
     head = " ".join(plain.split()[:first_words]).lower()
     return any(_whole_word(head, w) for w, _f in data["conn_list"])
 
