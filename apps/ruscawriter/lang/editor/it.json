@@ -206,15 +206,29 @@
    "id": "ex-fonte",
    "tags": [
     "data_no_source",
-    "evidence"
+    "evidence",
+    "term",
+    "sentence_long"
    ],
-   "passage": "Il 40% dei bambini italiani non sa nuotare. Per questo molti comuni offrono corsi gratuiti in estate.",
+   "passage": "Il 40% dei bambini italiani non sa nuotare. Per questo molti comuni offrono corsi gratuiti di acquaticità in estate, spesso in collaborazione con le società sportive locali, che mettono a disposizione istruttori, vasche e orari pensati per le famiglie che lavorano.",
    "notes": [
     {
      "quote": "Il 40% dei bambini italiani non sa nuotare",
      "kind": "evidence",
      "question": "Il lettore si chiede da dove venga il 40%: senza fonte il dato sembra un'impressione.",
-     "advice": "Cita la fonte del dato (chi l'ha misurato e quando) nella stessa frase o in nota."
+     "advice": "Cita chi l'ha misurato e quando, nella stessa frase o in nota."
+    },
+    {
+     "quote": "corsi gratuiti di acquaticità",
+     "kind": "term",
+     "question": "«Acquaticità» è una parola da addetti ai lavori: il lettore non sa se è nuoto vero o gioco in acqua.",
+     "advice": "Spiega in poche parole che cosa si fa in quei corsi."
+    },
+    {
+     "quote": "spesso in collaborazione con le società sportive locali",
+     "kind": "clarity",
+     "question": "La seconda frase mette in fila comuni, società, istruttori, vasche e orari: il lettore perde il filo.",
+     "advice": "Dividila in due: prima l'offerta dei comuni, poi chi la rende possibile."
     }
    ]
   },
@@ -222,46 +236,45 @@
    "id": "ex-termine",
    "tags": [
     "term",
-    "hard_part"
+    "hard_part",
+    "logic"
    ],
-   "passage": "Il formaggio stagionato contiene pochissimo lattosio, perché durante la maturazione i batteri lo fermentano.",
+   "passage": "Il formaggio stagionato contiene pochissimo lattosio, perché durante la maturazione i batteri lo fermentano. Quindi chi è intollerante può mangiare tutti i formaggi.",
    "notes": [
     {
      "quote": "durante la maturazione i batteri lo fermentano",
      "kind": "term",
-     "question": "«Fermentare» è un termine che il pubblico generale conosce solo in parte.",
+     "question": "«Fermentare» il pubblico generale lo conosce solo in parte.",
      "advice": "Spiega in poche parole che cosa fanno i batteri al lattosio, con un paragone di cucina."
-    }
-   ]
-  },
-  {
-   "id": "ex-lunga",
-   "tags": [
-    "sentence_long",
-    "clarity"
-   ],
-   "passage": "Le foreste di mangrovie proteggono le coste perché le loro radici intrecciate frenano le onde, trattengono il fango portato dai fiumi e offrono rifugio a pesci giovani che altrimenti verrebbero mangiati in mare aperto prima di crescere abbastanza da potersi difendere.",
-   "notes": [
+    },
     {
-     "quote": "trattengono il fango portato dai fiumi e offrono rifugio a pesci giovani",
-     "kind": "clarity",
-     "question": "La frase mette in fila tre funzioni diverse e il lettore perde la prima prima di arrivare all'ultima.",
-     "advice": "Dividi la frase in tre: una per le onde, una per il fango, una per i pesci."
+     "quote": "Quindi chi è intollerante può mangiare tutti i formaggi",
+     "kind": "logic",
+     "question": "La conclusione va oltre la premessa: si parlava dei formaggi stagionati, non di tutti.",
+     "advice": "Limita la conclusione ai formaggi stagionati e di' dove vale."
     }
    ]
   },
   {
    "id": "ex-causa",
    "tags": [
-    "logic"
+    "logic",
+    "data_no_source",
+    "evidence"
    ],
-   "passage": "Nelle città con più biciclette le persone vivono più a lungo. Usare la bicicletta allunga la vita.",
+   "passage": "Nelle città con più biciclette le persone vivono in media due anni di più. Usare la bicicletta allunga la vita.",
    "notes": [
     {
      "quote": "Usare la bicicletta allunga la vita",
      "kind": "logic",
      "question": "Dal fatto che le due cose vanno insieme non segue che l'una causi l'altra: forse dipendono entrambe da altro (reddito, verde, servizi).",
      "advice": "Presenta il legame come correlazione e, se esistono, cita studi che ne mostrano la causa."
+    },
+    {
+     "quote": "vivono in media due anni di più",
+     "kind": "evidence",
+     "question": "Il dato dei due anni non ha fonte.",
+     "advice": "Indica lo studio o l'ente che l'ha calcolato."
     }
    ]
   },
@@ -269,30 +282,44 @@
    "id": "ex-legame",
    "tags": [
     "no_link",
-    "logic"
+    "logic",
+    "term"
    ],
-   "passage": "I primi orologi meccanici comparvero nei campanili del Trecento.\n\nOggi lo smartphone si sincronizza da solo con i satelliti.",
+   "passage": "I primi orologi meccanici comparvero nei campanili del Trecento e battevano le ore con lo scappamento a verga.\n\nOggi lo smartphone si sincronizza da solo con i satelliti.",
    "notes": [
     {
      "quote": "Oggi lo smartphone si sincronizza da solo con i satelliti",
      "kind": "logic",
      "question": "Il testo salta sette secoli senza dire che cosa lega i due fatti.",
      "advice": "Aggiungi un passaggio che dica che cosa è cambiato in mezzo, o che cosa i due fatti hanno in comune."
+    },
+    {
+     "quote": "lo scappamento a verga",
+     "kind": "term",
+     "question": "Il lettore non sa che cosa sia uno scappamento.",
+     "advice": "Spiega a che cosa serve in una frase, o togli il dettaglio se non serve al ragionamento."
     }
    ]
   },
   {
    "id": "ex-ordine",
    "tags": [
-    "order"
+    "order",
+    "clarity"
    ],
-   "passage": "La capillarità è la capacità di un liquido di risalire in un tubo sottile contro la gravità. Si vede quando un tovagliolo di carta assorbe il caffè versato.",
+   "passage": "La capillarità è la capacità di un liquido di risalire in un tubo sottile contro la gravità. Si vede quando un tovagliolo di carta assorbe il caffè versato. È un fenomeno molto importante.",
    "notes": [
     {
      "quote": "La capillarità è la capacità di un liquido di risalire",
      "kind": "order",
      "question": "Il lettore incontra prima la definizione astratta e solo dopo l'immagine che la rende chiara.",
      "advice": "Comincia dal tovagliolo che assorbe il caffè e arriva alla definizione subito dopo."
+    },
+    {
+     "quote": "È un fenomeno molto importante",
+     "kind": "clarity",
+     "question": "«Molto importante» non dice niente: importante per che cosa?",
+     "advice": "Sostituisci la frase con un caso concreto in cui la capillarità conta, per esempio nelle piante."
     }
    ]
   },
@@ -300,30 +327,28 @@
    "id": "ex-assoluto",
    "tags": [
     "absolute",
-    "evidence"
+    "evidence",
+    "reader"
    ],
-   "passage": "Tutti sanno che lo zucchero rende i bambini iperattivi.",
+   "passage": "Tutti sanno che lo zucchero rende i bambini iperattivi. Basta guardarli a una festa di compleanno: sembrano impazziti!",
    "notes": [
     {
      "quote": "Tutti sanno che lo zucchero rende i bambini iperattivi",
      "kind": "evidence",
      "question": "«Tutti sanno» presenta come certa un'idea diffusa che gli studi controllati non hanno confermato.",
      "advice": "Presentala come credenza comune e di' che cosa hanno trovato gli studi, con la fonte."
-    }
-   ]
-  },
-  {
-   "id": "ex-tono",
-   "tags": [
-    "reader"
-   ],
-   "passage": "Le stelle di neutroni sono così dense che un cucchiaino del loro materiale peserebbe miliardi di tonnellate. Pazzesco, no?",
-   "notes": [
+    },
     {
-     "quote": "Pazzesco, no?",
+     "quote": "Basta guardarli a una festa di compleanno",
+     "kind": "logic",
+     "question": "Una festa non è una prova: lì i bambini sono eccitati per molte ragioni.",
+     "advice": "Usa la festa come domanda di partenza, non come dimostrazione."
+    },
+    {
+     "quote": "sembrano impazziti!",
      "kind": "reader",
-     "question": "La battuta cambia registro proprio dopo il dato più forte e lo indebolisce.",
-     "advice": "Togli la battuta e lascia parlare il paragone del cucchiaino."
+     "question": "Il tono da battuta stona in un testo che vuole spiegare.",
+     "advice": "Togli l'esclamazione e descrivi che cosa si osserva."
     }
    ]
   },
@@ -332,7 +357,8 @@
    "tags": [
     "repeated_connective",
     "one_sentence_run",
-    "order"
+    "order",
+    "evidence"
    ],
    "passage": "Inoltre le api comunicano con la danza.\n\nInoltre riconoscono i volti.\n\nInoltre sanno contare fino a quattro.",
    "notes": [
@@ -341,6 +367,12 @@
      "kind": "order",
      "question": "Tre paragrafi di una riga che cominciano con «inoltre» sono un elenco: il lettore non capisce che cosa li lega.",
      "advice": "Unisci i tre fatti in un paragrafo e di' quale idea dimostrano insieme."
+    },
+    {
+     "quote": "sanno contare fino a quattro",
+     "kind": "evidence",
+     "question": "Un risultato così sorprendente ha bisogno della sua fonte.",
+     "advice": "Cita l'esperimento che l'ha mostrato e chi l'ha fatto."
     }
    ]
   },

@@ -13,7 +13,7 @@ l'Editor segnala a vuoto.
 - `base`: la richiesta della versione 0007, senza guida.
 - `guidata`: prima del testo il modello riceve le **regole da editor**, le
   **segnalazioni della Revisione** sulla parte (trovate senza modello) e fino
-  a tre **note d'esempio** scelte in base a quelle segnalazioni
+  a due **note d'esempio** scelte in base a quelle segnalazioni
   (`apps/ruscawriter/lang/editor/<lingua>.json`, `editor_guide.py`). È la
   catena che l'app usa.
 
@@ -80,5 +80,7 @@ stampa quale sta usando.
 - Le note d'esempio della guida trattano **argomenti diversi** dai passi del
   banco: se si somigliano il modello copia e la misura è falsa. `controlla`
   lo verifica (parole in comune oltre il 40%).
-- Ogni ancora compare **una volta sola** nel suo passo.
+- Ogni ancora compare **una volta sola** nel suo passo. Per i problemi che
+  riguardano tutta la frase (frase lunga, passivi) il campo `zone` contiene
+  la frase intera: vale una nota su qualunque punto della frase.
 - Si giudica su **due esecuzioni per catena**: una sola può ingannare.

@@ -89,7 +89,9 @@ def valuta(passo, uscita):
     note = uscita.get("note", [])
     attesi = []
     for pr in passo["problems"]:
-        a, b = span(testo, pr["anchor"])
+        # «zone»: per i problemi di tutta la frase (frase lunga, passivi) vale
+        # una nota su qualunque punto della frase, non solo sull'ancora
+        a, b = span(testo, pr.get("zone") or pr["anchor"])
         attesi.append((pr, a, b))
     presi, presi_cat, usate = set(), set(), set()
     for n, nota in enumerate(note):
@@ -298,6 +300,9 @@ def controlla():
                 errori.append(f"{p['id']}/{pr['id']}: categoria {pr['cat']}")
             if p["text"].count(pr["anchor"]) != 1:
                 errori.append(f"{p['id']}/{pr['id']}: ancora non trovata una sola volta")
+            z = pr.get("zone")
+            if z and (p["text"].count(z) != 1 or pr["anchor"] not in z):
+                errori.append(f"{p['id']}/{pr['id']}: zona non valida")
     for lang in ("it", "en"):
         g = eg.load_guide(lang)
         if not g["rules"] or not g["examples"]:

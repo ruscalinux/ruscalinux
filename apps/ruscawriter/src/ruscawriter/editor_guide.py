@@ -37,8 +37,8 @@ import os
 
 from .i18n import LANG_DIR
 
-MAX_RULES = 10
-MAX_EXAMPLES = 3
+MAX_RULES = 8
+MAX_EXAMPLES = 2
 MAX_FINDINGS = 8
 # le segnalazioni della Revisione che riguardano una parte (le altre sono
 # dell'opera intera e l'Editor non le vede)
