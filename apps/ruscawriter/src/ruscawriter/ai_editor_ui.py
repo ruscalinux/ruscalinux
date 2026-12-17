@@ -1,0 +1,468 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+# RuscaWriter — three-column writing editor for non-fiction
+# Copyright (C) 2026  Nunzio Curcuruto
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
+"""
+EN: The Editor in the window. Preferences (Ctrl+,) → "Editor": "No model"
+    (the default: nothing starts, no connection is opened, the "Editor"
+    page does not exist) or one of the local models imported with
+    RuscaModels. With a model, the "Editor" page in the right column asks it
+    for the editor's notes on the open part, a reverse outline, the
+    questions of a sceptical reader or the strongest objection.
+    ruscallama-engine starts at the first request, only on 127.0.0.1
+    (rusca_engine.py, the module shared with RuscaLLama and RuscaTranslator),
+    and stops when the window closes or the model changes. The answers stay
+    in the page; a click on a note selects the quoted passage. The model
+    never writes into the text.
+IT: L'Editor nella finestra. Preferenze (Ctrl+,) → «Editor»: «Nessun
+    modello» (predefinito: non parte niente, non si apre nessuna
+    connessione, la pagina «Editor» non c'è) o uno dei modelli locali
+    importati con RuscaModels. Con un modello, la pagina «Editor» nella
+    colonna di destra gli chiede le note dell'editor sulla parte aperta, il
+    riassunto inverso, le domande di un lettore scettico o l'obiezione più
+    forte. ruscallama-engine parte alla prima richiesta, solo su 127.0.0.1
+    (rusca_engine.py, il modulo comune con RuscaLLama e RuscaTranslator), e
+    si ferma quando si chiude la finestra o si cambia modello. Le risposte
+    restano nella pagina; un clic su una nota seleziona il passo citato. Il
+    modello non scrive mai nel testo.
+"""
+
+import os
+import threading
+
+import gi
+
+gi.require_version("Gtk", "4.0")
+gi.require_version("Adw", "1")
+from gi.repository import Adw, GLib, Gtk  # noqa: E402
+
+from . import ai_editor as ae  # noqa: E402
+from .model import block_start_line  # noqa: E402
+
+ACTIONS = (("notes", "ed_notes", "ed_notes_sub"),
+           ("summaries", "ed_summaries", "ed_summaries_sub"),
+           ("questions", "ed_questions", "ed_questions_sub"),
+           ("objection", "ed_objection", "ed_objection_sub"))
+
+
+def _engine_module():
+    """rusca_engine si carica solo quando serve: senza un modello scelto
+    RuscaWriter non tocca nemmeno il codice che parla con il motore."""
+    from . import rusca_engine
+    return rusca_engine
+
+
+class AiEditorMixin:
+    """Metodi della finestra per l'Editor."""
+
+    # ---- impostazioni -------------------------------------------------------
+    def _ed_model(self):
+        path = self.settings.get("editor_model") or ""
+        return path if path and os.path.isfile(path) else ""
+
+    def _ed_available(self):
+        return bool(self._ed_model())
+
+    def _ed_models(self):
+        lister = getattr(self, "_ed_models_override", None)
+        if lister is not None:
+            return lister()
+        try:
+            return _engine_module().find_models()
+        except Exception:
+            return []
+
+    def _ed_persist(self):
+        try:
+            from .editor import save_settings
+            save_settings(self.settings)
+        except Exception:
+            pass
+
+    # ---- Preferenze ---------------------------------------------------------
+    def on_preferences(self, *_):
+        dlg = Adw.PreferencesDialog(title=self.t("mi_prefs"))
+        page = Adw.PreferencesPage(title=self.t("ed_title"),
+                                   icon_name="document-edit-symbolic")
+        g = Adw.PreferencesGroup(title=self.t("ed_title"), description=self.t("ed_desc"))
+        models = self._ed_models()
+        current = self.settings.get("editor_model") or ""
+        labels = [self.t("ed_none")] + [os.path.basename(p) for p in models]
+        combo = Adw.ComboRow(title=self.t("ed_model"))
+        combo.set_model(Gtk.StringList.new(labels))
+        combo.set_selected(models.index(current) + 1 if current in models else 0)
+        if not models:
+            combo.set_subtitle(self.t("ed_no_models"))
+        g.add(combo)
+        gpu = Adw.SwitchRow(title=self.t("ed_gpu"), subtitle=self.t("ed_gpu_sub"),
+                            active=bool(self.settings.get("editor_gpu", False)))
+        g.add(gpu)
+        manage = Adw.ActionRow(title=self.t("ed_manage"), activatable=True)
+        manage.add_suffix(Gtk.Image.new_from_icon_name("go-next-symbolic"))
+        manage.connect("activated", lambda _r: self._ed_open_manager())
+        g.add(manage)
+        page.add(g)
+        dlg.add(page)
+
+        def changed_model(row, _p):
+            i = row.get_selected()
+            self._ed_set_model(models[i - 1] if i > 0 else "")
+        combo.connect("notify::selected", changed_model)
+        gpu.connect("notify::active", lambda row, _p: self._ed_set_gpu(row.get_active()))
+        self._prefs_widgets = (combo, gpu, models)
+        self._prefs_dialog = dlg
+        dlg.present(self)
+
+    def _ed_open_manager(self):
+        try:
+            from . import rusca_models
+            ok = rusca_models.open_manager("llm")
+        except Exception:
+            ok = False
+        if not ok:
+            self.toast(self.t("ed_no_manager"))
+
+    def _ed_set_model(self, path):
+        if (self.settings.get("editor_model") or "") == path:
+            return
+        self._ed_stop()
+        self.settings["editor_model"] = path
+        self._ed_persist()
+        self._ed_sync_page()
+
+    def _ed_set_gpu(self, on):
+        if bool(self.settings.get("editor_gpu", False)) == on:
+            return
+        self._ed_stop()
+        self.settings["editor_gpu"] = on
+        self._ed_persist()
+
+    # ---- la pagina «Editor» ----------------------------------------------------
+    def _build_ed_page(self):
+        self._ed_engine = None
+        self._ed_stop_event = None
+        self._ed_busy = False
+        page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12,
+                       margin_start=12, margin_end=12, margin_top=12,
+                       margin_bottom=12)
+        hint = Gtk.Label(label=self.t("ed_hint"), xalign=0, wrap=True)
+        hint.add_css_class("dim-label")
+        hint.add_css_class("caption")
+        page.append(hint)
+        self.ed_buttons = {}
+        for kind, label, sub in ACTIONS:
+            b = Gtk.Button()
+            box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+            t = Gtk.Label(label=self.t(label), xalign=0, wrap=True)
+            t.add_css_class("heading")
+            s = Gtk.Label(label=self.t(sub), xalign=0, wrap=True)
+            s.add_css_class("dim-label")
+            s.add_css_class("caption")
+            box.append(t)
+            box.append(s)
+            b.set_child(box)
+            b.update_property([Gtk.AccessibleProperty.LABEL], [self.t(label)])
+            b.connect("clicked", lambda _b, k=kind: self._ed_ask(k))
+            page.append(b)
+            self.ed_buttons[kind] = b
+        status = Gtk.Box(spacing=8)
+        self.ed_spinner = Gtk.Spinner()
+        status.append(self.ed_spinner)
+        self.ed_status = Gtk.Label(xalign=0, wrap=True, hexpand=True)
+        status.append(self.ed_status)
+        self.ed_stop_button = Gtk.Button(label=self.t("ed_stop"), visible=False,
+                                         valign=Gtk.Align.CENTER)
+        self.ed_stop_button.connect("clicked", lambda _b: self._ed_cancel())
+        status.append(self.ed_stop_button)
+        page.append(status)
+        self.ed_results = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        page.append(self.ed_results)
+        sw = Gtk.ScrolledWindow(vexpand=True)
+        sw.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+        sw.set_child(page)
+        return sw
+
+    def _ed_sync_page(self):
+        """La pagina c'è solo con un modello scelto."""
+        if not hasattr(self, "right_stack"):
+            return
+        child = self.right_stack.get_child_by_name("editor_ai")
+        if child is None:
+            return
+        on = self._ed_available()
+        self.right_stack.get_page(child).set_visible(on)
+        if not on and self.right_stack.get_visible_child_name() == "editor_ai":
+            self.right_stack.set_visible_child_name("notes")
+        self.ed_buttons["objection"].set_visible(self.project.is_essay())
+
+    # ---- motore -----------------------------------------------------------------
+    def _ed_engine_new(self):
+        factory = getattr(self, "_ed_engine_factory", None)
+        if factory is not None:
+            return factory()
+        return _engine_module().Engine("ruscawriter", on_state=self._ed_on_state)
+
+    def _ed_start(self):
+        """Avvia il motore se non è acceso. Restituisce False con l'errore
+        già mostrato."""
+        if self._ed_engine is None:
+            self._ed_engine = self._ed_engine_new()
+        e = self._ed_engine
+        if getattr(e, "running", False):
+            return True
+        try:
+            if getattr(self, "_ed_engine_factory", None) is None:
+                threads = _engine_module().physical_cores()
+            else:
+                threads = 4
+            e.start(self._ed_model(), ae.engine_args(threads),
+                    bool(self.settings.get("editor_gpu", False)))
+        except Exception as err:
+            self._ed_show_status(self._ed_error_text(err), False)
+            return False
+        return True
+
+    def _ed_error_text(self, err):
+        key = getattr(err, "key", None)
+        msg = self._t_or(f"ed_{key}", str(err)) if key else str(err)
+        detail = getattr(err, "detail", "")
+        return msg + (f" ({detail})" if detail else "")
+
+    def _ed_on_state(self, state, detail=""):
+        if state == "error" and self._ed_busy:
+            self._ed_show_status(self.t("ed_failed") + (f" ({detail})" if detail else ""),
+                                 False)
+            self._ed_set_busy(False)
+        return False
+
+    def _ed_stop(self):
+        """Ferma la richiesta e il motore (chiusura, cambio di modello)."""
+        self._ed_cancel()
+        e = getattr(self, "_ed_engine", None)
+        if e is not None:
+            try:
+                e.stop(wait=True)
+            except Exception:
+                pass
+        self._ed_engine = None
+
+    def _ed_cancel(self):
+        ev = getattr(self, "_ed_stop_event", None)
+        if ev is not None:
+            ev.set()
+        e = getattr(self, "_ed_engine", None)
+        if e is not None:
+            try:
+                e.cancel()
+            except Exception:
+                pass
+
+    # ---- domande ---------------------------------------------------------------
+    def _ed_lang(self):
+        return ae.ask_lang(self.project.meta.get("spell_lang") or self.lang or "it")
+
+    def _ed_ask(self, kind):
+        if self._ed_busy or not self._ed_available():
+            return
+        self._commit_current()
+        ch = self.current
+        if ch is None or ch.is_cover:
+            self._ed_show_status(self.t("ed_open_part"), False)
+            return
+        ci = self.project.chapters.index(ch)
+        essay = self.project.is_essay()
+        sheet = self.project.essay if essay else None
+        args = {"lang": self._ed_lang(),
+                "thesis": sheet["thesis"] if essay else "",
+                "title": self.project.essay_title() if essay else self._chapter_title(ch),
+                "reader": sheet["reader"] if essay else "general"}
+        paras = []
+        if kind == "summaries":
+            paras = ae.paragraphs(ch.text)
+            if not paras:
+                self._ed_show_status(self.t("ed_empty"), False)
+                return
+            args["paras"] = [p for _b, p in paras]
+        elif kind == "notes":
+            args["text"] = ae.part_plain(ch.text)
+            if not args["text"].strip():
+                self._ed_show_status(self.t("ed_empty"), False)
+                return
+            args["purpose"] = getattr(ch, "purpose", "") or ""
+            args["source"] = ch.text
+        elif essay:
+            args["text"] = self.project.essay_text(self.project.t_part_label())
+        else:
+            args["text"] = ch.text
+        if not self._ed_start():
+            return
+        self._ed_set_busy(True)
+        starting = getattr(self._ed_engine, "state", "") == "starting"
+        self._ed_show_status(self.t("ed_starting" if starting else "ed_reading"), True)
+        stop = threading.Event()
+        self._ed_stop_event = stop
+        engine = self._ed_engine
+        source_snapshot = ch.text
+
+        def work():
+            try:
+                if not engine.wait_ready(stop):
+                    raise RuntimeError(self.t("ed_failed"))
+                GLib.idle_add(self._ed_show_status, self.t("ed_reading"), True)
+                result = ("ok", ae.ask(engine, kind, stop=stop, **args))
+            except Exception as err:
+                result = ("error", self._ed_error_text(err))
+            if stop.is_set():
+                result = ("stopped", None)
+            return result
+
+        def finish(result):
+            self._ed_done(kind, ci, paras, source_snapshot, result)
+            return False
+
+        if getattr(self, "_ed_sync", False):
+            finish(work())
+        else:
+            threading.Thread(target=lambda: GLib.idle_add(finish, work()),
+                             daemon=True).start()
+
+    def _ed_set_busy(self, busy):
+        self._ed_busy = busy
+        for b in self.ed_buttons.values():
+            b.set_sensitive(not busy)
+        self.ed_stop_button.set_visible(busy)
+        if busy:
+            self.ed_spinner.start()
+        else:
+            self.ed_spinner.stop()
+
+    def _ed_show_status(self, text, busy):
+        self.ed_status.set_text(text or "")
+        if busy:
+            self.ed_spinner.start()
+        return False
+
+    def _ed_done(self, kind, ci, paras, source, result):
+        self._ed_set_busy(False)
+        self._ed_stop_event = None
+        status, payload = result
+        if status == "stopped":
+            self._ed_show_status(self.t("ed_stopped"), False)
+            return
+        if status == "error":
+            self._ed_show_status(payload, False)
+            return
+        dropped = 0
+        if kind == "notes":
+            payload, dropped = payload
+        if kind == "notes" and not payload:
+            self._ed_show_status(self.t("ed_no_notes"), False)
+        else:
+            self._ed_show_status(self.t("ed_done"), False)
+        self._ed_render(kind, ci, paras, payload, dropped)
+
+    # ---- risultati ---------------------------------------------------------------
+    def _ed_clear(self):
+        child = self.ed_results.get_first_child()
+        while child is not None:
+            nxt = child.get_next_sibling()
+            self.ed_results.remove(child)
+            child = nxt
+
+    def _ed_render(self, kind, ci, paras, items, dropped=0):
+        self._ed_clear()
+        title = dict((k, lab) for k, lab, _s in ACTIONS)[kind]
+        part = self._chapter_title(self.project.chapters[ci]) \
+            if 0 <= ci < len(self.project.chapters) else ""
+        g = Adw.PreferencesGroup(title=self.t(title),
+                                 description=GLib.markup_escape_text(part))
+        self._ed_rows = []
+        if kind == "notes":
+            for n in items:
+                row = Adw.ActionRow(
+                    title=GLib.markup_escape_text(n["question"]),
+                    subtitle=GLib.markup_escape_text(
+                        self.t("ed_kind_" + n["kind"]) + " · «" + n["quote"] + "»"),
+                    activatable=True)
+                row.set_title_lines(6)
+                row.connect("activated", lambda _r, c=ci, note=n: self._ed_goto_note(c, note))
+                row._rw_note = n
+                g.add(row)
+                self._ed_rows.append(row)
+        elif kind == "summaries":
+            for k, ((bi, plain), summary) in enumerate(zip(paras, items), 1):
+                first = plain.split(". ")[0][:80]
+                row = Adw.ActionRow(title=GLib.markup_escape_text(summary),
+                                    subtitle=GLib.markup_escape_text(
+                                        self.t("ed_para", n=k) + " · " + first),
+                                    activatable=True)
+                row.set_title_lines(4)
+                row.connect("activated", lambda _r, c=ci, b=bi: self._ed_goto_block(c, b))
+                g.add(row)
+                self._ed_rows.append(row)
+        else:
+            for item in items:
+                row = Adw.ActionRow(title=GLib.markup_escape_text(item))
+                row.set_title_lines(8)
+                g.add(row)
+                self._ed_rows.append(row)
+        self.ed_results.append(g)
+        notes = []
+        if kind == "summaries" and len(items) < len(paras):
+            notes.append(self.t("ed_incomplete"))
+        if dropped:
+            notes.append(self.t("ed_dropped", n=dropped))
+        for text in notes:
+            lab = Gtk.Label(label=text, xalign=0, wrap=True)
+            lab.add_css_class("dim-label")
+            lab.add_css_class("caption")
+            self.ed_results.append(lab)
+
+    def _ed_open_chapter(self, ci):
+        if getattr(self, "_outline_mode", False):
+            self._leave_outline()
+        if getattr(self, "_preview_mode", False):
+            self._toggle_preview(whole=bool(getattr(self, "_preview_whole", False)))
+        if self.current is not self.project.chapters[ci]:
+            self._select_row(self._index_to_row(ci))
+
+    def _ed_goto_note(self, ci, note):
+        """Seleziona il passo citato. Se nel frattempo il testo è cambiato,
+        la citazione si cerca di nuovo."""
+        if not (0 <= ci < len(self.project.chapters)):
+            return
+        self._ed_open_chapter(ci)
+        pos = ae.find_quote(self.project.chapters[ci].text, note["quote"])
+        if pos is None:
+            self.toast(self.t("ed_quote_gone"))
+            return
+        buf = self.text_buffer
+        buf.select_range(buf.get_iter_at_offset(pos[0]), buf.get_iter_at_offset(pos[1]))
+        self.text_view.scroll_to_mark(buf.get_insert(), 0.1, True, 0.0, 0.3)
+        self.text_view.grab_focus()
+
+    def _ed_goto_block(self, ci, bi):
+        if not (0 <= ci < len(self.project.chapters)):
+            return
+        self._ed_open_chapter(ci)
+        line = block_start_line(self.project.chapters[ci].text, bi)
+        if line is not None:
+            buf = self.text_buffer
+            res = buf.get_iter_at_line(line)
+            it = res[1] if isinstance(res, tuple) else res
+            buf.place_cursor(it)
+            self.text_view.scroll_to_mark(buf.get_insert(), 0.1, True, 0.0, 0.2)
+        self.text_view.grab_focus()

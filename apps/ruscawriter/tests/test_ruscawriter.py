@@ -2665,6 +2665,100 @@ def test_revisione():
     check("un anno non è un dato da citare", rv.review(b, "it")["findings"] == [])
 
 
+def test_editor_ia():
+    print("editor (IA locale): richieste, note legate al testo, niente riscritture, niente rete")
+    import ast
+    import json as _json
+    from ruscawriter import ai_editor as ae
+
+    src_dir = os.path.join(ROOT, "src", "ruscawriter")
+    net = {"http", "socket", "urllib", "requests", "ssl", "ftplib", "smtplib"}
+    bad = []
+    for name in sorted(os.listdir(src_dir)):
+        if not name.endswith(".py") or name == "rusca_engine.py":
+            continue
+        tree = ast.parse(open(os.path.join(src_dir, name), encoding="utf-8").read())
+        for node in ast.walk(tree):
+            mods = []
+            if isinstance(node, ast.Import):
+                mods = [a.name for a in node.names]
+            elif isinstance(node, ast.ImportFrom) and node.module:
+                mods = [node.module]
+            # urllib.parse lavora solo sulle stringhe (mdict.py): non è rete
+            bad += [f"{name}: {m}" for m in mods
+                    if m.split(".")[0] in net and m != "urllib.parse"]
+    check("nessun modulo di rete fuori da rusca_engine.py", bad == [])
+    apps = os.path.abspath(os.path.join(ROOT, ".."))
+    for f, other in (("rusca_engine.py", "ruscallama"), ("rusca_models.py", "ruscamodels")):
+        mine = open(os.path.join(src_dir, f), "rb").read()
+        theirs_path = os.path.join(apps, other, f)
+        if os.path.exists(theirs_path):
+            check(f"{f} è una copia identica di quello di {other}",
+                  mine == open(theirs_path, "rb").read())
+    with open(os.path.join(src_dir, "ai_editor_ui.py"), encoding="utf-8") as fh:
+        ui = fh.read()
+    check("il motore si carica solo quando serve",
+          "from . import rusca_engine" in ui and "import rusca_engine" not in ui.split("def _engine_module")[0])
+
+    src = "Il cielo è **blu**.[^1] La luce [@rayleigh1871] si diffonde molto.\n\n[^1]: nota"
+    check("una citazione si ritrova nel sorgente, formattazione e richiami esclusi",
+          ae.find_quote(src, "Il cielo è blu") == (0, 16)
+          and ae.find_quote(src, "luce si diffonde") is not None
+          and ae.find_quote(src, "il cielo è verde") is None)
+    check("riconosce chi propone testo",
+          ae.rewrite_like("Potresti scrivere: il cielo appare azzurro.", src)
+          and ae.rewrite_like("You could write it more simply.", src)
+          and ae.rewrite_like("Meglio «il cielo di giorno appare di un azzurro molto intenso».", src)
+          and not ae.rewrite_like("Che cosa significa «diffonde» per il lettore?", src)
+          and not ae.rewrite_like("Davvero «La luce si diffonde molto»? Quanto?", src))
+    raw = _json.dumps({"notes": [
+        {"quote": "si diffonde molto", "kind": "evidence", "question": "Quanto? Su che cosa si basa?"},
+        {"quote": "Il cielo è blu", "kind": "clarity", "question": "Ecco una versione: il cielo appare azzurro."},
+        {"quote": "frase inventata dal modello", "kind": "logic", "question": "Perché?"},
+        {"quote": "Il cielo", "kind": "inventata", "question": "Quale cielo, e a che ora?"}]})
+    notes, dropped = ae.read_notes(raw, src)
+    check("restano solo le note con una citazione vera e senza riscritture",
+          [n["quote"] for n in notes] == ["Il cielo", "si diffonde molto"] and dropped == 2)
+    check("una categoria sconosciuta diventa «chiarezza»", notes[0]["kind"] == "clarity")
+    check("le note hanno la posizione nel testo",
+          src[notes[1]["start"]:notes[1]["end"]] == "si diffonde molto")
+    check("le voci che propongono testo si scartano anche negli elenchi",
+          ae.read_items(_json.dumps({"items": ["Che cosa manca?", "You could write: X.", "Quali fonti?"]}))
+          == ["Che cosa manca?", "Quali fonti?"])
+    check("un elenco numerato senza JSON si legge lo stesso",
+          ae.read_items("1. Prima domanda?\n2) Seconda?") == ["Prima domanda?", "Seconda?"])
+    body = ae.request("notes", "it", text="Testo.", thesis="La tesi.", title="T",
+                      purpose="Lo scopo.", reader="specialist")
+    user = body["messages"][1]["content"]
+    check("la richiesta dice tesi, scopo e lettore",
+          "La tesi." in user and "Lo scopo." in user and "uno specialista" in user)
+    check("e chiede citazioni esatte e brevi", "ESATTA" in user and "14 parole" in user)
+    check("risposta vincolata dallo schema delle note",
+          body["response_format"]["json_schema"]["schema"]["required"] == ["notes"])
+    check("in inglese per le altre lingue", ae.ask_lang("de_DE") == "en"
+          and "language of the text" in ae.request("questions", "de", text="x")["messages"][0]["content"])
+    long = "parola " * 5000
+    check("un testo troppo lungo si accorcia e lo si dice",
+          "accorciato" in ae.request("questions", "it", text=long)["messages"][1]["content"])
+    paras = ae.paragraphs("# Titolo\n\nPrimo **paragrafo**.[^1]\n\n- voce\n\n[^1]: n")
+    check("riassunto inverso: solo i paragrafi, in testo semplice",
+          [p for _b, p in paras] == ["Primo paragrafo.", "voce"] and paras[0][0] == 1)
+    args = ae.engine_args(4)
+    check("opzioni del motore: contesto 8192, niente ragionamento",
+          args[args.index("-c") + 1] == 8192 and "--reasoning" in args)
+
+    class Finto:
+        def __init__(self, reply):
+            self.reply, self.bodies = reply, []
+
+        def chat(self, body):
+            self.bodies.append(body)
+            return self.reply
+    f = Finto(_json.dumps({"items": ["Uno.", "Due.", "Tre.", "Quattro."]}))
+    check("al massimo una frase per paragrafo",
+          ae.ask(f, "summaries", "it", paras=["a", "b"]) == ["Uno.", "Due."])
+
+
 def main():
     for fn in (test_save_load_roundtrip, test_autosave_non_mutating,
                test_chapter_title_priority, test_export_txt,
@@ -2697,7 +2791,7 @@ def main():
                test_pdf_tipografico,
                test_titoli_dei_capitoli, test_comandi_di_formattazione,
                test_saggio_breve, test_scaletta,
-               test_fonti_e_citazioni, test_revisione):
+               test_fonti_e_citazioni, test_revisione, test_editor_ia):
         fn()
     print("\n" + "=" * 50)
     print(f"RISULTATO: {PASSED} superati, {FAILED} falliti")

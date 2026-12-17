@@ -9,6 +9,16 @@ One line per change.
 
 ## [Unreleased]
 
+- **Added** — *Editor* (optional, local language model): in *Preferences*
+  (Ctrl+,) choose a model imported with RuscaModels; the default is *No
+  model*, which starts nothing and opens no connection. The *Editor* page
+  asks the model, like a publisher's editor, for notes on the open part
+  (each quoting the passage; a click selects it), a reverse outline, the
+  questions of a sceptical reader and the strongest objection. The model
+  never writes into the text: notes that propose rewritten sentences, or
+  quote a passage that is not there, are dropped. The engine runs only on
+  127.0.0.1, starts at the first request and stops with the window
+- **Added** — *Preferences* window (Ctrl+,)
 - **Added** — *Review* (F7, or the check button in the header bar): without
   any language model, RuscaWriter rereads the whole text and asks questions
   about flow (connectives, paragraphs with no link), structure (thesis,

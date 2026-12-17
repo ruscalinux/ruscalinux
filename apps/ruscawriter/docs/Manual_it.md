@@ -17,7 +17,9 @@
 
 RuscaWriter è un ambiente di scrittura per libri, pensato per la saggistica. La finestra ha tre colonne: a sinistra l'elenco dei capitoli, al centro il testo, a destra le note del capitolo. Si scrive in Markdown, e lo stesso programma impagina il risultato e lo esporta in PDF, EPUB, AZW3, ODT, DOCX, HTML, Markdown o TXT.
 
-Il programma lavora interamente in locale: non si collega mai alla rete.
+Per i **saggi brevi** ci sono schemi, scheda con la tesi, scaletta, fonti e citazioni, e una revisione che fa domande sul testo; un **Editor** facoltativo usa un modello linguistico locale.
+
+Il programma lavora interamente in locale: non si collega mai a internet.
 
 ---
 
@@ -138,6 +140,46 @@ Barrato ed evidenziato non ci sono: i formati del libro (PDF, EPUB, ODT, DOCX) n
 - Se il testo comincia con `# Titolo`, quello è il titolo del capitolo: dà il nome al capitolo e nel libro non si ripete. Rinominando il capitolo, RuscaWriter cambia anche quella riga, così nome e pagina dicono sempre la stessa cosa. Vale anche una prima riga tutta in maiuscolo (`CAPITOLO PRIMO`), come nei testi importati.
 - Ogni altro titolo del testo è una sezione o una sottosezione. Un capitolo non contiene capitoli: un `#` più avanti nel testo vale come `##`.
 - Nei file con tutto il libro (export HTML a file unico e Markdown) il titolo del libro è il primo livello: i capitoli scendono a `h2`/`##` e le sezioni a `h3`/`###`. Reimportando il file Markdown si ottengono gli stessi capitoli.
+
+### Saggi brevi
+
+«Crea nuovo» chiede il **tipo**: Libro o **Saggio breve**. Per il saggio si sceglie uno **schema** (Spiegazione, Argomentativo, Espositivo, Comparativo, Recensione o analisi, Libero), che crea le **parti** nella colonna di sinistra, ognuna con il suo scopo.
+
+- A destra, la **Scheda**: titolo, autore, data, la domanda a cui risponde il saggio, la **tesi** in una o due frasi, il lettore (pubblico generale, lettori informati, specialisti), il registro, la lunghezza obiettivo e i titoli delle parti sì o no. Più sotto, lo scopo e le parole obiettivo della parte aperta.
+- Sopra il testo restano tesi e scopo della parte; finché la parte è vuota compaiono anche le **domande guida** dello schema. Non entrano mai nel testo; la crocetta le nasconde.
+- La barra in basso conta le parole della parte e del saggio rispetto agli obiettivi.
+- Gli export stampano un testo solo: titolo, autore e data, le parti come sezioni, senza copertina, indice né pagine nuove.
+
+### Scaletta
+
+**Visualizza → Scaletta** (Ctrl+Maiusc+L) mostra ogni parte o capitolo con la **prima frase** di ogni paragrafo. Se, leggendo solo le prime frasi, il ragionamento si capisce, la struttura regge.
+
+- Un paragrafo si sposta **trascinandolo** o con **Alt+↑/↓**, anche in un'altra parte; le sue note lo seguono. «Annulla» nella notifica rimette tutto com'era.
+- In fondo a ogni parte si scrive una **frase-tema** nuova; Invio su un paragrafo lo apre nell'editor.
+
+### Fonti e citazioni
+
+Nella pagina **Fonti** a destra, **+** aggiunge una fonte (autori come «Cognome, Nome; Cognome, Nome»). Ogni fonte ha una chiave leggibile, come `bohren1987`.
+
+- **Formato → Cita una fonte…** (Ctrl+Maiusc+C) scrive `[@chiave, 12]` al cursore.
+- Nell'anteprima e negli export la citazione diventa una **nota a piè di pagina** (completa la prima volta, breve poi) o un riferimento **autore-anno**, a scelta, con la **bibliografia** delle fonti citate in fondo. Il testo scritto non cambia.
+
+### Revisione
+
+**F7** (o il pulsante con la spunta nella barra del titolo) rilegge tutto il testo, senza nessun modello linguistico, e fa domande su flusso, struttura, coesione, leggibilità e rigore: un dato senza fonte, «è dimostrato che», un paragrafo senza legame con il precedente, una frase di 45 parole. Le segnalazioni sono nella pagina **Revisione** a destra e sottolineate nel testo; un clic porta al punto, **Ignora** nasconde una segnalazione e il progetto se lo ricorda. L'analisi della lingua c'è per italiano e inglese.
+
+### Editor (modello locale, facoltativo)
+
+Un modello linguistico che gira **su questo computer** può leggere il testo come l'editor di una casa editrice. Non scrive mai al posto tuo: indica i passi e fa domande.
+
+1. Importa un modello GGUF con **RuscaModels** (serve anche il pacchetto `ruscallama-engine`).
+2. Menu principale → **Preferenze** (Ctrl+,) → **Editor** → scegli il modello. Il valore predefinito è **Nessun modello**: finché resta così, RuscaWriter non avvia niente e non apre nessuna connessione.
+3. A destra compare la pagina **Editor**:
+   - **Note dell'editor**: dove un lettore si fermerebbe nella parte aperta (chiarezza, logica, prove e fonti, termini da spiegare, livello del lettore, ordine). Ogni nota cita il passo; un clic lo seleziona. Le note che propongono frasi riscritte, o che citano un passo che non c'è, vengono scartate;
+   - **Riassunto inverso**: che cosa dice davvero ogni paragrafo, da confrontare con ciò che volevi dire;
+   - **Domande del lettore**: tre domande di un lettore scettico;
+   - **Obiezione più forte** (solo saggi).
+4. Il motore parte alla prima richiesta (la prima volta può volerci qualche minuto) e si ferma quando chiudi la finestra o cambi modello. **Ferma** interrompe la lettura in corso.
 
 **Ricuci i paragrafi** (menu principale) unisce le righe spezzate a mano, per esempio nei testi incollati da un PDF.
 
@@ -291,6 +333,8 @@ I margini si salvano **nel documento**, un insieme per ogni formato: un libro ri
 | Esportazione AZW3 impossibile | Installa Calibre, oppure esporta in EPUB |
 | Dizionario con «⚠» | Leggi il motivo nell'elenco; verifica di aver scelto il `.mdx` e non il `.mdd` |
 | Impostazioni strane | Chiudi il programma e rinomina `~/.config/ruscawriter/settings.json` |
+| L'Editor non parte | Installa `ruscallama-engine`, importa un modello con RuscaModels e sceglilo in Preferenze → Editor |
+| L'Editor è lento | Un modello più piccolo, o Preferenze → Editor → Usa la scheda grafica |
 | Pacchetto sospetto | `sha256sum -c SHA256SUMS`, poi reinstalla |
 
 ---
@@ -313,7 +357,7 @@ Tutti i dati elaborati da RuscaWriter rimangono in locale. Nessun dato o file vi
 
 ### Come è realizzato
 
-- **Nessuna rete.** Il codice non apre connessioni. I due collegamenti nella finestra Informazioni (sito e sorgenti) si aprono nel browser solo se li clicchi.
+- **Nessuna rete.** Il codice non apre connessioni verso internet. I due collegamenti nella finestra Informazioni (sito e sorgenti) si aprono nel browser solo se li clicchi. **Una sola eccezione, facoltativa:** se scegli un modello per l'Editor, RuscaWriter avvia `ruscallama-engine` e gli parla solo dentro il computer (`127.0.0.1`), su una porta libera e con una chiave casuale leggibile solo da te (`rusca_engine.py`, lo stesso modulo di RuscaLLama e RuscaTranslator). Con «Nessun modello», il valore predefinito, non si apre nessuna connessione.
 - **Progetti `.rwr`.** L'archivio viene letto in memoria e non viene mai estratto su disco, così un percorso malevolo all'interno (per esempio `../../.bashrc`) non può scrivere da nessuna parte. Ci sono anche dei limiti (20.000 file e 1 GB decompresso) contro gli archivi costruiti per esaurire la memoria. Un testo con codifica errata viene aperto lo stesso, senza crash.
 - **Dizionari `.mdx` e `.mdd`.** Sono trattati come file non fidati. Ogni dimensione letta viene confrontata con un tetto prima di allocare memoria, la decompressione ha un limite per blocco e ogni lettura e rimando del decompressore LZO è controllato. Il testo delle definizioni viene ripulito prima di essere mostrato: niente script, niente stili, niente collegamenti esterni. Le immagini arrivano solo dagli archivi `.mdd` del dizionario (mai da internet né da altri file del disco); se ne decodificano solo i formati PNG, JPEG, GIF e WebP, fino a 8 MB ciascuna. Copiando una cartella, i collegamenti simbolici non vengono seguiti. Il programma è stato provato su centinaia di file corrotti di proposito: rispondono sempre con un messaggio d'errore, mai con un crash.
 - **Cifrari.** RIPEMD-128, Salsa20/8 e XXH64 sono presenti solo per *leggere* i dizionari che li usano, mai per proteggere dati dell'utente.
