@@ -254,6 +254,8 @@ $PKG ($VER) unstable; urgency=medium
   * Accordo del participio con lo/la: regola, esempi e controllo; se la
     frase allineata ha «him» dove il participio è femminile (l'avrebbe
     chiamata), la revisione propone «her».
+  * La scheda del documento si fa solo per i testi da 2000 caratteri in su,
+    ed è più breve: sui testi brevi costava metà del tempo senza aiutare.
 
  -- $MAINT  $(LC_ALL=C date -Ru -d "@$SOURCE_DATE_EPOCH")
 CHANGELOG

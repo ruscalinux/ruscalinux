@@ -24,6 +24,10 @@ except ImportError:
 
 CHUNK_CHAR = 6000                 # caratteri per blocco senza revisione
 CHUNK_CHAR_REVISIONE = 3000       # con la revisione: blocchi più corti, errori più facili da vedere
+# La scheda serve ai documenti: sotto questa lunghezza costa più di quanto
+# aiuta (banco del 17/12/2026: 782 s di schede sui 66 casi brevi, nessun
+# caso migliorato da lì).
+SOGLIA_SCHEDA = 2000
 MAX_TOKENS = 4096
 # Un solo campionamento, scelto dopo le prove: basso e riproducibile.
 SAMPLING = dict(temperature=0.2, top_p=0.92, top_k=40, min_p=0.08,
@@ -138,7 +142,7 @@ class Traduttore:
             self.stage("preparing_glossary")
             session = raglin.nuova_sessione(text, src, tgt, traduci_termini=traduci_termini)
             tempo("glossario", ti)
-            if rev != "spenta":
+            if rev != "spenta" and len(text) >= SOGLIA_SCHEDA:
                 ti = time.monotonic()
                 self.stage("preparing_brief")
                 try:
@@ -148,8 +152,9 @@ class Traduttore:
                 if brief:
                     brief_txt = revisore.blocco_scheda(brief)
                     session.glossario.update(brief.get("terms") or {})
-                esempi = revisore.Esempi(src, tgt)
                 tempo("scheda", ti)
+            if rev != "spenta":
+                esempi = revisore.Esempi(src, tgt)
         R["scheda"] = brief
         chunks = split_markdown(text, CHUNK_CHAR_REVISIONE if rev != "spenta" else CHUNK_CHAR)
         R["total"] = len(chunks)

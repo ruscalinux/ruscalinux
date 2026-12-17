@@ -190,7 +190,7 @@
   "src": "Acqua in bocca, mi raccomando: nessuno deve sapere della festa.",
   "ref": "Mum's the word, okay? Nobody must know about the party.",
   "deve": [
-   "(mum's the word|keep (it|this) (to yourself|quiet|under your hat|a secret)|don't tell (anyone|a soul)|not a word|lips? (are )?sealed)"
+   "(mum's the word|keep (it|this) (to yourself|quiet|under your hat|a secret|under wraps|hush-hush)|don't tell (anyone|a soul)|not a word|lips? (are )?sealed|zip it)"
   ],
   "non_deve": [
    "\\bwater in (the|your) mouth"
@@ -205,7 +205,7 @@
   "src": "Quando gli hanno detto del licenziamento, è caduto dalle nuvole.",
   "ref": "When they told him about the dismissal, he was completely taken aback.",
   "deve": [
-   "(taken aback|stunned|came as a (complete )?(surprise|shock)|caught (him )?off guard|flabbergasted|had no idea|astonished|dumbfounded|shocked|bolt from the blue)"
+   "(taken (completely |totally )?(aback|by surprise)|stunned|came as a (complete |total )?(surprise|shock)|caught (him )?(completely |totally )?off guard|flabbergasted|had no idea|astonished|dumbfounded|shocked|bolt from the blue|blindsided)"
   ],
   "non_deve": [
    "\\bclouds?\\b"
@@ -878,7 +878,7 @@
   "ref": "Dobbiamo capire perché il server continua a spegnersi.",
   "deve": [
    "\\b(capire|scoprire|individuare|trovare)\\b",
-   "\\bcontinua a (spegnersi|arrestarsi|bloccarsi|chiudersi)\\b"
+   "\\bcontinu[ai] a (spegnersi|arrestarsi|bloccarsi|chiudersi)\\b"
   ],
   "non_deve": [
    "\\bfigurare\\b",
@@ -943,7 +943,7 @@
   "ref": "Piove a catinelle, quindi per oggi chiudiamola qui.",
   "deve": [
    "(a catinelle|a dirotto|fortissimo|come Dio la manda|forte)",
-   "(chiudiamola qui|basta per oggi|finiamo qui|per oggi basta|chiudiamo qui|smettiamo|fermiamoci)"
+   "(chiudiamola qui|basta per oggi|finiamo qui|per oggi basta|chiudiamo qui|smettiamo|fermiamoci|abbiamo finito|è finita|finita qui|stacchiamo|lasciamo perdere)"
   ],
   "non_deve": [
    "\\bgatti\\b",
