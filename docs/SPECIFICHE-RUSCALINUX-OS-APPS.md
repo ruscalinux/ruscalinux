@@ -979,6 +979,7 @@ Regole:
 | Codice, percorsi | `monospace` |
 
 3. I caratteri del marchio (Syne, DM Sans) restano riservati a sito, logo e materiale grafico, non all’interfaccia delle applicazioni.
+   Il nome **ruscalinux** come marchio si scrive sempre in **Syne ExtraBold (800)**, tutto minuscolo: logo ed emblema con la scritta, intestazione e piè di pagina del sito, il nome in testa alla home, banner dell’installer, GRUB, Plymouth e sfondi. Mai in un peso più leggero: dove sembra troppo grande si riduce il corpo, non il peso. **Syne Bold (700)** è per motto, titoli e targhette (per esempio la versione nel banner); **DM Sans** per il testo.
 4. Il **testo dei documenti** negli editor non è interfaccia: può avere un carattere proprio, incluso nel pacchetto con la sua licenza e registrato solo per il processo (`FcConfigAppFontAddFile`), mai installato nel sistema. RuscaWriter usa EB Garamond e Courier Prime; RuscaMark usa **Literata** (editor, anteprima, PDF e tema di export predefinito), disegnata per la lettura lunga sullo schermo e comoda anche stampata. Il PDF incorpora il carattere; l’HTML lo nomina con dei ripieghi (`"Literata", "DejaVu Serif", "Georgia", serif`). Fino alla 1.99.4 il carattere predefinito di RuscaMark era «Sans», salvato con le altre impostazioni anche se nessuno l’aveva scelto: chi non l’ha mai cambiato nelle Preferenze (`font_chosen`) passa a Literata.
 
 ### 3.6 Icone
