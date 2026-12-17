@@ -2793,6 +2793,89 @@ def test_editor_ia():
           ae.ask(f, "summaries", "it", paras=["a", "b"]) == ["Uno.", "Due."])
 
 
+def test_editor_guidato():
+    print("editor guidato: regole, segnalazioni della Revisione, note d'esempio")
+    import json as _json
+    import subprocess
+    from ruscawriter import ai_editor as ae
+    from ruscawriter import editor_guide as eg
+
+    for lang in ("it", "en"):
+        g = eg.load_guide(lang)
+        check(f"guida {lang}: regole ed esempi", len(g["rules"]) >= 15 and len(g["examples"]) >= 4)
+    check("guida: lingua senza guida -> inglese",
+          eg.load_guide("fi")["rules"] == eg.load_guide("en")["rules"])
+
+    testo = ("Il 62% degli italiani legge meno di un libro all'anno. Quindi la scuola ha fallito.\n\n"
+             "Inoltre i giornali chiudono.")
+    f = eg.findings_for_text(testo, "it")
+    check("la Revisione della parte trova il dato senza fonte",
+          any(k == "data_no_source" for k, _e in f))
+    g = eg.build("it", f)
+    check("guida: la regola della fonte viene prima",
+          g["rules"] and "fonte" in g["rules"][0].lower())
+    check("guida: al massimo 10 regole e 3 esempi",
+          len(g["rules"]) <= eg.MAX_RULES and len(g["examples"]) <= eg.MAX_EXAMPLES)
+    check("guida: l'esempio sulla fonte è scelto",
+          any("40%" in p for p, _n in g["examples"]))
+    check("guida: le segnalazioni sono righe leggibili",
+          any("senza fonte" in r for r in g["findings"]))
+    vuota = eg.build("it", [])
+    check("guida senza segnalazioni: c'è anche un esempio senza note",
+          any(n == [] for _p, n in vuota["examples"]))
+
+    body = ae.request("notes", "it", text=testo, guide=g)
+    roles = [m["role"] for m in body["messages"]]
+    check("richiesta guidata: sistema, esempi come scambi, poi il testo",
+          roles[0] == "system" and roles[-1] == "user"
+          and roles.count("assistant") == len(g["examples"]))
+    check("richiesta guidata: regole nel messaggio di sistema",
+          g["rules"][0] in body["messages"][0]["content"])
+    check("richiesta guidata: segnalazioni prima del testo",
+          "GIÀ TROVATO" in body["messages"][-1]["content"]
+          and body["messages"][-1]["content"].rstrip().endswith("Inoltre i giornali chiudono."))
+    shot = _json.loads(body["messages"][2]["content"])
+    check("richiesta guidata: le risposte d'esempio seguono lo schema",
+          all(set(n) == {"quote", "kind", "question", "advice"} for n in shot["notes"]))
+    base = ae.request("notes", "it", text=testo)
+    check("richiesta base invariata", [m["role"] for m in base["messages"]] == ["system", "user"]
+          and "GIÀ TROVATO" not in base["messages"][-1]["content"])
+    gs = ae.request("summaries", "it", paras=["a", "b"], guide=g)
+    check("riassunti: la guida non si usa", len(gs["messages"]) == 2)
+    ga = ae.request("assessment", "it", text=testo, guide=g)
+    check("giudizio: regole e segnalazioni, niente esempi",
+          len(ga["messages"]) == 2 and "GIÀ TROVATO" in ga["messages"][1]["content"])
+
+    check("citazione: l'apostrofo divide le parole",
+          ae.find_quote("misurato dall'IPCA, che", "IPCA") is not None
+          and ae.find_quote("misurato dall’IPCA, che", "dall'IPCA") is not None)
+    raw = _json.dumps({"notes": [
+        {"quote": "Quindi la scuola ha fallito", "kind": "logic", "question": "Non segue.", "advice": ""},
+        {"quote": "la scuola ha fallito", "kind": "logic", "question": "Doppione.", "advice": ""},
+        {"quote": "la scuola", "kind": "evidence", "question": "Su che base?", "advice": ""},
+        {"quote": "Il 62% degli italiani", "kind": "evidence", "question": "Fonte?", "advice": ""},
+        {"quote": "legge meno di un libro", "kind": "evidence", "question": "Fonte?", "advice": ""},
+        {"quote": "Inoltre i giornali chiudono", "kind": "evidence", "question": "Fonte?", "advice": ""},
+    ]})
+    notes, dropped = ae.read_notes(raw, testo)
+    check("note: un doppione dello stesso tipo si toglie, un tipo diverso resta",
+          [n["question"] for n in notes if "scuola" in n["quote"]] == ["Non segue.", "Su che base?"])
+    check("note: al massimo 2 dello stesso tipo",
+          sum(1 for n in notes if n["kind"] == "evidence") == ae.MAX_PER_KIND and dropped == 3)
+
+    bench = os.path.join(ROOT, "..", "..", "tests", "bench_ruscawriter_editor", "bench.py")
+    if os.path.exists(bench):
+        r = subprocess.run([sys.executable, bench, "controlla"], capture_output=True, text=True)
+        check("banco dell'Editor: passi e guida in ordine", r.returncode == 0)
+        with tempfile.TemporaryDirectory() as tmp:
+            r = subprocess.run([sys.executable, bench, "esegui", "--finto", "riferimento",
+                                "--pipeline", "guidata", "--uscita", tmp],
+                               capture_output=True, text=True)
+            d = _json.loads(r.stdout.strip().splitlines()[-2]) if r.returncode == 0 else {}
+            check("banco dell'Editor: le note giuste danno richiamo pieno",
+                  d.get("richiamo") == 1.0 and d.get("fuori_bersaglio") == 0)
+
+
 def main():
     for fn in (test_save_load_roundtrip, test_autosave_non_mutating,
                test_chapter_title_priority, test_export_txt,
@@ -2825,7 +2908,8 @@ def main():
                test_pdf_tipografico,
                test_titoli_dei_capitoli, test_comandi_di_formattazione,
                test_saggio_breve, test_scaletta,
-               test_fonti_e_citazioni, test_revisione, test_editor_ia):
+               test_fonti_e_citazioni, test_revisione, test_editor_ia,
+               test_editor_guidato):
         fn()
     print("\n" + "=" * 50)
     print(f"RISULTATO: {PASSED} superati, {FAILED} falliti")

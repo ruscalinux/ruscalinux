@@ -9,6 +9,14 @@ One line per change.
 
 ## [Unreleased]
 
+- **Improved** — *Editor*: before reading, the model is given what the
+  *Review* found in the part, editor's rules for popular non-fiction and
+  example notes chosen for those problems (Italian and English; other
+  languages use the English ones). Duplicate notes on the same point are
+  merged, and there are at most two notes of the same kind. A note now finds
+  its passage even when the model quotes a word joined by an apostrophe
+  (*IPCA* in *dall'IPCA*)
+
 - **Fixed** — the right column no longer squeezes the text: its pages
   (Sheet, Sources, Notes, Review, Editor) are icons with the name as a
   tooltip, and the open page's name is written beside them. Five word tabs

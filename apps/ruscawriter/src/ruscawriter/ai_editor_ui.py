@@ -49,7 +49,8 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw, GLib, Gtk  # noqa: E402
 
-from . import ai_editor as ae  # noqa: E402
+from . import ai_editor as ae
+from . import editor_guide  # noqa: E402
 from .model import block_start_line  # noqa: E402
 
 ACTIONS = (("notes", "ed_notes", "ed_notes_sub"),
@@ -304,6 +305,8 @@ class AiEditorMixin:
                 return
             args["purpose"] = getattr(ch, "purpose", "") or ""
             args["source"] = ch.text
+            # la Revisione della parte, senza modello, guida la lettura
+            args["guide"] = editor_guide.for_part(self.project, ci, args["lang"])
         elif essay:
             args["text"] = self.project.essay_text(self.project.t_part_label())
         else:
