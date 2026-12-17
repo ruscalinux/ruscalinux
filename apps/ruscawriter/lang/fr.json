@@ -363,5 +363,13 @@
   "wc_part_goal": "Partie : {n} sur {g} mots",
   "wc_essay": "Essai : {n} mots",
   "wc_essay_goal": "Essai : {n} sur {g} mots",
-  "essay_empty_hint": "Ajoutez une partie pour commencer à écrire ({menu} → {item})"
+  "essay_empty_hint": "Ajoutez une partie pour commencer à écrire ({menu} → {item})",
+  "mi_outline": "Plan",
+  "outline_hint": "Lisez seulement les premières phrases : le raisonnement tient-il ?",
+  "outline_new_topic": "Nouvelle phrase-clé…",
+  "outline_empty": "Encore vide : faites glisser un paragraphe ici ou écrivez une phrase-clé",
+  "outline_words": "{n} mots",
+  "outline_moved": "Paragraphe déplacé",
+  "outline_undo": "Annuler",
+  "outline_row_tip": "Faites glisser pour déplacer · Alt+↑/↓ · Entrée pour ouvrir"
 }

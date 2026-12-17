@@ -363,5 +363,13 @@
   "wc_part_goal": "パート: {n} / {g} 語",
   "wc_essay": "エッセイ: {n} 語",
   "wc_essay_goal": "エッセイ: {n} / {g} 語",
-  "essay_empty_hint": "書き始めるにはパートを追加してください（{menu} → {item}）"
+  "essay_empty_hint": "書き始めるにはパートを追加してください（{menu} → {item}）",
+  "mi_outline": "アウトライン",
+  "outline_hint": "最初の文だけを読んでみましょう。筋は通っていますか？",
+  "outline_new_topic": "新しいトピック文…",
+  "outline_empty": "まだ空です。段落をここにドラッグするか、トピック文を書いてください",
+  "outline_words": "{n} 語",
+  "outline_moved": "段落を移動しました",
+  "outline_undo": "元に戻す",
+  "outline_row_tip": "ドラッグで移動 · Alt+↑/↓ · Enter で開く"
 }

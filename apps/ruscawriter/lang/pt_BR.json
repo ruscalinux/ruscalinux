@@ -363,5 +363,13 @@
   "wc_part_goal": "Parte: {n} de {g} palavras",
   "wc_essay": "Ensaio: {n} palavras",
   "wc_essay_goal": "Ensaio: {n} de {g} palavras",
-  "essay_empty_hint": "Adicione uma parte para começar a escrever ({menu} → {item})"
+  "essay_empty_hint": "Adicione uma parte para começar a escrever ({menu} → {item})",
+  "mi_outline": "Roteiro",
+  "outline_hint": "Leia só as primeiras frases: o raciocínio se sustenta?",
+  "outline_new_topic": "Nova frase-tema…",
+  "outline_empty": "Ainda vazia: arraste um parágrafo para cá ou escreva uma frase-tema",
+  "outline_words": "{n} palavras",
+  "outline_moved": "Parágrafo movido",
+  "outline_undo": "Desfazer",
+  "outline_row_tip": "Arraste para mover · Alt+↑/↓ · Enter para abrir"
 }

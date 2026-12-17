@@ -363,5 +363,13 @@
   "wc_part_goal": "Osa: {n}/{g} sanaa",
   "wc_essay": "Essee: {n} sanaa",
   "wc_essay_goal": "Essee: {n}/{g} sanaa",
-  "essay_empty_hint": "Lisää osa aloittaaksesi kirjoittamisen ({menu} → {item})"
+  "essay_empty_hint": "Lisää osa aloittaaksesi kirjoittamisen ({menu} → {item})",
+  "mi_outline": "Jäsennys",
+  "outline_hint": "Lue vain ensimmäiset virkkeet: pysyykö päättely koossa?",
+  "outline_new_topic": "Uusi ydinvirke…",
+  "outline_empty": "Vielä tyhjä: vedä tähän kappale tai kirjoita ydinvirke",
+  "outline_words": "{n} sanaa",
+  "outline_moved": "Kappale siirretty",
+  "outline_undo": "Kumoa",
+  "outline_row_tip": "Siirrä vetämällä · Alt+↑/↓ · Enter avaa"
 }

@@ -363,5 +363,13 @@
   "wc_part_goal": "Bagian: {n} dari {g} kata",
   "wc_essay": "Esai: {n} kata",
   "wc_essay_goal": "Esai: {n} dari {g} kata",
-  "essay_empty_hint": "Tambahkan bagian untuk mulai menulis ({menu} → {item})"
+  "essay_empty_hint": "Tambahkan bagian untuk mulai menulis ({menu} → {item})",
+  "mi_outline": "Kerangka",
+  "outline_hint": "Baca kalimat pertamanya saja: apakah penalarannya jelas?",
+  "outline_new_topic": "Kalimat utama baru…",
+  "outline_empty": "Masih kosong: seret paragraf ke sini atau tulis kalimat utama",
+  "outline_words": "{n} kata",
+  "outline_moved": "Paragraf dipindahkan",
+  "outline_undo": "Urungkan",
+  "outline_row_tip": "Seret untuk memindahkan · Alt+↑/↓ · Enter untuk membuka"
 }

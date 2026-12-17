@@ -2415,6 +2415,56 @@ def test_saggio_breve():
           r"\chapter{Il cielo}" in corpo and r"\section*{Primo argomento}" in corpo)
 
 
+def test_scaletta():
+    print("scaletta: blocchi, frasi-tema, spostamenti con le note")
+    from ruscawriter.model import (split_blocks, render_blocks, outline,
+                                   first_sentence, move_block, append_block,
+                                   block_start_line)
+    t = ("# Titolo\n\nPrimo paragrafo.[^1] Altro.\nseconda riga\n\n"
+         "- uno\n- due\n\n> Citazione. Due.\n\n| a | b |\n|---|---|\n| 1 | 2 |\n\n"
+         "```\n[^9] nel codice\n\nancora\n```\n\n![Didascalia](img_001.png)\n\n"
+         "Ultimo.[^2]\n\n[^1]: Nota uno\n    continua\n[^2]: Nota due\n\n[x]: http://esempio.it")
+    blocks, defs = split_blocks(t)
+    check("i blocchi vengono dal motore (anche il codice con la riga vuota)",
+          len(blocks) == 8 and blocks[5].startswith("```") and blocks[5].endswith("```"))
+    check("note e riferimenti restano fuori dai blocchi, una definizione per volta",
+          defs == ["[^1]: Nota uno\n    continua", "[^2]: Nota due", "[x]: http://esempio.it"])
+    check("rimettere insieme non perde niente",
+          split_blocks(render_blocks(blocks, defs)) == (blocks, defs))
+    kinds = [o["kind"] for o in outline(t)]
+    check("ogni blocco ha il suo tipo",
+          kinds == ["heading", "p", "list", "quote", "table", "code", "image", "p"])
+    o = outline(t)
+    check("la frase-tema: la prima frase, senza richiami di nota",
+          o[1]["first"] == "Primo paragrafo." and o[7]["first"] == "Ultimo.")
+    check("i titoli e le didascalie", o[0]["first"] == "Titolo" and o[6]["first"] == "Didascalia")
+    check("le abbreviazioni non chiudono la frase",
+          first_sentence("Il dott. Rossi, cfr. p. 12, disse: «Basta.» Poi uscì.")
+          == "Il dott. Rossi, cfr. p. 12, disse: «Basta.»")
+    check("in inglese anche", first_sentence("See e.g. Mr. Smith here. Then more.")
+          == "See e.g. Mr. Smith here.")
+    check("una frase lunghissima si accorcia",
+          len(first_sentence("parola " * 100)) <= 160)
+
+    nuovo = move_block(t, 7, None, 1)
+    check("nella stessa parte: il blocco cambia posto, le note restano",
+          split_blocks(nuovo)[0][1].startswith("Ultimo.") and split_blocks(nuovo)[1] == defs)
+    a, b = move_block(t, 1, "Altro testo.[^1]\n\n[^1]: già presa", 0)
+    check("in un'altra parte la nota segue il paragrafo",
+          "[^1]: Nota uno" not in a and "Nota uno\n    continua" in b)
+    check("con un numero libero se il suo è già preso",
+          b.startswith("Primo paragrafo.[^2]") and "[^2]: Nota uno" in b
+          and "[^1]: già presa" in b)
+    check("la nota nel codice non si tocca", "[^9] nel codice" in a)
+    doppio = "A.[^1]\n\nB.[^1]\n\n[^1]: Comune"
+    a, b = move_block(doppio, 0, "", None)
+    check("una nota richiamata anche da chi resta viene copiata",
+          "[^1]: Comune" in a and "[^1]: Comune" in b)
+    check("un blocco nuovo va in fondo, prima delle definizioni",
+          append_block("A.[^1]\n\n[^1]: n", "Frase nuova.") == "A.[^1]\n\nFrase nuova.\n\n[^1]: n")
+    check("la riga dove comincia un blocco", block_start_line(t, 2) == 5)
+
+
 def main():
     for fn in (test_save_load_roundtrip, test_autosave_non_mutating,
                test_chapter_title_priority, test_export_txt,
@@ -2446,7 +2496,7 @@ def main():
                test_attached_images, test_formule_tabelle_immagini,
                test_pdf_tipografico,
                test_titoli_dei_capitoli, test_comandi_di_formattazione,
-               test_saggio_breve):
+               test_saggio_breve, test_scaletta):
         fn()
     print("\n" + "=" * 50)
     print(f"RISULTATO: {PASSED} superati, {FAILED} falliti")

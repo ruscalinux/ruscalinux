@@ -363,5 +363,13 @@
   "wc_part_goal": "Del: {n} av {g} ord",
   "wc_essay": "Essä: {n} ord",
   "wc_essay_goal": "Essä: {n} av {g} ord",
-  "essay_empty_hint": "Lägg till en del för att börja skriva ({menu} → {item})"
+  "essay_empty_hint": "Lägg till en del för att börja skriva ({menu} → {item})",
+  "mi_outline": "Disposition",
+  "outline_hint": "Läs bara de första meningarna: håller resonemanget?",
+  "outline_new_topic": "Ny kärnmening…",
+  "outline_empty": "Fortfarande tom: dra hit ett stycke eller skriv en kärnmening",
+  "outline_words": "{n} ord",
+  "outline_moved": "Stycket flyttat",
+  "outline_undo": "Ångra",
+  "outline_row_tip": "Dra för att flytta · Alt+↑/↓ · Retur för att öppna"
 }

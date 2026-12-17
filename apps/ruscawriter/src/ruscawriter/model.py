@@ -4490,6 +4490,222 @@ def renumber_footnotes(text, start=1):
     return "\n".join(out), start + len(mapping)
 
 
+# ---------------------------------------------------------------------------
+# EN: OUTLINE. A part (or chapter) seen as a row of top-level blocks:
+#     paragraphs, headings, lists, quotes, tables... The blocks come from the
+#     common engine (token.map), never from regular expressions; only the
+#     lines the engine does not turn into blocks (footnote definitions,
+#     link reference definitions) are read here, and they travel with the
+#     text: a paragraph moved to another part takes its notes along.
+# IT: SCALETTA. Una parte (o un capitolo) vista come una fila di blocchi di
+#     primo livello: paragrafi, titoli, elenchi, citazioni, tabelle... I
+#     blocchi vengono dal motore comune (token.map), mai da espressioni
+#     regolari; qui si leggono solo le righe che il motore non fa diventare
+#     blocchi (definizioni delle note e dei riferimenti dei link), e
+#     viaggiano con il testo: un paragrafo spostato in un'altra parte si
+#     porta dietro le sue note.
+# ---------------------------------------------------------------------------
+_DEF_START_RE = re.compile(r"^ {0,3}\[\^([^\]\s]+)\]:")
+_SENTENCE_END_RE = re.compile(r"([.!?…][»”\"')\]]*)\s+(?=\S)")
+_LIST_MARK_RE = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s+(?:\[[ xX]\]\s+)?")
+OUTLINE_FIRST_MAX = 160
+# abbreviazioni dopo le quali il punto non chiude la frase (it, en)
+_ABBREVIATIONS = frozenset("""
+    dott dr dott.ssa sig sigg sig.ra prof prof.ssa ing avv arch geom on
+    ecc etc es ess cfr cf pag pagg pp p vol voll cap capp n nn ca cit op
+    ed edd art artt fig figg tab sec secc seg segg vs mr mrs ms st no jr sr
+    e.g i.e
+    """.split())
+
+
+def split_blocks(text):
+    """Il testo di una parte diviso in (blocchi, definizioni): i blocchi di
+    primo livello come sorgente, nell'ordine, e le righe che non sono
+    blocchi (note «[^n]: …», riferimenti «[x]: indirizzo»), un gruppo per
+    definizione. render_blocks() li rimette insieme."""
+    text = (text or "").replace("\r\n", "\n")
+    lines = text.split("\n")
+    covered = [False] * len(lines)
+    spans = []
+    for tok in md_parser().parse(text):
+        if tok.level == 0 and tok.nesting >= 0 and tok.map:
+            a, b = tok.map
+            spans.append((a, b))
+            for i in range(a, min(b, len(lines))):
+                covered[i] = True
+    blocks = []
+    for a, b in spans:
+        src = "\n".join(lines[a:b]).strip("\n")
+        if src.strip():
+            blocks.append(src)
+    defs, cur = [], []
+    for i, ln in enumerate(lines):
+        if covered[i] or not ln.strip():
+            if cur:
+                defs.append("\n".join(cur))
+                cur = []
+            continue
+        if _DEF_START_RE.match(ln) and cur:
+            defs.append("\n".join(cur))
+            cur = []
+        cur.append(ln)
+    if cur:
+        defs.append("\n".join(cur))
+    return blocks, defs
+
+
+def render_blocks(blocks, defs):
+    """Il contrario di split_blocks(): i blocchi separati da una riga
+    vuota, con le definizioni in fondo."""
+    return "\n\n".join([b for b in blocks if b.strip()]
+                        + [d for d in defs if d.strip()])
+
+
+def first_sentence(text, limit=OUTLINE_FIRST_MAX):
+    """La prima frase di un testo semplice, al massimo limit caratteri."""
+    # i richiami delle note («[^1]») non fanno parte della frase
+    t = " ".join(_FOOTNOTE_LABEL_RE.sub("", text or "").split())
+    for m in _SENTENCE_END_RE.finditer(t):
+        before = t[:m.start(1)].split()
+        word = before[-1].lower().lstrip("(«\"“'") if before else ""
+        if m.group(1).startswith(".") and (word in _ABBREVIATIONS
+                                           or (len(word) == 1 and word.isalpha())):
+            continue
+        t = t[:m.end(1)]
+        break
+    if len(t) > limit:
+        t = t[:limit - 1].rstrip() + "…"
+    return t
+
+
+def outline(text):
+    """La scaletta di una parte: per ogni blocco un dizionario con
+    "kind" (heading, p, list, quote, table, code, math, image, rule, other),
+    "level" (per i titoli), "first" (la frase-tema: il titolo, o la prima
+    frase in testo semplice) e "words"."""
+    blocks, _defs = split_blocks(text)
+    out = []
+    for src in blocks:
+        bb = book_blocks(src)
+        kind, level, first = "other", 0, ""
+        if bb:
+            b = bb[0]
+            kind = b[0]
+            if kind == "heading":
+                level = b[1]
+                first = plain_runs(b[2]).strip()
+            elif kind == "p":
+                if len(b[1]) == 1 and len(b[1][0]) == 1 and b[1][0][0][1] == "image":
+                    kind = "image"
+                    first = b[1][0][0][0][0] or b[1][0][0][0][1]
+                else:
+                    first = first_sentence(" ".join(plain_runs(r) for r in b[1]))
+            elif kind == "quote":
+                inner = [x for x in b[1] if x[0] == "p"]
+                first = first_sentence(" ".join(plain_runs(r) for r in inner[0][1])) if inner else ""
+            elif kind == "list":
+                kind = "list"
+                first = first_sentence(_strip_inline_md(
+                    _LIST_MARK_RE.sub("", src.split("\n")[0], count=1)))
+            elif kind == "table":
+                first = " · ".join(plain_runs(c) for c in b[2])
+            elif kind in ("code", "math"):
+                first = (b[2] if kind == "code" else b[1]).split("\n")[0]
+            elif kind == "rule":
+                first = "* * *"
+        first = _FOOTNOTE_LABEL_RE.sub("", first).strip()
+        out.append({"kind": kind, "level": level,
+                    "first": first or _strip_inline_md(src.split("\n")[0]).strip(),
+                    "words": count_words(_strip_inline_md(src))})
+    return out
+
+
+def _footnote_refs(src):
+    """Le etichette delle note richiamate in un blocco, nell'ordine."""
+    seen = []
+    for m in _FOOTNOTE_LABEL_RE.finditer(src or ""):
+        if m.group(1) not in seen:
+            seen.append(m.group(1))
+    return seen
+
+
+def _def_label(d):
+    m = _DEF_START_RE.match(d)
+    return m.group(1) if m else None
+
+
+def move_block(src_text, index, dst_text=None, dst_index=None):
+    """Sposta il blocco index. Con dst_text None il blocco resta nella stessa
+    parte e va in posizione dst_index (None = in fondo); restituisce il
+    testo nuovo. Altrimenti va nell'altra parte, prima del blocco dst_index
+    (None = in fondo), con le sue note: le definizioni lo seguono (copiate
+    se la parte di partenza le richiama ancora), e un'etichetta già usata
+    nella parte d'arrivo prende il primo numero libero. Restituisce
+    (testo di partenza, testo d'arrivo)."""
+    blocks, defs = split_blocks(src_text)
+    if not 0 <= index < len(blocks):
+        raise IndexError(index)
+    moving = blocks.pop(index)
+    if dst_text is None:
+        pos = len(blocks) if dst_index is None else max(0, min(dst_index, len(blocks)))
+        blocks.insert(pos, moving)
+        return render_blocks(blocks, defs)
+
+    dblocks, ddefs = split_blocks(dst_text)
+    labels = _footnote_refs(moving)
+    still = set(_footnote_refs("\n\n".join(blocks)))
+    used = set(_footnote_refs("\n\n".join(dblocks)))
+    used |= {lb for lb in (_def_label(d) for d in ddefs) if lb}
+    rename = {}
+    for lb in labels:
+        if lb in used:
+            n = 1
+            while str(n) in used or str(n) in rename.values():
+                n += 1
+            rename[lb] = str(n)
+        used.add(rename.get(lb, lb))
+
+    def relabel(t):
+        return _FOOTNOTE_LABEL_RE.sub(
+            lambda m: f"[^{rename.get(m.group(1), m.group(1))}]", t)
+
+    carried = []
+    keep = []
+    for d in defs:
+        lb = _def_label(d)
+        if lb in labels:
+            carried.append(relabel(d))
+            if lb in still:
+                keep.append(d)
+        else:
+            keep.append(d)
+    pos = len(dblocks) if dst_index is None else max(0, min(dst_index, len(dblocks)))
+    dblocks.insert(pos, relabel(moving))
+    return render_blocks(blocks, keep), render_blocks(dblocks, ddefs + carried)
+
+
+def append_block(text, src):
+    """Un blocco nuovo (per esempio una frase-tema scritta nella scaletta)
+    in fondo alla parte, prima delle definizioni."""
+    blocks, defs = split_blocks(text)
+    blocks.append(src.strip("\n"))
+    return render_blocks(blocks, defs)
+
+
+def block_start_line(text, index):
+    """La riga del sorgente dove comincia il blocco index (per portarci il
+    cursore), o None."""
+    text = (text or "").replace("\r\n", "\n")
+    n = -1
+    for tok in md_parser().parse(text):
+        if tok.level == 0 and tok.nesting >= 0 and tok.map:
+            if "\n".join(text.split("\n")[tok.map[0]:tok.map[1]]).strip():
+                n += 1
+                if n == index:
+                    return tok.map[0]
+    return None
+
+
 def count_words(text):
     """Le parole di un testo, come le conta la barra di stato."""
     return len((text or "").split())

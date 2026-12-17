@@ -363,5 +363,13 @@
   "wc_part_goal": "Kısım: {n} / {g} sözcük",
   "wc_essay": "Deneme: {n} sözcük",
   "wc_essay_goal": "Deneme: {n} / {g} sözcük",
-  "essay_empty_hint": "Yazmaya başlamak için bir kısım ekleyin ({menu} → {item})"
+  "essay_empty_hint": "Yazmaya başlamak için bir kısım ekleyin ({menu} → {item})",
+  "mi_outline": "Taslak",
+  "outline_hint": "Yalnızca ilk cümleleri okuyun: akıl yürütme anlaşılıyor mu?",
+  "outline_new_topic": "Yeni konu cümlesi…",
+  "outline_empty": "Henüz boş: buraya bir paragraf sürükleyin ya da bir konu cümlesi yazın",
+  "outline_words": "{n} sözcük",
+  "outline_moved": "Paragraf taşındı",
+  "outline_undo": "Geri al",
+  "outline_row_tip": "Taşımak için sürükleyin · Alt+↑/↓ · Açmak için Enter"
 }

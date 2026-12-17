@@ -363,5 +363,13 @@
   "wc_part_goal": "الجزء: {n} من {g} كلمة",
   "wc_essay": "المقالة: {n} كلمة",
   "wc_essay_goal": "المقالة: {n} من {g} كلمة",
-  "essay_empty_hint": "أضف جزءًا لتبدأ الكتابة ({menu} ← {item})"
+  "essay_empty_hint": "أضف جزءًا لتبدأ الكتابة ({menu} ← {item})",
+  "mi_outline": "المخطط",
+  "outline_hint": "اقرأ الجمل الأولى فقط: هل التسلسل المنطقي واضح؟",
+  "outline_new_topic": "جملة محورية جديدة…",
+  "outline_empty": "ما زال فارغًا: اسحب فقرة إلى هنا أو اكتب جملة محورية",
+  "outline_words": "{n} كلمة",
+  "outline_moved": "نُقلت الفقرة",
+  "outline_undo": "تراجع",
+  "outline_row_tip": "اسحب للنقل · Alt+↑/↓ · Enter للفتح"
 }

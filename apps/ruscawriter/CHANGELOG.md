@@ -9,6 +9,12 @@ One line per change.
 
 ## [Unreleased]
 
+- **Added** — *Outline* (View menu, Ctrl+Shift+L): every part or chapter as
+  the list of its paragraphs, each shown by its first sentence. Paragraphs
+  move by dragging or with Alt+Up/Down, also into another part, taking
+  their footnotes along; *Undo* in the notification puts them back. A new
+  topic sentence is written at the bottom of each part; Enter opens a
+  paragraph in the editor
 - **Added** — *Short essay*: *New project* asks for the kind (book or short
   essay) and, for an essay, a scheme (explanation, argument, exposition,
   comparison, review or analysis, free) that creates the parts, each with its
