@@ -2876,6 +2876,57 @@ def test_editor_guidato():
                   d.get("richiamo") == 1.0 and d.get("fuori_bersaglio") == 0)
 
 
+def test_rilettura_e_segnaletica():
+    print("rilettura finale e segnaletica dei connettivi")
+    from ruscawriter import review as rv
+    check("segnaletica: contrasto", rv.opening_function("Tuttavia la luce si diffonde.", "it") == "contrast")
+    check("segnaletica: conseguenza, anche dopo le virgolette",
+          rv.opening_function("«Quindi il cielo è blu»", "it") == "consequence")
+    check("segnaletica: niente connettivo", rv.opening_function("La luce si diffonde.", "it") is None)
+    check("segnaletica: in inglese", rv.opening_function("However, light scatters.", "en") == "contrast")
+    check("segnaletica: niente dati, niente segnale", rv.opening_function("Jedoch ist es so.", "de") is None)
+
+    p = Project()
+    p._lang = "it"
+    p.new_essay("Cielo", "argument", lambda k: (k, ""))
+    c = [i for i, ch in enumerate(p.chapters) if not ch.is_cover]
+    res = rv.review(p, "it")
+    items = {it["id"]: it for it in rv.checklist(p, res)}
+    check("lista: le voci del saggio argomentativo",
+          list(items) == ["thesis", "support", "objection", "conclusion", "sources", "length", "aloud"])
+    check("lista: senza tesi la voce della tesi è da vedere", items["thesis"]["auto"] is False)
+    check("lista: con una parte sola scritta la conclusione la giudica l'autore",
+          items["conclusion"]["auto"] is None)
+    check("lista: senza obiettivo la lunghezza la giudica l'autore", items["length"]["auto"] is None)
+    p.set_essay_field("thesis", "Il cielo è blu per la diffusione della luce solare.")
+    p.chapters[c[0]].text = "Il cielo è blu per la diffusione della luce solare, spiegata da Rayleigh."
+    p.chapters[c[-1]].text = "Tuttavia c'è chi pensa altro: il cielo riflette il mare. Non è così: la luce solare si diffonde."
+    n = sum(pw_model.count_words(ch.text) for ch in p.chapters if not ch.is_cover)
+    p.set_essay_field("target_words", n + 1)
+    items = {it["id"]: it for it in rv.checklist(p, rv.review(p, "it"))}
+    check("lista: tesi nell'introduzione", items["thesis"]["auto"] is True)
+    check("lista: lunghezza vicina all'obiettivo",
+          items["length"]["auto"] is True and items["length"]["params"]["target"] == n + 1)
+    p.chapters[c[1]].text = "Il 72% degli italiani non lo sa [@nessuno]."
+    items = {it["id"]: it for it in rv.checklist(p, rv.review(p, "it"))}
+    check("lista: una citazione con chiave sconosciuta", items["sources"]["auto"] is False)
+    check("lista: lunghezza fuori dall'obiettivo", items["length"]["auto"] is False)
+    rv.set_checked(p, "aloud", True)
+    rv.set_checked(p, "support", True)
+    rv.set_checked(p, "support", False)
+    check("lista: le spunte si salvano nel progetto", p.meta.get("checklist") == ["aloud"])
+    check("lista: e tornano nelle voci",
+          [it["id"] for it in rv.checklist(p, None) if it["done"]] == ["aloud"])
+    p.new()
+    check("lista: un progetto nuovo non eredita le spunte", "checklist" not in p.meta)
+    check("lista: niente per i libri", rv.checklist(p, None) == [])
+    p2 = Project()
+    p2._lang = "it"
+    p2.new_essay("Spiegare", "explanation", lambda k: (k, ""))
+    check("lista: niente obiezione negli schemi che non argomentano",
+          "objection" not in [it["id"] for it in rv.checklist(p2, None)])
+
+
 def main():
     for fn in (test_save_load_roundtrip, test_autosave_non_mutating,
                test_chapter_title_priority, test_export_txt,
@@ -2909,7 +2960,7 @@ def main():
                test_titoli_dei_capitoli, test_comandi_di_formattazione,
                test_saggio_breve, test_scaletta,
                test_fonti_e_citazioni, test_revisione, test_editor_ia,
-               test_editor_guidato):
+               test_editor_guidato, test_rilettura_e_segnaletica):
         fn()
     print("\n" + "=" * 50)
     print(f"RISULTATO: {PASSED} superati, {FAILED} falliti")

@@ -156,6 +156,7 @@ Barrato ed evidenziato non ci sono: i formati del libro (PDF, EPUB, ODT, DOCX) n
 
 - Un paragrafo si sposta **trascinandolo** o con **Alt+↑/↓**, anche in un'altra parte; le sue note lo seguono. «Annulla» nella notifica rimette tutto com'era.
 - In fondo a ogni parte si scrive una **frase-tema** nuova; Invio su un paragrafo lo apre nell'editor.
+- Accanto ai paragrafi che cominciano con un connettivo compare la sua **funzione**, con un colore per famiglia: verde per il ragionamento (causa, conseguenza, conclusione), arancio per le svolte (contrasto, concessione), il colore d'accento per esempi e riformulazioni, grigio per aggiunte e ordine. Una parte tutta grigia è un elenco, non un ragionamento. Funziona per italiano e inglese.
 
 ### Fonti e citazioni
 
@@ -167,6 +168,8 @@ Nella pagina **Fonti** a destra, **+** aggiunge una fonte (autori come «Cognome
 ### Revisione
 
 **F7** (o il pulsante con la spunta nella barra del titolo) rilegge tutto il testo, senza nessun modello linguistico, e fa domande su flusso, struttura, coesione, leggibilità e rigore: un dato senza fonte, «è dimostrato che», un paragrafo senza legame con il precedente, una frase di 45 parole. Le segnalazioni sono nella pagina **Revisione** a destra e sottolineate nel testo; un clic porta al punto, **Ignora** nasconde una segnalazione e il progetto se lo ricorda. L'analisi della lingua c'è per italiano e inglese.
+
+Nei saggi, in fondo alla pagina **Revisione** c'è la **Rilettura finale**: la domanda e la tesi sono chiare all'inizio, ogni argomento ha un sostegno, c'è un'obiezione (negli schemi argomentativo e comparativo), la conclusione risponde, ogni dato ha la sua fonte, la lunghezza è vicina all'obiettivo, hai riletto ad alta voce. Le voci si spuntano a mano e il progetto se lo ricorda; accanto a quelle che sa controllare, la Revisione mette un segno verde (nessun problema) o un avviso.
 
 ### Editor (modello locale, facoltativo)
 

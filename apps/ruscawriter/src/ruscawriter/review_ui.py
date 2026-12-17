@@ -219,6 +219,7 @@ class ReviewMixin:
             for f in items:
                 g.add(self._review_row(f))
             self.review_box.append(g)
+        self._render_checklist()
         if r.get("ignored"):
             g = Adw.PreferencesGroup()
             row = Adw.ActionRow(title=self.t("review_ignored", n=r["ignored"]))
@@ -228,6 +229,53 @@ class ReviewMixin:
             row.add_suffix(b)
             g.add(row)
             self.review_box.append(g)
+
+    def _render_checklist(self):
+        """La rilettura finale (solo saggi): voci da spuntare a mano, con
+        accanto che cosa ne pensa la Revisione."""
+        items = rv.checklist(self.project, self._review_result)
+        self._checklist_rows = []
+        if not items:
+            return
+        done = sum(1 for it in items if it["done"])
+        g = Adw.PreferencesGroup(title=self.t("cl_title"),
+                                 description=self.t("cl_hint"))
+        g.set_header_suffix(Gtk.Label(label=self.t("cl_count", done=done, n=len(items))))
+        for it in items:
+            p = dict(it["params"])
+            title = self.t(f"cl_{it['id']}" if it["id"] != "length" or p.get("target")
+                           else "cl_length_free", **p)
+            row = Adw.ActionRow(title=GLib.markup_escape_text(title))
+            row.set_title_lines(3)
+            check = Gtk.CheckButton(active=it["done"], valign=Gtk.Align.CENTER)
+            check.update_property([Gtk.AccessibleProperty.LABEL], [title])
+            check.connect("toggled", lambda c, cid=it["id"]: self._checklist_toggled(cid, c))
+            row.add_prefix(check)
+            row.set_activatable_widget(check)
+            if it["auto"] is not None:
+                ok = it["auto"]
+                icon = Gtk.Image.new_from_icon_name(
+                    "emblem-ok-symbolic" if ok else "dialog-warning-symbolic")
+                icon.add_css_class("success" if ok else "warning")
+                tip = self.t("cl_auto_ok" if ok else "cl_auto_warn")
+                icon.set_tooltip_text(tip)
+                icon.update_property([Gtk.AccessibleProperty.LABEL], [tip])
+                row.add_suffix(icon)
+                row.set_subtitle(GLib.markup_escape_text(tip))
+            row._rw_check = it
+            self._checklist_rows.append(row)
+            g.add(row)
+        self._checklist_group = g
+        self.review_box.append(g)
+
+    def _checklist_toggled(self, cid, check):
+        rv.set_checked(self.project, cid, check.get_active())
+        self._mark_dirty()
+        items = rv.checklist(self.project, self._review_result)
+        done = sum(1 for it in items if it["done"])
+        g = getattr(self, "_checklist_group", None)
+        if g is not None:
+            g.set_header_suffix(Gtk.Label(label=self.t("cl_count", done=done, n=len(items))))
 
     def _review_row(self, f):
         msg = self._review_message(f)

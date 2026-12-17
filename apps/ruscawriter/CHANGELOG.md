@@ -9,6 +9,14 @@ One line per change.
 
 ## [Unreleased]
 
+- **Added** — *Final read-through* at the bottom of the *Review* page
+  (essays only): seven items to tick by hand, saved in the project; beside
+  those it can check (thesis in the introduction, objection, conclusion,
+  sources, length) the Review shows a green mark or a warning
+- **Added** — *Outline*: beside paragraphs that open with a connective, its
+  function (contrast, consequence, example…), coloured by family; a part
+  that is all additions shows up grey (Italian and English)
+
 - **Improved** — *Editor*: before reading, the model is given what the
   *Review* found in the part, editor's rules for popular non-fiction and
   example notes chosen for those problems (Italian and English; other

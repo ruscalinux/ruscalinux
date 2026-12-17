@@ -158,6 +158,24 @@ def run_checks(win, app):
           win.review_summary.get_text().startswith(f"Segnalazioni: {len(k)}")
           and "Gulpease" in win.review_summary.get_text())
 
+    print("\n== Rilettura finale ==")
+    rows = {r._rw_check["id"]: r for r in win._checklist_rows}
+    check("la lista di controllo c'è, con le voci del saggio argomentativo",
+          {"thesis", "support", "objection", "conclusion", "sources", "length", "aloud"} == set(rows))
+    check("la Revisione segna le voci che sa controllare",
+          rows["objection"]._rw_check["auto"] is False and rows["sources"]._rw_check["auto"] is False
+          and rows["support"]._rw_check["auto"] is None)
+    check("all'inizio nessuna voce spuntata", not p.meta.get("checklist"))
+    win._dirty = False
+    rows["aloud"].activate()
+    pump(30)
+    check("spuntare una voce la salva nel progetto",
+          p.meta.get("checklist") == ["aloud"] and win._dirty)
+    win._run_review()
+    pump()
+    check("e resta spuntata dopo una nuova analisi",
+          any(r._rw_check["id"] == "aloud" and r._rw_check["done"] for r in win._checklist_rows))
+
     print("\n== Andare al punto ==")
     row = next(r for r in win._review_rows if r._rw_finding["kind"] == "absolute")
     row.emit("activated")
@@ -217,6 +235,7 @@ def run_checks(win, app):
     check("controlli in inglese", "absolute" in kinds(win))
     check("nessuna struttura da saggio nel libro",
           not any(k in kinds(win) for k in ("no_objection", "thesis_missing_intro")))
+    check("nel libro niente lista di controllo", win._checklist_rows == [])
     win.lookup_action("review").activate(None)
     pump()
 
