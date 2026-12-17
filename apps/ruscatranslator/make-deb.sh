@@ -256,6 +256,11 @@ $PKG ($VER) unstable; urgency=medium
     chiamata), la revisione propone «her».
   * La scheda del documento si fa solo per i testi da 2000 caratteri in su,
     ed è più breve: sui testi brevi costava metà del tempo senza aiutare.
+  * Corretto: per «12 c.m.» la base di conoscenza suggeriva «the 3rd of
+    this month», e il modello scriveva il 3; ora tiene lo stesso giorno.
+    «c.» (carta) non scatta più dentro «c.m.».
+  * I titoli (Dott., Prof., Ing.) non diventano mai Mr./Mrs./Ms., nemmeno
+    con la revisione.
 
  -- $MAINT  $(LC_ALL=C date -Ru -d "@$SOURCE_DATE_EPOCH")
 CHANGELOG

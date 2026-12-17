@@ -132,7 +132,7 @@
   "tag": "titoli_femminili",
   "it": "titoli femminili",
   "en": "Dr / Prof",
-  "regola": "Professional titles: 'Dott.ssa Rossi' → 'Dr Rossi' (never 'Mrs'); 'Prof.ssa' → 'Prof.'; 'Avv.' → no title or 'lawyer'; 'Ing.' and 'Arch.' have no English title: drop them or use the profession.",
+  "regola": "Professional titles are never downgraded to Mr/Mrs/Ms: 'Dott.' / 'Dott.ssa Rossi' → 'Dr Rossi'; 'Prof.ssa' → 'Prof.'; 'Ing. Galli' → 'Eng. Galli' or 'engineer Galli'; 'Arch.' → 'architect'; 'Avv.' → 'lawyer' or 'Avv.'. Keep a title the source gives.",
   "rx_it": "\\b(Dott\\.ssa|Dottoressa|Prof\\.ssa|Professoressa|Avv\\.|Avvocata|Arch\\.|Ing\\.)\\s+[A-Z]"
  },
  {

@@ -252,6 +252,21 @@ class Regole(Base):
         out, _n = raglin.post_process("foo and baz", "en")
         self.assertEqual(out, "bar and qux")
 
+    def test_giorno_del_mese_non_suggerito(self):
+        # La voce di prima suggeriva «the 3rd of this month» per qualunque giorno.
+        h = raglin.blocco_hint(raglin.suggerimenti("Riunione il 12 c.m. alle ore 15.", "it", "en"),
+                               "en")
+        self.assertNotIn("3rd", h)
+        self.assertNotIn("fol.", h)                       # «c.m.» non è una carta
+        self.assertNotIn("3rd", raglin.REGOLE_QUALITA)
+
+    def test_titolo_mai_mr(self):
+        src = "Il Dott. Ferri e l'Ing. Galli firmeranno il verbale."
+        h = raglin.suggerimenti(src, "it", "en")
+        buona = "Dr Ferri and Eng. Galli will sign the minutes."
+        self.assertFalse(revisore.accetta(src, buona, "Dr Ferri and Mr. Galli will sign the "
+                                          "minutes.", "it", "en", hints=h))
+
     def test_vietati_ereditati_dal_seme(self):
         e = [x for x in raglin.carica_kb() if x.get("it") == "eventualmente"]
         self.assertTrue(e and e[0].get("vietato_en"))
