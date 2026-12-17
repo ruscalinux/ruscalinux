@@ -26,6 +26,11 @@
 
 Everything in RuscaLinux 1.99.3, plus:
 
+- **A new boot screen.** On the same plum as the boot menu, the
+  ruscalinux name; below it, the paper plane flies along a thin pink bar,
+  and little smiling stars light up as it passes. The password prompt for
+  an encrypted disk is now drawn on it, and the bar shows again (the old
+  one could not be drawn by Plymouth).
 - **A new wallpaper, Stelline**: the RuscaLinux paper plane flying on a plum
   evening sky among little yellow stars that smile, wink and laugh. It sits
   in Settings → Appearance next to the light/dark pair and Jolly.
