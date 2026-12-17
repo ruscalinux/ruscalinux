@@ -363,5 +363,13 @@
   "wc_part_goal": "Parte: {n} din {g} cuvinte",
   "wc_essay": "Eseu: {n} cuvinte",
   "wc_essay_goal": "Eseu: {n} din {g} cuvinte",
-  "essay_empty_hint": "Adăugați o parte pentru a începe să scrieți ({menu} → {item})"
+  "essay_empty_hint": "Adăugați o parte pentru a începe să scrieți ({menu} → {item})",
+  "mi_outline": "Plan",
+  "outline_hint": "Citiți doar primele fraze: raționamentul se înțelege?",
+  "outline_new_topic": "Frază-temă nouă…",
+  "outline_empty": "Încă goală: trageți aici un paragraf sau scrieți o frază-temă",
+  "outline_words": "{n} cuvinte",
+  "outline_moved": "Paragraf mutat",
+  "outline_undo": "Anulează",
+  "outline_row_tip": "Trageți pentru a muta · Alt+↑/↓ · Enter pentru a deschide"
 }

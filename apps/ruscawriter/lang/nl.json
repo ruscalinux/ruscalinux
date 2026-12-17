@@ -363,5 +363,13 @@
   "wc_part_goal": "Deel: {n} van {g} woorden",
   "wc_essay": "Essay: {n} woorden",
   "wc_essay_goal": "Essay: {n} van {g} woorden",
-  "essay_empty_hint": "Voeg een deel toe om te beginnen met schrijven ({menu} → {item})"
+  "essay_empty_hint": "Voeg een deel toe om te beginnen met schrijven ({menu} → {item})",
+  "mi_outline": "Opzet",
+  "outline_hint": "Lees alleen de eerste zinnen: klopt de redenering?",
+  "outline_new_topic": "Nieuwe kernzin…",
+  "outline_empty": "Nog leeg: sleep hier een alinea naartoe of schrijf een kernzin",
+  "outline_words": "{n} woorden",
+  "outline_moved": "Alinea verplaatst",
+  "outline_undo": "Ongedaan maken",
+  "outline_row_tip": "Sleep om te verplaatsen · Alt+↑/↓ · Enter om te openen"
 }

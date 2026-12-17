@@ -337,7 +337,8 @@ class EssayMixin:
         if not hasattr(self, "essay_strip"):
             return
         show = (self.project.is_essay() and self.settings.get("essay_strip", True)
-                and self.current is not None and not self.current.is_cover)
+                and self.current is not None and not self.current.is_cover
+                and not getattr(self, "_outline_mode", False))
         self.essay_strip.set_reveal_child(bool(show))
         if not show:
             return

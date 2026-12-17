@@ -363,5 +363,13 @@
   "wc_part_goal": "本部分：{n} / {g} 字",
   "wc_essay": "文章：{n} 字",
   "wc_essay_goal": "文章：{n} / {g} 字",
-  "essay_empty_hint": "新增一個部分即可開始寫作（{menu} → {item}）"
+  "essay_empty_hint": "新增一個部分即可開始寫作（{menu} → {item}）",
+  "mi_outline": "大綱",
+  "outline_hint": "只讀每段的第一句：思路是否清楚？",
+  "outline_new_topic": "新的主題句…",
+  "outline_empty": "還是空的：把段落拖到這裡，或寫一個主題句",
+  "outline_words": "{n} 字",
+  "outline_moved": "段落已移動",
+  "outline_undo": "復原",
+  "outline_row_tip": "拖曳以移動 · Alt+↑/↓ · Enter 開啟"
 }

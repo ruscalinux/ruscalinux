@@ -363,5 +363,13 @@
   "wc_part_goal": "Część: {n} z {g} słów",
   "wc_essay": "Esej: {n} słów",
   "wc_essay_goal": "Esej: {n} z {g} słów",
-  "essay_empty_hint": "Dodaj część, aby zacząć pisać ({menu} → {item})"
+  "essay_empty_hint": "Dodaj część, aby zacząć pisać ({menu} → {item})",
+  "mi_outline": "Konspekt",
+  "outline_hint": "Przeczytaj tylko pierwsze zdania: czy tok myśli jest jasny?",
+  "outline_new_topic": "Nowe zdanie tematyczne…",
+  "outline_empty": "Jeszcze pusta: przeciągnij tu akapit lub napisz zdanie tematyczne",
+  "outline_words": "Słowa: {n}",
+  "outline_moved": "Akapit przeniesiony",
+  "outline_undo": "Cofnij",
+  "outline_row_tip": "Przeciągnij, aby przenieść · Alt+↑/↓ · Enter, aby otworzyć"
 }

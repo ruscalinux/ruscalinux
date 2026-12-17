@@ -363,5 +363,13 @@
   "wc_part_goal": "Rész: {n} / {g} szó",
   "wc_essay": "Esszé: {n} szó",
   "wc_essay_goal": "Esszé: {n} / {g} szó",
-  "essay_empty_hint": "Adjon hozzá egy részt az íráshoz ({menu} → {item})"
+  "essay_empty_hint": "Adjon hozzá egy részt az íráshoz ({menu} → {item})",
+  "mi_outline": "Vázlat",
+  "outline_hint": "Csak az első mondatokat olvassa el: követhető a gondolatmenet?",
+  "outline_new_topic": "Új témamondat…",
+  "outline_empty": "Még üres: húzzon ide egy bekezdést, vagy írjon egy témamondatot",
+  "outline_words": "{n} szó",
+  "outline_moved": "Bekezdés áthelyezve",
+  "outline_undo": "Visszavonás",
+  "outline_row_tip": "Húzással áthelyezés · Alt+↑/↓ · Enter: megnyitás"
 }

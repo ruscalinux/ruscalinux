@@ -363,5 +363,13 @@
   "wc_part_goal": "本部分：{n} / {g} 字",
   "wc_essay": "文章：{n} 字",
   "wc_essay_goal": "文章：{n} / {g} 字",
-  "essay_empty_hint": "添加一个部分即可开始写作（{menu} → {item}）"
+  "essay_empty_hint": "添加一个部分即可开始写作（{menu} → {item}）",
+  "mi_outline": "提纲",
+  "outline_hint": "只读每段的第一句：思路是否清楚？",
+  "outline_new_topic": "新的主题句…",
+  "outline_empty": "还是空的：把段落拖到这里，或写一个主题句",
+  "outline_words": "{n} 字",
+  "outline_moved": "段落已移动",
+  "outline_undo": "撤销",
+  "outline_row_tip": "拖动以移动 · Alt+↑/↓ · 回车打开"
 }

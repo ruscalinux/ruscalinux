@@ -363,5 +363,13 @@
   "wc_part_goal": "Parte: {n} de {g} palabras",
   "wc_essay": "Ensayo: {n} palabras",
   "wc_essay_goal": "Ensayo: {n} de {g} palabras",
-  "essay_empty_hint": "Añade una parte para empezar a escribir ({menu} → {item})"
+  "essay_empty_hint": "Añade una parte para empezar a escribir ({menu} → {item})",
+  "mi_outline": "Esquema",
+  "outline_hint": "Lee solo las primeras frases: ¿se entiende el razonamiento?",
+  "outline_new_topic": "Nueva frase temática…",
+  "outline_empty": "Aún vacía: arrastra aquí un párrafo o escribe una frase temática",
+  "outline_words": "{n} palabras",
+  "outline_moved": "Párrafo movido",
+  "outline_undo": "Deshacer",
+  "outline_row_tip": "Arrastra para mover · Alt+↑/↓ · Intro para abrir"
 }

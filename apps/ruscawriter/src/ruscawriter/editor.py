@@ -181,6 +181,7 @@ from .i18n import (Translator, LANGUAGES, LOCALE_ALIASES, available_languages,
 # macchina scollegata e non aggiunge niente da installare.
 from . import mdict as pw_mdict
 from .essay_ui import EssayMixin
+from .outline_ui import OutlineMixin
 from .model import KIND_BOOK, KIND_ESSAY
 from .mdict import MdxError
 
@@ -779,7 +780,7 @@ def ensure_elision_dictionaries(locales):
     return written
 
 
-class RuscaWriterWindow(EssayMixin, Adw.ApplicationWindow):
+class RuscaWriterWindow(EssayMixin, OutlineMixin, Adw.ApplicationWindow):
     def __init__(self, app):
         super().__init__(application=app, title=APP_NAME)
         self.app = app
@@ -1951,6 +1952,7 @@ class RuscaWriterWindow(EssayMixin, Adw.ApplicationWindow):
             ("font_reset",   self.on_font_reset, ["<Control>0", "<Control>KP_0"]),
             ("preview",      self.on_toggle_preview, ["<Control>e"]),
             ("preview_all",  self.on_toggle_preview_whole, ["<Control><Shift>e"]),
+            ("outline",      self.on_toggle_outline,  ["<Control><Shift>l"]),
             ("goal",         self.on_set_goal,       []),
             ("about",        self.on_info,           []),
             ("shortcuts",    self.show_shortcuts,    ["<Control>question"]),
@@ -2099,6 +2101,7 @@ class RuscaWriterWindow(EssayMixin, Adw.ApplicationWindow):
         v1 = Gio.Menu()
         v1.append(self.t("mi_preview"), "win.preview")
         v1.append(self.t("mi_preview_all"), "win.preview_all")
+        v1.append(self.t("mi_outline"), "win.outline")
         m_view.append_section(None, v1)
         v2 = Gio.Menu()
         v2.append(self.t("mi_toggle_left"), "win.toggle_left")
@@ -2380,6 +2383,8 @@ class RuscaWriterWindow(EssayMixin, Adw.ApplicationWindow):
         self.center_stack = Gtk.Stack()
         self.center_stack.add_named(sw_center, "editor")
         self.center_stack.add_named(sw_preview, "preview")
+        # EN/IT: the outline / la scaletta (outline_ui.py)
+        self.center_stack.add_named(self._build_outline_page(), "outline")
         self.center_stack.set_visible_child_name("editor")
         self.center_stack.set_vexpand(True)
         self._preview_mode = False
@@ -2637,6 +2642,8 @@ class RuscaWriterWindow(EssayMixin, Adw.ApplicationWindow):
         self._update_window_title()
         self._update_wordcount()
         self._update_window_title()
+        if getattr(self, "_outline_mode", False):
+            self._render_outline()
 
     def _show_empty_state(self):
         """Progetto senza capitoli: svuota i buffer, disabilita la scrittura e
@@ -3384,6 +3391,7 @@ class RuscaWriterWindow(EssayMixin, Adw.ApplicationWindow):
         si può scrivere, e non si guarda l'anteprima."""
         return (self.current is not None
                 and not getattr(self, "_preview_mode", False)
+                and not getattr(self, "_outline_mode", False)
                 and getattr(self, "text_view", None) is not None
                 and self.text_view.get_editable())
 
@@ -4950,6 +4958,8 @@ class RuscaWriterWindow(EssayMixin, Adw.ApplicationWindow):
         self._info(self.t("reflow_done", n=len(runs), lines=righe))
 
     def _toggle_preview(self, whole):
+        if getattr(self, "_outline_mode", False):
+            self._leave_outline()
         if self._preview_mode and bool(getattr(self, "_preview_whole", False)) == whole:
             self._preview_mode = False
             self.center_stack.set_visible_child_name("editor")
@@ -5623,6 +5633,7 @@ class RuscaWriterWindow(EssayMixin, Adw.ApplicationWindow):
             (self._t_or("menu_format", "Formato"),
              tuple((key, accels[0]) for _n, key, accels in self.FORMAT_ACTIONS if accels)),
             (t("menu_view"), (("mi_preview", "<Control>e"), ("mi_preview_all", "<Control><Shift>e"),
+                              ("mi_outline", "<Control><Shift>l"),
                               ("mi_toggle_left", "<Control>l"), ("mi_toggle_right", "<Control>r"),
                               ("mi_fullscreen", "F11"), ("mi_font_inc", "<Control>plus"),
                               ("mi_font_dec", "<Control>minus"),

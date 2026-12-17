@@ -363,5 +363,13 @@
   "wc_part_goal": "Část: {n} z {g} slov",
   "wc_essay": "Esej: {n} slov",
   "wc_essay_goal": "Esej: {n} z {g} slov",
-  "essay_empty_hint": "Přidejte část a začněte psát ({menu} → {item})"
+  "essay_empty_hint": "Přidejte část a začněte psát ({menu} → {item})",
+  "mi_outline": "Osnova",
+  "outline_hint": "Čtěte jen první věty: dává úvaha smysl?",
+  "outline_new_topic": "Nová tematická věta…",
+  "outline_empty": "Zatím prázdná: přetáhněte sem odstavec nebo napište tematickou větu",
+  "outline_words": "Slova: {n}",
+  "outline_moved": "Odstavec přesunut",
+  "outline_undo": "Zpět",
+  "outline_row_tip": "Přetažením přesunete · Alt+↑/↓ · Enter otevře"
 }

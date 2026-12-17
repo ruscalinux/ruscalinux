@@ -363,5 +363,13 @@
   "wc_part_goal": "Phần: {n}/{g} từ",
   "wc_essay": "Tiểu luận: {n} từ",
   "wc_essay_goal": "Tiểu luận: {n}/{g} từ",
-  "essay_empty_hint": "Thêm một phần để bắt đầu viết ({menu} → {item})"
+  "essay_empty_hint": "Thêm một phần để bắt đầu viết ({menu} → {item})",
+  "mi_outline": "Dàn ý",
+  "outline_hint": "Chỉ đọc các câu đầu: lập luận có rõ ràng không?",
+  "outline_new_topic": "Câu chủ đề mới…",
+  "outline_empty": "Còn trống: kéo một đoạn vào đây hoặc viết một câu chủ đề",
+  "outline_words": "{n} từ",
+  "outline_moved": "Đã di chuyển đoạn văn",
+  "outline_undo": "Hoàn tác",
+  "outline_row_tip": "Kéo để di chuyển · Alt+↑/↓ · Enter để mở"
 }

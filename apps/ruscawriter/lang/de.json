@@ -363,5 +363,13 @@
   "wc_part_goal": "Teil: {n} von {g} Wörtern",
   "wc_essay": "Essay: {n} Wörter",
   "wc_essay_goal": "Essay: {n} von {g} Wörtern",
-  "essay_empty_hint": "Fügen Sie einen Teil hinzu, um zu schreiben ({menu} → {item})"
+  "essay_empty_hint": "Fügen Sie einen Teil hinzu, um zu schreiben ({menu} → {item})",
+  "mi_outline": "Gliederung",
+  "outline_hint": "Lies nur die ersten Sätze: Ist der Gedankengang klar?",
+  "outline_new_topic": "Neuer Themensatz…",
+  "outline_empty": "Noch leer: Absatz hierher ziehen oder einen Themensatz schreiben",
+  "outline_words": "{n} Wörter",
+  "outline_moved": "Absatz verschoben",
+  "outline_undo": "Rückgängig",
+  "outline_row_tip": "Ziehen zum Verschieben · Alt+↑/↓ · Eingabe zum Öffnen"
 }

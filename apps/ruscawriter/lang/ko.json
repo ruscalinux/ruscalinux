@@ -363,5 +363,13 @@
   "wc_part_goal": "부분: {n} / {g} 단어",
   "wc_essay": "에세이: {n} 단어",
   "wc_essay_goal": "에세이: {n} / {g} 단어",
-  "essay_empty_hint": "쓰기를 시작하려면 부분을 추가하세요 ({menu} → {item})"
+  "essay_empty_hint": "쓰기를 시작하려면 부분을 추가하세요 ({menu} → {item})",
+  "mi_outline": "개요",
+  "outline_hint": "첫 문장만 읽어 보세요. 논리가 이어지나요?",
+  "outline_new_topic": "새 주제문…",
+  "outline_empty": "아직 비어 있습니다. 문단을 여기로 끌어오거나 주제문을 쓰세요",
+  "outline_words": "{n} 단어",
+  "outline_moved": "문단을 옮겼습니다",
+  "outline_undo": "실행 취소",
+  "outline_row_tip": "끌어서 옮기기 · Alt+↑/↓ · Enter로 열기"
 }

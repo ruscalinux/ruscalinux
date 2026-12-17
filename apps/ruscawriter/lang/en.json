@@ -363,5 +363,13 @@
   "wc_part_goal": "Part: {n} of {g} words",
   "wc_essay": "Essay: {n} words",
   "wc_essay_goal": "Essay: {n} of {g} words",
-  "essay_empty_hint": "Add a part to start writing ({menu} → {item})"
+  "essay_empty_hint": "Add a part to start writing ({menu} → {item})",
+  "mi_outline": "Outline",
+  "outline_hint": "Read only the first sentences: does the reasoning hold?",
+  "outline_new_topic": "New topic sentence…",
+  "outline_empty": "Still empty: drag a paragraph here or write a topic sentence",
+  "outline_words": "{n} words",
+  "outline_moved": "Paragraph moved",
+  "outline_undo": "Undo",
+  "outline_row_tip": "Drag to move · Alt+↑/↓ · Enter to open"
 }

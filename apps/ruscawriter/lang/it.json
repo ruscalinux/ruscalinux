@@ -363,5 +363,13 @@
   "wc_part_goal": "Parte: {n} di {g} parole",
   "wc_essay": "Saggio: {n} parole",
   "wc_essay_goal": "Saggio: {n} di {g} parole",
-  "essay_empty_hint": "Aggiungi una parte per iniziare a scrivere ({menu} → {item})"
+  "essay_empty_hint": "Aggiungi una parte per iniziare a scrivere ({menu} → {item})",
+  "mi_outline": "Scaletta",
+  "outline_hint": "Leggi solo le prime frasi: il ragionamento si capisce?",
+  "outline_new_topic": "Nuova frase-tema…",
+  "outline_empty": "Ancora vuota: trascina qui un paragrafo o scrivi una frase-tema",
+  "outline_words": "{n} parole",
+  "outline_moved": "Paragrafo spostato",
+  "outline_undo": "Annulla",
+  "outline_row_tip": "Trascina per spostare · Alt+↑/↓ · Invio per aprire"
 }
