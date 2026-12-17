@@ -1,0 +1,372 @@
+{
+ "__comment": "Guida dell'Editor di RuscaWriter: regole da editor per la divulgazione, note d'esempio, descrizioni delle segnalazioni della Revisione. Si mandano al modello locale insieme al testo; non sono interfaccia.",
+ "intro_rules": "REGOLE DA EDITOR per questo testo (usale per capire che cosa cercare e come consigliare):",
+ "intro_findings": "GIÀ TROVATO da un controllo automatico in questa parte. Se una segnalazione è fondata, falla diventare una nota: spiega perché pesa sul lettore e di' come intervenire. Se non lo è, ignorala.",
+ "rules": [
+  {
+   "id": "fonte-dato",
+   "cat": "evidence",
+   "when": [
+    "data_no_source"
+   ],
+   "text": "Ogni numero, percentuale o «secondo uno studio» ha la sua fonte nello stesso paragrafo; se manca, chiedi da dove viene e consiglia di citarla lì."
+  },
+  {
+   "id": "assoluto",
+   "cat": "evidence",
+   "when": [
+    "absolute"
+   ],
+   "text": "Le affermazioni assolute («è dimostrato», «sempre», «tutti») vanno misurate: chiedi se valgono in ogni caso e consiglia di dire quando valgono."
+  },
+  {
+   "id": "citazione",
+   "cat": "evidence",
+   "when": [
+    "quote_no_source"
+   ],
+   "text": "Una citazione fra virgolette dice chi l'ha scritta e dove (opera, anno, pagina)."
+  },
+  {
+   "id": "ipotesi",
+   "cat": "evidence",
+   "when": [],
+   "text": "Distingui ciò che è accertato da ciò che è un'ipotesi: un'ipotesi presentata come fatto va segnalata."
+  },
+  {
+   "id": "aneddoto",
+   "cat": "logic",
+   "when": [],
+   "text": "Un'impressione o un caso singolo non è una prova: chiedi su che cosa si basa l'affermazione."
+  },
+  {
+   "id": "frase-lunga",
+   "cat": "clarity",
+   "when": [
+    "sentence_long"
+   ],
+   "text": "Una frase di oltre 35-40 parole si legge male: indica dove dividerla (prima la causa, poi l'effetto; prima il fatto, poi il commento)."
+  },
+  {
+   "id": "un-concetto",
+   "cat": "clarity",
+   "when": [
+    "sentence_long",
+    "hard_part"
+   ],
+   "text": "Un concetto per frase; un inciso lungo a metà frase si sposta o diventa una frase a sé."
+  },
+  {
+   "id": "nominale",
+   "cat": "clarity",
+   "when": [
+    "hard_part"
+   ],
+   "text": "Passivi e sostantivi astratti («l'effettuazione della misura») appesantiscono: consiglia un soggetto che fa qualcosa con un verbo attivo."
+  },
+  {
+   "id": "vago",
+   "cat": "clarity",
+   "when": [],
+   "text": "Una frase vaga («ha cambiato tutto», «è importante») va resa concreta: chiedi in che modo, quanto, per chi."
+  },
+  {
+   "id": "unita",
+   "cat": "clarity",
+   "when": [
+    "data_no_source"
+   ],
+   "text": "Un numero ha sempre la sua unità di misura e il suo termine di confronto."
+  },
+  {
+   "id": "termine",
+   "cat": "term",
+   "when": [
+    "hard_part"
+   ],
+   "text": "Un termine tecnico si spiega alla prima occorrenza, con una definizione breve o un paragone quotidiano."
+  },
+  {
+   "id": "sigla",
+   "cat": "term",
+   "when": [],
+   "text": "Una sigla si scioglie la prima volta che compare."
+  },
+  {
+   "id": "scala",
+   "cat": "term",
+   "when": [
+    "data_no_source"
+   ],
+   "text": "Un numero molto grande o molto piccolo si capisce con un paragone di scala tratto dalla vita di tutti i giorni."
+  },
+  {
+   "id": "legame",
+   "cat": "logic",
+   "when": [
+    "no_link"
+   ],
+   "text": "Ogni paragrafo si aggancia al precedente, con un connettivo o riprendendo un'idea; un salto brusco va segnalato con il ponte che manca."
+  },
+  {
+   "id": "quindi",
+   "cat": "logic",
+   "when": [],
+   "text": "Un «quindi» o un «per questo» deve seguire davvero da ciò che precede; se la conclusione non segue, dillo."
+  },
+  {
+   "id": "causa",
+   "cat": "logic",
+   "when": [],
+   "text": "Due fatti che vanno insieme non sono per forza causa ed effetto: segnala una correlazione presentata come causa."
+  },
+  {
+   "id": "tesi",
+   "cat": "logic",
+   "when": [
+    "thesis_missing_intro"
+   ],
+   "text": "L'introduzione dichiara la tesi o la domanda, così il lettore sa dove si va."
+  },
+  {
+   "id": "obiezione",
+   "cat": "logic",
+   "when": [
+    "no_objection"
+   ],
+   "text": "Un testo che argomenta considera l'obiezione più forte e le risponde."
+  },
+  {
+   "id": "conclusione",
+   "cat": "order",
+   "when": [
+    "early_conclusion"
+   ],
+   "text": "La conclusione arriva alla fine: annunciata troppo presto toglie la ragione per leggere."
+  },
+  {
+   "id": "esempio-prima",
+   "cat": "order",
+   "when": [],
+   "text": "Per il lettore non specialista l'esempio concreto viene prima della definizione astratta o della regola."
+  },
+  {
+   "id": "dato-dopo",
+   "cat": "order",
+   "when": [
+    "data_no_source"
+   ],
+   "text": "Il dato viene dopo l'immagine che lo rende comprensibile, non prima."
+  },
+  {
+   "id": "elenco",
+   "cat": "order",
+   "when": [
+    "repeated_connective",
+    "one_sentence_run"
+   ],
+   "text": "Una fila di paragrafi brevi che cominciano allo stesso modo è un elenco, non un ragionamento: consiglia di unire e di dire come le idee si legano."
+  },
+  {
+   "id": "un-paragrafo",
+   "cat": "order",
+   "when": [
+    "para_long"
+   ],
+   "text": "Un paragrafo, un'idea: se ne contiene due, va diviso dove cambia argomento; un'idea fuori dallo scopo della parte va spostata o tolta."
+  },
+  {
+   "id": "registro",
+   "cat": "reader",
+   "when": [
+    "hard_part"
+   ],
+   "text": "Il registro resta coerente con il lettore: niente gergo per il pubblico generale, niente battute fuori tono in un testo serio."
+  },
+  {
+   "id": "ripetizione",
+   "cat": "reader",
+   "when": [
+    "repetition"
+   ],
+   "text": "Una ripetizione ravvicinata non voluta stanca: consiglia di toglierla o di usare un pronome."
+  },
+  {
+   "id": "parole-tesi",
+   "cat": "logic",
+   "when": [
+    "no_key_terms",
+    "conclusion_far"
+   ],
+   "text": "Ogni parte serve la tesi: se non si vede come, chiedi il collegamento."
+  }
+ ],
+ "examples": [
+  {
+   "id": "ex-fonte",
+   "tags": [
+    "data_no_source",
+    "evidence"
+   ],
+   "passage": "Il 40% dei bambini italiani non sa nuotare. Per questo molti comuni offrono corsi gratuiti in estate.",
+   "notes": [
+    {
+     "quote": "Il 40% dei bambini italiani non sa nuotare",
+     "kind": "evidence",
+     "question": "Il lettore si chiede da dove venga il 40%: senza fonte il dato sembra un'impressione.",
+     "advice": "Cita la fonte del dato (chi l'ha misurato e quando) nella stessa frase o in nota."
+    }
+   ]
+  },
+  {
+   "id": "ex-termine",
+   "tags": [
+    "term",
+    "hard_part"
+   ],
+   "passage": "Il formaggio stagionato contiene pochissimo lattosio, perché durante la maturazione i batteri lo fermentano.",
+   "notes": [
+    {
+     "quote": "durante la maturazione i batteri lo fermentano",
+     "kind": "term",
+     "question": "«Fermentare» è un termine che il pubblico generale conosce solo in parte.",
+     "advice": "Spiega in poche parole che cosa fanno i batteri al lattosio, con un paragone di cucina."
+    }
+   ]
+  },
+  {
+   "id": "ex-lunga",
+   "tags": [
+    "sentence_long",
+    "clarity"
+   ],
+   "passage": "Le foreste di mangrovie proteggono le coste perché le loro radici intrecciate frenano le onde, trattengono il fango portato dai fiumi e offrono rifugio a pesci giovani che altrimenti verrebbero mangiati in mare aperto prima di crescere abbastanza da potersi difendere.",
+   "notes": [
+    {
+     "quote": "trattengono il fango portato dai fiumi e offrono rifugio a pesci giovani",
+     "kind": "clarity",
+     "question": "La frase mette in fila tre funzioni diverse e il lettore perde la prima prima di arrivare all'ultima.",
+     "advice": "Dividi la frase in tre: una per le onde, una per il fango, una per i pesci."
+    }
+   ]
+  },
+  {
+   "id": "ex-causa",
+   "tags": [
+    "logic"
+   ],
+   "passage": "Nelle città con più biciclette le persone vivono più a lungo. Usare la bicicletta allunga la vita.",
+   "notes": [
+    {
+     "quote": "Usare la bicicletta allunga la vita",
+     "kind": "logic",
+     "question": "Dal fatto che le due cose vanno insieme non segue che l'una causi l'altra: forse dipendono entrambe da altro (reddito, verde, servizi).",
+     "advice": "Presenta il legame come correlazione e, se esistono, cita studi che ne mostrano la causa."
+    }
+   ]
+  },
+  {
+   "id": "ex-legame",
+   "tags": [
+    "no_link",
+    "logic"
+   ],
+   "passage": "I primi orologi meccanici comparvero nei campanili del Trecento.\n\nOggi lo smartphone si sincronizza da solo con i satelliti.",
+   "notes": [
+    {
+     "quote": "Oggi lo smartphone si sincronizza da solo con i satelliti",
+     "kind": "logic",
+     "question": "Il testo salta sette secoli senza dire che cosa lega i due fatti.",
+     "advice": "Aggiungi un passaggio che dica che cosa è cambiato in mezzo, o che cosa i due fatti hanno in comune."
+    }
+   ]
+  },
+  {
+   "id": "ex-ordine",
+   "tags": [
+    "order"
+   ],
+   "passage": "La capillarità è la capacità di un liquido di risalire in un tubo sottile contro la gravità. Si vede quando un tovagliolo di carta assorbe il caffè versato.",
+   "notes": [
+    {
+     "quote": "La capillarità è la capacità di un liquido di risalire",
+     "kind": "order",
+     "question": "Il lettore incontra prima la definizione astratta e solo dopo l'immagine che la rende chiara.",
+     "advice": "Comincia dal tovagliolo che assorbe il caffè e arriva alla definizione subito dopo."
+    }
+   ]
+  },
+  {
+   "id": "ex-assoluto",
+   "tags": [
+    "absolute",
+    "evidence"
+   ],
+   "passage": "Tutti sanno che lo zucchero rende i bambini iperattivi.",
+   "notes": [
+    {
+     "quote": "Tutti sanno che lo zucchero rende i bambini iperattivi",
+     "kind": "evidence",
+     "question": "«Tutti sanno» presenta come certa un'idea diffusa che gli studi controllati non hanno confermato.",
+     "advice": "Presentala come credenza comune e di' che cosa hanno trovato gli studi, con la fonte."
+    }
+   ]
+  },
+  {
+   "id": "ex-tono",
+   "tags": [
+    "reader"
+   ],
+   "passage": "Le stelle di neutroni sono così dense che un cucchiaino del loro materiale peserebbe miliardi di tonnellate. Pazzesco, no?",
+   "notes": [
+    {
+     "quote": "Pazzesco, no?",
+     "kind": "reader",
+     "question": "La battuta cambia registro proprio dopo il dato più forte e lo indebolisce.",
+     "advice": "Togli la battuta e lascia parlare il paragone del cucchiaino."
+    }
+   ]
+  },
+  {
+   "id": "ex-elenco",
+   "tags": [
+    "repeated_connective",
+    "one_sentence_run",
+    "order"
+   ],
+   "passage": "Inoltre le api comunicano con la danza.\n\nInoltre riconoscono i volti.\n\nInoltre sanno contare fino a quattro.",
+   "notes": [
+    {
+     "quote": "Inoltre riconoscono i volti",
+     "kind": "order",
+     "question": "Tre paragrafi di una riga che cominciano con «inoltre» sono un elenco: il lettore non capisce che cosa li lega.",
+     "advice": "Unisci i tre fatti in un paragrafo e di' quale idea dimostrano insieme."
+    }
+   ]
+  },
+  {
+   "id": "ex-pulito",
+   "tags": [],
+   "passage": "Il pane lievita perché il lievito mangia gli zuccheri della farina e produce anidride carbonica. Il gas resta intrappolato nella pasta, come l'aria in un palloncino, e la gonfia.",
+   "notes": []
+  }
+ ],
+ "findings": {
+  "data_no_source": "dato o studio senza fonte nel paragrafo",
+  "absolute": "affermazione assoluta",
+  "quote_no_source": "citazione senza fonte",
+  "sentence_long": "frase molto lunga",
+  "no_link": "paragrafo senza legame con il precedente",
+  "repeated_connective": "stesso connettivo all'inizio di molti paragrafi",
+  "early_conclusion": "conclusione annunciata troppo presto",
+  "repetition": "parola ripetuta a breve distanza",
+  "para_long": "paragrafo molto lungo",
+  "one_sentence_run": "molti paragrafi di una frase sola di seguito",
+  "hard_part": "parte difficile da leggere per il lettore indicato",
+  "no_key_terms": "la parte non usa le parole della tesi",
+  "thesis_missing_intro": "la tesi non compare nell'introduzione",
+  "conclusion_far": "la conclusione non riprende la tesi",
+  "conclusion_copy": "la conclusione ripete la tesi quasi uguale",
+  "no_objection": "nessuna obiezione considerata"
+ }
+}

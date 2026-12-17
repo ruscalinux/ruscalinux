@@ -237,8 +237,11 @@ def run_checks(win, app):
     sysmsg = body["messages"][0]["content"]
     check("il modello sa che non deve riscrivere", "Non riscrivi mai" in sysmsg)
     check("riceve il testo semplice, senza note né formattazione",
-          "Il cielo è blu per la diffusione. Lo sanno tutti." in body["messages"][1]["content"]
-          and "**" not in body["messages"][1]["content"])
+          "Il cielo è blu per la diffusione. Lo sanno tutti." in body["messages"][-1]["content"]
+          and "**" not in body["messages"][-1]["content"])
+    check("la lettura è guidata: regole da editor e note d'esempio",
+          "REGOLE DA EDITOR" in sysmsg
+          and any(m["role"] == "assistant" for m in body["messages"]))
     check("la risposta è vincolata a uno schema JSON",
           body["response_format"]["type"] == "json_schema")
     rows = win._ed_rows

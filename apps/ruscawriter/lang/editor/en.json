@@ -1,0 +1,219 @@
+{
+ "__comment": "RuscaWriter Editor guide: editor's rules for popular non-fiction, example notes, descriptions of the Review findings. Sent to the local model with the text; not interface.",
+ "intro_rules": "EDITOR'S RULES for this text (use them to know what to look for and how to advise):",
+ "intro_findings": "ALREADY FOUND by an automatic check in this part. If a finding is sound, turn it into a note: explain why it matters to the reader and say how to fix it. If it is not, ignore it.",
+ "rules": [
+  {
+   "id": "source",
+   "cat": "evidence",
+   "when": [
+    "data_no_source"
+   ],
+   "text": "Every figure, percentage or \"a study found\" has its source in the same paragraph; if it is missing, ask where it comes from and advise citing it there."
+  },
+  {
+   "id": "absolute",
+   "cat": "evidence",
+   "when": [
+    "absolute"
+   ],
+   "text": "Absolute claims (\"it is proven\", \"always\", \"everyone\") need measuring: ask whether they hold in every case and advise saying when they hold."
+  },
+  {
+   "id": "quotation",
+   "cat": "evidence",
+   "when": [
+    "quote_no_source"
+   ],
+   "text": "A quotation says who wrote it and where (work, year, page)."
+  },
+  {
+   "id": "hypothesis",
+   "cat": "evidence",
+   "when": [],
+   "text": "Tell what is established from what is a hypothesis: a hypothesis presented as fact must be flagged."
+  },
+  {
+   "id": "anecdote",
+   "cat": "logic",
+   "when": [],
+   "text": "An impression or a single case is not evidence: ask what the claim rests on."
+  },
+  {
+   "id": "long-sentence",
+   "cat": "clarity",
+   "when": [
+    "sentence_long"
+   ],
+   "text": "A sentence over 35-40 words reads badly: say where to split it (cause first, then effect; fact first, then comment)."
+  },
+  {
+   "id": "one-idea",
+   "cat": "clarity",
+   "when": [
+    "sentence_long",
+    "hard_part"
+   ],
+   "text": "One idea per sentence; a long aside in the middle moves or becomes a sentence of its own."
+  },
+  {
+   "id": "vague",
+   "cat": "clarity",
+   "when": [],
+   "text": "A vague sentence (\"changed everything\", \"is important\") must become concrete: ask how, how much, for whom."
+  },
+  {
+   "id": "term",
+   "cat": "term",
+   "when": [
+    "hard_part"
+   ],
+   "text": "A technical term is explained the first time, with a short definition or an everyday comparison."
+  },
+  {
+   "id": "acronym",
+   "cat": "term",
+   "when": [],
+   "text": "An acronym is spelled out the first time it appears."
+  },
+  {
+   "id": "scale",
+   "cat": "term",
+   "when": [
+    "data_no_source"
+   ],
+   "text": "A very large or very small number is understood through an everyday comparison of scale."
+  },
+  {
+   "id": "link",
+   "cat": "logic",
+   "when": [
+    "no_link"
+   ],
+   "text": "Each paragraph hooks onto the one before, with a connective or by taking up an idea; an abrupt jump must be flagged with the missing bridge."
+  },
+  {
+   "id": "therefore",
+   "cat": "logic",
+   "when": [],
+   "text": "A \"therefore\" or \"this is why\" must really follow from what precedes; if it does not, say so."
+  },
+  {
+   "id": "cause",
+   "cat": "logic",
+   "when": [],
+   "text": "Two things that go together are not necessarily cause and effect: flag a correlation presented as a cause."
+  },
+  {
+   "id": "example-first",
+   "cat": "order",
+   "when": [],
+   "text": "For the non-specialist, the concrete example comes before the abstract definition or the rule."
+  },
+  {
+   "id": "figure-after",
+   "cat": "order",
+   "when": [
+    "data_no_source"
+   ],
+   "text": "A figure comes after the image that makes it understandable, not before."
+  },
+  {
+   "id": "list",
+   "cat": "order",
+   "when": [
+    "repeated_connective",
+    "one_sentence_run"
+   ],
+   "text": "A row of short paragraphs starting the same way is a list, not reasoning: advise merging them and saying how the ideas connect."
+  },
+  {
+   "id": "register",
+   "cat": "reader",
+   "when": [
+    "hard_part"
+   ],
+   "text": "The register stays consistent with the reader: no jargon for the general public, no jokes out of tone in a serious text."
+  },
+  {
+   "id": "repetition",
+   "cat": "reader",
+   "when": [
+    "repetition"
+   ],
+   "text": "An unintended close repetition tires the reader: advise removing it or using a pronoun."
+  }
+ ],
+ "examples": [
+  {
+   "id": "ex-source",
+   "tags": [
+    "data_no_source",
+    "evidence"
+   ],
+   "passage": "Forty per cent of children cannot swim. This is why many towns offer free lessons in summer.",
+   "notes": [
+    {
+     "quote": "Forty per cent of children cannot swim",
+     "kind": "evidence",
+     "question": "The reader wonders where forty per cent comes from: without a source the figure reads like an impression.",
+     "advice": "Cite who measured it and when, in the same sentence or in a footnote."
+    }
+   ]
+  },
+  {
+   "id": "ex-order",
+   "tags": [
+    "order"
+   ],
+   "passage": "Capillarity is the ability of a liquid to rise in a narrow tube against gravity. You see it when a paper towel soaks up spilt coffee.",
+   "notes": [
+    {
+     "quote": "Capillarity is the ability of a liquid to rise",
+     "kind": "order",
+     "question": "The reader meets the abstract definition first and only then the image that makes it clear.",
+     "advice": "Start from the paper towel soaking up coffee and give the definition right after."
+    }
+   ]
+  },
+  {
+   "id": "ex-cause",
+   "tags": [
+    "logic"
+   ],
+   "passage": "In cities with more bicycles people live longer. Cycling makes you live longer.",
+   "notes": [
+    {
+     "quote": "Cycling makes you live longer",
+     "kind": "logic",
+     "question": "That the two go together does not show that one causes the other: both may depend on something else.",
+     "advice": "Present the link as a correlation and, if they exist, cite studies that show a cause."
+    }
+   ]
+  },
+  {
+   "id": "ex-clean",
+   "tags": [],
+   "passage": "Bread rises because yeast eats the sugars in the flour and gives off carbon dioxide. The gas is trapped in the dough, like air in a balloon, and puffs it up.",
+   "notes": []
+  }
+ ],
+ "findings": {
+  "data_no_source": "figure or study with no source in the paragraph",
+  "absolute": "absolute claim",
+  "quote_no_source": "quotation with no source",
+  "sentence_long": "very long sentence",
+  "no_link": "paragraph with no link to the one before",
+  "repeated_connective": "same connective opening many paragraphs",
+  "early_conclusion": "conclusion announced too early",
+  "repetition": "word repeated after a few words",
+  "para_long": "very long paragraph",
+  "one_sentence_run": "many one-sentence paragraphs in a row",
+  "hard_part": "part hard to read for the intended reader",
+  "no_key_terms": "the part uses none of the thesis words",
+  "thesis_missing_intro": "the thesis does not appear in the introduction",
+  "conclusion_far": "the conclusion does not take up the thesis",
+  "conclusion_copy": "the conclusion repeats the thesis almost word for word",
+  "no_objection": "no objection considered"
+ }
+}

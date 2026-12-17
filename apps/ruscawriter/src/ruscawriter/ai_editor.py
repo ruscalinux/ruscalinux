@@ -65,6 +65,7 @@ MAX_NOTES = 8
 MAX_QUOTE_WORDS = 14
 MAX_ADVICE_WORDS = 45
 MAX_PRIORITIES = 3
+MAX_PER_KIND = 2
 CONTEXT = 8192
 
 READER_DESC = {
@@ -248,17 +249,19 @@ def part_plain(text):
     return "\n\n".join(p for _b, p in paragraphs(text))
 
 
-def _clip(text):
+def _clip(text, limit=MAX_INPUT_CHARS):
     text = text or ""
-    if len(text) <= MAX_INPUT_CHARS:
+    if len(text) <= limit:
         return text, False
-    return text[:MAX_INPUT_CHARS].rsplit(" ", 1)[0] + " […]", True
+    return text[:limit].rsplit(" ", 1)[0] + " […]", True
 
 
 def request(kind, lang, text="", paras=(), thesis="", title="", purpose="",
-            reader="general"):
+            reader="general", guide=None):
     """Il corpo della richiesta per llama-server (chat OpenAI). Per
-    "summaries" servono paras (testi dei paragrafi), per gli altri text."""
+    "summaries" servono paras (testi dei paragrafi), per gli altri text.
+    guide (editor_guide.build) aggiunge, per "notes" e "assessment", le
+    regole da editor, le segnalazioni della Revisione e le note d'esempio."""
     if kind not in KINDS:
         raise ValueError(kind)
     lang = ask_lang(lang)
@@ -267,7 +270,18 @@ def request(kind, lang, text="", paras=(), thesis="", title="", purpose="",
         body = "\n\n".join(f"[{n}] {p}" for n, p in enumerate(paras, 1))
     else:
         body = text
-    body, clipped = _clip(body)
+    guided = bool(guide) and kind in ("notes", "assessment")
+    if guided and kind == "notes" and len(body) > MAX_INPUT_CHARS // 2:
+        # una parte lunga lascia poco posto: un esempio solo
+        guide = dict(guide, examples=guide.get("examples", [])[:1])
+    room = MAX_INPUT_CHARS
+    if guided:
+        # la guida occupa contesto: il testo si accorcia di altrettanto
+        room -= (sum(len(r) for r in guide.get("rules", []))
+                 + sum(len(f) for f in guide.get("findings", []))
+                 + (sum(len(p) + len(json.dumps(n, ensure_ascii=False)) + 900
+                        for p, n in guide.get("examples", [])) if kind == "notes" else 0))
+    body, clipped = _clip(body, max(4000, room))
     head = []
     if title:
         head.append(("Titolo: " if it else "Title: ") + title)
@@ -280,7 +294,22 @@ def request(kind, lang, text="", paras=(), thesis="", title="", purpose="",
         head.append("(Il testo è stato accorciato.)" if it else "(The text has been shortened.)")
     ask = ASK[kind][lang].format(n=MAX_NOTES, w=MAX_QUOTE_WORDS, p=MAX_PRIORITIES,
                                  reader=READER_DESC[lang].get(reader, READER_DESC[lang]["general"]))
+    if guided and guide.get("findings"):
+        head += ["", guide["intro_findings"]] + guide["findings"]
     user = "\n".join(head + ["", ask, "", "---", body])
+    system = SYSTEM[lang]
+    if guided and guide.get("rules"):
+        system += "\n\n" + guide["intro_rules"] + "\n" + "\n".join(
+            f"- {r}" for r in guide["rules"])
+    shots = []
+    if guided and kind == "notes":
+        # le note d'esempio come scambi già avvenuti: il modello vede la
+        # forma della risposta (citazione breve, domanda, consiglio
+        # imperativo, nessuna frase riscritta) su testi diversi da quello
+        for passage, notes in guide.get("examples", []):
+            shots.append({"role": "user", "content": "\n".join([ask, "", "---", passage])})
+            shots.append({"role": "assistant",
+                          "content": json.dumps({"notes": notes}, ensure_ascii=False)})
     if kind == "notes":
         schema, max_tokens, temp = SCHEMA_NOTES, 150 * MAX_NOTES + 200, 0.3
     elif kind == "assessment":
@@ -290,8 +319,8 @@ def request(kind, lang, text="", paras=(), thesis="", title="", purpose="",
         schema, max_tokens = SCHEMA_ITEMS, 120 * max(1, n) + 200
         temp = 0.3 if kind == "summaries" else 0.6
     return {
-        "messages": [{"role": "system", "content": SYSTEM[lang]},
-                     {"role": "user", "content": user}],
+        "messages": [{"role": "system", "content": system}] + shots
+                    + [{"role": "user", "content": user}],
         "temperature": temp,
         "max_tokens": max_tokens,
         "response_format": {"type": "json_schema",
@@ -345,17 +374,18 @@ def find_quote(source, quote):
     """Dove sta la citazione nel sorgente della parte: (inizio, fine) o
     None. Si confrontano le parole, senza badare a spazi, maiuscole,
     apostrofi e segni di formattazione."""
-    q = [w for w in re.findall(r"[^\W_]+(?:['’][^\W_]+)?", quote or "", re.UNICODE)]
+    # l'apostrofo divide le parole: «IPCA» si trova anche in «dall'IPCA»
+    q = re.findall(r"[^\W_]+", quote or "", re.UNICODE)
     if not q:
         return None
     source = source or ""
     # i richiami di note e citazioni non sono parole del testo
     skip = [(m.start(), m.end()) for rx in (_m._FOOTNOTE_LABEL_RE, _m._CITE_RE)
             for m in rx.finditer(source)]
-    words = [(m.start(), m.end(), m.group(0).replace("’", "'").lower())
-             for m in re.finditer(r"[^\W_]+(?:['’][^\W_]+)?", source, re.UNICODE)
+    words = [(m.start(), m.end(), m.group(0).lower())
+             for m in re.finditer(r"[^\W_]+", source, re.UNICODE)
              if not any(a <= m.start() < b for a, b in skip)]
-    target = [w.replace("’", "'").lower() for w in q]
+    target = [w.lower() for w in q]
     n = len(target)
     for i in range(len(words) - n + 1):
         if all(words[i + k][2] == target[k] for k in range(n)):
@@ -391,7 +421,13 @@ def read_notes(raw, source):
                        or len(advice.split()) > MAX_ADVICE_WORDS):
             advice = ""
         pos = find_quote(source, quote)
-        if pos is None or pos in seen:
+        # due note sullo stesso punto, o dello stesso tipo su punti che si
+        # sovrappongono, sono una sola; e non più di MAX_PER_KIND note dello
+        # stesso tipo
+        if (pos is None or pos in seen
+                or any(x["kind"] == kind and pos[0] < x["end"] and x["start"] < pos[1]
+                       for x in out)
+                or sum(1 for x in out if x["kind"] == kind) >= MAX_PER_KIND):
             dropped += 1
             continue
         seen.add(pos)
@@ -456,11 +492,11 @@ def complete(engine, body, stop=None):
 
 
 def ask(engine, kind, lang, text="", paras=(), thesis="", title="", purpose="",
-        reader="general", source="", stop=None):
+        reader="general", source="", stop=None, guide=None):
     """Fa la richiesta e restituisce il risultato: per "notes" (note,
     scartate), per "assessment" (giudizio, scartate), per gli altri
     l'elenco delle voci."""
-    body = request(kind, lang, text, paras, thesis, title, purpose, reader)
+    body = request(kind, lang, text, paras, thesis, title, purpose, reader, guide)
     raw = complete(engine, body, stop)
     if kind == "notes":
         return read_notes(raw, source)
