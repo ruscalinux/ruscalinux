@@ -182,6 +182,7 @@ from .i18n import (Translator, LANGUAGES, LOCALE_ALIASES, available_languages,
 from . import mdict as pw_mdict
 from .essay_ui import EssayMixin
 from .outline_ui import OutlineMixin
+from .sources_ui import SourcesMixin
 from .model import KIND_BOOK, KIND_ESSAY
 from .mdict import MdxError
 
@@ -780,7 +781,7 @@ def ensure_elision_dictionaries(locales):
     return written
 
 
-class RuscaWriterWindow(EssayMixin, OutlineMixin, Adw.ApplicationWindow):
+class RuscaWriterWindow(EssayMixin, OutlineMixin, SourcesMixin, Adw.ApplicationWindow):
     def __init__(self, app):
         super().__init__(application=app, title=APP_NAME)
         self.app = app
@@ -2419,6 +2420,8 @@ class RuscaWriterWindow(EssayMixin, OutlineMixin, Adw.ApplicationWindow):
         sw_right.set_child(self.note_view)
         self.right_stack.add_titled(self._build_essay_sheet(), "sheet",
                                     self.t("col_sheet"))
+        self.right_stack.add_titled(self._build_sources_page(), "sources",
+                                    self.t("src_title"))
         self.right_stack.add_titled(sw_right, "notes", self.t("col_notes"))
         self.right_stack.set_visible_child_name("notes")
         right.append(self.right_stack)
@@ -3367,6 +3370,8 @@ class RuscaWriterWindow(EssayMixin, OutlineMixin, Adw.ApplicationWindow):
         ("fmt_bullets", "fmt_bullets", []),
         ("fmt_numbers", "fmt_numbers", []),
         ("fmt_footnote", "fmt_footnote", ["<Control><Alt>f"]),
+        # EN/IT: a citation of a source / la citazione di una fonte
+        ("fmt_cite", "fmt_cite", ["<Control><Shift>c"]),
         ("fmt_break", "fmt_break", []),
     )
 
@@ -3384,6 +3389,7 @@ class RuscaWriterWindow(EssayMixin, OutlineMixin, Adw.ApplicationWindow):
                 lambda t, a, b: fmt_insert_footnote(t, b)),
             "fmt_break": lambda: self._format_with(
                 lambda t, a, b: fmt_insert_break(t, b)),
+            "fmt_cite": self.on_cite,
         }
 
     def _can_format(self):
@@ -3453,7 +3459,7 @@ class RuscaWriterWindow(EssayMixin, OutlineMixin, Adw.ApplicationWindow):
         for keys in (("fmt_bold", "fmt_italic"),
                      ("fmt_paragraph", "fmt_section", "fmt_subsection"),
                      ("fmt_quote", "fmt_bullets", "fmt_numbers"),
-                     ("fmt_footnote", "fmt_break")):
+                     ("fmt_footnote", "fmt_cite", "fmt_break")):
             section = Gio.Menu()
             for key in keys:
                 section.append(self._t_or(key, key), "win." + key)
@@ -5015,8 +5021,13 @@ class RuscaWriterWindow(EssayMixin, OutlineMixin, Adw.ApplicationWindow):
         elif self.current.is_cover:
             self._render_markdown_into(self.current.text)
         else:
+            # le citazioni come le stampano gli export (note o autore-anno)
+            resolved, _cited = self.project.resolved_texts()
+            idx = self.project.chapters.index(self.current) \
+                if self.current in self.project.chapters else -1
             self._render_markdown_into(None, chapter_blocks(
-                self._chapter_title(self.current), self.current.text))
+                self._chapter_title(self.current),
+                resolved.get(idx, self.current.text)))
 
     def _preview_text_width(self):
         return max(200, self.preview_view.get_width()

@@ -9,6 +9,14 @@ One line per change.
 
 ## [Unreleased]
 
+- **Added** — *Sources* page in the right column, for books and essays:
+  add, change and delete sources (with undo); each gets a readable key
+  such as `bohren1987`
+- **Added** — *Cite a source…* (Format menu, Ctrl+Shift+C) writes
+  `[@key, 12]` at the cursor. The preview and every export turn citations
+  into footnotes (in full the first time, short afterwards) or author-year
+  references, and add the bibliography of the cited sources at the end;
+  the text itself never changes
 - **Added** — *Outline* (View menu, Ctrl+Shift+L): every part or chapter as
   the list of its paragraphs, each shown by its first sentence. Paragraphs
   move by dragging or with Alt+Up/Down, also into another part, taking

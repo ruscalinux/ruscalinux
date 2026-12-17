@@ -212,8 +212,9 @@ def run_checks(win, app):
     win._dirty = False
     new_project(win, "Un libro", 0)
     check("il progetto è un libro", not win.project.is_essay())
-    check("niente scheda né striscia",
-          not win.right_switcher.get_visible()
+    sheet = win.right_stack.get_page(win.right_stack.get_child_by_name("sheet"))
+    check("niente scheda né striscia (restano Fonti e Note)",
+          not sheet.get_visible()
           and win.right_stack.get_visible_child_name() == "notes"
           and not win.essay_strip.get_reveal_child())
     check("la colonna di sinistra torna «Capitoli»",

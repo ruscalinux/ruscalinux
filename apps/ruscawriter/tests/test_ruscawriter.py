@@ -2465,6 +2465,120 @@ def test_scaletta():
     check("la riga dove comincia un blocco", block_start_line(t, 2) == 5)
 
 
+def test_fonti_e_citazioni():
+    print("fonti e citazioni: chiavi, note, autore-anno, bibliografia")
+    from ruscawriter.model import (format_source, format_locator, source_key,
+                                   find_citations, resolve_citations,
+                                   bibliography_text, normalize_source)
+    libro = {"authors": "Bohren, Craig F.", "title": "Clouds in a Glass of Beer",
+             "publisher": "Wiley", "place": "New York", "year": "1987"}
+    articolo = {"authors": "Rayleigh, Lord", "title": "On the light from the sky",
+                "container": "Philosophical Magazine", "volume": "41",
+                "year": "1871", "pages": "107-120"}
+    capitolo = {"authors": "Rossi, Mario; Bianchi, Anna", "title": "Il colore",
+                "container": "La luce", "editors": "Verdi, Carlo",
+                "publisher": "Einaudi", "place": "Torino", "year": "2020"}
+    check("chiave dal cognome e dall'anno", source_key(libro) == "bohren1987")
+    check("con a, b... se già presa", source_key(libro, {"bohren1987"}) == "bohren1987a")
+    check("senza accenti né spazi",
+          source_key({"authors": "Àlvarez García, José", "year": "2001"}) == "alvarez2001")
+    check("pagine: p. e pp.", format_locator("12") == "p. 12"
+          and format_locator("12 - 15") == "pp. 12-15" and format_locator("cap. 3") == "cap. 3")
+    check("in inglese anche", format_locator("12", "en") == "p. 12")
+    check("libro, nota completa",
+          format_source(libro, "full", "it", "12")
+          == "Craig F. Bohren, *Clouds in a Glass of Beer*, Wiley, New York 1987, p. 12.")
+    check("articolo, nota completa",
+          format_source(articolo, "full", "it", "110")
+          == "Lord Rayleigh, «On the light from the sky», *Philosophical Magazine*, 41 (1871), p. 110.")
+    check("capitolo in un volume curato",
+          format_source(capitolo, "full", "it")
+          == "Mario Rossi e Anna Bianchi, «Il colore», in Carlo Verdi (a cura di), *La luce*, Einaudi, Torino 2020.")
+    check("nota breve", format_source(articolo, "short", "it", "112")
+          == "Rayleigh, «On the light from the sky», p. 112.")
+    check("autore-anno", format_source(capitolo, "ay", "it", "3") == "Rossi e Bianchi 2020, p. 3")
+    check("tre autori: et al.", format_source(
+        {"authors": "A, a; B, b; C, c", "year": "2000"}, "ay") == "A et al. 2000")
+    check("in inglese: and, ed.", format_source(capitolo, "full", "en")
+          == "Mario Rossi and Anna Bianchi, “Il colore”, in Carlo Verdi (ed.), *La luce*, Einaudi, Torino 2020.")
+
+    t = "Uno [@bohren1987, 12]. `[@bohren1987]` e [@ignota].\n\n```\n[@bohren1987]\n```\n\n[@rayleigh1871; @bohren1987, 3]"
+    c = find_citations(t)
+    check("le citazioni fuori dal codice", len(c) == 3
+          and c[2][2] == [("rayleigh1871", ""), ("bohren1987", "3")])
+    srcs = [dict(libro, key="bohren1987"), dict(articolo, key="rayleigh1871")]
+    (r,), cited = resolve_citations([t], srcs)
+    check("nota: richiamo attaccato alla parola", r.startswith("Uno[^cit1]."))
+    check("la prima volta completa, poi breve, più fonti in una nota",
+          "[^cit1]: Craig F. Bohren, *Clouds in a Glass of Beer*, Wiley, New York 1987, p. 12." in r
+          and "[^cit2]: Lord Rayleigh, «On the light from the sky», *Philosophical Magazine*, 41 (1871); Bohren, *Clouds in a Glass of Beer*, p. 3." in r)
+    check("una chiave sconosciuta resta com'è, e il codice non si tocca",
+          "[@ignota]" in r and "`[@bohren1987]`" in r and "```\n[@bohren1987]\n```" in r)
+    check("le chiavi citate, nell'ordine", cited == ["bohren1987", "rayleigh1871"])
+    (r,), _ = resolve_citations([t], srcs, "author-year")
+    check("autore-anno nel testo",
+          r.startswith("Uno (Bohren 1987, p. 12).") and "(Rayleigh 1871; Bohren 1987, p. 3)" in r)
+    bib = bibliography_text(srcs, cited)
+    check("bibliografia in ordine di cognome",
+          bib.index("Bohren, Craig F.") < bib.index("Rayleigh, Lord")
+          and "pp. 107-120" in bib)
+    check("bibliografia autore-anno",
+          bibliography_text(srcs, cited, "author-year").startswith("Bohren, Craig F. (1987). *Clouds"))
+
+    # --- nel progetto: libro ----------------------------------------------
+    p = Project()
+    p._lang = "it"
+    p.new("Libro")
+    p.add_chapter().text = "Primo.[@rayleigh1871, 110]"
+    p.add_chapter().text = "Secondo [@rayleigh1871, 112]."
+    p.save_source(articolo)
+    check("la fonte salvata riceve la chiave", p.sources[0]["key"] == "rayleigh1871")
+    caps = p._ordered_chapters()
+    check("la nota è completa nel primo capitolo e breve nel secondo",
+          "Lord Rayleigh, «On the light" in caps[0][1] and "Rayleigh, «On the light from the sky», p. 112." in caps[1][1])
+    check("la bibliografia è l'ultimo capitolo", caps[-1][0] == "Bibliografia")
+    check("il testo scritto non cambia", p.chapters[1].text == "Primo.[@rayleigh1871, 110]")
+    check("conteggio delle citazioni", p.citation_count("rayleigh1871") == 2)
+    check("cambiare la chiave la cambia nel testo",
+          p.rename_citation_key("rayleigh1871", "rayleigh") == 2
+          and p.chapters[2].text == "Secondo [@rayleigh, 112].")
+    p.rename_citation_key("rayleigh", "rayleigh1871")
+    d = tempfile.mkdtemp()
+    f = os.path.join(d, "libro.rwr")
+    p.set_citation_option("style", "author-year")
+    p.save(f)
+    q = Project()
+    q.load(f)
+    q._lang = "it"
+    check("fonti e stile si salvano nel file",
+          q.sources[0]["key"] == "rayleigh1871" and q.citations["style"] == "author-year")
+    q.set_citation_option("style", "note")
+    for fmt, meth in (("pdf", "export_pdf"), ("odt", "export_odt"),
+                      ("docx", "export_docx"), ("epub", "export_epub"), ("md", "export_markdown")):
+        getattr(q, meth)(os.path.join(d, f"l.{fmt}"))
+    pdf = open(os.path.join(d, "l.pdf"), "rb").read()
+    check("PDF: la bibliografia c'è (nel segnalibro)", "Bibliografia".encode() in pdf)
+    md = open(os.path.join(d, "l.md"), encoding="utf-8").read()
+    check("Markdown: note vere e bibliografia, niente [@...]",
+          "[@" not in md and "## Bibliografia" in md and "[^cit1]: Lord Rayleigh" in md)
+    odt = zipfile.ZipFile(os.path.join(d, "l.odt")).read("content.xml").decode()
+    check("ODT: la bibliografia è un capitolo", ">Bibliografia</text:h>" in odt)
+    q.set_citation_option("bibliography", False)
+    check("senza bibliografia", q._ordered_chapters()[-1][0] != "Bibliografia")
+    q.new("Altro")
+    check("un progetto nuovo non eredita le fonti", q.sources == [] and "citations" not in q.meta)
+    e = Project()
+    e._lang = "it"
+    e.new_essay("Saggio", "free", lambda k: ("Testo", ""))
+    e.chapters[1].text = "Uno [@bohren1987, 3]."
+    e.set_sources([dict(libro, key="bohren1987")])
+    caps = e._ordered_chapters()
+    check("nel saggio la bibliografia viene dopo le note, come capitolo a sé",
+          len(caps) == 2 and caps[1][0] == "Bibliografia" and "Bibliografia" not in caps[0][1])
+    check("una fonte letta male non fa danni",
+          normalize_source({"title": 3, "year": 1987, "x": "y"})["year"] == "1987")
+
+
 def main():
     for fn in (test_save_load_roundtrip, test_autosave_non_mutating,
                test_chapter_title_priority, test_export_txt,
@@ -2496,7 +2610,8 @@ def main():
                test_attached_images, test_formule_tabelle_immagini,
                test_pdf_tipografico,
                test_titoli_dei_capitoli, test_comandi_di_formattazione,
-               test_saggio_breve, test_scaletta):
+               test_saggio_breve, test_scaletta,
+               test_fonti_e_citazioni):
         fn()
     print("\n" + "=" * 50)
     print(f"RISULTATO: {PASSED} superati, {FAILED} falliti")

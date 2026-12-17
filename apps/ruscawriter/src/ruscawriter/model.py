@@ -38,6 +38,7 @@ essere riusato da altri strumenti (script, conversioni batch, ecc.).
 import os
 import io
 import re
+import unicodedata
 import json
 import struct
 import shutil
@@ -4706,6 +4707,288 @@ def block_start_line(text, index):
     return None
 
 
+# ---------------------------------------------------------------------------
+# EN: SOURCES AND CITATIONS. The project keeps a list of sources
+#     (meta.json, "sources"); the text cites them as «[@key, p. 12]» (the
+#     Pandoc syntax: plain Markdown, readable anywhere). The exports, and the
+#     preview, turn each citation into a footnote (first time in full, then
+#     short) or into an author-year reference, and add the bibliography of
+#     the cited sources at the end. The text itself is never rewritten.
+# IT: FONTI E CITAZIONI. Il progetto tiene un elenco di fonti (meta.json,
+#     "sources"); il testo le cita come «[@chiave, p. 12]» (la sintassi di
+#     Pandoc: Markdown normale, leggibile ovunque). Gli export, e
+#     l'anteprima, fanno di ogni citazione una nota a piè di pagina (la
+#     prima volta completa, poi breve) o un riferimento autore-anno, e
+#     aggiungono in fondo la bibliografia delle fonti citate. Il testo
+#     scritto non viene mai riscritto.
+# ---------------------------------------------------------------------------
+SOURCE_FIELDS = ("key", "authors", "title", "container", "editors",
+                 "publisher", "place", "year", "volume", "pages", "url")
+CITATION_STYLES = ("note", "author-year")
+CITATION_DEFAULT = {"style": "note", "bibliography": True}
+_CITE_RE = re.compile(r"\[(@[\w:.-]+(?:[^\[\]]*?))\]")
+_CITE_ONE_RE = re.compile(r"^\s*@([\w:.-]+)\s*(?:,\s*(.*?))?\s*$")
+_KEY_CLEAN_RE = re.compile(r"[^0-9a-z]+")
+CITE_LABELS = {
+    "it": {"eds": "a cura di", "in": "in", "bib": "Bibliografia",
+           "and": "e", "etal": "et al.", "nd": "s.d.", "p": "p.", "pp": "pp."},
+    "en": {"eds": "ed.", "in": "in", "bib": "Bibliography",
+           "and": "and", "etal": "et al.", "nd": "n.d.", "p": "p.", "pp": "pp."},
+}
+
+
+def normalize_source(data):
+    """Una fonte letta da meta.json: tutti i campi, tutti stringhe."""
+    out = {k: "" for k in SOURCE_FIELDS}
+    if isinstance(data, dict):
+        for k in SOURCE_FIELDS:
+            v = data.get(k, "")
+            out[k] = str(v).strip() if isinstance(v, (str, int)) else ""
+    return out
+
+
+def normalize_citations(data):
+    out = dict(CITATION_DEFAULT)
+    if isinstance(data, dict):
+        if data.get("style") in CITATION_STYLES:
+            out["style"] = data["style"]
+        if isinstance(data.get("bibliography"), bool):
+            out["bibliography"] = data["bibliography"]
+    return out
+
+
+def _people(field):
+    """«Cognome, Nome; Cognome2, Nome2» -> [(cognome, nome), ...]. Un nome
+    senza virgola (un ente: «NASA/JPL») resta intero come cognome."""
+    out = []
+    for p in (field or "").split(";"):
+        p = p.strip()
+        if not p:
+            continue
+        if "," in p:
+            sur, given = p.split(",", 1)
+            out.append((sur.strip(), given.strip()))
+        else:
+            out.append((p, ""))
+    return out
+
+
+def source_key(src, taken=()):
+    """Una chiave leggibile e unica: cognome del primo autore e anno
+    («rayleigh1871»), con a, b, c... se è già presa."""
+    people = _people(src.get("authors", ""))
+    base = people[0][0] if people else (src.get("title", "") or "fonte")
+    base = unicodedata.normalize("NFKD", base.lower())
+    base = "".join(c for c in base if not unicodedata.combining(c))
+    base = _KEY_CLEAN_RE.sub("", base.split()[0] if base.split() else "")[:20] or "fonte"
+    year = re.sub(r"\D", "", src.get("year", ""))[:4]
+    key = base + year
+    if key not in taken:
+        return key
+    for suffix in "abcdefghijklmnopqrstuvwxyz":
+        if key + suffix not in taken:
+            return key + suffix
+    n = 2
+    while f"{key}-{n}" in taken:
+        n += 1
+    return f"{key}-{n}"
+
+
+def format_locator(loc, lang="it"):
+    """«12» -> «p. 12», «12-15» -> «pp. 12-15»; il resto così com'è."""
+    loc = (loc or "").strip()
+    if not loc:
+        return ""
+    lab = CITE_LABELS.get(lang, CITE_LABELS["en"])
+    if re.fullmatch(r"\d+", loc):
+        return f"{lab['p']} {loc}"
+    if re.fullmatch(r"\d+\s*[-–]\s*\d+", loc):
+        return f"{lab['pp']} {re.sub(r'\s*[-–]\s*', '-', loc)}"
+    return loc
+
+
+def _names(people, lab, inverted_first=False):
+    shown = []
+    for i, (sur, given) in enumerate(people):
+        if inverted_first and i == 0:
+            shown.append(f"{sur}, {given}" if given else sur)
+        else:
+            shown.append(f"{given} {sur}".strip())
+    if len(shown) <= 1:
+        return "".join(shown)
+    return ", ".join(shown[:-1]) + f" {lab['and']} " + shown[-1]
+
+
+def _short_title(title):
+    t = re.split(r"[:.?!]", title or "", maxsplit=1)[0].strip()
+    words = t.split()
+    return " ".join(words[:6]) + ("…" if len(words) > 6 else "")
+
+
+def _md(text):
+    return md_escape_inline(text) if text else ""
+
+
+def format_source(src, mode, lang="it", locator=""):
+    """Una fonte scritta in Markdown. mode: "full" (prima nota), "short"
+    (note seguenti), "bib" (bibliografia, stile note), "bib-ay"
+    (bibliografia, stile autore-anno), "ay" (riferimento nel testo)."""
+    lab = CITE_LABELS.get(lang, CITE_LABELS["en"])
+    s = normalize_source(src)
+    people = _people(s["authors"])
+    year = s["year"] or lab["nd"]
+    loc = format_locator(locator, lang)
+    if mode == "ay":
+        if not people:
+            who = _short_title(s["title"])
+        elif len(people) == 1:
+            who = people[0][0]
+        elif len(people) == 2:
+            who = f"{people[0][0]} {lab['and']} {people[1][0]}"
+        else:
+            who = f"{people[0][0]} {lab['etal']}"
+        return f"{_md(who)} {_md(year)}" + (f", {_md(loc)}" if loc else "")
+    if mode == "short":
+        who = people[0][0] if people else ""
+        short = _md(_short_title(s["title"]))
+        if short:
+            short = ((f"«{short}»" if lang == "it" else f"“{short}”")
+                     if s["container"] else f"*{short}*")
+        parts = [p for p in (_md(who), short, _md(loc)) if p]
+        return ", ".join(parts) + "."
+    inverted = mode in ("bib", "bib-ay")
+    who = _md(_names(people, lab, inverted_first=inverted))
+    has_cont = bool(s["container"])
+    if has_cont:
+        title = (f"«{_md(s['title'])}»" if lang == "it" else f"“{_md(s['title'])}”")
+    else:
+        title = f"*{_md(s['title'])}*" if s["title"] else ""
+    journal = has_cont and not s["publisher"]
+    eds = _md(_names(_people(s["editors"]), lab)) if s["editors"] else ""
+    ay = mode == "bib-ay"
+    parts = [title] if title else []
+    if has_cont:
+        cont = f"*{_md(s['container'])}*"
+        if eds:
+            cont = f"{lab['in']} {eds} ({lab['eds']}), {cont}"
+        if s["volume"]:
+            cont += f", {_md(s['volume'])}"
+        if journal and s["year"] and not ay:
+            cont += f" ({_md(s['year'])})"
+        parts.append(cont)
+    elif eds:
+        parts.append(f"{lab['eds']} {eds}")
+    if not journal:
+        where = ", ".join(_md(x) for x in (s["publisher"],) if x)
+        place_year = " ".join(x for x in (_md(s["place"]),
+                                          "" if ay else _md(s["year"])) if x)
+        pub = ", ".join(x for x in (where, place_year) if x)
+        if pub:
+            parts.append(pub)
+    if mode in ("bib", "bib-ay") and s["pages"] and has_cont:
+        parts.append(_md(format_locator(s["pages"], lang)))
+    if mode == "full" and loc:
+        parts.append(_md(loc))
+    if s["url"].startswith(("http://", "https://")) and mode != "short":
+        parts.append(f"<{s['url']}>")
+    if ay:
+        head = f"{who} ({_md(year)})." if who else f"({_md(year)})."
+        return head + (" " + ", ".join(parts) + "." if parts else "")
+    return ", ".join(([who] if who else []) + parts) + "."
+
+
+def find_citations(text):
+    """Le citazioni di un testo, fuori dai blocchi di codice e dal codice in
+    linea: [(inizio, fine, [(chiave, pagine), ...]), ...]."""
+    text = text or ""
+    skip = []
+    lines = text.split("\n")
+    offs = [0]
+    for ln in lines:
+        offs.append(offs[-1] + len(ln) + 1)
+    for tok in md_parser().parse(text):
+        if tok.type in ("fence", "code_block", "math_block") and tok.map:
+            skip.append((offs[tok.map[0]], offs[min(tok.map[1], len(lines))]))
+    for m in re.finditer(r"(`+)(.+?)\1", text, re.S):
+        skip.append((m.start(), m.end()))
+    out = []
+    for m in _CITE_RE.finditer(text):
+        if any(a <= m.start() < b for a, b in skip):
+            continue
+        items = []
+        for piece in m.group(1).split(";"):
+            mm = _CITE_ONE_RE.match(piece)
+            if not mm:
+                items = []
+                break
+            items.append((mm.group(1), (mm.group(2) or "").strip()))
+        if items:
+            out.append((m.start(), m.end(), items))
+    return out
+
+
+def resolve_citations(texts, sources, style="note", lang="it", label_prefix="cit"):
+    """I testi (nell'ordine di stampa) con le citazioni risolte. Stile
+    "note": ogni citazione diventa un richiamo «[^citN]» con la sua nota in
+    fondo al testo, completa la prima volta e breve poi; stile
+    "author-year": «(Rossi 2019, p. 12)». Una chiave che non è fra le fonti
+    resta com'è, così si vede. Restituisce (testi, chiavi citate in
+    ordine)."""
+    by_key = {s["key"]: s for s in (normalize_source(x) for x in sources) if s["key"]}
+    seen, cited = set(), []
+    out = []
+    n = 0
+    for text in texts:
+        notes = []
+        pieces, last = [], 0
+        for a, b, items in find_citations(text):
+            if not all(k in by_key for k, _loc in items):
+                continue
+            for k, _loc in items:
+                if k not in cited:
+                    cited.append(k)
+            if style == "author-year":
+                rep = "(" + "; ".join(format_source(by_key[k], "ay", lang, loc)
+                                      for k, loc in items) + ")"
+            else:
+                n += 1
+                parts = []
+                for k, loc in items:
+                    parts.append(format_source(by_key[k], "short" if k in seen else "full",
+                                               lang, loc).rstrip("."))
+                    seen.add(k)
+                label = f"{label_prefix}{n}"
+                notes.append(f"[^{label}]: " + "; ".join(parts) + ".")
+                rep = f"[^{label}]"
+            before = text[last:a]
+            if style != "author-year":
+                # il richiamo della nota si attacca alla parola: «testo[^1]»
+                before = before.rstrip(" \t")
+            pieces.append(before)
+            pieces.append(rep)
+            last = b
+        pieces.append(text[last:])
+        body = "".join(pieces)
+        if notes:
+            body = body.rstrip("\n") + "\n\n" + "\n".join(notes)
+        out.append(body)
+    return out, cited
+
+
+def bibliography_text(sources, keys, style="note", lang="it"):
+    """La bibliografia in Markdown: le fonti date, in ordine di cognome e
+    anno, una per paragrafo."""
+    by_key = {s["key"]: s for s in (normalize_source(x) for x in sources) if s["key"]}
+    chosen = [by_key[k] for k in keys if k in by_key]
+
+    def order(s):
+        people = _people(s["authors"])
+        first = people[0][0] if people else s["title"]
+        return (unicodedata.normalize("NFKD", first.lower()), s["year"], s["title"].lower())
+    mode = "bib-ay" if style == "author-year" else "bib"
+    return "\n\n".join(format_source(s, mode, lang) for s in sorted(chosen, key=order))
+
+
 def count_words(text):
     """Le parole di un testo, come le conta la barra di stato."""
     return len((text or "").split())
@@ -4837,20 +5120,23 @@ class Project:
         riga con autore e data (se ci sono), poi le parti, ognuna con il suo
         titolo come sezione («##») e le sue sezioni un livello sotto, oppure
         senza titoli se la scheda li nasconde. Le parti ancora vuote non si
-        stampano; le note sono rinumerate di seguito (renumber_footnotes)."""
+        stampano; le note sono rinumerate di seguito (renumber_footnotes).
+        Le citazioni sono già risolte; la bibliografia la aggiunge
+        _ordered_chapters(), dopo le note."""
         e = self.essay
+        resolved, _cited = self.resolved_texts()
         parts = []
         byline = " · ".join(x.strip() for x in (e["author"], e["date"]) if x.strip())
         if byline:
             parts.append("*" + md_escape_inline(byline) + "*")
         n = 0
         note = 1
-        for ch in self.chapters:
+        for i, ch in enumerate(self.chapters):
             if ch.is_cover:
                 continue
             n += 1
             title = ch.title_with_fallback(part_label.replace("{n}", str(n)))
-            body = chapter_body(title, ch.text).replace("\r\n", "\n").strip("\n")
+            body = chapter_body(title, resolved.get(i, ch.text)).replace("\r\n", "\n").strip("\n")
             if not body.strip():
                 continue             # una parte ancora da scrivere non si stampa
             body, note = renumber_footnotes(body, note)
@@ -4861,6 +5147,108 @@ class Project:
             if body.strip():
                 parts.append(body)
         return "\n\n".join(parts)
+
+    # ---- fonti e citazioni / sources and citations ----------------------
+    @property
+    def sources(self):
+        """Le fonti del progetto, ognuna con tutti i campi (normalize_source)."""
+        raw = self.meta.get("sources")
+        return [normalize_source(x) for x in raw] if isinstance(raw, list) else []
+
+    def set_sources(self, sources):
+        clean = [normalize_source(x) for x in sources]
+        if clean:
+            self.meta["sources"] = clean
+        else:
+            self.meta.pop("sources", None)
+
+    def save_source(self, src, old_key=None):
+        """Aggiunge una fonte o cambia quella con chiave old_key. Una fonte
+        nuova senza chiave ne riceve una (source_key). Restituisce la
+        fonte salvata."""
+        src = normalize_source(src)
+        lst = self.sources
+        others = {s["key"] for s in lst if s["key"] != old_key}
+        if not src["key"] or src["key"] in others:
+            src["key"] = source_key(src, others)
+        for i, s in enumerate(lst):
+            if old_key is not None and s["key"] == old_key:
+                lst[i] = src
+                break
+        else:
+            lst.append(src)
+        self.set_sources(lst)
+        return src
+
+    def delete_source(self, key):
+        self.set_sources([s for s in self.sources if s["key"] != key])
+
+    def rename_citation_key(self, old, new):
+        """Le citazioni «[@old…]» del testo diventano «[@new…]» (quando
+        l'autore cambia la chiave di una fonte). Restituisce quante ne ha
+        cambiate."""
+        if not old or not new or old == new:
+            return 0
+        changed = 0
+        for ch in self.chapters:
+            if ch.is_cover:
+                continue
+            text = ch.text
+            for a, b, items in reversed(find_citations(text)):
+                if not any(k == old for k, _loc in items):
+                    continue
+                inner = "; ".join(("@" + (new if k == old else k))
+                                  + (f", {loc}" if loc else "") for k, loc in items)
+                text = text[:a] + f"[{inner}]" + text[b:]
+                changed += sum(1 for k, _loc in items if k == old)
+            ch.text = text
+        return changed
+
+    def citation_count(self, key):
+        """Quante volte una fonte è citata nel progetto."""
+        return sum(1 for ch in self.chapters if not ch.is_cover
+                   for _a, _b, items in find_citations(ch.text)
+                   for k, _loc in items if k == key)
+
+    @property
+    def citations(self):
+        return normalize_citations(self.meta.get("citations"))
+
+    def set_citation_option(self, key, value):
+        c = dict(self.citations)
+        c[key] = value
+        c = normalize_citations(c)
+        if c == CITATION_DEFAULT:
+            self.meta.pop("citations", None)
+        else:
+            self.meta["citations"] = c
+
+    def _cite_lang(self):
+        return "it" if getattr(self, "_lang", "it") == "it" else "en"
+
+    def resolved_texts(self):
+        """I testi dei capitoli (copertina esclusa) con le citazioni risolte,
+        nell'ordine di stampa: {indice in self.chapters: testo}, più le
+        chiavi citate. Le note di citazione sono complete la prima volta in
+        tutta l'opera, brevi poi."""
+        idx = [i for i, ch in enumerate(self.chapters) if not ch.is_cover]
+        if not self.sources:
+            return {i: self.chapters[i].text for i in idx}, []
+        texts, cited = resolve_citations([self.chapters[i].text for i in idx],
+                                         self.sources, self.citations["style"],
+                                         self._cite_lang())
+        return dict(zip(idx, texts)), cited
+
+    def bibliography(self, cited=None):
+        """(titolo, testo) della bibliografia delle fonti citate, o None se
+        non serve (niente citazioni, o bibliografia spenta)."""
+        if cited is None:
+            cited = self.resolved_texts()[1]
+        if not cited or not self.citations["bibliography"]:
+            return None
+        lang = self._cite_lang()
+        return (CITE_LABELS[lang]["bib"],
+                bibliography_text(self.sources, cited, self.citations["style"], lang))
 
     def has_cover_page(self):
         """Il libro ha copertina, frontespizio e colophon; il saggio no:
@@ -5021,7 +5409,7 @@ class Project:
         self.path = None
         # un progetto nuovo è un libro: niente tipo, scheda o parti del
         # progetto di prima (le preferenze di scrittura restano)
-        for k in ("kind", "essay", "parts", "titles"):
+        for k in ("kind", "essay", "parts", "titles", "sources", "citations"):
             self.meta.pop(k, None)
         self.cover_image = None
         self.cover_image_fmt = None
@@ -5445,17 +5833,25 @@ class Project:
         if self.is_essay():
             if not any(not ch.is_cover for ch in self.chapters):
                 return []
-            return [(self.essay_title(),
-                     self.essay_text(self.t_part_label()))]
+            out = [(self.essay_title(), self.essay_text(self.t_part_label()))]
+            # la bibliografia dopo le note del saggio, su una pagina sua
+            bib = self.bibliography()
+            if bib is not None:
+                out.append(bib)
+            return out
         out = []
         n = 0
-        for ch in self.chapters:
+        resolved, cited = self.resolved_texts()
+        for i, ch in enumerate(self.chapters):
             if ch.is_cover:
                 continue
             n += 1
             title = ch.title_with_fallback(
                 fallback_template=self.t_chapter_label().replace("{n}", str(n)))
-            out.append((title, ch.text))
+            out.append((title, resolved.get(i, ch.text)))
+        bib = self.bibliography(cited)
+        if bib is not None:
+            out.append(bib)       # la bibliografia è l'ultimo capitolo
         return out
 
     # --- sezioni editoriali: helper condivisi dagli export ----------------
@@ -6666,8 +7062,9 @@ class Project:
         chapters_paragraphs = []
         chapter_titles = []
         n = 0
-        for ch in self.chapters:
-            text = render_math(ch.text).rstrip("\n")
+        resolved, cited = self.resolved_texts()
+        for ci, ch in enumerate(self.chapters):
+            text = render_math(resolved.get(ci, ch.text)).rstrip("\n")
             # le bandiere non si stampano (vedi _is_invisible_mark): via anche
             # lo spazio che le segue, per non lasciare un rientro
             text = re.sub("[\U0001F1E6-\U0001F1FF]{2}[ \t]?", "", text)
@@ -6685,6 +7082,10 @@ class Project:
                 chapters_paragraphs.append(paras)
                 chapter_titles.append(ch.title_with_fallback(
                     fallback_template=self.t_chapter_label().replace("{n}", str(n))))
+        bib = self.bibliography(cited)
+        if bib is not None and not self.is_essay():
+            chapters_paragraphs.append(bib[1].split("\n\n"))
+            chapter_titles.append(bib[0])
         if self.is_essay():
             # EN: the essay: no cover, one "chapter" made of all its parts.
             # IT: il saggio: niente copertina, un «capitolo» fatto di tutte
