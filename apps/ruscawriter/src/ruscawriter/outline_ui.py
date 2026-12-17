@@ -44,6 +44,16 @@ from .model import (outline, move_block, append_block,  # noqa: E402
                     block_start_line, count_words)
 
 # un segno per tipo di blocco: si vede il ritmo del testo a colpo d'occhio
+from . import review as rv  # noqa: E402
+
+# famiglie di connettivi: ragionamento (verde), svolta (arancio), esempio e
+# riformulazione (colore d'accento), aggiunta e ordine (grigio: un testo
+# tutto grigio è un elenco, non un ragionamento)
+SIGN_CLASS = {"cause": "success", "consequence": "success", "conclusion": "success",
+              "contrast": "warning", "concession": "warning",
+              "example": "accent", "reformulation": "accent",
+              "addition": "dim-label", "order": "dim-label"}
+
 KIND_MARK = {"heading": "§", "p": "¶", "list": "•", "quote": "❝",
              "table": "▦", "image": "▣", "code": "{ }", "math": "∑",
              "rule": "—", "other": "·"}
@@ -146,7 +156,10 @@ class OutlineMixin:
                           margin_end=12)
         empty.add_css_class("dim-label")
         lb.set_placeholder(empty)
+        lang = rv.review_lang(self.project)
         for bi, item in enumerate(outline(ch.text)):
+            if item["kind"] == "p":
+                item["function"] = rv.opening_function(item["first"], lang)
             row = self._outline_row(ci, bi, item)
             lb.append(row)
             self._outline_rows[(ci, bi)] = row
@@ -184,6 +197,17 @@ class OutlineMixin:
         if item["kind"] == "heading":
             text.add_css_class("heading")
         box.append(text)
+        func = item.get("function")
+        if func:
+            # la segnaletica: il connettivo che apre il paragrafo, con un
+            # colore per famiglia (il nome resta scritto: il colore non basta)
+            sign = Gtk.Label(label=self.t(f"fn_{func}"), valign=Gtk.Align.START)
+            sign.add_css_class("caption")
+            sign.add_css_class("rw-sign")
+            sign.add_css_class(SIGN_CLASS.get(func, "dim-label"))
+            sign.set_tooltip_text(self.t("outline_sign_tip"))
+            row._rw_sign = func
+            box.append(sign)
         if item["kind"] != "heading":
             words = Gtk.Label(label=str(item["words"]), valign=Gtk.Align.START)
             words.add_css_class("dim-label")

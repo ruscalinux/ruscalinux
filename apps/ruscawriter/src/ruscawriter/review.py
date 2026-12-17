@@ -559,6 +559,86 @@ def review(project, lang=None, today=None):
             "linguistic": data is not None, "stemmer": stem.native}
 
 
+# ---------------------------------------------------------------------------
+# segnaletica: la funzione del connettivo che apre un paragrafo
+# ---------------------------------------------------------------------------
+_DATA_CACHE = {}
+
+
+def opening_function(plain, lang):
+    """La funzione del connettivo con cui comincia un testo semplice
+    (addition, contrast, concession, cause, consequence, example, order,
+    reformulation, conclusion), o None. Solo per le lingue con i dati
+    della revisione."""
+    if lang not in _DATA_CACHE:
+        _DATA_CACHE[lang] = load_review_data(lang)
+    data = _DATA_CACHE[lang]
+    if data is None or not plain:
+        return None
+    hit = _opening_connective(plain, data)
+    return hit[1] if hit else None
+
+
+# ---------------------------------------------------------------------------
+# rilettura finale: la lista di controllo del saggio
+# ---------------------------------------------------------------------------
+CHECKLIST = ("thesis", "support", "objection", "conclusion", "sources", "length", "aloud")
+LENGTH_TOLERANCE = 0.10
+
+
+def checklist(project, result):
+    """Le voci della rilettura finale di un saggio, dato il risultato di
+    review(): [{"id", "auto": True (la Revisione non trova problemi),
+    False (ne trova), None (solo l'autore può dirlo), "done": spuntata,
+    "params"}]. Per un libro, []."""
+    if not project.is_essay():
+        return []
+    sheet = project.essay
+    kinds = {f["kind"] for f in (result or {}).get("findings", [])}
+    content = [ch for ch in project.chapters if not ch.is_cover]
+    nonempty = [ch for ch in content if ch.text.strip()]
+    done = set(project.meta.get("checklist") or [])
+    items = []
+
+    def item(cid, auto, **params):
+        items.append({"id": cid, "auto": auto, "done": cid in done, "params": params})
+
+    if not sheet.get("thesis", "").strip():
+        item("thesis", False)
+    else:
+        item("thesis", "thesis_missing_intro" not in kinds)
+    item("support", None)
+    if sheet.get("scheme") in ("argument", "comparison"):
+        item("objection", "no_objection" not in kinds)
+    if len(nonempty) > 1:
+        item("conclusion", not ({"conclusion_far", "conclusion_copy"} & kinds))
+    else:
+        item("conclusion", None)
+    known = {s.get("key") for s in project.sources}
+    unknown = any(k not in known for ch in content
+                  for _a, _b, refs in _m.find_citations(ch.text) for k, _p in refs)
+    item("sources", not ({"data_no_source", "quote_no_source"} & kinds) and not unknown)
+    target = int(sheet.get("target_words") or 0)
+    words = sum(_m.count_words(ch.text) for ch in content)
+    if target > 0:
+        item("length", abs(words - target) <= target * LENGTH_TOLERANCE,
+             words=words, target=target)
+    else:
+        item("length", None, words=words, target=0)
+    item("aloud", None)
+    return items
+
+
+def set_checked(project, cid, on):
+    lst = [x for x in (project.meta.get("checklist") or []) if x != cid]
+    if on:
+        lst.append(cid)
+    if lst:
+        project.meta["checklist"] = lst
+    else:
+        project.meta.pop("checklist", None)
+
+
 def ignore(project, finding_id):
     lst = list(project.meta.get("review_ignored") or [])
     if finding_id not in lst:

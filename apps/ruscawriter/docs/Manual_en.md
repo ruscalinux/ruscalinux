@@ -156,6 +156,7 @@ There is no strikethrough or highlight: the book formats (PDF, EPUB, ODT, DOCX) 
 
 - A paragraph moves by **dragging** or with **Alt+↑/↓**, also into another part; its footnotes follow. "Undo" in the notification puts everything back.
 - At the bottom of each part you write a new **topic sentence**; Enter on a paragraph opens it in the editor.
+- Beside paragraphs that open with a connective you see its **function**, with one colour per family: green for reasoning (cause, consequence, conclusion), orange for turns (contrast, concession), the accent colour for examples and rephrasing, grey for additions and sequence. A part that is all grey is a list, not reasoning. It works for Italian and English.
 
 ### Sources and citations
 
@@ -167,6 +168,8 @@ In the **Sources** page on the right, **+** adds a source (authors as "Surname, 
 ### Review
 
 **F7** (or the check button in the header bar) rereads the whole text, without any language model, and asks questions about flow, structure, cohesion, readability and rigour: data without a source, "it is proven that", a paragraph with no link to the one before, a 45-word sentence. The findings are in the **Review** page on the right and underlined in the text; a click takes you to the spot, **Ignore** hides a finding and the project remembers it. Language checks exist for Italian and English.
+
+In essays, at the bottom of the **Review** page there is the **Final read-through**: the question and the thesis are clear at the start, every argument has support, there is an objection (in the argumentative and comparative schemes), the conclusion answers, every figure has its source, the length is close to the target, you have reread aloud. You tick the items by hand and the project remembers them; beside those it can check, the Review puts a green mark (no problems) or a warning.
 
 ### Editor (local model, optional)
 

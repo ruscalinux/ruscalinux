@@ -136,6 +136,12 @@ def run_checks(win, app):
     check("la prima frase di ogni paragrafo",
           firsts(win, c[0]) == ["Il cielo è blu.", "Ma perché?"])
     check("i titoli delle sezioni", firsts(win, c[1])[0] == "Rayleigh")
+    signs = [getattr(win._outline_rows[(c[0], b)], "_rw_sign", None) for b in range(2)]
+    check("segnaletica: «Ma» apre con un contrasto, il primo paragrafo con niente",
+          signs == [None, "contrast"])
+    lbl = win._outline_rows[(c[0], 1)].get_child().get_last_child().get_prev_sibling()
+    check("segnaletica: il nome della funzione resta scritto, con il suo colore",
+          lbl.get_label() == "contrasto" and lbl.has_css_class("warning"))
 
     print("\n== Spostare ==")
     row = win._outline_rows[(c[0], 0)]
