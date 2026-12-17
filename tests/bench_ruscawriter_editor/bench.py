@@ -23,6 +23,10 @@
 #   python3 tests/bench_ruscawriter_editor/bench.py valuta CARTELLA
 #
 # Le uscite vanno in ~/.local/share/ruscawriter/banco/<data>-<pipeline>/.
+#
+# Su una macchina RuscaLinux senza repository: copia questa cartella (per
+# esempio su una chiavetta) e lancia bench.py da lì; usa il RuscaWriter
+# installato in /usr/share/ruscawriter.
 
 import argparse
 import datetime
@@ -34,7 +38,28 @@ import time
 
 QUI = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(QUI))
-APP = os.path.join(REPO, "apps", "ruscawriter")
+
+
+def _trova_app():
+    """Dove sta RuscaWriter: --app CARTELLA, poi il repository, poi il
+    pacchetto installato (/usr/share/ruscawriter). Così il banco gira anche
+    su una macchina RuscaLinux senza il repository: basta copiare questa
+    cartella."""
+    scelte = []
+    if "--app" in sys.argv:
+        i = sys.argv.index("--app")
+        if i + 1 < len(sys.argv):
+            scelte.append(sys.argv[i + 1])
+            del sys.argv[i:i + 2]
+    scelte += [os.path.join(REPO, "apps", "ruscawriter"), "/usr/share/ruscawriter"]
+    for c in scelte:
+        if os.path.exists(os.path.join(c, "src", "ruscawriter", "editor_guide.py")):
+            return os.path.abspath(c)
+    raise SystemExit("RuscaWriter non trovato: installa il pacchetto (0008 o successivo) "
+                     "o indica la cartella con --app.")
+
+
+APP = _trova_app()
 sys.path.insert(0, os.path.join(APP, "src"))
 
 from ruscawriter import ai_editor as ae          # noqa: E402
@@ -315,6 +340,7 @@ def controlla():
         print("ERRORE", e)
     if not errori:
         n = sum(len(p["problems"]) for p in passi)
+        print(f"RuscaWriter: {APP}")
         print(f"ok: {len(passi)} passi, {n} problemi annotati, guida it/en leggibile")
     return errori
 

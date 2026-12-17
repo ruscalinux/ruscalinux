@@ -34,6 +34,23 @@ passi). Le uscite vanno in `~/.local/share/ruscawriter/banco/<data>-<catena>/`:
 modello per ogni passo. `valuta` ricalcola le misure dalle risposte salvate
 (utile dopo aver cambiato i controlli di `read_notes`).
 
+## Sulla macchina RuscaLinux, senza repository
+
+Basta il pacchetto `ruscawriter` della 0008 (o successivo) installato, con un
+modello importato da RuscaModels. Copia questa cartella (`bench.py`,
+`passi.json`, `README.md`), per esempio su una chiavetta, e lanciala da lì:
+
+```bash
+cd bench_ruscawriter_editor
+python3 bench.py controlla
+python3 bench.py esegui --pipeline base
+python3 bench.py esegui --pipeline guidata
+```
+
+Il banco cerca RuscaWriter nel repository e, se non c'è, in
+`/usr/share/ruscawriter`; `--app CARTELLA` ne indica un altro. `controlla`
+stampa quale sta usando.
+
 ## Le misure
 
 - **richiamo**: quota dei problemi annotati su cui cade almeno una nota (la
