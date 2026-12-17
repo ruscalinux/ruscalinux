@@ -485,5 +485,11 @@
   "ed_kind_order": "Järjestys",
   "ed_err_no_engine": "Moottoria ruscallama-engine ei ole asennettu.",
   "ed_err_no_model": "Mallitiedostoa ei löydy.",
-  "ed_err_http": "Moottori vastasi virheellä."
+  "ed_err_http": "Moottori vastasi virheellä.",
+  "ed_assessment": "Arvio osasta",
+  "ed_assessment_sub": "Mikä toimii ja mitä parantaa ensin",
+  "ed_strengths": "Mikä toimii",
+  "ed_priorities": "Parannettavaa tärkeysjärjestyksessä",
+  "ed_how": "Miten: {t}",
+  "ed_no_assessment": "Toimittaja ei antanut arviota: yritä uudelleen."
 }

@@ -485,5 +485,11 @@
   "ed_kind_order": "Orden",
   "ed_err_no_engine": "El motor ruscallama-engine no está instalado.",
   "ed_err_no_model": "No se encuentra el archivo del modelo.",
-  "ed_err_http": "El motor ha respondido con un error."
+  "ed_err_http": "El motor ha respondido con un error.",
+  "ed_assessment": "Juicio sobre la parte",
+  "ed_assessment_sub": "Qué funciona y qué mejorar primero",
+  "ed_strengths": "Qué funciona",
+  "ed_priorities": "Por mejorar, en orden de importancia",
+  "ed_how": "Cómo: {t}",
+  "ed_no_assessment": "El editor no ha dado un juicio: inténtalo de nuevo."
 }

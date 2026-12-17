@@ -485,5 +485,11 @@
   "ed_kind_order": "Ordine",
   "ed_err_no_engine": "Motorul ruscallama-engine nu este instalat.",
   "ed_err_no_model": "Fișierul modelului nu a fost găsit.",
-  "ed_err_http": "Motorul a răspuns cu o eroare."
+  "ed_err_http": "Motorul a răspuns cu o eroare.",
+  "ed_assessment": "Aprecierea părții",
+  "ed_assessment_sub": "Ce funcționează și ce trebuie îmbunătățit întâi",
+  "ed_strengths": "Ce funcționează",
+  "ed_priorities": "De îmbunătățit, în ordinea importanței",
+  "ed_how": "Cum: {t}",
+  "ed_no_assessment": "Editorul nu a dat o apreciere: încercați din nou."
 }

@@ -485,5 +485,11 @@
   "ed_kind_order": "順序",
   "ed_err_no_engine": "未安裝 ruscallama-engine 引擎。",
   "ed_err_no_model": "找不到模型檔案。",
-  "ed_err_http": "引擎回傳了錯誤。"
+  "ed_err_http": "引擎回傳了錯誤。",
+  "ed_assessment": "本部分評價",
+  "ed_assessment_sub": "哪些可行，先改什麼",
+  "ed_strengths": "可行之處",
+  "ed_priorities": "待改進（按重要性排序）",
+  "ed_how": "做法：{t}",
+  "ed_no_assessment": "編輯沒有給出評價：請重試。"
 }

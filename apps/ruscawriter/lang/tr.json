@@ -485,5 +485,11 @@
   "ed_kind_order": "Sıra",
   "ed_err_no_engine": "ruscallama-engine motoru kurulu değil.",
   "ed_err_no_model": "Model dosyası bulunamadı.",
-  "ed_err_http": "Motor bir hatayla yanıt verdi."
+  "ed_err_http": "Motor bir hatayla yanıt verdi.",
+  "ed_assessment": "Kısım hakkında değerlendirme",
+  "ed_assessment_sub": "Ne işe yarıyor, önce ne iyileştirilmeli",
+  "ed_strengths": "Ne işe yarıyor",
+  "ed_priorities": "İyileştirilecekler, önem sırasıyla",
+  "ed_how": "Nasıl: {t}",
+  "ed_no_assessment": "Editör bir değerlendirme vermedi: yeniden deneyin."
 }

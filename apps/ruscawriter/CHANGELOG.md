@@ -9,6 +9,10 @@ One line per change.
 
 ## [Unreleased]
 
+- **Added** — *Editor*: each note now also says how to fix the problem
+  (split, move, explain, document, remove), without writing the sentence;
+  new *Assessment of the part*: what works and up to three priorities, in
+  order of importance, each with how to act
 - **Added** — *Editor* (optional, local language model): in *Preferences*
   (Ctrl+,) choose a model imported with RuscaModels; the default is *No
   model*, which starts nothing and opens no connection. The *Editor* page

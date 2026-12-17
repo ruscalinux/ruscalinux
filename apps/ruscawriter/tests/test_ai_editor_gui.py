@@ -204,7 +204,8 @@ def run_checks(win, app):
                              "[^1]: Una nota.")
     pump()
     reply = {"notes": [
-        {"quote": "Lo sanno tutti", "kind": "evidence", "question": "Davvero tutti? Su che cosa si basa?"},
+        {"quote": "Lo sanno tutti", "kind": "evidence", "question": "Davvero tutti? Su che cosa si basa?",
+         "advice": "Togli «tutti» o porta un dato con la sua fonte."},
         {"quote": "Il cielo è blu", "kind": "clarity",
          "question": "Potresti scrivere: il cielo appare azzurro a mezzogiorno."},
         {"quote": "una frase che non c'è", "kind": "logic", "question": "Perché?"}]}
@@ -227,12 +228,34 @@ def run_checks(win, app):
     check("e si dice quante sono state scartate",
           any(isinstance(w, Gtk.Label) and "scartate" in (w.get_label() or "")
               for w in iter_children(win.ed_results)))
+    check("la nota dice anche come intervenire",
+          rows[0].get_subtitle().startswith("Come: Togli «tutti» o porta un dato con la sua fonte."))
     rows[0].emit("activated")
     pump()
     buf = win.text_buffer
     s, e = buf.get_selection_bounds()
     check("un clic seleziona il passo citato", buf.get_text(s, e, True) == "Lo sanno tutti")
     check("il testo non è cambiato",
+          text_of(win).startswith("Il cielo è **blu** per la diffusione.[^1] Lo sanno tutti."))
+
+    print("\n== Giudizio sulla parte ==")
+    engines[0].reply = _json.dumps({
+        "strengths": ["La domanda iniziale coinvolge."],
+        "priorities": [{"what": "«Lo sanno tutti» non è dimostrato.", "how": "Porta un dato o togli la frase."},
+                       {"what": "Manca il perché.", "how": "Aggiungi una frase sul meccanismo prima del dato."}],
+        "verdict": "Buon inizio, ma va documentato."})
+    win.ed_buttons["assessment"].emit("clicked")
+    pump()
+    check("il giudizio ha punti di forza e priorità in ordine",
+          [r.get_title() for r in win._ed_rows] == [
+              "La domanda iniziale coinvolge.", "1. «Lo sanno tutti» non è dimostrato.",
+              "2. Manca il perché."])
+    check("ogni priorità dice come intervenire",
+          win._ed_rows[1].get_subtitle() == "Come: Porta un dato o togli la frase.")
+    check("e la frase d'insieme",
+          any(isinstance(w, Gtk.Label) and w.get_label() == "Buon inizio, ma va documentato."
+              for w in iter_children(win.ed_results)))
+    check("il testo non è cambiato neanche ora",
           text_of(win).startswith("Il cielo è **blu** per la diffusione.[^1] Lo sanno tutti."))
 
     print("\n== Riassunto inverso, domande, obiezione ==")

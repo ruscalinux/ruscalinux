@@ -485,5 +485,11 @@
   "ed_kind_order": "Kolejność",
   "ed_err_no_engine": "Silnik ruscallama-engine nie jest zainstalowany.",
   "ed_err_no_model": "Nie znaleziono pliku modelu.",
-  "ed_err_http": "Silnik odpowiedział błędem."
+  "ed_err_http": "Silnik odpowiedział błędem.",
+  "ed_assessment": "Ocena części",
+  "ed_assessment_sub": "Co działa i co poprawić najpierw",
+  "ed_strengths": "Co działa",
+  "ed_priorities": "Do poprawy, według ważności",
+  "ed_how": "Jak: {t}",
+  "ed_no_assessment": "Redaktor nie wydał oceny: spróbuj ponownie."
 }

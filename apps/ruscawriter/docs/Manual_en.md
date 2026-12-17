@@ -175,7 +175,8 @@ A language model running **on this computer** can read the text like a publisher
 1. Import a GGUF model with **RuscaModels** (the `ruscallama-engine` package is needed too).
 2. Main menu → **Preferences** (Ctrl+,) → **Editor** → choose the model. The default is **No model**: as long as it stays so, RuscaWriter starts nothing and opens no connection.
 3. The **Editor** page appears on the right:
-   - **Editor's notes**: where a reader would stop in the open part (clarity, logic, evidence and sources, terms to explain, reader's level, order). Each note quotes the passage; a click selects it. Notes that propose rewritten sentences, or quote a passage that is not there, are dropped;
+   - **Editor's notes**: where a reader would stop in the open part (clarity, logic, evidence and sources, terms to explain, reader's level, order). Each note quotes the passage, says what the problem is and **how to fix it** ("split the sentence in two", "move the figure after the example", "add the source"); a click selects the passage. Notes that propose rewritten sentences, or quote a passage that is not there, are dropped;
+   - **Assessment of the part**: what works and up to three changes, in order of importance, each with how to make it, plus an overall sentence;
    - **Reverse outline**: what each paragraph really says, to compare with what you meant;
    - **Reader's questions**: three questions of a sceptical reader;
    - **Strongest objection** (essays only).

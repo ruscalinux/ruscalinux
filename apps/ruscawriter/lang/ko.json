@@ -485,5 +485,11 @@
   "ed_kind_order": "순서",
   "ed_err_no_engine": "ruscallama-engine 엔진이 설치되어 있지 않습니다.",
   "ed_err_no_model": "모델 파일을 찾을 수 없습니다.",
-  "ed_err_http": "엔진이 오류로 응답했습니다."
+  "ed_err_http": "엔진이 오류로 응답했습니다.",
+  "ed_assessment": "부분에 대한 평가",
+  "ed_assessment_sub": "잘된 점과 먼저 고칠 점",
+  "ed_strengths": "잘된 점",
+  "ed_priorities": "고칠 점(중요한 순서)",
+  "ed_how": "방법: {t}",
+  "ed_no_assessment": "편집자가 평가를 주지 않았습니다. 다시 시도하세요."
 }

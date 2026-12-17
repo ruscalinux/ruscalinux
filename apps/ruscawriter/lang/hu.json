@@ -485,5 +485,11 @@
   "ed_kind_order": "Sorrend",
   "ed_err_no_engine": "A ruscallama-engine motor nincs telepítve.",
   "ed_err_no_model": "A modellfájl nem található.",
-  "ed_err_http": "A motor hibával válaszolt."
+  "ed_err_http": "A motor hibával válaszolt.",
+  "ed_assessment": "Értékelés a részről",
+  "ed_assessment_sub": "Mi működik, és mit kell először javítani",
+  "ed_strengths": "Mi működik",
+  "ed_priorities": "Javítandó, fontossági sorrendben",
+  "ed_how": "Hogyan: {t}",
+  "ed_no_assessment": "A szerkesztő nem adott értékelést: próbálja újra."
 }

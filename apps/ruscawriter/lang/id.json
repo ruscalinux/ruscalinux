@@ -485,5 +485,11 @@
   "ed_kind_order": "Urutan",
   "ed_err_no_engine": "Mesin ruscallama-engine tidak terpasang.",
   "ed_err_no_model": "Berkas model tidak ditemukan.",
-  "ed_err_http": "Mesin menjawab dengan galat."
+  "ed_err_http": "Mesin menjawab dengan galat.",
+  "ed_assessment": "Penilaian bagian",
+  "ed_assessment_sub": "Apa yang sudah baik dan apa yang perlu diperbaiki lebih dulu",
+  "ed_strengths": "Apa yang sudah baik",
+  "ed_priorities": "Perlu diperbaiki, menurut kepentingan",
+  "ed_how": "Caranya: {t}",
+  "ed_no_assessment": "Editor tidak memberi penilaian: coba lagi."
 }

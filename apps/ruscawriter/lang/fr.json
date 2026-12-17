@@ -485,5 +485,11 @@
   "ed_kind_order": "Ordre",
   "ed_err_no_engine": "Le moteur ruscallama-engine n’est pas installé.",
   "ed_err_no_model": "Le fichier du modèle est introuvable.",
-  "ed_err_http": "Le moteur a répondu par une erreur."
+  "ed_err_http": "Le moteur a répondu par une erreur.",
+  "ed_assessment": "Avis sur la partie",
+  "ed_assessment_sub": "Ce qui fonctionne et ce qu’il faut améliorer d’abord",
+  "ed_strengths": "Ce qui fonctionne",
+  "ed_priorities": "À améliorer, par ordre d’importance",
+  "ed_how": "Comment : {t}",
+  "ed_no_assessment": "L’éditeur n’a pas donné d’avis : réessayez."
 }

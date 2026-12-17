@@ -2722,8 +2722,42 @@ def test_editor_ia():
     check("una categoria sconosciuta diventa «chiarezza»", notes[0]["kind"] == "clarity")
     check("le note hanno la posizione nel testo",
           src[notes[1]["start"]:notes[1]["end"]] == "si diffonde molto")
+    raw = _json.dumps({"notes": [
+        {"quote": "si diffonde molto", "kind": "evidence", "question": "Quanto?",
+         "advice": "Aggiungi il dato e la sua fonte subito dopo l'affermazione."},
+        {"quote": "Il cielo", "kind": "clarity", "question": "Quale cielo?",
+         "advice": "Per esempio: «il cielo di mezzogiorno in una giornata limpida»."}]})
+    notes, dropped = ae.read_notes(raw, src)
+    check("ogni nota ha il suo consiglio su come intervenire",
+          notes[1]["advice"] == "Aggiungi il dato e la sua fonte subito dopo l'affermazione.")
+    check("un consiglio che scrive la frase si toglie, la nota resta",
+          notes[0]["advice"] == "" and notes[0]["question"] == "Quale cielo?" and dropped == 0)
+    check("un consiglio all'imperativo va bene",
+          not ae.rewrite_like("Dividi la frase in due: prima la causa, poi l'effetto.", src)
+          and not ae.rewrite_like("Riscrivi l'attacco partendo dall'esempio.", src)
+          and not ae.rewrite_like("Sostituisci «si diffonde molto» con un numero.", src))
+    raw = _json.dumps({"strengths": ["L'attacco con il cielo funziona."],
+                       "priorities": [
+                           {"what": "Il dato arriva senza fonte.", "how": "Aggiungi la fonte."},
+                           {"what": "Termine tecnico.", "how": "Ad esempio: «la luce si sparpaglia di più nell'aria»."},
+                           {"what": "Potresti scrivere: il cielo è azzurro.", "how": "x"},
+                           {"what": "Quarto.", "how": "y"}, {"what": "Quinto.", "how": "z"}],
+                       "verdict": "Parte chiara, da documentare."})
+    a, dropped = ae.read_assessment(raw, src)
+    check("giudizio: punti di forza, priorità e frase d'insieme",
+          a["strengths"] == ["L'attacco con il cielo funziona."]
+          and a["verdict"] == "Parte chiara, da documentare.")
+    check("al massimo tre priorità, nell'ordine dato, senza quelle che riscrivono",
+          [p["what"] for p in a["priorities"]] == ["Il dato arriva senza fonte.", "Termine tecnico.", "Quarto."]
+          and dropped == 1)
+    check("una priorità tiene il problema anche se il come proponeva testo",
+          a["priorities"][1]["how"] == "")
+    body = ae.request("assessment", "it", text="Testo.", purpose="Scopo.", reader="general")
+    check("la richiesta del giudizio ha il suo schema e lo scopo della parte",
+          body["response_format"]["json_schema"]["schema"]["required"] == ["strengths", "priorities", "verdict"]
+          and "Scopo." in body["messages"][1]["content"])
     check("le voci che propongono testo si scartano anche negli elenchi",
-          ae.read_items(_json.dumps({"items": ["Che cosa manca?", "You could write: X.", "Quali fonti?"]}))
+          ae.read_items(_json.dumps({"items": ["Che cosa manca?", "You could write it like this.", "Quali fonti?"]}))
           == ["Che cosa manca?", "Quali fonti?"])
     check("un elenco numerato senza JSON si legge lo stesso",
           ae.read_items("1. Prima domanda?\n2) Seconda?") == ["Prima domanda?", "Seconda?"])

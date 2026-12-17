@@ -485,5 +485,11 @@
   "ed_kind_order": "順序",
   "ed_err_no_engine": "エンジン ruscallama-engine がインストールされていません。",
   "ed_err_no_model": "モデルファイルが見つかりません。",
-  "ed_err_http": "エンジンがエラーを返しました。"
+  "ed_err_http": "エンジンがエラーを返しました。",
+  "ed_assessment": "パートの講評",
+  "ed_assessment_sub": "うまくいっている点と最初に直すべき点",
+  "ed_strengths": "うまくいっている点",
+  "ed_priorities": "改善点（重要な順）",
+  "ed_how": "方法: {t}",
+  "ed_no_assessment": "編集者から講評がありませんでした。もう一度お試しください。"
 }

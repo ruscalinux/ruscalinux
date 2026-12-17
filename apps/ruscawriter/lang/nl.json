@@ -485,5 +485,11 @@
   "ed_kind_order": "Volgorde",
   "ed_err_no_engine": "De engine ruscallama-engine is niet geïnstalleerd.",
   "ed_err_no_model": "Het modelbestand is niet gevonden.",
-  "ed_err_http": "De engine antwoordde met een fout."
+  "ed_err_http": "De engine antwoordde met een fout.",
+  "ed_assessment": "Oordeel over het deel",
+  "ed_assessment_sub": "Wat werkt en wat eerst beter moet",
+  "ed_strengths": "Wat werkt",
+  "ed_priorities": "Te verbeteren, in volgorde van belang",
+  "ed_how": "Hoe: {t}",
+  "ed_no_assessment": "De redacteur gaf geen oordeel: probeer het opnieuw."
 }
