@@ -261,6 +261,9 @@ $PKG ($VER) unstable; urgency=medium
     «c.» (carta) non scatta più dentro «c.m.».
   * I titoli (Dott., Prof., Ing.) non diventano mai Mr./Mrs./Ms., nemmeno
     con la revisione.
+  * Regola ed esempi per «prima di + infinito» (before she could).
+  * Banco di prova: 67 casi e 5 documenti, con una relazione lunga in più
+    parti per la scheda e per la coerenza dei termini fra le parti.
 
  -- $MAINT  $(LC_ALL=C date -Ru -d "@$SOURCE_DATE_EPOCH")
 CHANGELOG

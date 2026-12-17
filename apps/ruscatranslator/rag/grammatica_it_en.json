@@ -145,6 +145,14 @@
  },
  {
   "tipo": "grammatica",
+  "tag": "prima_di_poter",
+  "it": "prima di + infinito",
+  "en": "before X could",
+  "regola": "'prima di + infinitive' for something that is prevented or never happens ('Compose il numero prima di cambiare idea', 'Firmò prima di ripensarci') → 'before she could change her mind', 'before he could have second thoughts'. 'before changing her mind' would wrongly imply that she then changed it. For an ordinary sequence keep 'before + -ing' ('Lavati le mani prima di mangiare' → 'Wash your hands before eating').",
+  "rx_it": "\\bprima\\s+di\\s+(cambiare\\s+idea|ripensarci|pentirsi|pentirsene|tirarsi\\s+indietro|accorgersene|rendersene\\s+conto|perdere\\s+il\\s+coraggio|esitare|rifletterci|fermarsi|poter\\w*|riuscire)\\b"
+ },
+ {
+  "tipo": "grammatica",
   "tag": "pres_perfect_da",
   "it": "presente + da (dall'inglese)",
   "en": "present perfect continuous",

@@ -24,6 +24,8 @@
 {"tag": ["accordo_oggetto"], "uso": ["generale", "letteratura"], "it": "Luca l'ha chiamata tre volte, ma lei non ha risposto.", "en": "Luca called her three times, but she didn't answer."}
 {"tag": ["accordo_oggetto"], "uso": ["letteratura"], "it": "Giulia l'aveva riconosciuto subito, nonostante la barba.", "en": "Giulia had recognised him at once, despite the beard."}
 {"tag": ["accordo_oggetto"], "uso": ["letteratura"], "it": "Se non l'avesse vista partire, non ci avrebbe creduto.", "en": "If he had not seen her leave, he would not have believed it."}
+{"tag": ["prima_di_poter"], "uso": ["letteratura"], "it": "Spense la luce prima di cambiare idea.", "en": "She switched off the light before she could change her mind."}
+{"tag": ["prima_di_poter"], "uso": ["letteratura", "generale"], "it": "Se ne andò prima di accorgersene.", "en": "He was gone before he knew it."}
 {"tag": ["fare_causativo"], "uso": ["generale"], "it": "Abbiamo fatto tradurre il contratto da uno studio legale.", "en": "We had the contract translated by a law firm."}
 {"tag": ["fare_causativo"], "uso": ["dialoghi"], "it": "Fammi sapere quando arrivi.", "en": "Let me know when you get there."}
 {"tag": ["fare_causativo"], "uso": ["letteratura"], "it": "La sua battuta fece ridere tutta la tavola.", "en": "His joke made the whole table laugh."}

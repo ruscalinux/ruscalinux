@@ -213,6 +213,7 @@ class Regole(Base):
         ("it", "Il prezzo è di 1.250,50 euro.", "numeri_it"),
         ("it", "Signora Rossi, Lei ha ragione.", "cortesia_lei"),
         ("it", "Non l'avrebbe chiamata più.", "accordo_oggetto"),
+        ("it", "Compose il numero prima di cambiare idea.", "prima_di_poter"),
         ("en", "I've been living here since 2019.", "pres_perfect_da"),
         ("en", "The surgeon said she would call back.", "genere_dal_pronome"),
         ("en", "It is believed that the map is a copy.", "passivo_impersonale"),
@@ -222,6 +223,7 @@ class Regole(Base):
         ("it", "Il treno parte da Milano.", "da_temporale"),
         ("it", "Se vuoi, vengo anch'io.", "periodo_ipotetico"),
         ("it", "Il seicento è un numero.", "periodo_ipotetico"),
+        ("it", "Lavati le mani prima di mangiare.", "prima_di_poter"),
     ]
 
     def _tag(self, lingua, frase):
