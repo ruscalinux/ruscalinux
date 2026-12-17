@@ -2885,6 +2885,21 @@ def test_rilettura_e_segnaletica():
     check("segnaletica: niente connettivo", rv.opening_function("La luce si diffonde.", "it") is None)
     check("segnaletica: in inglese", rv.opening_function("However, light scatters.", "en") == "contrast")
     check("segnaletica: niente dati, niente segnale", rv.opening_function("Jedoch ist es so.", "de") is None)
+    check("segnaletica: «E» in apertura è un'aggiunta", rv.opening_function("E c'è una seconda domanda.", "it") == "addition")
+    check("segnaletica: «La prima» in apertura è ordine", rv.opening_function("La prima riguarda la percezione.", "it") == "order")
+    check("segnaletica: «Edison» non è «Ed»", rv.opening_function("Edison inventò la lampadina.", "it") is None)
+    d = rv.load_review_data("it")
+    check("legame: «e» in mezzo al paragrafo non conta",
+          not rv._has_connective("Il cielo è blu e la luce si diffonde.", d))
+    check("legame: «E» in apertura sì", rv._has_connective("E il cielo è blu.", d))
+    pq = Project()
+    pq._lang = "it"
+    pq.new_essay("Cielo", "free", lambda k: (k, ""))
+    cq = [i for i, ch in enumerate(pq.chapters) if not ch.is_cover][0]
+    pq.chapters[cq].text = ("Restano aperte due domande sulle stelle lontane.\n\n"
+                            "La prima riguarda la percezione dei colori nel cervello umano.")
+    check("legame: «La prima» riprende il paragrafo prima",
+          "no_link" not in [f["kind"] for f in rv.review(pq, "it")["findings"]])
 
     p = Project()
     p._lang = "it"

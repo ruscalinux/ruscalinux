@@ -15,7 +15,12 @@ One line per change.
   sources, length) the Review shows a green mark or a warning
 - **Added** — *Outline*: beside paragraphs that open with a connective, its
   function (contrast, consequence, example…), coloured by family; a part
-  that is all additions shows up grey (Italian and English)
+  that is all additions shows up grey (Italian and English). Paragraphs
+  opening with *E*/*And* or with *La prima*, *The second*… count as linked
+  to the one before and get their sign
+- **Fixed** — the *Review* readability index uses a decimal comma in the
+  languages that write it so; the green mark of the final read-through is
+  visible in every icon theme
 
 - **Improved** — *Editor*: before reading, the model is given what the
   *Review* found in the part, editor's rules for popular non-fiction and

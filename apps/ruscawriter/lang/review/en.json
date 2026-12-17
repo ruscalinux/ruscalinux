@@ -68,7 +68,13 @@
       "then",
       "next",
       "finally",
-      "lastly"
+      "lastly",
+      "the first",
+      "the second",
+      "the third",
+      "the last",
+      "the former",
+      "the latter"
     ],
     "reformulation": [
       "that is",
@@ -114,5 +120,10 @@
     "the data show",
     "statistics show"
   ],
-  "stopwords": "a an the and or but if of in on at to for from by with without as is are was were be been being it its this that these those there here he she they we you i me him her them us my your his their our not no so do does did done have has had will would can could should may might must just only also very more most less much many some any all each every other another such than then when where which who whom whose what why how into onto over under up down out about after before between through during again once same own too s t one two three"
+  "stopwords": "a an the and or but if of in on at to for from by with without as is are was were be been being it its this that these those there here he she they we you i me him her them us my your his their our not no so do does did done have has had will would can could should may might must just only also very more most less much many some any all each every other another such than then when where which who whom whose what why how into onto over under up down out about after before between through during again once same own too s t one two three",
+  "openers": {
+    "addition": [
+      "and"
+    ]
+  }
 }
