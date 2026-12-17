@@ -260,30 +260,39 @@ class Regole(Base):
 class Catena(Base):
     def test_revisione_corregge_un_falso_amico(self):
         m = Copione(stream=["Eventually we can move the meeting to Thursday."],
-                    chat=[{"topic": "meeting", "register": "neutral", "address": "you",
-                           "terms": [{"source": "inventato", "target": "made up"}]},
-                          {"errors": [{"category": "accuracy/mistranslation",
+                    chat=[{"errors": [{"category": "accuracy/mistranslation",
                                        "severity": "major", "span": "Eventually",
                                        "fix": "If necessary,"}]}])
         out, rap = _traduci(m, "Eventualmente possiamo spostare la riunione a giovedì.")
         self.assertEqual(out, "If necessary, we can move the meeting to Thursday.")
         self.assertEqual(rap["revisioni"], 1)
-        self.assertNotIn("inventato", rap["scheda"]["terms"])   # termine assente dal testo
+        self.assertIsNone(rap["scheda"])                        # testo breve: niente scheda
         stima = [r for r in m.richieste if r.get("response_format", {}).get(
             "json_schema", {}).get("name") == "mqm"][0]
         self.assertIn("eventually", stima["messages"][1]["content"].lower())
 
     def test_accordo_corretto_anche_se_il_modello_non_lo_vede(self):
         m = Copione(stream=["It was late. She would never call him."],
-                    chat=[{"topic": "", "register": "", "address": "", "terms": []},
-                          {"errors": []}])
+                    chat=[{"errors": []}])
         out, rap = _traduci(m, "Era tardi. Non l'avrebbe chiamata più.", uso="letteratura")
         self.assertEqual(out, "It was late. She would never call her.")
         self.assertEqual(rap["revisioni"], 1)
 
+    def test_scheda_solo_per_i_documenti(self):
+        lungo = ("La Soprintendenza ha approvato il progetto di restauro. " * 40).strip()
+        m = Copione(stream=["The Superintendency approved the restoration project. " * 40],
+                    chat=[{"topic": "restoration", "register": "formal", "address": "-",
+                           "terms": [{"source": "Soprintendenza", "target": "Superintendency"},
+                                     {"source": "inventato", "target": "made up"}]},
+                          {"errors": []}])
+        _out, rap = _traduci(m, lungo, revisione="sempre", uso="saggistica")
+        self.assertEqual(rap["scheda"]["terms"], {"Soprintendenza": "Superintendency"})
+        nomi = [r.get("response_format", {}).get("json_schema", {}).get("name")
+                for r in m.richieste]
+        self.assertEqual(nomi.count("brief"), 1)
+
     def test_esempi_come_turni(self):
-        m = Copione(stream=["I have been living in Turin for ten years."],
-                    chat=[{"topic": "", "register": "", "address": "", "terms": []}])
+        m = Copione(stream=["I have been living in Turin for ten years."])
         _traduci(m, "Abito a Torino da dieci anni.", revisione="auto")
         msgs = next(r for r in m.richieste if "stream" not in r and "messages" in r
                     and r["messages"][0]["role"] == "system" and len(r["messages"]) > 2)["messages"]
@@ -291,8 +300,7 @@ class Catena(Base):
         self.assertEqual(msgs[-1]["content"], "Abito a Torino da dieci anni.")
 
     def test_auto_salta_la_stima_se_tutto_va(self):
-        m = Copione(stream=["The cat sleeps."],
-                    chat=[{"topic": "", "register": "", "address": "", "terms": []}])
+        m = Copione(stream=["The cat sleeps."])
         _out, rap = _traduci(m, "Il gatto dorme.")
         nomi = [r.get("response_format", {}).get("json_schema", {}).get("name")
                 for r in m.richieste]
@@ -301,8 +309,7 @@ class Catena(Base):
 
     def test_riscrittura_da_capo_scartata(self):
         m = Copione(stream=["We can eventually move the meeting to Thursday."],
-                    chat=[{"topic": "", "register": "", "address": "", "terms": []},
-                          {"errors": [{"category": "accuracy/omission", "severity": "major",
+                    chat=[{"errors": [{"category": "accuracy/omission", "severity": "major",
                                        "span": "non presente", "fix": "x"}]},
                           "Something entirely unrelated was written by the model."])
         out, rap = _traduci(m, "Eventualmente possiamo spostare la riunione a giovedì.")

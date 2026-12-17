@@ -427,14 +427,15 @@ def turni_esempi(coppie):
 SCHEMA_SCHEDA = {
     "type": "object",
     "properties": {
-        "topic": {"type": "string"},
-        "register": {"type": "string"},
-        "address": {"type": "string"},
-        "narrator": {"type": "string"},
-        "tense": {"type": "string"},
-        "terms": {"type": "array", "maxItems": 15, "items": {
+        "topic": {"type": "string", "maxLength": 160},
+        "register": {"type": "string", "maxLength": 120},
+        "address": {"type": "string", "maxLength": 80},
+        "narrator": {"type": "string", "maxLength": 80},
+        "tense": {"type": "string", "maxLength": 60},
+        "terms": {"type": "array", "maxItems": 10, "items": {
             "type": "object",
-            "properties": {"source": {"type": "string"}, "target": {"type": "string"}},
+            "properties": {"source": {"type": "string", "maxLength": 60},
+                           "target": {"type": "string", "maxLength": 60}},
             "required": ["source", "target"]}},
     },
     "required": ["topic", "register", "address", "terms"],
@@ -457,12 +458,12 @@ def richiesta_scheda(testo, s_nome, t_nome, uso):
                 f"brief before translating. Read the {s_nome} document and describe, in "
                 "English and concisely: topic; register and tone; form of address to use in "
                 f"{t_nome} (for Italian: tu, Lei or voi; for English: how formal); narrator and "
-                "point of view if narrative; main narrative tense; up to 15 recurring key terms "
+                "point of view if narrative; main narrative tense; up to 10 recurring key terms "
                 f"or names with the one {t_nome} rendering to use everywhere (keep proper names "
                 "unless an established exonym exists). Text type chosen by the user: "
                 f"{uso}. Output JSON only.")},
             {"role": "user", "content": estratto(testo)}],
-        "temperature": 0.1, "max_tokens": 900, "reasoning_effort": "none",
+        "temperature": 0.1, "max_tokens": 500, "reasoning_effort": "none",
         "response_format": {"type": "json_schema",
                             "json_schema": {"name": "brief", "schema": SCHEMA_SCHEDA}},
     }
