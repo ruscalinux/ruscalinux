@@ -375,6 +375,8 @@ class EssayMixin:
             self._refresh_sources()
         if getattr(self, "_review_on", False):
             self._run_review()
+        if hasattr(self, "_ed_sync_page"):
+            self._ed_sync_page()
         self.lbl_left.set_text(self.t("col_parts" if essay else "col_chapters"))
         for b, key in getattr(self, "_header_buttons", ()):
             if key == "mi_add":

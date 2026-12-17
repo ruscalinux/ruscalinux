@@ -17,7 +17,9 @@
 
 RuscaWriter is a writing environment for books, designed for non-fiction. The window has three columns: the chapter list on the left, your text in the middle and the chapter's notes on the right. You write in Markdown, and the same program typesets the result and exports it to PDF, EPUB, AZW3, ODT, DOCX, HTML, Markdown or TXT.
 
-The program works entirely on your machine: it never connects to the network.
+For **short essays** there are schemes, a sheet with the thesis, an outline, sources and citations, and a review that asks questions about the text; an optional **Editor** uses a local language model.
+
+The program works entirely on your machine: it never connects to the internet.
 
 ---
 
@@ -138,6 +140,46 @@ There is no strikethrough or highlight: the book formats (PDF, EPUB, ODT, DOCX) 
 - If the text starts with `# Title`, that is the chapter title: it names the chapter and is not repeated in the book. Renaming the chapter also changes that line, so the name and the page always agree. A first line all in capitals (`CHAPTER ONE`) works too, as in imported texts.
 - Every other heading in the text is a section or a subsection. A chapter holds no chapters: a `#` further down counts as `##`.
 - In files that hold the whole book (single-file HTML export and Markdown) the book title is the top level: chapters move down to `h2`/`##` and sections to `h3`/`###`. Re-importing the Markdown file gives back the same chapters.
+
+### Short essays
+
+"Create new" asks for the **kind**: Book or **Short essay**. For an essay you choose a **scheme** (Explanation, Argument, Exposition, Comparison, Review or analysis, Free), which creates the **parts** in the left column, each with its purpose.
+
+- On the right, the **Sheet**: title, author, date, the question the essay answers, the **thesis** in one or two sentences, the reader (general public, informed readers, specialists), the register, the target length and part titles on or off. Below, the purpose and target words of the open part.
+- Above the text stay the thesis and the part's purpose; while the part is empty, the scheme's **guide questions** appear too. They never go into the text; the cross hides them.
+- The bottom bar counts the words of the part and of the essay against the targets.
+- The exports print one text: title, author and date, the parts as sections, with no cover, table of contents or page breaks.
+
+### Outline
+
+**View → Outline** (Ctrl+Shift+L) shows every part or chapter with the **first sentence** of each paragraph. If the reasoning is clear from the first sentences alone, the structure holds.
+
+- A paragraph moves by **dragging** or with **Alt+↑/↓**, also into another part; its footnotes follow. "Undo" in the notification puts everything back.
+- At the bottom of each part you write a new **topic sentence**; Enter on a paragraph opens it in the editor.
+
+### Sources and citations
+
+In the **Sources** page on the right, **+** adds a source (authors as "Surname, Name; Surname, Name"). Each source has a readable key, such as `bohren1987`.
+
+- **Format → Cite a source…** (Ctrl+Shift+C) writes `[@key, 12]` at the cursor.
+- In the preview and the exports the citation becomes a **footnote** (in full the first time, short afterwards) or an **author-year** reference, as you choose, with the **bibliography** of the cited sources at the end. The written text does not change.
+
+### Review
+
+**F7** (or the check button in the header bar) rereads the whole text, without any language model, and asks questions about flow, structure, cohesion, readability and rigour: data without a source, "it is proven that", a paragraph with no link to the one before, a 45-word sentence. The findings are in the **Review** page on the right and underlined in the text; a click takes you to the spot, **Ignore** hides a finding and the project remembers it. Language checks exist for Italian and English.
+
+### Editor (local model, optional)
+
+A language model running **on this computer** can read the text like a publisher's editor. It never writes for you: it points at passages and asks questions.
+
+1. Import a GGUF model with **RuscaModels** (the `ruscallama-engine` package is needed too).
+2. Main menu → **Preferences** (Ctrl+,) → **Editor** → choose the model. The default is **No model**: as long as it stays so, RuscaWriter starts nothing and opens no connection.
+3. The **Editor** page appears on the right:
+   - **Editor's notes**: where a reader would stop in the open part (clarity, logic, evidence and sources, terms to explain, reader's level, order). Each note quotes the passage; a click selects it. Notes that propose rewritten sentences, or quote a passage that is not there, are dropped;
+   - **Reverse outline**: what each paragraph really says, to compare with what you meant;
+   - **Reader's questions**: three questions of a sceptical reader;
+   - **Strongest objection** (essays only).
+4. The engine starts at the first request (the first time it may take a few minutes) and stops when you close the window or change model. **Stop** interrupts the reading in progress.
 
 **Reflow paragraphs** (main menu) joins lines that were broken by hand, for example in text pasted from a PDF.
 
@@ -291,6 +333,8 @@ Margins are saved **in the document**, one set per format, so a book reopened la
 | AZW3 export not possible | Install Calibre, or export to EPUB instead |
 | Dictionary marked "⚠" | Read the reason in the list; make sure you chose the `.mdx`, not the `.mdd` |
 | Odd settings | Close the program and rename `~/.config/ruscawriter/settings.json` |
+| The Editor does not start | Install `ruscallama-engine`, import a model with RuscaModels and choose it in Preferences → Editor |
+| The Editor is slow | A smaller model, or Preferences → Editor → Use the graphics card |
 | Suspicious package | Run `sha256sum -c SHA256SUMS`, then reinstall |
 
 ---
@@ -313,7 +357,7 @@ All data processed by RuscaWriter remains local. No data or files are sent to re
 
 ### How this is achieved
 
-- **No network.** The code opens no connections. The two links in the About window (website and source) open in your browser only if you click them.
+- **No network.** The code opens no connections to the internet. The two links in the About window (website and source) open in your browser only if you click them. **One optional exception:** if you choose a model for the Editor, RuscaWriter starts `ruscallama-engine` and talks to it only inside the computer (`127.0.0.1`), on a free port and with a random key only you can read (`rusca_engine.py`, the same module as RuscaLLama and RuscaTranslator). With "No model", the default, no connection is opened.
 - **`.rwr` projects.** The archive is read into memory and never extracted to disk, so a malicious path inside it (such as `../../.bashrc`) cannot write anywhere. Limits of 20,000 entries and 1 GB uncompressed stop archives built to exhaust memory. Text with a broken encoding still opens, without crashing.
 - **`.mdx` and `.mdd` dictionaries.** They are treated as untrusted files. Every size read from the file is checked against a ceiling before any memory is allocated, decompression is capped per block, and every read and back-reference of the LZO decompressor is bounds-checked. Definitions are cleaned before display: no scripts, no styles, no external links. Pictures come only from the dictionary's own `.mdd` archives (never from the internet or other files on disk); only PNG, JPEG, GIF and WebP are decoded, up to 8 MB each. When a folder is copied, symbolic links are not followed. The reader has been tested against hundreds of deliberately corrupted files, and it always answers with an error message, never a crash.
 - **Ciphers.** RIPEMD-128, Salsa20/8 and XXH64 are there only to *read* dictionaries that use them, never to protect user data.

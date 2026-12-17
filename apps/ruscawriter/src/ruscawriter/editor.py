@@ -184,6 +184,7 @@ from .essay_ui import EssayMixin
 from .outline_ui import OutlineMixin
 from .sources_ui import SourcesMixin
 from .review_ui import ReviewMixin
+from .ai_editor_ui import AiEditorMixin
 from .model import KIND_BOOK, KIND_ESSAY
 from .mdict import MdxError
 
@@ -783,7 +784,7 @@ def ensure_elision_dictionaries(locales):
 
 
 class RuscaWriterWindow(EssayMixin, OutlineMixin, SourcesMixin, ReviewMixin,
-                        Adw.ApplicationWindow):
+                        AiEditorMixin, Adw.ApplicationWindow):
     def __init__(self, app):
         super().__init__(application=app, title=APP_NAME)
         self.app = app
@@ -1017,6 +1018,7 @@ class RuscaWriterWindow(EssayMixin, OutlineMixin, SourcesMixin, ReviewMixin,
     def on_close_request(self, *_):
         if not self._dirty:
             self._persist_layout()
+            self._ed_stop()            # il motore dell'Editor non resta acceso
             return False
 
         def on_choice(idx):
@@ -1048,6 +1050,7 @@ class RuscaWriterWindow(EssayMixin, OutlineMixin, SourcesMixin, ReviewMixin,
 
     def _force_close(self):
         self._dirty = False
+        self._ed_stop()
         self._close_dictionaries()
         self.destroy()
 
@@ -1957,6 +1960,7 @@ class RuscaWriterWindow(EssayMixin, OutlineMixin, SourcesMixin, ReviewMixin,
             ("preview_all",  self.on_toggle_preview_whole, ["<Control><Shift>e"]),
             ("outline",      self.on_toggle_outline,  ["<Control><Shift>l"]),
             ("review",       self.on_toggle_review,   ["F7"]),
+            ("preferences",  self.on_preferences,     ["<Control>comma"]),
             ("goal",         self.on_set_goal,       []),
             ("about",        self.on_info,           []),
             ("shortcuts",    self.show_shortcuts,    ["<Control>question"]),
@@ -2148,6 +2152,7 @@ class RuscaWriterWindow(EssayMixin, OutlineMixin, SourcesMixin, ReviewMixin,
         menu.append_section(None, view)
 
         app = Gio.Menu()
+        app.append(self.t("mi_prefs"), "win.preferences")
         app.append(self._t_or("mi_md_help", "Guida ai comandi Markdown"), "win.md_help")
         app.append(self.t("shortcuts"), "win.shortcuts")
         app.append(self.t("mi_about"), "win.about")
@@ -2441,6 +2446,11 @@ class RuscaWriterWindow(EssayMixin, OutlineMixin, SourcesMixin, ReviewMixin,
         review_page = self._build_review_page()
         self.right_stack.add_titled(review_page, "review", self.t("review_title"))
         self.right_stack.get_page(review_page).set_visible(False)
+        # EN/IT: the Editor, only with a local model chosen in Preferences
+        # / l'Editor, solo con un modello locale scelto nelle Preferenze
+        ed_page = self._build_ed_page()
+        self.right_stack.add_titled(ed_page, "editor_ai", self.t("ed_tab"))
+        self.right_stack.get_page(ed_page).set_visible(False)
         self.right_stack.set_visible_child_name("notes")
         right.append(self.right_stack)
 
@@ -5666,7 +5676,7 @@ class RuscaWriterWindow(EssayMixin, OutlineMixin, SourcesMixin, ReviewMixin,
              tuple((key, accels[0]) for _n, key, accels in self.FORMAT_ACTIONS if accels)),
             (t("menu_view"), (("mi_preview", "<Control>e"), ("mi_preview_all", "<Control><Shift>e"),
                               ("mi_outline", "<Control><Shift>l"),
-                              ("mi_review", "F7"),
+                              ("mi_review", "F7"), ("mi_prefs", "<Control>comma"),
                               ("mi_toggle_left", "<Control>l"), ("mi_toggle_right", "<Control>r"),
                               ("mi_fullscreen", "F11"), ("mi_font_inc", "<Control>plus"),
                               ("mi_font_dec", "<Control>minus"),

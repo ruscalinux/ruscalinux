@@ -36,6 +36,12 @@ grep -q "^APP_VERSION_SHORT = \"$VER\"" src/ruscawriter/model.py \
     || die "APP_VERSION_SHORT in src/ruscawriter/model.py diversa da $VER"
 command -v dpkg-deb >/dev/null || die "serve dpkg-deb (pacchetto dpkg)"
 python3 -m py_compile ruscawriter.py src/ruscawriter/*.py || die "errore di sintassi Python"
+# rusca_engine.py (il motore dell'Editor) e rusca_models.py (dove stanno i
+# modelli) sono identici in tutte le app: si cambiano una volta e si copiano.
+[ ! -f ../ruscallama/rusca_engine.py ] || cmp -s src/ruscawriter/rusca_engine.py ../ruscallama/rusca_engine.py \
+    || die "src/ruscawriter/rusca_engine.py non è identico a ../ruscallama/rusca_engine.py (copialo da lì)"
+[ ! -f ../ruscamodels/rusca_models.py ] || cmp -s src/ruscawriter/rusca_models.py ../ruscamodels/rusca_models.py \
+    || die "src/ruscawriter/rusca_models.py non è identico a ../ruscamodels/rusca_models.py (copialo da lì)"
 
 OUT="build-deb"
 rm -rf "$OUT"
@@ -293,7 +299,7 @@ Priority: optional
 Architecture: $ARCH
 Depends: python3 (>= 3.10), python3-gi, gir1.2-gtk-4.0 (>= 4.18), gir1.2-adw-1 (>= 1.7), librsvg2-common, python3-markdown-it (>= 3.0), python3-mdit-py-plugins (>= 0.4), python3-linkify-it (>= 2.0)
 Recommends: gir1.2-gtksource-5, gir1.2-spelling-1, python3-pyphen, libstemmer0d, hunspell-en-gb, hyphen-en-gb, python3-pil, texlive-luatex, texlive-latex-recommended
-Suggests: calibre, hyphen-it, hyphen-en-us, hunspell-it, hunspell-en-us, fonts-noto-core, fonts-noto-cjk
+Suggests: ruscallama-engine, ruscamodels, calibre, hyphen-it, hyphen-en-us, hunspell-it, hunspell-en-us, fonts-noto-core, fonts-noto-cjk
 Replaces: $OLD_PKG
 Breaks: $OLD_PKG
 Maintainer: $MAINT
