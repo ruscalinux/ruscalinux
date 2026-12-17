@@ -14,6 +14,13 @@
 
 <!-- Rewrite this section for each release. Everything else is automatic. -->
 
+- **Wallpapers from Paperjet.** The light and dark wallpapers now come as a
+  pair: Settings → Appearance shows one RuscaLinux wallpaper that changes by
+  itself with the light or dark style. Next to it, two special ones to
+  choose: **Jolly**, a colourful toy room with the paper plane looping in
+  front of the window, and **Stelline**, the paper plane flying on a plum
+  evening sky among little yellow stars that smile. They replace Mid and
+  Magic.
 - **RuscaMark**, a new Markdown editor: formatting appears as you type, the
   page stays centred like a sheet of paper, spelling is checked live, and
   the preview shows real tables whose cells wrap to the page width, and
