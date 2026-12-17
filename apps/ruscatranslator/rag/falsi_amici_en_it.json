@@ -1,0 +1,170 @@
+[
+ {
+  "tipo": "falso_amico",
+  "it": "in realtà / in effetti",
+  "en": "actually",
+  "rx_en": "\\bactually\\b",
+  "vietato_it": [
+   "\\battualmente\\b"
+  ],
+  "warn": "≠ 'attualmente' (= currently)"
+ },
+ {
+  "tipo": "falso_amico",
+  "it": "alla fine / prima o poi",
+  "en": "eventually",
+  "rx_en": "\\beventually\\b",
+  "vietato_it": [
+   "\\beventualmente\\b"
+  ],
+  "warn": "≠ 'eventualmente' (= if necessary)"
+ },
+ {
+  "tipo": "falso_amico",
+  "it": "ragionevole / sensato",
+  "en": "sensible",
+  "rx_en": "\\bsensibl[ey]\\b",
+  "vietato_it": [
+   "\\bsensibil(e|i|mente)\\b"
+  ],
+  "warn": "≠ 'sensibile' (= sensitive)"
+ },
+ {
+  "tipo": "falso_amico",
+  "it": "sensibile / delicato",
+  "en": "sensitive",
+  "rx_en": "\\bsensitive\\b",
+  "vietato_it": [
+   "\\bsensat[oaie]\\b"
+  ],
+  "warn": "'sensitive' = sensibile, delicato, riservato"
+ },
+ {
+  "tipo": "falso_amico",
+  "it": "biblioteca",
+  "en": "library",
+  "rx_en": "\\blibrar(y|ies)\\b(?!\\s+(function|call|code|API|version|path|file|dependency|module))",
+  "vietato_it": [
+   "\\blibreri[ae]\\b"
+  ],
+  "warn": "'library' = biblioteca (salvo il software: libreria)"
+ },
+ {
+  "tipo": "falso_amico",
+  "it": "fingere / far finta",
+  "en": "pretend",
+  "rx_en": "\\bpretend(s|ed|ing)?\\b",
+  "vietato_it": [
+   "\\bpretend(e|ere|eva|ono|ono|ere)\\b"
+  ],
+  "warn": "≠ 'pretendere' (= to demand)"
+ },
+ {
+  "tipo": "falso_amico",
+  "it": "discussione / litigio / tesi",
+  "en": "argument",
+  "rx_en": "\\barguments?\\b(?!\\s+(of|to|for)\\s+the\\s+function)",
+  "vietato_it": [
+   "\\bargoment[oi]\\b"
+  ],
+  "warn": "'argument' = lite, discussione o tesi; 'argomento' = topic (salvo gli argomenti di una funzione)"
+ },
+ {
+  "tipo": "falso_amico",
+  "it": "istruito / colto",
+  "en": "educated",
+  "rx_en": "\\b(well-)?educated\\b",
+  "vietato_it": [
+   "\\beducat[oaie]\\b"
+  ],
+  "warn": "'educated' = istruito; 'educato' = polite"
+ },
+ {
+  "tipo": "falso_amico",
+  "it": "frequentare / partecipare",
+  "en": "attend",
+  "rx_en": "\\battend(s|ed|ing)?\\b",
+  "vietato_it": [
+   "\\battend(e|ere|eva|ono|ono|ere)\\b"
+  ],
+  "warn": "≠ 'attendere' (= to wait)"
+ },
+ {
+  "tipo": "falso_amico",
+  "it": "aiutare / assistere",
+  "en": "assist",
+  "rx_en": "\\bassist(s|ed|ing)?\\b",
+  "vietato_it": [],
+  "warn": "'assist' = aiutare; 'assistere a' = to attend, to witness"
+ },
+ {
+  "tipo": "falso_amico",
+  "it": "redattore / curatore / revisore",
+  "en": "editor",
+  "rx_en": "\\beditors?\\b(?!\\s+(window|program|app|software))",
+  "vietato_it": [
+   "\\beditor[ei]\\b"
+  ],
+  "warn": "un 'editor' di un libro è il curatore o il redattore; 'editore' = publisher"
+ },
+ {
+  "tipo": "falso_amico",
+  "it": "fabbrica / stabilimento",
+  "en": "factory",
+  "rx_en": "\\bfactor(y|ies)\\b",
+  "vietato_it": [
+   "\\bfattori[ae]\\b"
+  ],
+  "warn": "'factory' = fabbrica; 'fattoria' = farm"
+ },
+ {
+  "tipo": "falso_amico",
+  "it": "finale",
+  "en": "eventual",
+  "rx_en": "\\beventual\\b",
+  "vietato_it": [
+   "\\beventual[ei]\\b"
+  ],
+  "warn": "'eventual' = finale, definitivo"
+ },
+ {
+  "tipo": "falso_amico",
+  "it": "coerente / costante",
+  "en": "consistent",
+  "rx_en": "\\bconsistent(ly)?\\b",
+  "vietato_it": [
+   "\\bconsistent[ei]\\b"
+  ],
+  "warn": "'consistent' = coerente; 'consistente' = substantial"
+ },
+ {
+  "tipo": "falso_amico",
+  "it": "morboso / macabro",
+  "en": "morbid",
+  "rx_en": "\\bmorbid\\b",
+  "vietato_it": [
+   "\\bmorbid[oaie]\\b"
+  ],
+  "warn": "'morbid' = morboso; 'morbido' = soft"
+ },
+ {
+  "tipo": "falso_amico",
+  "it": "rendersi conto",
+  "en": "to realize",
+  "rx_en": "\\breali[sz](e|es|ed|ing)\\b",
+  "vietato_it": [
+   "\\breali?zz(are|ato|ata|ò|ano|a)\\b"
+  ],
+  "warn": "'realize' = rendersi conto; 'realizzare' = to carry out (salvo 'realize a project')"
+ },
+ {
+  "tipo": "falso_amico",
+  "it": "attuale",
+  "en": "current",
+  "rx_en": "\\bcurrent(ly)?\\b",
+  "vietato_it": [
+   "\\bcorrent(e|i|emente)\\b(?!\\s+(elettric|alternata|continua))"
+  ],
+  "warn": "'current' = attuale; 'corrente' solo per l'elettricità, l'acqua o il mese"
+ }
+]

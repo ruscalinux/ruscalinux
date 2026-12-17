@@ -45,6 +45,24 @@ Tra italiano e inglese RuscaTranslator aggiunge un **RAG linguistico** (`raglin.
 - **Memoria di traduzione**: quando salvi una traduzione rivista, le coppie di paragrafi diventano riferimenti per le traduzioni future (solo se il numero di paragrafi coincide).
 - **Spia dei residui**: se in una parte resta testo nella lingua di partenza, quella parte viene ritradotta una volta.
 - **Correzioni finali**: poche correzioni dichiarate e di portata generale, per esempio *smart working* → *remote work*. Non toccano mai codice, link e HTML; alcune valgono solo per certi tipi di testo.
+- **Regole grammaticali**: riconoscono nel testo i punti dove le due lingue funzionano in modo diverso (*da* + durata, *si* impersonale, periodo ipotetico, secoli, formato dei numeri, genere dei nomi di professione…) e danno al modello la regola giusta.
+
+### Revisione automatica
+
+Con la **revisione automatica** (Preferenze → Revisione automatica) RuscaTranslator lavora come un traduttore umano:
+
+1. **legge il documento** e scrive una scheda: argomento, registro, forma di cortesia, voce narrante, termini chiave;
+2. **traduce** ogni parte con accanto due o tre **esempi** tradotti a mano, scelti per i fenomeni che la parte contiene;
+3. **controlla** da sé numeri, Markdown, codice, link, glossario e falsi amici (*eventualmente* → *eventually* è un errore);
+4. **rilegge**: il modello elenca gli errori della propria traduzione e corregge solo quelli. La correzione si tiene solo se i controlli non peggiorano e se il testo non è stato riscritto da capo.
+
+| Modo | Quando rilegge | Tempo |
+|---|---|---|
+| Spenta | Mai: come nelle versioni precedenti | — |
+| Solo quando serve | Quando i controlli trovano un problema o la parte contiene un falso amico noto | Poco più lento |
+| Sempre | Ogni parte | Circa il doppio |
+
+Con la revisione le parti sono più corte (3000 caratteri invece di 6000): il modello vede meglio gli errori.
 
 Puoi aggiungere voci tue in `~/.config/ruscatranslator/rag/personale.json`. Il formato è descritto in `README-RAG.md`, nella documentazione del pacchetto.
 
@@ -59,6 +77,7 @@ Puoi aggiungere voci tue in `~/.config/ruscatranslator/rag/personale.json`. Il f
 | Thread della CPU | Consigliati tanti quanti i core fisici |
 | Contesto | 8192 basta per le parti da 6000 caratteri |
 | Conoscenza linguistica | Il RAG descritto sopra |
+| Revisione automatica | Spenta, Solo quando serve (predefinita), Sempre: vedi sopra |
 
 Le opzioni del motore valgono al riavvio: un avviso in alto offre **Riavvia il motore**.
 

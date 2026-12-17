@@ -1,0 +1,82 @@
+# Esempi tradotti a mano per RuscaTranslator (revisore.py). Una coppia per riga:
+# {"tag": [fenomeni], "uso": [tipi di testo], "it": ..., "en": ...}. I tag sono quelli
+# delle regole di grammatica_it_en.json. Non copiare qui frasi del banco di prova.
+{"tag": ["da_temporale", "pres_perfect_da"], "uso": ["generale", "dialoghi"], "it": "Studio il violino da quando avevo otto anni.", "en": "I have been studying the violin since I was eight."}
+{"tag": ["da_temporale", "pres_perfect_da"], "uso": ["generale", "saggistica"], "it": "L'azienda produce ceramiche dal 1952.", "en": "The company has been producing ceramics since 1952."}
+{"tag": ["da_temporale", "pres_perfect_da"], "uso": ["letteratura"], "it": "Non pioveva da settimane, e i campi erano spaccati dal sole.", "en": "It had not rained for weeks, and the fields were cracked by the sun."}
+{"tag": ["da_temporale", "pres_perfect_da"], "uso": ["dialoghi"], "it": "È da stamattina che provo a chiamarti!", "en": "I've been trying to call you since this morning!"}
+{"tag": ["si_impersonale"], "uso": ["generale"], "it": "In montagna si cena presto e si va a letto con il buio.", "en": "In the mountains people have dinner early and go to bed when it gets dark."}
+{"tag": ["si_impersonale"], "uso": ["generale"], "it": "Si prega di non lasciare bagagli incustoditi.", "en": "Please do not leave luggage unattended."}
+{"tag": ["si_impersonale", "plurale_maiestatis_bando"], "uso": ["generale"], "it": "Si ricorda ai soci che la quota va versata entro fine mese.", "en": "Members are reminded that the fee must be paid by the end of the month."}
+{"tag": ["si_impersonale", "you_generico"], "uso": ["generale", "dialoghi"], "it": "Da qui non si vede niente, nemmeno con il binocolo.", "en": "You can't see anything from here, not even with binoculars."}
+{"tag": ["si_passivante"], "uso": ["generale", "saggistica"], "it": "Nel corso della campagna di scavo si sono rinvenute due anfore integre.", "en": "During the excavation season two intact amphorae were found."}
+{"tag": ["si_passivante"], "uso": ["generale"], "it": "Qui si riparano biciclette di ogni marca.", "en": "Bicycles of every make are repaired here."}
+{"tag": ["periodo_ipotetico"], "uso": ["generale", "dialoghi"], "it": "Se avessimo più tempo, ti accompagneremmo volentieri.", "en": "If we had more time, we would gladly go with you."}
+{"tag": ["periodo_ipotetico"], "uso": ["letteratura"], "it": "Se non fosse partita quel giorno, forse non l'avrebbe mai conosciuto.", "en": "If she had not left that day, perhaps she would never have met him."}
+{"tag": ["periodo_ipotetico"], "uso": ["saggistica"], "it": "Se il campione fosse stato più ampio, i risultati sarebbero più affidabili.", "en": "If the sample had been larger, the results would be more reliable."}
+{"tag": ["congiuntivo_opinione"], "uso": ["generale", "saggistica"], "it": "Penso che la proposta meriti un secondo esame.", "en": "I think the proposal deserves a second look."}
+{"tag": ["congiuntivo_opinione"], "uso": ["dialoghi"], "it": "Mi sembra che tu sia un po' stanco.", "en": "You seem a bit tired to me."}
+{"tag": ["congiuntivo_opinione"], "uso": ["saggistica"], "it": "Non è detto che l'autore conoscesse il manoscritto.", "en": "It does not follow that the author knew the manuscript."}
+{"tag": ["articolo_generico"], "uso": ["generale", "saggistica"], "it": "Le api sono indispensabili all'agricoltura.", "en": "Bees are essential to agriculture."}
+{"tag": ["articolo_generico"], "uso": ["generale"], "it": "I bambini imparano le lingue più in fretta degli adulti.", "en": "Children learn languages faster than adults."}
+{"tag": ["possessivo_corpo"], "uso": ["generale", "letteratura"], "it": "Si tolse il cappello e si passò una mano tra i capelli.", "en": "He took off his hat and ran a hand through his hair."}
+{"tag": ["possessivo_corpo"], "uso": ["dialoghi"], "it": "Mi sono slogato la caviglia scendendo dal treno.", "en": "I sprained my ankle getting off the train."}
+{"tag": ["fare_causativo"], "uso": ["generale"], "it": "Abbiamo fatto tradurre il contratto da uno studio legale.", "en": "We had the contract translated by a law firm."}
+{"tag": ["fare_causativo"], "uso": ["dialoghi"], "it": "Fammi sapere quando arrivi.", "en": "Let me know when you get there."}
+{"tag": ["fare_causativo"], "uso": ["letteratura"], "it": "La sua battuta fece ridere tutta la tavola.", "en": "His joke made the whole table laugh."}
+{"tag": ["imperfetto_sfondo"], "uso": ["letteratura"], "it": "Mentre il treno rallentava, lei raccolse in fretta le sue cose.", "en": "As the train was slowing down, she hurriedly gathered her things."}
+{"tag": ["imperfetto_sfondo"], "uso": ["letteratura"], "it": "Da bambino passava le estati dai nonni, in campagna.", "en": "As a child he used to spend his summers at his grandparents' in the country."}
+{"tag": ["cortesia_lei", "registro_formale_en"], "uso": ["generale"], "it": "Gentile cliente, La informiamo che il Suo ordine è stato spedito.", "en": "Dear customer, we would like to inform you that your order has been shipped."}
+{"tag": ["cortesia_lei"], "uso": ["dialoghi"], "it": "Si accomodi pure, Le porto subito un bicchiere d'acqua.", "en": "Please, have a seat; I'll bring you a glass of water right away."}
+{"tag": ["registro_formale_en", "cortesia_lei"], "uso": ["generale"], "it": "Egregio Professore, Le scrivo per chiederLe un breve colloquio.", "en": "Dear Professor, I am writing to ask whether you could spare a few minutes for a meeting."}
+{"tag": ["clitici_ne_ci"], "uso": ["generale", "dialoghi"], "it": "Non ci penso proprio a cambiare casa adesso.", "en": "I'm not even thinking about moving house now."}
+{"tag": ["clitici_ne_ci"], "uso": ["dialoghi"], "it": "Di pane ne abbiamo ancora, non comprarne altro.", "en": "We still have some bread, don't buy any more."}
+{"tag": ["clitici_ne_ci"], "uso": ["generale"], "it": "Per arrivare in cima ci vogliono tre ore.", "en": "It takes three hours to reach the top."}
+{"tag": ["segnali_discorsivi"], "uso": ["dialoghi"], "it": "Entra pure, la porta è aperta.", "en": "Come on in, the door's open."}
+{"tag": ["segnali_discorsivi"], "uso": ["dialoghi"], "it": "Non sono mica nato ieri.", "en": "I wasn't born yesterday, you know."}
+{"tag": ["segnali_discorsivi"], "uso": ["dialoghi"], "it": "Com'è andato l'esame? Insomma, poteva andare meglio.", "en": "How did the exam go? So-so, it could have gone better."}
+{"tag": ["segnali_discorsivi"], "uso": ["generale"], "it": "Non è un difetto, anzi: è la sua forza.", "en": "It's not a flaw; on the contrary, it's its strength."}
+{"tag": ["numeri_it"], "uso": ["generale"], "it": "Il biglietto costa 12,50 € e la tessera annuale 1.200 €.", "en": "The ticket costs €12.50 and the annual pass €1,200."}
+{"tag": ["numeri_it"], "uso": ["saggistica"], "it": "La crescita è stata dello 0,8% nel primo trimestre.", "en": "Growth was 0.8% in the first quarter."}
+{"tag": ["date_it"], "uso": ["generale"], "it": "Le iscrizioni chiudono venerdì 14 febbraio alle ore 18.", "en": "Registration closes on Friday 14 February at 6 p.m."}
+{"tag": ["date_it"], "uso": ["generale"], "it": "Il museo è chiuso il lunedì.", "en": "The museum is closed on Mondays."}
+{"tag": ["numeri_en"], "uso": ["generale", "saggistica"], "it": "Il fatturato ha superato i 3,4 miliardi di euro.", "en": "Turnover exceeded €3.4 billion."}
+{"tag": ["date_en"], "uso": ["generale"], "it": "La conferenza si terrà martedì 9 settembre.", "en": "The conference will be held on Tuesday, September 9."}
+{"tag": ["secoli_decenni"], "uso": ["saggistica"], "it": "Il palazzo, di impianto trecentesco, fu ampliato nel Settecento.", "en": "The palace, fourteenth-century in its layout, was extended in the eighteenth century."}
+{"tag": ["secoli_decenni"], "uso": ["saggistica"], "it": "Negli anni Sessanta la città raddoppiò i suoi abitanti.", "en": "In the 1960s the city doubled its population."}
+{"tag": ["plurale_maiestatis_bando"], "uso": ["generale"], "it": "Ai sensi dell'art. 5 del regolamento, la richiesta va presentata previo appuntamento.", "en": "Under Article 5 of the regulations, the request must be submitted by appointment."}
+{"tag": ["plurale_maiestatis_bando"], "uso": ["generale"], "it": "Il pagamento dovrà avvenire entro e non oltre il 30 giugno.", "en": "Payment must be made no later than 30 June."}
+{"tag": ["titoli_femminili"], "uso": ["generale"], "it": "La Dott.ssa Neri riceve su appuntamento.", "en": "Dr Neri sees patients by appointment."}
+{"tag": ["falso_amico"], "uso": ["generale"], "it": "Attualmente il servizio è sospeso per manutenzione.", "en": "The service is currently suspended for maintenance."}
+{"tag": ["falso_amico"], "uso": ["generale"], "it": "Eventualmente ti mando anche le foto.", "en": "I can send you the photos too, if you like."}
+{"tag": ["falso_amico"], "uso": ["generale", "saggistica"], "it": "Il progetto comporta costi elevati.", "en": "The project involves high costs."}
+{"tag": ["falso_amico"], "uso": ["dialoghi"], "it": "Pretendeva che tutti lo ascoltassero in silenzio.", "en": "He expected everyone to listen to him in silence."}
+{"tag": ["idioma"], "uso": ["dialoghi"], "it": "Mi hai tolto le parole di bocca.", "en": "You took the words right out of my mouth."}
+{"tag": ["idioma"], "uso": ["dialoghi"], "it": "Non è farina del tuo sacco, ammettilo.", "en": "That's not your own work, admit it."}
+{"tag": ["idioma"], "uso": ["generale"], "it": "Hanno preso due piccioni con una fava.", "en": "They killed two birds with one stone."}
+{"tag": ["idioma"], "uso": ["dialoghi"], "it": "Smettila di menare il can per l'aia e dimmi cosa è successo.", "en": "Stop beating about the bush and tell me what happened."}
+{"tag": ["pragmatica"], "uso": ["dialoghi"], "it": "«Ti è piaciuto il film?» «Boh, così così.»", "en": "\"Did you like the film?\" \"Dunno, it was so-so.\""}
+{"tag": ["metafora"], "uso": ["letteratura"], "it": "Il silenzio della casa era un mare fermo.", "en": "The silence of the house was a still sea."}
+{"tag": ["metafora"], "uso": ["letteratura"], "it": "Le colline erano onde verdi che si rincorrevano fino all'orizzonte.", "en": "The hills were green waves chasing one another to the horizon."}
+{"tag": ["markdown"], "uso": ["generale"], "it": "Per installare, esegui `sudo apt install ruscamark` e riavvia.", "en": "To install, run `sudo apt install ruscamark` and restart."}
+{"tag": ["markdown"], "uso": ["generale"], "it": "Leggi la [documentazione](https://example.org/docs) prima di **modificare** il file.", "en": "Read the [documentation](https://example.org/docs) before **editing** the file."}
+{"tag": ["futuro_nel_passato"], "uso": ["generale", "letteratura"], "it": "Mi disse che sarebbe tornato prima di sera.", "en": "He told me he would be back before evening."}
+{"tag": ["futuro_nel_passato", "genere_dal_pronome"], "uso": ["generale"], "it": "L'avvocata ha assicurato che avrebbe presentato ricorso.", "en": "The lawyer assured us she would file an appeal."}
+{"tag": ["genere_dal_pronome"], "uso": ["generale"], "it": "La mia vicina ha detto che il suo cane non morde.", "en": "My neighbour said her dog doesn't bite."}
+{"tag": ["ing_soggetto"], "uso": ["generale", "saggistica"], "it": "Camminare ogni giorno migliora l'umore.", "en": "Walking every day improves your mood."}
+{"tag": ["ing_soggetto"], "uso": ["dialoghi"], "it": "Mi piace cucinare per gli amici.", "en": "I enjoy cooking for my friends."}
+{"tag": ["passivo_impersonale"], "uso": ["saggistica"], "it": "Si dice che la villa sia stata costruita su un antico tempio.", "en": "It is said that the villa was built on an ancient temple."}
+{"tag": ["phrasal_verbs"], "uso": ["generale"], "it": "Il tecnico ci ha guidati passo per passo nella configurazione.", "en": "The technician walked us through the setup."}
+{"tag": ["phrasal_verbs"], "uso": ["generale"], "it": "Dobbiamo rinviare la riunione a giovedì.", "en": "We need to put off the meeting until Thursday."}
+{"tag": ["phrasal_verbs"], "uso": ["dialoghi"], "it": "Per oggi basta, chiudiamola qui.", "en": "That's enough for today, let's call it a day."}
+{"tag": ["you_generico"], "uso": ["generale"], "it": "Non si finisce mai di imparare.", "en": "You never stop learning."}
+{"tag": ["virgolette_dialogo"], "uso": ["letteratura"], "it": "«Sei sicura?» chiese lui. «Sicurissima» rispose lei.", "en": "\"Are you sure?\" he asked. \"Absolutely,\" she replied."}
+{"tag": ["falso_amico"], "uso": ["generale"], "it": "In realtà la riunione è stata spostata a domani.", "en": "Actually, the meeting has been moved to tomorrow."}
+{"tag": ["falso_amico"], "uso": ["generale"], "it": "Alla fine hanno deciso di vendere la casa.", "en": "Eventually they decided to sell the house."}
+{"tag": ["falso_amico"], "uso": ["generale"], "it": "Mi sembra una scelta sensata.", "en": "It seems a sensible choice to me."}
+{"tag": ["falso_amico"], "uso": ["letteratura"], "it": "Passava le sere in biblioteca, tra libri che nessuno apriva più.", "en": "He spent his evenings in the library, among books no one opened any more."}
+{"tag": ["idioma"], "uso": ["dialoghi"], "it": "È stato un gioco da ragazzi.", "en": "It was child's play."}
+{"tag": ["idioma"], "uso": ["dialoghi"], "it": "Mi stai prendendo in giro?", "en": "Are you pulling my leg?"}
+{"tag": ["numeri_en"], "uso": ["saggistica"], "it": "Il campione comprendeva 1.024 persone, con un'età media di 47,5 anni.", "en": "The sample included 1,024 people, with a mean age of 47.5."}
+{"tag": ["date_en"], "uso": ["generale"], "it": "Il termine scade il 1° aprile.", "en": "The deadline is April 1."}
+{"tag": ["registro_formale_en"], "uso": ["generale"], "it": "Le sarei grato se potesse confermare la Sua presenza.", "en": "I would be grateful if you could confirm your attendance."}

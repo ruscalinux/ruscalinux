@@ -35,11 +35,16 @@ BASE_DIR = os.path.dirname(os.path.realpath(__file__))
 sys.path.insert(0, BASE_DIR)
 import rusca_engine as engine  # noqa: E402
 import rusca_models as models  # noqa: E402
-import rusca_markdown as md  # noqa: E402
 try:
     import raglin
 except ImportError:
     raglin = None
+try:
+    import revisore
+except ImportError:
+    revisore = None
+import traduzione  # noqa: E402
+from traduzione import split_markdown  # noqa: E402,F401  (la usano i test)
 
 APP_ID = "org.ruscalinux.RuscaTranslator"
 APP_NAME = "RuscaTranslator"
@@ -57,11 +62,6 @@ COMPONENTS = (
      "https://github.com/markdown-it/markdown-it-mark"),
 )
 
-CHUNK_CHAR = 6000                 # caratteri per blocco di traduzione
-MAX_TOKENS = 4096
-# Un solo campionamento, scelto dopo le prove: basso e riproducibile.
-SAMPLING = dict(temperature=0.2, top_p=0.92, top_k=40, min_p=0.08,
-                repeat_penalty=1.08)
 # Modelli preferiti per la traduzione, in ordine (parti del nome del file).
 PREFERRED_MODELS = ("gemma-4", "gemma4", "26b-a4b", "a4b")
 
@@ -95,7 +95,7 @@ DOMAINS = ("generale", "saggistica", "letteratura", "dialoghi")
 CONTEXTS = (4096, 8192, 16384, 32768)
 DEFAULTS = {
     "model": "", "gpu": False, "gpu_device": "", "threads": engine.physical_cores(),
-    "context": 8192, "rag": True, "domain": "generale", "src": "auto",
+    "context": 8192, "rag": True, "review": "auto", "domain": "generale", "src": "auto",
     "tgt": "en", "font_size": 0, "width": 1200, "height": 800, "maximized": False,
     "theme": "system",
 }
@@ -259,6 +259,8 @@ def load_settings():
         cfg["tgt"] = "en"
     if cfg["domain"] not in DOMAINS:
         cfg["domain"] = "generale"
+    if revisore is not None and cfg["review"] not in revisore.MODI:
+        cfg["review"] = "auto"
     cfg["model"] = models.updated_path(cfg["model"])
     return cfg
 
@@ -307,43 +309,7 @@ def detect_language(text):
 
 
 def build_prompt(src, tgt, domain):
-    s, g = ENGLISH[src], ENGLISH[tgt]
-    prompt = (
-        f"You are a professional translator from {s} to {g} of technical, "
-        f"humanistic and literary texts. Translate the following Markdown chunk "
-        f"completely and faithfully into idiomatic {g}. Preserve all Markdown "
-        f"formatting exactly (headings, lists, tables, code fences, links, "
-        f"emphasis, footnote markers). Never add notes, comments or explanations. "
-        f"Every line of the chunk is content to translate, including quoted "
-        f"dialogue, imperatives, interjections and exclamations: render them in "
-        f"{g}, never leave them in {s}. When the force of an expression is "
-        f"uncertain, choose the most plausible {g} equivalent for the context. "
-        f"Output only the translated Markdown.")
-    if raglin is not None:
-        prompt += raglin.REGOLE_QUALITA + raglin.prompt_uso(domain)
-    return prompt
-
-
-def split_markdown(text, max_chars=CHUNK_CHAR):
-    """Blocchi di al massimo max_chars caratteri, tagliati solo fra un blocco
-    Markdown e l'altro: un elenco, una tabella, una citazione o un blocco di
-    codice non si spezzano mai, anche se contengono righe vuote (righe dei
-    blocchi dal motore comune, rusca_markdown.block_ranges). Un blocco più
-    lungo di max_chars resta intero. Dentro ogni pezzo il testo è quello
-    originale, righe vuote comprese."""
-    lines = text.split("\n")
-    chunks, first, last, size = [], None, None, 0
-    for a, b in md.block_ranges(text):
-        length = sum(len(line) + 1 for line in lines[a:b])
-        if first is not None and size + length > max_chars:
-            chunks.append("\n".join(lines[first:last]).strip("\n"))
-            first, size = None, 0
-        if first is None:
-            first = a
-        last, size = b, size + length
-    if first is not None:
-        chunks.append("\n".join(lines[first:last]).strip("\n"))
-    return [c for c in chunks if c.strip()]
+    return traduzione.build_prompt(ENGLISH[src], ENGLISH[tgt], domain)
 
 
 def pick_model(saved):
@@ -933,32 +899,23 @@ class TranslatorWindow(FontSizeMixin, Adw.ApplicationWindow):
             self.engine.cancel()
 
     def _translate_terms(self, terms, src, tgt):
-        raw = self.engine.chat({
-            "messages": [
-                {"role": "system", "content":
-                    f"You are a terminology extractor. Translate each term from {ENGLISH[src]} "
-                    f"to {ENGLISH[tgt]} as a JSON object {{source_term: target_term}}. "
-                    "Output JSON only, no prose."},
-                {"role": "user", "content": "\n".join(terms)}],
-            "temperature": 0.1, "max_tokens": 1024, "reasoning_effort": "none"})
+        raw = self.engine.chat(traduzione.richiesta_termini(terms, ENGLISH[src], ENGLISH[tgt]))
         return raglin.parse_glossario(raw)
-
-    def _stream(self, system, chunk):
-        body = dict(SAMPLING, messages=[{"role": "system", "content": system},
-                                        {"role": "user", "content": chunk}],
-                    max_tokens=MAX_TOKENS, reasoning_effort="none")
-        parts = []
-        for text, _reasoning in self.engine.chat_stream(body, self.stop_event):
-            if text:
-                parts.append(text)
-                self._emit(text)
-        return "".join(parts)
 
     def _emit(self, text):
         """Aggiunge testo alla traduzione dal thread di lavoro. La posizione
-        si conta qui (non leggendo il buffer, che appartiene all'interfaccia)."""
-        self._written += len(text)
+        la conta il Traduttore (non si legge il buffer, che appartiene
+        all'interfaccia)."""
         GLib.idle_add(self._append, text)
+
+    def _stage(self, key, i=0, n=0):
+        src, tgt = self.last_pair or ("en", "en")
+        if key == "progress":
+            GLib.idle_add(self._progress, i, n, src, tgt)
+        elif key == "reviewing":
+            GLib.idle_add(self.progress.set_text, _("reviewing", i=i + 1, n=n))
+        else:
+            GLib.idle_add(self.progress.set_text, _(key))
 
     def _worker(self, text, src, tgt, domain):
         done = total = residues = 0
@@ -967,46 +924,16 @@ class TranslatorWindow(FontSizeMixin, Adw.ApplicationWindow):
             GLib.idle_add(self.progress.set_text, _("loading_model"))
             if not self.engine.wait_ready(self.stop_event):
                 raise engine.EngineError("engine_not_ready")
-            system = build_prompt(src, tgt, domain)
             use_rag = raglin is not None and self.cfg["rag"] and raglin.attivo(src, tgt)
-            session = None
-            if use_rag:
-                GLib.idle_add(self.progress.set_text, _("preparing_glossary"))
-                session = raglin.nuova_sessione(
-                    text, src, tgt, traduci_termini=lambda t: self._translate_terms(t, src, tgt))
             self.last_pair, self.last_source, self.rag_used = (src, tgt), text, use_rag
-            chunks = split_markdown(text)
-            total = len(chunks)
-            self._written = 0
-            for i, chunk in enumerate(chunks):
-                if self.stop_event.is_set():
-                    break
-                GLib.idle_add(self._progress, i, total, src, tgt)
-                prompt = system + (session.hint(chunk) if session else "")
-                mark = self._written
-                out = self._stream(prompt, chunk)
-                if self.stop_event.is_set():
-                    break
-                # Spia dei residui: un secondo tentativo se resta testo sorgente.
-                if use_rag and out.strip() and raglin.contiene_residui(out, src, tgt):
-                    residues += 1
-                    GLib.idle_add(self._truncate, mark)
-                    self._written = mark
-                    out = self._stream(prompt + raglin.PROMEMORIA_RESIDUI, chunk)
-                if use_rag and out.strip():
-                    fixed, _notes = raglin.post_process(out, tgt, domain)
-                    if fixed != out:
-                        out = fixed
-                        GLib.idle_add(self._truncate, mark)
-                        self._written = mark
-                        self._emit(fixed)
-                if not out.strip():
-                    break
-                if session:
-                    session.registra(out)
-                done += 1
-                if done < total:
-                    self._emit("\n\n")
+            tr = traduzione.Traduttore(
+                self.engine, ENGLISH, emit=self._emit,
+                truncate=lambda pos: GLib.idle_add(self._truncate, pos), stage=self._stage)
+            report = tr.traduci(
+                text, src, tgt, domain, self.stop_event, rag=self.cfg["rag"],
+                revisione=self.cfg["review"],
+                traduci_termini=lambda t: self._translate_terms(t, src, tgt))
+            done, total, residues = report["done"], report["total"], report["residues"]
             ok = done == total and not self.stop_event.is_set()
         except (engine.EngineError, OSError) as e:
             key = e.key if isinstance(e, engine.EngineError) else "connection_error"
@@ -1100,8 +1027,16 @@ class TranslatorWindow(FontSizeMixin, Adw.ApplicationWindow):
         rag = Adw.SwitchRow(title=_("rag"), subtitle=_("rag_sub"),
                             active=self.cfg["rag"] and raglin is not None,
                             sensitive=raglin is not None)
-        rag.connect("notify::active", lambda r, _p: self._set("rag", r.get_active()))
+        rag.connect("notify::active", lambda r, _p: (
+            self._set("rag", r.get_active()), review.set_sensitive(r.get_active())))
         quality.add(rag)
+        modes = revisore.MODI if revisore is not None else ("spenta",)
+        review = Adw.ComboRow(title=_("review"), subtitle=_("review_sub"),
+                              model=Gtk.StringList.new([_(f"review_{m}") for m in modes]),
+                              sensitive=self.cfg["rag"] and revisore is not None)
+        review.set_selected(modes.index(self.cfg["review"]) if self.cfg["review"] in modes else 0)
+        review.connect("notify::selected", lambda r, _p: self._set("review", modes[r.get_selected()]))
+        quality.add(review)
         page.add(quality)
 
         dialog = Adw.PreferencesDialog(title=_("preferences").rstrip("…"))

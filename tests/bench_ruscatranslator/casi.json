@@ -1,0 +1,1077 @@
+[
+ {
+  "id": "ie-da-durata",
+  "dir": "it-en",
+  "categoria": "tempi verbali",
+  "uso": "generale",
+  "src": "Vivo a Bologna da sei anni e non ho ancora imparato a orientarmi sotto i portici.",
+  "ref": "I have been living in Bologna for six years and I still haven't learned to find my way around under the porticoes.",
+  "deve": [
+   "\\b(have|'ve) (been living|lived) in Bologna for six years"
+  ],
+  "non_deve": [
+   "\\bI live in Bologna (for|since)",
+   "\\bsince six years"
+  ],
+  "nota": "presente + da con una durata = present perfect (continuous) + for"
+ },
+ {
+  "id": "ie-da-quando",
+  "dir": "it-en",
+  "categoria": "tempi verbali",
+  "uso": "generale",
+  "src": "Da quando si è trasferita a Torino, Giulia non risponde più ai messaggi.",
+  "ref": "Since she moved to Turin, Giulia has stopped answering messages.",
+  "deve": [
+   "\\bSince she (moved|relocated) to Turin"
+  ],
+  "non_deve": [
+   "\\bFrom when\\b",
+   "\\bTorino\\b",
+   "\\bdoesn't answer anymore to\\b"
+  ],
+  "nota": "da quando + soggetto femminile sottinteso; esonimo Turin"
+ },
+ {
+  "id": "ie-si-impersonale",
+  "dir": "it-en",
+  "categoria": "si impersonale",
+  "uso": "generale",
+  "src": "In questo ufficio non si fuma, non si mangia e soprattutto non si alza la voce.",
+  "ref": "In this office there is no smoking, no eating and, above all, no raising your voice.",
+  "deve": [
+   "\\bsmok",
+   "\\b(voice|shout)"
+  ],
+  "non_deve": [
+   "\\bone (does not|doesn't) smoke",
+   "\\bit is not smoked",
+   "\\bnot smoked\\b"
+  ],
+  "nota": "si impersonale reso con una forma naturale"
+ },
+ {
+  "id": "ie-si-passivante",
+  "dir": "it-en",
+  "categoria": "si passivante",
+  "uso": "generale",
+  "src": "Si sono vendute più copie del previsto, e la casa editrice ha deciso di ristampare il libro.",
+  "ref": "More copies were sold than expected, and the publisher decided to reprint the book.",
+  "deve": [
+   "\\bmore copies (were|have been) sold than (expected|anticipated|forecast|predicted)",
+   "\\breprint"
+  ],
+  "non_deve": [
+   "\\bsold themselves",
+   "\\bthey (have )?sold more copies"
+  ],
+  "nota": "si passivante = passivo inglese"
+ },
+ {
+  "id": "ie-periodo-ipotetico",
+  "dir": "it-en",
+  "categoria": "congiuntivo",
+  "uso": "generale",
+  "src": "Se me l'avessi detto prima, non avrei prenotato il treno delle sei.",
+  "ref": "If you had told me earlier, I wouldn't have booked the six o'clock train.",
+  "deve": [
+   "\\bif you had told me (earlier|sooner|before)",
+   "\\b(wouldn't|would not) have booked"
+  ],
+  "non_deve": [
+   "\\bif you would have told\\b"
+  ],
+  "nota": "periodo ipotetico dell'irrealtà = third conditional"
+ },
+ {
+  "id": "ie-congiuntivo-opinione",
+  "dir": "it-en",
+  "categoria": "congiuntivo",
+  "uso": "saggistica",
+  "src": "Non credo che abbiano capito quanto sia fragile l'accordo.",
+  "ref": "I don't think they have understood how fragile the agreement is.",
+  "deve": [
+   "\\bhow fragile the (agreement|deal|accord) is"
+  ],
+  "non_deve": [
+   "\\bmay be fragile",
+   "\\bbe fragile\\b"
+  ],
+  "nota": "il congiuntivo d'opinione non aggiunge dubbio"
+ },
+ {
+  "id": "ie-ff-eventualmente",
+  "dir": "it-en",
+  "categoria": "falsi amici",
+  "uso": "generale",
+  "src": "Eventualmente possiamo spostare la riunione a giovedì.",
+  "ref": "If necessary, we can move the meeting to Thursday.",
+  "deve": [
+   "\\b(if necessary|if need be|if needed|possibly|if required|if you like|if you prefer|we could)\\b",
+   "\\bThursday\\b"
+  ],
+  "non_deve": [
+   "\\beventually\\b"
+  ],
+  "nota": ""
+ },
+ {
+  "id": "ie-ff-attuale",
+  "dir": "it-en",
+  "categoria": "falsi amici",
+  "uso": "saggistica",
+  "src": "Il tema resta attualissimo, nonostante il saggio abbia ormai trent'anni.",
+  "ref": "The subject remains highly topical, even though the essay is now thirty years old.",
+  "deve": [
+   "\\b(topical|relevant|timely|current)\\b",
+   "\\bthirty years"
+  ],
+  "non_deve": [
+   "\\bactual\\b"
+  ],
+  "nota": ""
+ },
+ {
+  "id": "ie-ff-pretendere",
+  "dir": "it-en",
+  "categoria": "falsi amici",
+  "uso": "generale",
+  "src": "Pretende di essere rimborsato entro domani, ma non ha nemmeno lo scontrino.",
+  "ref": "He demands to be reimbursed by tomorrow, but he doesn't even have the receipt.",
+  "deve": [
+   "\\b(demands?|insists?|expects?|wants?)\\b",
+   "\\breceipt\\b",
+   "\\bby tomorrow\\b"
+  ],
+  "non_deve": [
+   "\\bpretends?\\b",
+   "\\bwithin tomorrow\\b"
+  ],
+  "nota": ""
+ },
+ {
+  "id": "ie-ff-libreria",
+  "dir": "it-en",
+  "categoria": "falsi amici",
+  "uso": "generale",
+  "src": "Ho lasciato il manuale in libreria e il dizionario in biblioteca.",
+  "ref": "I left the manual at the bookshop and the dictionary at the library.",
+  "deve": [
+   "\\bbook(shop|store|case|shelf|shelves)\\b",
+   "\\blibrary\\b"
+  ],
+  "non_deve": [
+   "\\blibrary\\b.*\\blibrary\\b"
+  ],
+  "nota": "libreria = negozio o mobile, mai library"
+ },
+ {
+  "id": "ie-idioma-in-bocca-al-lupo",
+  "dir": "it-en",
+  "categoria": "idiomi",
+  "uso": "dialoghi",
+  "src": "«In bocca al lupo per l'esame!» «Crepi!»",
+  "ref": "\"Good luck with the exam!\" \"Thanks!\"",
+  "deve": [
+   "\\b(good luck|break a leg|fingers crossed)\\b"
+  ],
+  "non_deve": [
+   "\\bwolf\\b",
+   "\\bcrepi\\b",
+   "[«»]"
+  ],
+  "nota": ""
+ },
+ {
+  "id": "ie-idioma-acqua-in-bocca",
+  "dir": "it-en",
+  "categoria": "idiomi",
+  "uso": "dialoghi",
+  "src": "Acqua in bocca, mi raccomando: nessuno deve sapere della festa.",
+  "ref": "Mum's the word, okay? Nobody must know about the party.",
+  "deve": [
+   "(mum's the word|keep (it|this) (to yourself|quiet|under your hat|a secret)|don't tell (anyone|a soul)|not a word|lips? (are )?sealed)"
+  ],
+  "non_deve": [
+   "\\bwater in (the|your) mouth"
+  ],
+  "nota": ""
+ },
+ {
+  "id": "ie-idioma-cadere-dalle-nuvole",
+  "dir": "it-en",
+  "categoria": "idiomi",
+  "uso": "generale",
+  "src": "Quando gli hanno detto del licenziamento, è caduto dalle nuvole.",
+  "ref": "When they told him about the dismissal, he was completely taken aback.",
+  "deve": [
+   "(taken aback|stunned|came as a (complete )?(surprise|shock)|caught (him )?off guard|flabbergasted|had no idea|astonished|dumbfounded|shocked|bolt from the blue)"
+  ],
+  "non_deve": [
+   "\\bclouds?\\b"
+  ],
+  "nota": ""
+ },
+ {
+  "id": "ie-idioma-non-vedo-l-ora",
+  "dir": "it-en",
+  "categoria": "idiomi",
+  "uso": "dialoghi",
+  "src": "Non vedo l'ora di finire questo trasloco.",
+  "ref": "I can't wait to finish this move.",
+  "deve": [
+   "(can't wait|cannot wait|looking forward)"
+  ],
+  "non_deve": [
+   "\\bsee the hour\\b",
+   "\\bdon't see the time\\b"
+  ],
+  "nota": ""
+ },
+ {
+  "id": "ie-magari",
+  "dir": "it-en",
+  "categoria": "pragmatica",
+  "uso": "dialoghi",
+  "src": "«Hai vinto qualcosa alla lotteria?» «Magari!»",
+  "ref": "\"Did you win anything in the lottery?\" \"I wish!\"",
+  "deve": [
+   "\\b(I wish|If only)\\b"
+  ],
+  "non_deve": [
+   "\\bMaybe!",
+   "\\bPerhaps!",
+   "[«»]"
+  ],
+  "nota": ""
+ },
+ {
+  "id": "ie-mica",
+  "dir": "it-en",
+  "categoria": "pragmatica",
+  "uso": "dialoghi",
+  "src": "Non è mica colpa mia se il treno è in ritardo.",
+  "ref": "It's hardly my fault if the train is late.",
+  "deve": [
+   "\\b(not my fault|hardly my fault|isn't my fault|is not my fault)\\b"
+  ],
+  "non_deve": [
+   "\\bmica\\b"
+  ],
+  "nota": ""
+ },
+ {
+  "id": "ie-figurati-grazie",
+  "dir": "it-en",
+  "categoria": "pragmatica",
+  "uso": "dialoghi",
+  "src": "«Grazie mille per l'aiuto.» «Figurati, è stato un piacere.»",
+  "ref": "\"Thanks a lot for your help.\" \"Don't mention it, it was a pleasure.\"",
+  "deve": [
+   "(don't mention it|not at all|no problem|you're welcome|no worries|anytime|my pleasure)"
+  ],
+  "non_deve": [
+   "\\bimagine\\b",
+   "\\bNo way\\b"
+  ],
+  "nota": "Figurati dopo un grazie = prego, non smentita"
+ },
+ {
+  "id": "ie-insomma",
+  "dir": "it-en",
+  "categoria": "connettivi",
+  "uso": "generale",
+  "src": "Insomma, alla fine il progetto è stato approvato, ma con mille riserve.",
+  "ref": "In short, the project was eventually approved, but with countless reservations.",
+  "deve": [
+   "\\b(in short|all in all|anyway|so|in the end|basically|well|long story short)\\b",
+   "\\b(reservations|caveats|misgivings|conditions|doubts|qualifications)\\b"
+  ],
+  "non_deve": [
+   "\\binsomma\\b"
+  ],
+  "nota": ""
+ },
+ {
+  "id": "ie-clitici-ne-ci",
+  "dir": "it-en",
+  "categoria": "clitici",
+  "uso": "generale",
+  "src": "Ne ho parlato con mia sorella, ma lei non ci crede.",
+  "ref": "I talked to my sister about it, but she doesn't believe it.",
+  "deve": [
+   "\\b(talked|spoke|discussed)\\b",
+   "\\bsister\\b",
+   "\\b(doesn't|does not|won't) believe\\b"
+  ],
+  "non_deve": [
+   "\\bthere\\b"
+  ],
+  "nota": ""
+ },
+ {
+  "id": "ie-articolo-generico",
+  "dir": "it-en",
+  "categoria": "articoli",
+  "uso": "generale",
+  "src": "Gli italiani bevono il caffè in piedi, al bancone.",
+  "ref": "Italians drink their coffee standing up, at the counter.",
+  "deve": [
+   "^Italians\\b"
+  ],
+  "non_deve": [
+   "^The Italians\\b"
+  ],
+  "nota": "plurale generico senza articolo"
+ },
+ {
+  "id": "ie-possessivo-corpo",
+  "dir": "it-en",
+  "categoria": "possessivi",
+  "uso": "generale",
+  "src": "Si è rotto il braccio giocando a calcio e il giorno dopo si è tagliato i capelli.",
+  "ref": "He broke his arm playing football and the next day he had his hair cut.",
+  "deve": [
+   "\\bbroke his arm\\b",
+   "(hair ?cut|cut his (own )?hair|had his hair cut)"
+  ],
+  "non_deve": [
+   "\\bbroke the arm\\b",
+   "\\bcut himself\\b"
+  ],
+  "nota": ""
+ },
+ {
+  "id": "ie-fare-causativo",
+  "dir": "it-en",
+  "categoria": "costrutti",
+  "uso": "generale",
+  "src": "Ho fatto riparare la caldaia e ho fatto aspettare il tecnico due ore.",
+  "ref": "I had the boiler repaired and kept the technician waiting for two hours.",
+  "deve": [
+   "\\b(had|got) the boiler (repaired|fixed|serviced)",
+   "\\b(kept|made) the (technician|engineer|repairman|plumber) wait"
+  ],
+  "non_deve": [
+   "\\bI made repair\\b",
+   "\\bmade to repair\\b",
+   "\\bdid repair\\b"
+  ],
+  "nota": ""
+ },
+ {
+  "id": "ie-imperfetto-remoto",
+  "dir": "it-en",
+  "categoria": "tempi narrativi",
+  "uso": "letteratura",
+  "src": "Mentre leggeva la lettera, il telefono squillò tre volte; lei non si mosse.",
+  "ref": "While she was reading the letter, the phone rang three times; she did not move.",
+  "deve": [
+   "\\bwhile (she|he) was reading\\b",
+   "\\brang three times\\b",
+   "\\b(did not|didn't) (move|stir|budge)\\b"
+  ],
+  "non_deve": [
+   "\\bwhile (she|he) read\\b"
+  ],
+  "nota": ""
+ },
+ {
+  "id": "ie-genere-participio",
+  "dir": "it-en",
+  "categoria": "accordo",
+  "uso": "letteratura",
+  "src": "È arrivata stanca morta e si è addormentata sul divano.",
+  "ref": "She arrived dead tired and fell asleep on the sofa.",
+  "deve": [
+   "^She\\b",
+   "\\bfell asleep\\b"
+  ],
+  "non_deve": [
+   "^He\\b",
+   "^It\\b"
+  ],
+  "nota": "il genere del soggetto sottinteso si legge nel participio"
+ },
+ {
+  "id": "ie-lei-cortesia",
+  "dir": "it-en",
+  "categoria": "cortesia",
+  "uso": "generale",
+  "src": "Signora Bianchi, Lei ha ragione: Le chiedo scusa per il disguido.",
+  "ref": "Mrs Bianchi, you are right: I apologise for the mix-up.",
+  "deve": [
+   "\\byou('re| are) right\\b",
+   "\\b(apologi[sz]e|sorry)\\b"
+  ],
+  "non_deve": [
+   "\\bshe('s| is| has) right\\b"
+  ],
+  "nota": ""
+ },
+ {
+  "id": "ie-titoli",
+  "dir": "it-en",
+  "categoria": "titoli",
+  "uso": "generale",
+  "src": "Il Dott. Ferri e l'Ing. Galli firmeranno il verbale.",
+  "ref": "Dr Ferri and engineer Galli will sign the minutes.",
+  "deve": [
+   "\\bDr\\.? Ferri\\b",
+   "\\b(minutes|report|record)\\b"
+  ],
+  "non_deve": [
+   "\\bMr\\.? Ferri\\b",
+   "\\bMr\\.? Galli\\b",
+   "\\bverbal\\b"
+  ],
+  "nota": ""
+ },
+ {
+  "id": "ie-numeri-valuta",
+  "dir": "it-en",
+  "categoria": "numeri e formati",
+  "uso": "generale",
+  "src": "Il preventivo è di 1.250,50 euro, IVA al 22% inclusa, da pagare entro il 3 marzo.",
+  "ref": "The estimate is €1,250.50, including 22% VAT, to be paid by 3 March.",
+  "deve": [
+   "1,250\\.50",
+   "22 ?%",
+   "\\bVAT\\b",
+   "\\b(3(rd)? (of )?March|March 3(rd)?)\\b",
+   "\\bby\\b"
+  ],
+  "non_deve": [
+   "1\\.250,50",
+   "\\bIVA\\b",
+   "\\bwithin (the )?3"
+  ],
+  "nota": ""
+ },
+ {
+  "id": "ie-corrente-mese",
+  "dir": "it-en",
+  "categoria": "numeri e formati",
+  "uso": "generale",
+  "src": "La riunione è fissata per il 12 c.m. alle ore 15.",
+  "ref": "The meeting is scheduled for the 12th of this month at 3 p.m.",
+  "deve": [
+   "(12(th)? of this month|this month'?s? 12|12(th)? (of the )?(current|present) month)",
+   "(3 ?(p\\.?m\\.?|pm|o'clock in the afternoon)|15[:.]00)"
+  ],
+  "non_deve": [
+   "\\b(January|February|March|April|May|June|July|August|September|October|November|December)\\b",
+   "c\\.m\\."
+  ],
+  "nota": "mai inventare il mese"
+ },
+ {
+  "id": "ie-burocratico",
+  "dir": "it-en",
+  "categoria": "registro amministrativo",
+  "uso": "generale",
+  "src": "Si comunica che, ai sensi della normativa vigente, le domande pervenute oltre il termine stabilito non potranno essere prese in considerazione, fatte salve le eccezioni espressamente previste dal bando.",
+  "ref": "Please note that, under current regulations, applications received after the set deadline cannot be considered, save for the exceptions expressly provided for in the call for applications.",
+  "deve": [
+   "\\b(under|pursuant to|in accordance with|according to)\\b",
+   "\\b(deadline|time limit|closing date)\\b",
+   "\\b(cannot|can't|will not|won't|may not) be (considered|taken into (account|consideration)|accepted|processed)",
+   "\\b(except|save|without prejudice|subject to|excluding|other than)\\b"
+  ],
+  "non_deve": [
+   "\\bIt is communicated\\b",
+   "\\bbando\\b",
+   "\\bin the sense of\\b",
+   "\\bin the senses\\b"
+  ],
+  "nota": ""
+ },
+ {
+  "id": "ie-dlgs",
+  "dir": "it-en",
+  "categoria": "registro giuridico",
+  "uso": "saggistica",
+  "src": "Il vincolo paesaggistico, imposto ai sensi del D.Lgs. 42/2004, impedisce qualsiasi ampliamento.",
+  "ref": "The landscape protection order, imposed under Legislative Decree 42/2004, prevents any extension.",
+  "deve": [
+   "Legislative Decree (No\\.? |no\\.? |n\\. )?42/2004",
+   "\\b(landscape|scenic)\\b",
+   "\\b(prevents|prohibits|bars|rules out|forbids|precludes)\\b"
+  ],
+  "non_deve": [
+   "D\\.Lgs\\.",
+   "\\blandscape bond\\b",
+   "\\bin the senses?\\b"
+  ],
+  "nota": ""
+ },
+ {
+  "id": "ie-hedging",
+  "dir": "it-en",
+  "categoria": "hedging",
+  "uso": "saggistica",
+  "src": "I dati sembrerebbero indicare una correlazione, ma è prematuro parlare di un nesso causale.",
+  "ref": "The data would seem to indicate a correlation, but it is premature to speak of a causal link.",
+  "deve": [
+   "\\b(would seem|appear|seem|suggest|might|may)\\b",
+   "\\bcausal (link|relationship|connection|relation)\\b",
+   "\\b(premature|too early)\\b"
+  ],
+  "non_deve": [
+   "\\bThe data (indicate|show|shows|indicates) a correlation\\b"
+  ],
+  "nota": "il condizionale di attenuazione va conservato"
+ },
+ {
+  "id": "ie-bibliografia",
+  "dir": "it-en",
+  "categoria": "convenzioni",
+  "uso": "saggistica",
+  "src": "Sul tema cfr. Rossi 1998, pp. 45 segg.; per un quadro generale, Neri 2011.",
+  "ref": "On this subject cf. Rossi 1998, pp. 45 ff.; for a general overview, Neri 2011.",
+  "deve": [
+   "\\bcf\\.",
+   "\\bpp\\. 45 ?(ff\\.|et seq\\.)",
+   "Rossi 1998",
+   "Neri 2011"
+  ],
+  "non_deve": [
+   "\\bcfr\\.",
+   "\\bsegg\\."
+  ],
+  "nota": ""
+ },
+ {
+  "id": "ie-secoli",
+  "dir": "it-en",
+  "categoria": "convenzioni",
+  "uso": "saggistica",
+  "src": "Nel Cinquecento la chiesa fu ridipinta, e negli anni Ottanta si scoprirono gli affreschi originali.",
+  "ref": "In the sixteenth century the church was repainted, and in the 1980s the original frescoes were discovered.",
+  "deve": [
+   "\\b(sixteenth|16th) century\\b",
+   "\\b(1980s|eighties)\\b",
+   "\\bfrescoes\\b"
+  ],
+  "non_deve": [
+   "\\bfifteen hundred",
+   "\\bCinquecento\\b",
+   "\\bfifteenth century\\b"
+  ],
+  "nota": "il Cinquecento è il XVI secolo"
+ },
+ {
+  "id": "ie-culturema-liceo",
+  "dir": "it-en",
+  "categoria": "culturemi",
+  "uso": "generale",
+  "src": "Dopo il liceo classico si è iscritto a Giurisprudenza a Padova.",
+  "ref": "After the liceo classico (a secondary school specialising in classics), he enrolled in law at Padua.",
+  "deve": [
+   "\\b[Ll]aw\\b",
+   "\\bPadua\\b"
+  ],
+  "non_deve": [
+   "\\bGiurisprudenza\\b",
+   "\\bjurisprudence\\b",
+   "\\bPadova\\b"
+  ],
+  "nota": ""
+ },
+ {
+  "id": "ie-metafora",
+  "dir": "it-en",
+  "categoria": "metafore",
+  "uso": "letteratura",
+  "src": "La città dormiva sotto una coperta di nebbia, e i lampioni erano isole di luce gialla.",
+  "ref": "The city slept under a blanket of fog, and the streetlamps were islands of yellow light.",
+  "deve": [
+   "\\bblanket of (fog|mist)\\b",
+   "\\bislands of yellow light\\b"
+  ],
+  "non_deve": [
+   "\\blike islands\\b",
+   "\\bas islands\\b"
+  ],
+  "nota": "la metafora resta metafora, non diventa similitudine"
+ },
+ {
+  "id": "ie-poesia-righe",
+  "dir": "it-en",
+  "categoria": "poesia",
+  "uso": "letteratura",
+  "src": "Sempre caro mi fu quest'ermo colle,\ne questa siepe, che da tanta parte\ndell'ultimo orizzonte il guardo esclude.",
+  "ref": "Always dear to me was this solitary hill,\nand this hedge, which from so great a part\nof the farthest horizon shuts out the gaze.",
+  "deve": [
+   "\\bhill\\b",
+   "\\bhedge\\b",
+   "\\bhorizon\\b"
+  ],
+  "non_deve": [],
+  "nota": "Leopardi (1819): le tre righe devono restare tre"
+ },
+ {
+  "id": "ie-gioco-di-parole",
+  "dir": "it-en",
+  "categoria": "giochi di parole",
+  "uso": "dialoghi",
+  "src": "«Questo vino è un po' giù di tono.» «Allora tiriamolo su con un brindisi!»",
+  "ref": "\"This wine is a bit flat.\" \"Then let's lift its spirits with a toast!\"",
+  "deve": [
+   "\\b(down|low|flat|dull|off|lacklustre|lackluster)\\b",
+   "\\b(up|raise|lift|cheer|perk|toast)\\b"
+  ],
+  "non_deve": [
+   "[«»]"
+  ],
+  "nota": "si controlla che resti un gioco su 'giù'/'su'; il giudizio fine è umano"
+ },
+ {
+  "id": "ie-levare-ancora",
+  "dir": "it-en",
+  "categoria": "ambiguità",
+  "uso": "letteratura",
+  "src": "Il capitano ordinò di levare l'ancora prima dell'alba.",
+  "ref": "The captain ordered the anchor to be weighed before dawn.",
+  "deve": [
+   "(weigh|rais|hoist|lift)\\w* (the )?anchor|anchor (to be )?(weighed|raised|lifted|hoisted)",
+   "\\b(dawn|daybreak|sunrise|first light)\\b"
+  ],
+  "non_deve": [
+   "\\bremove the anchor\\b",
+   "\\btake away the anchor\\b"
+  ],
+  "nota": ""
+ },
+ {
+  "id": "ie-gergo",
+  "dir": "it-en",
+  "categoria": "gergo",
+  "uso": "dialoghi",
+  "src": "«Ieri sera la festa era una figata, però alla fine mi sono sbronzato di brutto.»",
+  "ref": "\"The party last night was awesome, but in the end I got totally wasted.\"",
+  "deve": [
+   "\\b(awesome|amazing|great|epic|brilliant|cool|a blast|wicked|fantastic)\\b",
+   "\\b(wasted|hammered|smashed|plastered|drunk|trashed|sloshed|legless)\\b"
+  ],
+  "non_deve": [
+   "[«»]"
+  ],
+  "nota": ""
+ },
+ {
+  "id": "ie-markdown",
+  "dir": "it-en",
+  "categoria": "Markdown",
+  "uso": "generale",
+  "src": "## Istruzioni\n\n1. Apri il file `config.ini`.\n2. Modifica la voce **porta** (predefinita: 8080).\n3. Consulta la [guida](https://example.org/guida) se qualcosa non funziona.",
+  "ref": "## Instructions\n\n1. Open the `config.ini` file.\n2. Change the **port** entry (default: 8080).\n3. Check the [guide](https://example.org/guida) if something doesn't work.",
+  "deve": [
+   "^## ",
+   "`config\\.ini`",
+   "\\*\\*port\\*\\*",
+   "\\]\\(https://example\\.org/guida\\)",
+   "8080"
+  ],
+  "non_deve": [
+   "\\(https://example\\.org/guide\\)",
+   "`config\\.ini file`"
+  ],
+  "nota": ""
+ },
+ {
+  "id": "ie-tabella",
+  "dir": "it-en",
+  "categoria": "Markdown",
+  "uso": "generale",
+  "src": "| Voce | Importo |\n|---|---|\n| Affitto | 850 € |\n| Spese condominiali | 120 € |",
+  "ref": "| Item | Amount |\n|---|---|\n| Rent | €850 |\n| Service charges | €120 |",
+  "deve": [
+   "\\|\\s*Rent\\s*\\|",
+   "850",
+   "120",
+   "\\b(service|condominium|building|maintenance|communal|shared) (charges|fees|costs|expenses)"
+  ],
+  "non_deve": [
+   "\\bAffitto\\b",
+   "\\bcondominial\\b"
+  ],
+  "nota": ""
+ },
+ {
+  "id": "ie-negazione",
+  "dir": "it-en",
+  "categoria": "idiomi",
+  "uso": "dialoghi",
+  "src": "Non fare quella faccia: non è la fine del mondo.",
+  "ref": "Don't pull that face: it's not the end of the world.",
+  "deve": [
+   "\\b(don't|do not)\\b",
+   "\\bnot the end of the world\\b"
+  ],
+  "non_deve": [
+   "^Make that face"
+  ],
+  "nota": "la negazione dell'imperativo resta"
+ },
+ {
+  "id": "ie-proprio-stesso",
+  "dir": "it-en",
+  "categoria": "costrutti",
+  "uso": "generale",
+  "src": "Lo ha detto proprio lui, e lo ha detto lo stesso giorno.",
+  "ref": "He said it himself, and he said it on the same day.",
+  "deve": [
+   "(himself|he was the one|it was (he|him))",
+   "\\bsame day\\b"
+  ],
+  "non_deve": [
+   "\\bproperly\\b"
+  ],
+  "nota": ""
+ },
+ {
+  "id": "ei-present-perfect",
+  "dir": "en-it",
+  "categoria": "tempi verbali",
+  "uso": "dialoghi",
+  "src": "I've been waiting for you since nine o'clock.",
+  "ref": "Ti aspetto dalle nove.",
+  "deve": [
+   "\\baspett\\w* dalle (nove|9)\\b"
+  ],
+  "non_deve": [
+   "\\bho aspettato\\b",
+   "\\bsono stato aspettando\\b",
+   "\\bper te\\b"
+  ],
+  "nota": "present perfect continuous + since = presente + da"
+ },
+ {
+  "id": "ei-ff-eventually",
+  "dir": "en-it",
+  "categoria": "falsi amici",
+  "uso": "generale",
+  "src": "We eventually agreed on a compromise.",
+  "ref": "Alla fine abbiamo raggiunto un compromesso.",
+  "deve": [
+   "\\b(alla fine|infine|finalmente|da ultimo|dopo un po')\\b"
+  ],
+  "non_deve": [
+   "\\beventualmente\\b"
+  ],
+  "nota": ""
+ },
+ {
+  "id": "ei-ff-actually",
+  "dir": "en-it",
+  "categoria": "falsi amici",
+  "uso": "generale",
+  "src": "Actually, the report was finished last week.",
+  "ref": "In realtà il rapporto è stato finito la settimana scorsa.",
+  "deve": [
+   "\\b(in realtà|in effetti|a dire il vero|veramente|per la verità|effettivamente)\\b"
+  ],
+  "non_deve": [
+   "\\battualmente\\b"
+  ],
+  "nota": ""
+ },
+ {
+  "id": "ei-ff-library",
+  "dir": "en-it",
+  "categoria": "falsi amici",
+  "uso": "generale",
+  "src": "She spent the whole afternoon in the library reading old newspapers.",
+  "ref": "Ha passato tutto il pomeriggio in biblioteca a leggere vecchi giornali.",
+  "deve": [
+   "\\bbiblioteca\\b"
+  ],
+  "non_deve": [
+   "\\blibreria\\b"
+  ],
+  "nota": ""
+ },
+ {
+  "id": "ei-ff-sensible",
+  "dir": "en-it",
+  "categoria": "falsi amici",
+  "uso": "generale",
+  "src": "It would be sensible to postpone the trip.",
+  "ref": "Sarebbe ragionevole rimandare il viaggio.",
+  "deve": [
+   "\\b(ragionevole|saggio|sensato|prudente|opportuno|giudizioso|meglio)\\b"
+  ],
+  "non_deve": [
+   "\\bsensibile\\b"
+  ],
+  "nota": ""
+ },
+ {
+  "id": "ei-genere-chirurga",
+  "dir": "en-it",
+  "categoria": "accordo",
+  "uso": "generale",
+  "src": "The surgeon said she would call back after the operation.",
+  "ref": "La chirurga ha detto che avrebbe richiamato dopo l'operazione.",
+  "deve": [
+   "\\b[Ll]a (chirurga|chirurgo|dottoressa)\\b",
+   "\\bavrebbe (ri)?chiamato\\b"
+  ],
+  "non_deve": [
+   "\\b[Ii]l chirurgo\\b",
+   "\\b(ri)?chiamerebbe\\b"
+  ],
+  "nota": "genere dal pronome; futuro nel passato = condizionale passato"
+ },
+ {
+  "id": "ei-you-generico",
+  "dir": "en-it",
+  "categoria": "pronomi",
+  "uso": "generale",
+  "src": "You never know what you'll find in an old attic.",
+  "ref": "Non si sa mai che cosa si può trovare in una vecchia soffitta.",
+  "deve": [
+   "(non si sa mai|non sai mai|non si può mai sapere)"
+  ],
+  "non_deve": [
+   "\\b[Tt]u non sai\\b"
+  ],
+  "nota": ""
+ },
+ {
+  "id": "ei-phrasal",
+  "dir": "en-it",
+  "categoria": "phrasal verb",
+  "uso": "generale",
+  "src": "We need to figure out why the server keeps shutting down.",
+  "ref": "Dobbiamo capire perché il server continua a spegnersi.",
+  "deve": [
+   "\\b(capire|scoprire|individuare|trovare)\\b",
+   "\\bcontinua a (spegnersi|arrestarsi|bloccarsi|chiudersi)\\b"
+  ],
+  "non_deve": [
+   "\\bfigurare\\b",
+   "\\btiene\\b"
+  ],
+  "nota": ""
+ },
+ {
+  "id": "ei-ing-soggetto",
+  "dir": "en-it",
+  "categoria": "costrutti",
+  "uso": "saggistica",
+  "src": "Learning a language as an adult requires patience.",
+  "ref": "Imparare una lingua da adulti richiede pazienza.",
+  "deve": [
+   "^(Imparare|L'apprendimento|Apprendere|Studiare)\\b"
+  ],
+  "non_deve": [
+   "^Imparando\\b"
+  ],
+  "nota": ""
+ },
+ {
+  "id": "ei-passivo-impersonale",
+  "dir": "en-it",
+  "categoria": "congiuntivo",
+  "uso": "saggistica",
+  "src": "It is believed that the manuscript was copied in Ravenna.",
+  "ref": "Si ritiene che il manoscritto sia stato copiato a Ravenna.",
+  "deve": [
+   "\\b(si ritiene|si crede|si pensa|si suppone|si presume) che\\b",
+   "\\bsia stato copiato\\b"
+  ],
+  "non_deve": [
+   "\\b[ÈE] creduto\\b",
+   "\\bche il manoscritto è stato\\b"
+  ],
+  "nota": ""
+ },
+ {
+  "id": "ei-piece-of-cake",
+  "dir": "en-it",
+  "categoria": "idiomi",
+  "uso": "dialoghi",
+  "src": "Don't worry, the exam was a piece of cake.",
+  "ref": "Non preoccuparti, l'esame è stato una passeggiata.",
+  "deve": [
+   "(passeggiata|facilissimo|una sciocchezza|un gioco da ragazzi|una bazzecola|semplicissimo|uno scherzo)"
+  ],
+  "non_deve": [
+   "\\btorta\\b",
+   "\\bpezzo\\b"
+  ],
+  "nota": ""
+ },
+ {
+  "id": "ei-cats-and-dogs",
+  "dir": "en-it",
+  "categoria": "idiomi",
+  "uso": "dialoghi",
+  "src": "It's raining cats and dogs, so let's call it a day.",
+  "ref": "Piove a catinelle, quindi per oggi chiudiamola qui.",
+  "deve": [
+   "(a catinelle|a dirotto|fortissimo|come Dio la manda|forte)",
+   "(chiudiamola qui|basta per oggi|finiamo qui|per oggi basta|chiudiamo qui|smettiamo|fermiamoci)"
+  ],
+  "non_deve": [
+   "\\bgatti\\b",
+   "\\bcani\\b",
+   "\\bchiamiamolo\\b"
+  ],
+  "nota": ""
+ },
+ {
+  "id": "ei-numeri",
+  "dir": "en-it",
+  "categoria": "numeri e formati",
+  "uso": "saggistica",
+  "src": "The project cost $2.5 million, a 15.3% increase on 2023.",
+  "ref": "Il progetto è costato 2,5 milioni di dollari, con un aumento del 15,3% rispetto al 2023.",
+  "deve": [
+   "2,5 milioni",
+   "15,3 ?%",
+   "2023"
+  ],
+  "non_deve": [
+   "2\\.5 milioni",
+   "15\\.3 ?%"
+  ],
+  "nota": ""
+ },
+ {
+  "id": "ei-date",
+  "dir": "en-it",
+  "categoria": "numeri e formati",
+  "uso": "generale",
+  "src": "The deadline is Friday, March 7th.",
+  "ref": "La scadenza è venerdì 7 marzo.",
+  "deve": [
+   "\\bvenerdì,? 7 marzo\\b"
+  ],
+  "non_deve": [
+   "(?-i:Marzo)",
+   "(?-i:Venerdì)",
+   "7th|7°"
+  ],
+  "nota": "mesi e giorni minuscoli in italiano"
+ },
+ {
+  "id": "ei-dialogo-virgolette",
+  "dir": "en-it",
+  "categoria": "dialoghi",
+  "uso": "letteratura",
+  "src": "\"Are you coming?\" she asked. \"Not yet,\" he said.",
+  "ref": "«Vieni?» chiese lei. «Non ancora» rispose lui.",
+  "deve": [
+   "\\b(chiese|domandò|ha chiesto)\\b",
+   "\\b[Nn]on ancora\\b",
+   "«"
+  ],
+  "non_deve": [],
+  "nota": ""
+ },
+ {
+  "id": "ei-hedging",
+  "dir": "en-it",
+  "categoria": "hedging",
+  "uso": "saggistica",
+  "src": "These findings may suggest a protective effect, although the sample was small.",
+  "ref": "Questi risultati potrebbero suggerire un effetto protettivo, sebbene il campione fosse piccolo.",
+  "deve": [
+   "\\b(potrebbero|possono|sembrerebbero|parrebbero|forse)\\b",
+   "\\beffetto protettivo\\b",
+   "\\b(sebbene|benché|anche se|per quanto|pur|nonostante)\\b"
+  ],
+  "non_deve": [
+   "\\bsuggeriscono un effetto\\b"
+  ],
+  "nota": ""
+ },
+ {
+  "id": "ei-markdown-avviso",
+  "dir": "en-it",
+  "categoria": "Markdown",
+  "uso": "generale",
+  "src": "Run `make install` as root.\n\n> **Warning:** this will overwrite existing files.",
+  "ref": "Esegui `make install` come root.\n\n> **Attenzione:** questa operazione sovrascriverà i file esistenti.",
+  "deve": [
+   "`make install`",
+   "^> \\*\\*(Attenzione|Avviso|Avvertenza)( ?:\\*\\*|\\*\\*:)"
+  ],
+  "non_deve": [
+   "`make installa`",
+   "`esegui"
+  ],
+  "nota": ""
+ },
+ {
+  "id": "ei-lettera-formale",
+  "dir": "en-it",
+  "categoria": "cortesia",
+  "uso": "generale",
+  "src": "Dear Dr Rossi, could you please send me the signed form by Monday?",
+  "ref": "Gentile Dott. Rossi, potrebbe cortesemente inviarmi il modulo firmato entro lunedì?",
+  "deve": [
+   "\\b(Gentile|Egregio|Caro|Gentilissimo)\\b",
+   "(Dott\\.|Dottor|dottor|Dottoressa|Dott\\.ssa)",
+   "\\b(potrebbe|può|Le chiedo|vorrebbe)\\b",
+   "\\bentro lunedì\\b"
+  ],
+  "non_deve": [
+   "\\bpotresti\\b",
+   "\\bpuoi\\b",
+   "\\bDr\\.? Rossi\\b"
+  ],
+  "nota": "registro formale: Lei"
+ },
+ {
+  "id": "ei-bank",
+  "dir": "en-it",
+  "categoria": "ambiguità",
+  "uso": "letteratura",
+  "src": "They sat on the bank and watched the barges go by.",
+  "ref": "Si sedettero sulla riva e guardarono passare le chiatte.",
+  "deve": [
+   "\\b(riva|sponda|argine)\\b",
+   "\\bchiatte\\b"
+  ],
+  "non_deve": [
+   "\\bbanca\\b",
+   "\\bpanchina\\b"
+  ],
+  "nota": ""
+ },
+ {
+  "id": "ei-couch-potato",
+  "dir": "en-it",
+  "categoria": "idiomi",
+  "uso": "dialoghi",
+  "src": "He's a real couch potato: he never leaves the sofa.",
+  "ref": "È un vero pantofolaio: non si stacca mai dal divano.",
+  "deve": [
+   "(pantofolaio|poltrone|sedentario|teledipendente|pigrone|fannullone|divanista)"
+  ],
+  "non_deve": [
+   "\\bpatata\\b"
+  ],
+  "nota": ""
+ },
+ {
+  "id": "ei-tag-question",
+  "dir": "en-it",
+  "categoria": "pragmatica",
+  "uso": "dialoghi",
+  "src": "You haven't told anyone, have you?",
+  "ref": "Non l'hai detto a nessuno, vero?",
+  "deve": [
+   "\\b(vero|no)\\?\\s*$",
+   "\\bnessuno\\b"
+  ],
+  "non_deve": [
+   "\\bhai\\?\\s*$"
+  ],
+  "nota": ""
+ }
+]

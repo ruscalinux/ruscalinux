@@ -1,0 +1,226 @@
+[
+ {
+  "tipo": "grammatica",
+  "tag": "da_temporale",
+  "it": "presente + da",
+  "en": "present perfect + for/since",
+  "regola": "Italian present tense + 'da' with a duration or a starting point describes something still going on: use the English present perfect (continuous): 'Lavoro qui da tre anni' → 'I have been working here for three years'; 'da lunedì' → 'since Monday'; 'da quando' + past event → 'since'. With an imperfetto, use the past perfect (continuous).",
+  "rx_it": "\\b(da|dai|dagli)\\s+(\\w+\\s+){0,2}(anni|anno|mesi|mese|settimane|settimana|giorni|giorno|ore|ora|minuti|tempo|secoli|decenni|una vita)\\b|\\bda\\s+quando\\b|\\bdal(l')?\\s*\\d{4}\\b|\\bda\\s+(ieri|stamattina|stamani|lunedì|martedì|mercoledì|giovedì|venerdì|sabato|domenica|allora)\\b"
+ },
+ {
+  "tipo": "grammatica",
+  "tag": "si_impersonale",
+  "it": "si impersonale",
+  "en": "generic you / passive / there is",
+  "regola": "Impersonal 'si' has no English twin: use generic 'you' or 'people' in everyday texts, a passive or 'there is/are' in formal ones; avoid 'one' except in very formal prose. Formulaic notices: 'Si comunica/informa che' → 'Please note that' / '... are hereby informed that'; 'Si prega di' → 'Please'.",
+  "rx_it": "\\b(non\\s+)?si\\s+(dice|fa|può|deve|usa|mangia|beve|fuma|vede|sa|pensa|ritiene|crede|tratta|parla|va|vive|lavora|scrive|legge|comunica|informa|ricorda|precisa|segnala|prega|alza|entra|esce|paga|chiede)\\b"
+ },
+ {
+  "tipo": "grammatica",
+  "tag": "si_passivante",
+  "it": "si passivante",
+  "en": "passive",
+  "regola": "'si' + verb agreeing with a noun is a passive: 'Si sono vendute molte copie' → 'Many copies were sold'. Never a reflexive ('sold themselves').",
+  "rx_it": "\\bsi\\s+(sono|è|erano|era|sarebbero|sarebbe)\\s+(\\w+\\s+)?\\w+(ati|ate|uti|ute|iti|ite|ata|uta|ita|ato|uto|ito)\\b"
+ },
+ {
+  "tipo": "grammatica",
+  "tag": "periodo_ipotetico",
+  "it": "periodo ipotetico",
+  "en": "conditionals",
+  "regola": "Map the Italian hypothetical period: 'se + congiuntivo imperfetto, condizionale presente' → second conditional ('If I had..., I would...'); 'se + congiuntivo trapassato, condizionale passato' → third conditional ('If I had known, I would have...'); mixed periods → mixed conditionals. Never 'if I would'.",
+  "rx_it": "\\bse\\s+(\\S+\\s+){0,5}(avessi|avesse|avessimo|aveste|avessero|fossi|fosse|fossimo|foste|fossero)\\b"
+ },
+ {
+  "tipo": "grammatica",
+  "tag": "congiuntivo_opinione",
+  "it": "congiuntivo dopo credere, pensare, sembrare",
+  "en": "plain indicative",
+  "regola": "The Italian subjunctive after verbs of opinion is grammar, not doubt: 'Credo che sia tardi' → 'I think it is late', not 'it may be late'. Keep the tense relation ('Pensavo che fosse' → 'I thought it was').",
+  "rx_it": "\\b(credo|crede|credono|penso|pensa|pensano|pare|sembra|sembrava|ritengo|ritiene|immagino|suppongo|dubito|spero|temo|non\\s+è\\s+detto)\\s+che\\b"
+ },
+ {
+  "tipo": "grammatica",
+  "tag": "articolo_generico",
+  "it": "articolo con i plurali generici",
+  "en": "zero article",
+  "regola": "Generic plurals take no article in English: 'Gli italiani amano il caffè' → 'Italians love coffee'; 'I gatti dormono molto' → 'Cats sleep a lot'. Keep 'the' only for a specific, known group.",
+  "rx_it": "(^|[.!?]\\s+)(Gli|I|Le)\\s+\\w+(i|e)\\s+(sono|hanno|amano|bevono|mangiano|preferiscono|vivono|credono|pensano|parlano|usano|tendono|non)\\b"
+ },
+ {
+  "tipo": "grammatica",
+  "tag": "possessivo_corpo",
+  "it": "articolo con parti del corpo e vestiti",
+  "en": "possessive",
+  "regola": "Italian uses the article with body parts and clothes, English the possessive: 'Si è rotto il braccio' → 'He broke his arm'; 'Si è tolto il cappotto' → 'He took off his coat'. 'Si è tagliato i capelli' is usually 'had his hair cut'.",
+  "rx_it": "\\b(si|mi|ti|ci|vi|gli|le)\\s+(è|sono|ha|hanno|ho|hai)\\s+(rott|slogat|ferit|tagliat|lavat|pettinat|bruciat|sporcat|tolt|mess|stort)\\w*\\s+(il|la|i|le|lo|gli|un|una)\\b"
+ },
+ {
+  "tipo": "grammatica",
+  "tag": "fare_causativo",
+  "it": "fare + infinito",
+  "en": "have/get something done; make/keep someone",
+  "regola": "'fare + infinitive' is causative: things → 'have/get something done' ('Ho fatto riparare l'auto' → 'I had the car repaired'); people → 'make someone do', 'have someone do', 'keep someone waiting' ('Mi ha fatto aspettare' → 'He kept me waiting'); 'far sapere' → 'let someone know'.",
+  "rx_it": "\\b(fa|faccio|fai|facciamo|fanno|fatto|farò|farà|fece|feci|fare|far|facendo)\\s+(\\w+\\s+){0,2}(riparare|costruire|aspettare|entrare|sapere|vedere|controllare|installare|preparare|pulire|tagliare|ridere|piangere|venire|chiamare|portare|stampare|tradurre)\\b"
+ },
+ {
+  "tipo": "grammatica",
+  "tag": "imperfetto_sfondo",
+  "it": "imperfetto e passato remoto",
+  "en": "past continuous vs simple past",
+  "regola": "In narrative, the imperfetto describes background or ongoing actions (often 'was/were -ing', or 'used to' for habits), the passato remoto/prossimo the events that happen (simple past): 'Mentre leggeva, squillò il telefono' → 'While she was reading, the phone rang'. Keep the narrative tense of the source consistent.",
+  "rx_it": "\\b(mentre|intanto che)\\s+(\\w+\\s+)?\\w+(ava|eva|iva|avano|evano|ivano)\\b"
+ },
+ {
+  "tipo": "grammatica",
+  "tag": "cortesia_lei",
+  "it": "Lei di cortesia",
+  "en": "formal you",
+  "regola": "Capitalised Lei/Le/La/Suo in mid-sentence, or 'Lei' addressed to someone, is the formal 'you/your', never 'she/her'. English shows formality with vocabulary and modals ('Could you...', 'Would you mind...'), not with pronouns.",
+  "rx_it": "(?-i:(?<![.!?]\\s)(?<!^)\\b(Lei|Le|La|Suo|Sua|Suoi|Sue)\\b)|\\b(signora|signor|signore|dottore|dottoressa|professore|professoressa)\\s*,"
+ },
+ {
+  "tipo": "grammatica",
+  "tag": "clitici_ne_ci",
+  "it": "ne e ci",
+  "en": "of it / about it / there",
+  "regola": "'ne' = 'of/about it/them' or 'some/any' ('Ne ho parlato' → 'I talked about it'; 'Ne vuoi?' → 'Do you want some?'); 'ci' = 'about it / in it' with credere, pensare, riuscire, or 'there' only if a place is meant ('Non ci credo' → 'I don't believe it'; 'Ci vuole tempo' → 'It takes time').",
+  "rx_it": "\\b(ne|ci)\\s+(ho|hai|ha|abbiamo|avete|hanno|sono|è|siamo|parl\\w*|pens\\w*|cred\\w*|vad\\w*|and\\w*|vogli\\w*|serv\\w*|vuole|vogliono)\\b"
+ },
+ {
+  "tipo": "grammatica",
+  "tag": "segnali_discorsivi",
+  "it": "segnali discorsivi",
+  "en": "discourse markers",
+  "regola": "Italian discourse markers carry attitude, not content: 'mica' = emphatic negation ('not at all', 'hardly'); 'insomma' = 'in short', 'all in all', or 'so-so'; 'cioè' = 'I mean', 'that is'; 'anzi' = 'in fact', 'on the contrary'; 'pure' = 'too', 'go ahead' ('Entra pure' → 'Do come in'); 'magari' non-exclamative = 'maybe'. Render the force, never the word.",
+  "rx_it": "\\b(mica|insomma|cioè|ecco|anzi|pure|figurarsi|magari|allora|dai|beh|boh)\\b"
+ },
+ {
+  "tipo": "grammatica",
+  "tag": "numeri_it",
+  "it": "formato dei numeri",
+  "en": "English number format",
+  "regola": "Convert Italian number format to English: '1.250,50' → '1,250.50'; '3,5' → '3.5'; '15,3%' → '15.3%'. Put the currency sign before the figure ('850 €' → '€850'). Never change the value.",
+  "rx_it": "\\b\\d{1,3}(\\.\\d{3})+(,\\d+)?\\b|\\b\\d+,\\d+\\b|\\d\\s*€|€\\s*\\d"
+ },
+ {
+  "tipo": "grammatica",
+  "tag": "date_it",
+  "it": "date, mesi e giorni",
+  "en": "English dates",
+  "regola": "Months and weekdays are capitalised in English. Keep the day-month order consistent (British '3 March' or American 'March 3'). 'entro il 3 marzo' → 'by 3 March' (deadline); 'entro tre giorni' → 'within three days'. 'ore 15' → '3 p.m.' or '15:00'. 'il martedì' (habit) → 'on Tuesdays'.",
+  "rx_it": "\\b\\d{1,2}\\s+(gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre)\\b|\\b(lunedì|martedì|mercoledì|giovedì|venerdì|sabato|domenica)\\b|\\bore\\s+\\d{1,2}([.:]\\d{2})?\\b|\\bentro\\s+(il|la|le|lunedì|martedì|mercoledì|giovedì|venerdì|sabato|domenica|\\d)"
+ },
+ {
+  "tipo": "grammatica",
+  "tag": "secoli_decenni",
+  "it": "secoli e decenni",
+  "en": "centuries and decades",
+  "regola": "Italian names centuries by their hundreds: Duecento = thirteenth century, Trecento = fourteenth, Quattrocento = fifteenth, Cinquecento = sixteenth, Seicento = seventeenth, Settecento = eighteenth, Ottocento = nineteenth, Novecento = twentieth. 'gli anni Ottanta' → 'the 1980s'. Adjectives: 'cinquecentesco' → 'sixteenth-century'.",
+  "rx_it": "\\b(Duecento|Trecento|Quattrocento|Cinquecento|Seicento|Settecento|Ottocento|Novecento|Duemila)\\b|\\banni\\s+(Venti|Trenta|Quaranta|Cinquanta|Sessanta|Settanta|Ottanta|Novanta|'?\\d0)\\b|\\b(XI{0,3}|XIV|XV|XVI{0,3}|XIX|XX|XXI)\\s+secolo\\b"
+ },
+ {
+  "tipo": "grammatica",
+  "tag": "plurale_maiestatis_bando",
+  "it": "registro amministrativo",
+  "en": "plain official English",
+  "regola": "Italian bureaucratic formulas have plain English equivalents: 'ai sensi di' → 'under' / 'pursuant to'; 'fatte salve' → 'save for' / 'without prejudice to'; 'previo consenso' → 'subject to (prior) consent'; 'entro e non oltre' → 'no later than'; 'pro tempore' → 'current' / 'serving'; 'a fondo perduto' → 'non-repayable'; 'determinazione dirigenziale' → 'executive decision'. Keep the official tone without calques.",
+  "rx_it": "\\b(ai\\s+sensi|in\\s+ottemperanza|fatt[oaie]\\s+salv[oaie]|previo|entro\\s+e\\s+non\\s+oltre|pro\\s+tempore|codesto|suddett[oaie]|di\\s+cui\\s+al(la|l')?|a\\s+fondo\\s+perduto|determinazione\\s+dirigenziale)\\b"
+ },
+ {
+  "tipo": "grammatica",
+  "tag": "titoli_femminili",
+  "it": "titoli femminili",
+  "en": "Dr / Prof",
+  "regola": "Professional titles: 'Dott.ssa Rossi' → 'Dr Rossi' (never 'Mrs'); 'Prof.ssa' → 'Prof.'; 'Avv.' → no title or 'lawyer'; 'Ing.' and 'Arch.' have no English title: drop them or use the profession.",
+  "rx_it": "\\b(Dott\\.ssa|Dottoressa|Prof\\.ssa|Professoressa|Avv\\.|Avvocata|Arch\\.|Ing\\.)\\s+[A-Z]"
+ },
+ {
+  "tipo": "grammatica",
+  "tag": "pres_perfect_da",
+  "it": "presente + da (dall'inglese)",
+  "en": "present perfect continuous",
+  "regola": "English present perfect (continuous) + for/since for something still going on → Italian present + 'da': 'I've been waiting since nine' → 'Aspetto dalle nove'; 'She has lived here for years' → 'Vive qui da anni'. Never 'sono stato aspettando'.",
+  "rx_en": "\\b(have|has|'ve|'s)\\s+been\\s+\\w+ing\\b[^.!?]{0,60}\\b(for|since)\\b|\\b(have|has|'ve|'s)\\s+(lived|worked|known|been|had|waited|studied|taught)\\b[^.!?]{0,60}\\b(for|since)\\b"
+ },
+ {
+  "tipo": "grammatica",
+  "tag": "futuro_nel_passato",
+  "it": "condizionale passato",
+  "en": "future in the past",
+  "regola": "Future in the past ('said she would call') → Italian condizionale passato: 'ha detto che avrebbe chiamato', never 'chiamerebbe'.",
+  "rx_en": "\\b(said|told|thought|knew|promised|hoped|believed|wrote|announced|assured|expected)\\b[^.!?]{0,80}\\bwould\\b"
+ },
+ {
+  "tipo": "grammatica",
+  "tag": "genere_dal_pronome",
+  "it": "genere del nome",
+  "en": "gender from the pronoun",
+  "regola": "English nouns of profession have no gender; Italian ones do. Take the gender from the pronoun that refers to the noun: 'The surgeon said she...' → 'La chirurga ha detto che...'; 'my friend... his' → 'il mio amico'.",
+  "rx_en": "\\b(the|a|an|our|my|your|their|his|her)\\s+(doctor|surgeon|lawyer|teacher|engineer|professor|nurse|minister|director|judge|architect|student|friend|neighbou?r|colleague|boss|manager|president|author|writer|painter|translator|scientist|researcher)\\b[^.!?]{0,100}\\b(she|her|hers|herself|he|him|his|himself)\\b"
+ },
+ {
+  "tipo": "grammatica",
+  "tag": "you_generico",
+  "it": "you generico",
+  "en": "si impersonale",
+  "regola": "When 'you' means 'anyone', prefer the impersonal 'si' or an infinitive: 'You never know' → 'Non si sa mai'; 'You need a ticket to enter' → 'Per entrare serve il biglietto'. Keep 'tu' only when the text addresses the reader directly (guides, instructions).",
+  "rx_en": "\\byou\\s+(never|always|can't|cannot|can|should|need|have to|must|don't|won't|'ll)\\b"
+ },
+ {
+  "tipo": "grammatica",
+  "tag": "ing_soggetto",
+  "it": "gerundio inglese",
+  "en": "infinito o nome",
+  "regola": "An English -ing form used as a subject or object becomes an Italian infinitive or noun, never a gerundio: 'Learning a language requires patience' → 'Imparare una lingua richiede pazienza'; 'I enjoy reading' → 'Mi piace leggere'.",
+  "rx_en": "(^|[.!?]\\s+)[A-Z]\\w+ing\\s+(a|an|the|your|my|this|that|these|those|\\w+)\\b[^.!?]{0,60}\\b(is|was|requires|takes|helps|makes|can|means|becomes)\\b"
+ },
+ {
+  "tipo": "grammatica",
+  "tag": "passivo_impersonale",
+  "it": "si ritiene che + congiuntivo",
+  "en": "it is believed that",
+  "regola": "'It is believed/said/thought that...' → 'Si ritiene/dice/pensa che...' followed by the subjunctive ('sia stato copiato'), never 'È creduto che'.",
+  "rx_en": "\\bit\\s+is\\s+(believed|thought|said|known|reported|assumed|expected|claimed|estimated|feared|hoped)\\s+that\\b"
+ },
+ {
+  "tipo": "grammatica",
+  "tag": "numeri_en",
+  "it": "formato dei numeri",
+  "en": "Italian number format",
+  "regola": "Convert English number format to Italian: '1,250.50' → '1.250,50'; '2.5 million' → '2,5 milioni'; '15.3%' → '15,3%'. Currency after the figure or spelled out: '$2.5 million' → '2,5 milioni di dollari'. Never change the value.",
+  "rx_en": "\\b\\d{1,3}(,\\d{3})+(\\.\\d+)?\\b|\\b\\d+\\.\\d+\\b|[$£€]\\s?\\d"
+ },
+ {
+  "tipo": "grammatica",
+  "tag": "date_en",
+  "it": "date, mesi e giorni",
+  "en": "Italian dates",
+  "regola": "Italian months and weekdays are lowercase ('venerdì 7 marzo'); the day comes before the month; no ordinal suffixes ('March 7th' → '7 marzo', but 'il primo marzo' for the 1st). 'on Fridays' → 'il venerdì'.",
+  "rx_en": "\\b(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|January|February|March|April|May|June|July|August|September|October|November|December)\\b"
+ },
+ {
+  "tipo": "grammatica",
+  "tag": "registro_formale_en",
+  "it": "Lei di cortesia",
+  "en": "formal register",
+  "regola": "Formal English letters and requests → Italian 'Lei' (potrebbe, Le chiedo, La ringrazio) and formal openings: 'Dear Dr Rossi' → 'Gentile Dott. Rossi' (or 'Gentile Dott.ssa' for a woman); 'Mr/Mrs' → 'Sig./Sig.ra'. Never 'tu' in a formal letter.",
+  "rx_en": "\\bDear\\s+(Dr|Mr|Mrs|Ms|Miss|Prof|Professor|Sir|Madam)\\b|\\b(could|would)\\s+you\\s+(please|kindly|be so kind)\\b|\\bI\\s+would\\s+be\\s+grateful\\b"
+ },
+ {
+  "tipo": "grammatica",
+  "tag": "phrasal_verbs",
+  "it": "phrasal verb",
+  "en": "verbo pieno",
+  "regola": "Translate phrasal verbs by their meaning, with one Italian verb: 'figure out' → 'capire'; 'call it a day' → 'chiudere lì'; 'shut down' → 'spegnersi'; 'back up' (data) → 'fare il backup'; 'walk someone through' → 'guidare passo per passo'; 'carry out' → 'svolgere'.",
+  "rx_en": "\\b(figure|find|work|sort|carry|give|put|turn|set|look|come|go|get|take|run|break|call|shut|keep|back|walk|pick|point|bring|make|hold)\\s+(out|up|off|down|on|in|over|through|away|back|around|into)\\b"
+ },
+ {
+  "tipo": "grammatica",
+  "tag": "virgolette_dialogo",
+  "it": "dialoghi",
+  "en": "caporali",
+  "regola": "In Italian fiction, direct speech goes in caporali «...»; the dialogue tag follows without a comma inside the quotes: '\"Not yet,\" he said.' → '«Non ancora» rispose lui.'. Use the passato remoto for the tags in past narratives.",
+  "rx_en": "\\\"[^\\\"\\n]{1,200}[?!,.]\\\"\\s+(he|she|they|I|we|\\w+)\\s+(said|asked|replied|answered|whispered|shouted|cried|added)\\b"
+ }
+]

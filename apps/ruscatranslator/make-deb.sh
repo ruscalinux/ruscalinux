@@ -24,7 +24,7 @@ HOMEPAGE="https://www.ruscalinux.org/"
 # predefiniti di menu e metainfo).
 LANGS="en $(cd lang && ls -1 -- *.json | sed 's/\.json$//' | grep -vx en | sort | tr '\n' ' ')"
 SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-$(date +%s)}"
-FILES="rusca_models.py ruscatranslator.py rusca_engine.py rusca_markdown.py markdown_it_mark.py raglin.py rag"
+FILES="rusca_models.py ruscatranslator.py rusca_engine.py rusca_markdown.py markdown_it_mark.py raglin.py traduzione.py revisore.py rag"
 
 die() { echo "ERRORE: $*" >&2; exit 1; }
 for l in en it; do [ -f "lang/$l.json" ] || die "manca lang/$l.json"; done
@@ -90,7 +90,7 @@ mkdir -p "$ROOT/DEBIAN" "$ROOT/usr/bin" "$SHARE/lang" "$DOC" \
 for f in $FILES; do
     if [ -d "$f" ]; then
         mkdir -p "$SHARE/$f"
-        install -m 644 "$f"/*.json "$SHARE/$f/"
+        install -m 644 "$f"/*.json "$f"/*.jsonl "$SHARE/$f/"
     else
         install -m 644 "$f" "$SHARE/$f"
     fi
@@ -242,6 +242,15 @@ $PKG ($VER) unstable; urgency=medium
     aggiunti cinese tradizionale, portoghese europeo, olandese, ucraino,
     ceco, vietnamita, svedese, rumeno, ungherese, greco e finlandese, con
     rilevamento automatico anche delle varianti.
+  * Revisione automatica tra italiano e inglese (revisore.py): scheda del
+    documento, esempi per fenomeno, verifica di numeri, Markdown, codice e
+    falsi amici, stima degli errori (MQM) e correzione mirata, tenuta solo
+    se non peggiora la verifica.
+  * Regole grammaticali (grammatica_it_en.json), falsi amici dall'inglese
+    con le rese vietate, 79 esempi tradotti a mano.
+  * La catena di traduzione è in traduzione.py, senza GTK: la usa anche il
+    banco di prova (tests/bench_ruscatranslator/).
+  * Corretto: delle correzioni finali dei file JSON restava solo la prima.
 
  -- $MAINT  $(LC_ALL=C date -Ru -d "@$SOURCE_DATE_EPOCH")
 CHANGELOG

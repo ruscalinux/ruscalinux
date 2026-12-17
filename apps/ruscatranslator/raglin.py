@@ -14,7 +14,12 @@
 #   5) correzioni deterministiche dopo la generazione (post-fix), SOLO di
 #      portata generale e per dominio, mai dentro codice, link o HTML;
 #   6) prompt di dominio (USI): generale, saggistica, letteratura, dialoghi;
-#   7) spia dei residui di lingua sorgente.
+#   7) spia dei residui di lingua sorgente;
+#   8) regole grammaticali (tipo "grammatica"): riconoscono un fenomeno nel
+#      blocco (da + durata, si impersonale, periodo ipotetico...), danno la
+#      regola al modello e, con "tag", scelgono gli esempi di revisore.py;
+#   9) "vietato_en" / "vietato_it": rese sbagliate di un falso amico, che la
+#      verifica di revisore.py cerca nella traduzione.
 #
 # Pulizia 1.99.2: tolte le regole costruite su singole frasi dei testi di
 # prova (consiglio di amministrazione, Leopardi, "sa di pesce", ...), che non
@@ -60,7 +65,7 @@ STOP_TUTTI = STOP_IT | STOP_EN
 PESI = {"pragmatica": 3, "idioma": 3, "falso_amico": 3, "regola": 3,
         "letteratura": 2, "terminologia": 2, "connettivo": 2, "hedging": 2,
         "culturema": 2, "metafora": 2, "convenzione": 3, "latinismo": 1,
-        "stile": 3, "postfix": 0}
+        "stile": 3, "grammatica": 3, "postfix": 0}
 
 REGOLE_QUALITA = (
     " QUALITY RULES: prefer target-language idiomatic equivalents over literal "
@@ -156,19 +161,30 @@ SEME = [
  {"tipo": "idioma", "it": "se fosse il caso di", "en": "whether it is/was worth …-ing (opportunità, non tempo)",
   "rx_it": r"se\s+fosse\s+il\s+caso\s+di", "rx_en": r"whether\s+it\s+(is|was)\s+worth"},
  {"tipo": "falso_amico", "it": "attuale", "en": "topical / relevant / present-day",
-  "rx_it": r"\battual(e|mente|i)\b", "rx_en": r"\btopical\b|\bpresent-day\b",
-  "warn": "IT 'attuale' ≠ EN 'current' (current è solo temporale): usa topical/relevant"},
+  "rx_it": r"\battual(e|i)\b", "rx_en": r"\btopical\b|\bpresent-day\b",
+  "vietato_en": [r"\bactual\b"],
+  "warn": "IT 'attuale' ≠ EN 'actual' (che significa 'reale'): usa current/topical/relevant"},
+ {"tipo": "falso_amico", "it": "attualmente", "en": "currently / at present",
+  "rx_it": r"\battualmente\b", "rx_en": r"\bcurrently\b|\bat\s+present\b",
+  "vietato_en": [r"\bactually\b"],
+  "warn": "≠ 'actually' (che significa 'in realtà')"},
  {"tipo": "falso_amico", "it": "eventualmente", "en": "if necessary / possibly",
   "rx_it": r"\beventualmente\b", "rx_en": r"\bif\s+necessary\b",
+  "vietato_en": [r"\beventually\b"],
   "warn": "≠ 'eventually' (che significa 'alla fine')"},
  {"tipo": "falso_amico", "it": "pretendere", "en": "demand / claim",
   "rx_it": r"\bpretend(e|eva|ono|ere)\b", "rx_en": r"\bdemand(s|ed)?\b|\bclaim(s|ed)?\b",
+  "vietato_en": [r"\bpretend(s|ed|ing)?\b"],
   "warn": "≠ 'pretend' (che significa 'fingere')"},
- {"tipo": "falso_amico", "it": "libreria", "en": "bookshop / bookstore",
-  "rx_it": r"\blibreria\b", "rx_en": r"\bbookshop\b|\bbookstore\b",
+ {"tipo": "falso_amico", "it": "libreria", "en": "bookshop / bookstore / bookcase",
+  "rx_it": r"\blibreria\b(?!\s+(software|di\s+(funzioni|classi|sistema)|condivisa|python|grafica|standard))",
+  "rx_en": r"\bbookshop\b|\bbookstore\b",
+  "vietato_en": [r"\blibrar(y|ies)\b"],
   "warn": "≠ 'library' (che significa 'biblioteca')"},
  {"tipo": "falso_amico", "it": "comportare", "en": "to entail / to involve",
-  "rx_it": r"\bcomport\w*", "rx_en": r"\bentail(s|ed)?\b|\binvolve(s|d)?\b",
+  "rx_it": r"\bcomport(a|ano|ava|avano|ato|ata|ati|ate|are|erebbe|erebbero|ò|arono)\b",
+  "rx_en": r"\bentail(s|ed)?\b|\binvolve(s|d)?\b",
+  "vietato_en": [r"\bbehav(e|es|ed|ing)\b"],
   "warn": "≠ 'to behave'"},
  {"tipo": "regola", "it": "Dott. / Prof. / Ing. (titoli)", "en": "Dr. / Prof. / Eng. — preserve titles verbatim",
   "rx_it": r"\b(Dott|Prof|Ing)\.",
@@ -242,6 +258,9 @@ RITIRATE = {
     r"\bsmell(s|ed|ing)?\b(?= (?:like|of) (?:fish|soap|nothing))",
     r"«", r"»",
     "Translate:\\s*«",
+    # Virgolette -> caporali senza limite di dominio (vecchio saggistica_it_en.json):
+    # vale solo la regola del seme, limitata a letteratura e dialoghi.
+    "\"([^\"\\n]{1,300})\"",
 }
 
 # ── Spia anti-residui: marcatori DISTINTIVI della sorgente ─────────────────
@@ -297,16 +316,29 @@ def carica_kb():
     if _KB is not None:
         return _KB
     _ensure_user_dir()
-    entries, visti = [], set()
+    entries, visti = [], {}
 
     def aggiungi(lista):
         for e in lista:
             if not isinstance(e, dict) or _ritirata(e):
                 continue
-            k = (e.get("tipo"), e.get("it"), e.get("en"))
+            # Le correzioni finali non hanno "it"/"en": si distinguono per le
+            # espressioni. Fino alla 2.00.0 la chiave era sempre (postfix,
+            # None, None) e di tutte le correzioni dei file restava la prima.
+            if e.get("tipo") == "postfix":
+                k = ("postfix", e.get("rx_en"), e.get("rx_it"))
+            else:
+                k = (e.get("tipo"), e.get("it"), e.get("en"))
             if k not in visti:
-                visti.add(k)
-                entries.append(e)
+                visti[k] = len(entries)
+                entries.append(dict(e))
+            else:
+                # La voce di un livello più alto vince, ma i controlli e i
+                # fenomeni di quella più bassa restano, se lei non li ha.
+                prima = entries[visti[k]]
+                for campo, valore in e.items():
+                    if (campo.startswith("vietato_") or campo == "tag") and campo not in prima:
+                        prima[campo] = valore
 
     for d in (DIR_RAG, DIR_RAG_PKG, DIR_RAG_SRC):
         if not os.path.isdir(d):
@@ -339,7 +371,7 @@ def _rx(e, lato):
     if chiave in _RX_CACHE:
         return _RX_CACHE[chiave]
     pat = e.get("rx_" + lato)
-    if not pat and e.get(lato):
+    if not pat and e.get(lato) and e.get("tipo") != "grammatica":
         pat = r"(?<!\w)" + re.escape(e[lato]) + r"(?!\w)"
     rx = None
     if pat:
@@ -384,6 +416,9 @@ def blocco_hint(hints, tgt, glossario=None, tm=None, coda=""):
     if hints:
         righe.append("[LINGUISTIC RAG — binding equivalents for this chunk]")
         for e, match in hints:
+            if e.get("regola"):
+                righe.append(f"- GRAMMAR: \"{match}\" → {e['regola']}")
+                continue
             val = e.get(tgt) or e.get("en") or e.get("it")
             riga = f"- {e.get('tipo', '?').upper()}: \"{match}\" → \"{val}\""
             if e.get("nota"):
