@@ -514,5 +514,10 @@
   "fn_order": "順序",
   "fn_reformulation": "言い換え",
   "fn_conclusion": "結論",
-  "outline_sign_tip": "段落の冒頭の接続語とその働き。追加だけの文章は論証ではなく列挙です。"
+  "outline_sign_tip": "段落の冒頭の接続語とその働き。追加だけの文章は論証ではなく列挙です。",
+  "ed_summary_notes": "「{part}」で見直す点: {n}",
+  "ed_count": "{i}/{n}",
+  "ed_goto": "該当箇所へ",
+  "ed_mark_done": "済み",
+  "ed_mark_undo": "未完了"
 }

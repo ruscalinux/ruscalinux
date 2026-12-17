@@ -514,5 +514,10 @@
   "fn_order": "kolejność",
   "fn_reformulation": "przeformułowanie",
   "fn_conclusion": "wniosek",
-  "outline_sign_tip": "Spójnik otwierający akapit i jego funkcja. Tekst złożony z samych dodań to lista, a nie rozumowanie."
+  "outline_sign_tip": "Spójnik otwierający akapit i jego funkcja. Tekst złożony z samych dodań to lista, a nie rozumowanie.",
+  "ed_summary_notes": "Miejsca do przejrzenia w „{part}”: {n}",
+  "ed_count": "{i} z {n}",
+  "ed_goto": "Przejdź do fragmentu",
+  "ed_mark_done": "Gotowe",
+  "ed_mark_undo": "Do poprawy"
 }

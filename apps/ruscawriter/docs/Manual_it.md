@@ -178,7 +178,7 @@ Un modello linguistico che gira **su questo computer** può leggere il testo com
 1. Importa un modello GGUF con **RuscaModels** (serve anche il pacchetto `ruscallama-engine`).
 2. Menu principale → **Preferenze** (Ctrl+,) → **Editor** → scegli il modello. Il valore predefinito è **Nessun modello**: finché resta così, RuscaWriter non avvia niente e non apre nessuna connessione.
 3. A destra compare la pagina **Editor**:
-   - **Note dell'editor**: dove un lettore si fermerebbe nella parte aperta (chiarezza, logica, prove e fonti, termini da spiegare, livello del lettore, ordine). Ogni nota cita il passo, dice qual è il problema e **come intervenire** («dividi la frase in due», «sposta il dato dopo l'esempio», «aggiungi la fonte»); un clic seleziona il passo. Le note che propongono frasi riscritte, o che citano un passo che non c'è, vengono scartate;
+   - **Note dell'editor** (una scheda per nota, con il tipo, il passo citato, il problema e, in evidenza, come intervenire; **Vai al passo** lo seleziona, **Fatto** attenua la nota): dove un lettore si fermerebbe nella parte aperta (chiarezza, logica, prove e fonti, termini da spiegare, livello del lettore, ordine). Ogni nota cita il passo, dice qual è il problema e **come intervenire** («dividi la frase in due», «sposta il dato dopo l'esempio», «aggiungi la fonte»); un clic seleziona il passo. Le note che propongono frasi riscritte, o che citano un passo che non c'è, vengono scartate;
    - **Giudizio sulla parte**: che cosa funziona e fino a tre interventi, in ordine di importanza, ognuno con il modo di farlo, più una frase d'insieme;
    - **Riassunto inverso**: che cosa dice davvero ogni paragrafo, da confrontare con ciò che volevi dire;
    - **Domande del lettore**: tre domande di un lettore scettico;
@@ -194,6 +194,8 @@ Il Markdown segue lo standard CommonMark, come in RuscaMark e RuscaLLama: antepr
 ---
 
 ## 6. Vista e aspetto
+
+Quando l'area di scrittura è più larga della colonna di lettura, il testo sta su un **foglio** appoggiato su una scrivania di un tono più scuro, con i colori del tema scelto (anche nel modo scuro). Nei saggi, sotto il nome di ogni parte una barra sottile mostra le parole scritte rispetto all'obiettivo della parte, e una barra in basso quelle di tutto il saggio; a obiettivo raggiunto la barra si fa più quieta. Le segnalazioni della Revisione sono una linea sottile sotto le parole, non l'onda rossa degli errori di ortografia.
 
 | Azione | Scorciatoia |
 |---|---|

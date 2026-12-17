@@ -9,6 +9,16 @@ One line per change.
 
 ## [Unreleased]
 
+- **Improved** — the writing area: the text sits on a sheet laid on a
+  desk, in the theme's colours; part title in a larger size; Review
+  findings underlined with a quiet line instead of a wave
+- **Added** — in essays, a thin progress bar under each part (words against
+  the part's target) and one in the status bar for the whole essay (or for
+  the book's word goal)
+- **Improved** — *Editor*: each note is a card with its kind, the quoted
+  passage, the problem and how to fix it, with *Go to passage* and *Done*;
+  the assessment shows the priorities numbered and the strengths ticked
+
 - **Added** — *Final read-through* at the bottom of the *Review* page
   (essays only): seven items to tick by hand, saved in the project; beside
   those it can check (thesis in the introduction, objection, conclusion,

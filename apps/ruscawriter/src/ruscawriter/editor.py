@@ -81,7 +81,8 @@ import threading
 import gi
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Adw, Gtk, Gdk, Pango, GLib, Gio
+gi.require_version("Graphene", "1.0")
+from gi.repository import Adw, Gtk, Gdk, Pango, GLib, Gio, Graphene
 try:
     gi.require_version("GdkPixbuf", "2.0")
     from gi.repository import GdkPixbuf
@@ -407,6 +408,12 @@ RIGHT_MIN_PX = 200
 CENTER_MIN_PX = 360
 
 
+SHEET_PAD = 48          # carta ai lati del testo, in pixel
+SHEET_MIN_DESK = 24     # scrivania minima ai lati del foglio, per disegnarlo
+SHEET_TOP = 32          # aria sopra la prima riga e sotto l'ultima
+GOAL_BAR_PX = 120       # barra dell'obiettivo di parole, in basso
+
+
 def _vista_che_segue_la_larghezza(base):
     """EN — the editor view, which calls back whenever it receives a new
     width. The reading margins depend on the real width of the text area,
@@ -426,6 +433,27 @@ def _vista_che_segue_la_larghezza(base):
             super().__init__(**kwargs)
             self._on_width = on_width
             self._ultima_larghezza = -1
+            # (scrivania, foglio, bordo) come Gdk.RGBA, o None: niente foglio
+            self.sheet_colors = None
+
+        def do_snapshot_layer(self, layer, snapshot):
+            """Sotto il testo: la scrivania e il foglio con il suo bordo,
+            se ai lati della colonna di lettura c'è posto."""
+            if layer != Gtk.TextViewLayer.BELOW_TEXT or not self.sheet_colors:
+                return
+            left, right = self.get_left_margin(), self.get_right_margin()
+            if min(left, right) < SHEET_PAD + SHEET_MIN_DESK:
+                return
+            desk, paper, edge = self.sheet_colors
+            vis = self.get_visible_rect()
+            w = self.get_width()
+            x0 = vis.x + left - SHEET_PAD
+            x1 = vis.x + w - right + SHEET_PAD
+            rect = Graphene.Rect()
+            snapshot.append_color(desk, rect.init(vis.x, vis.y, w, vis.height))
+            snapshot.append_color(paper, Graphene.Rect().init(x0, vis.y, x1 - x0, vis.height))
+            snapshot.append_color(edge, Graphene.Rect().init(x0 - 1, vis.y, 1, vis.height))
+            snapshot.append_color(edge, Graphene.Rect().init(x1, vis.y, 1, vis.height))
 
         def do_size_allocate(self, width, height, baseline):
             base.do_size_allocate(self, width, height, baseline)
@@ -1306,6 +1334,24 @@ class RuscaWriterWindow(EssayMixin, OutlineMixin, SourcesMixin, ReviewMixin,
                 self._theme_provider.load_from_data(css, -1)
             except Exception:
                 pass
+        self._update_sheet()
+
+    def _update_sheet(self):
+        """I colori della scrivania e del foglio, dalla tavolozza corrente."""
+        view = getattr(self, "text_view", None)
+        if view is None or not hasattr(view, "sheet_colors"):
+            return
+        pal = self.palette()
+        colors = []
+        for key in ("desk_bg", "editor_bg", "page_edge"):
+            c = Gdk.RGBA()
+            if not c.parse(pal.get(key) or ""):
+                view.sheet_colors = None
+                view.queue_draw()
+                return
+            colors.append(c)
+        view.sheet_colors = tuple(colors)
+        view.queue_draw()
 
     # ---- layout -------------------------------------------------------------
     def _content_width(self):
@@ -2302,7 +2348,7 @@ class RuscaWriterWindow(EssayMixin, OutlineMixin, SourcesMixin, ReviewMixin,
         self.center_title = Gtk.Label(label="Testo", xalign=0, margin_start=12,
                                       margin_top=8, margin_bottom=6,
                                       ellipsize=Pango.EllipsizeMode.END)
-        self.center_title.add_css_class("heading")
+        self.center_title.add_css_class("title-4")
         center.append(self.center_title)
         # EN/IT: essay only: thesis, purpose and guide questions
         # / solo saggio: tesi, scopo e domande guida
@@ -2331,8 +2377,9 @@ class RuscaWriterWindow(EssayMixin, OutlineMixin, SourcesMixin, ReviewMixin,
             self.text_buffer = self.text_view.get_buffer()
         self.text_view.set_wrap_mode(Gtk.WrapMode.WORD)
         self.text_view.add_css_class("text-editor")
-        self.text_view.set_top_margin(16)
-        self.text_view.set_bottom_margin(16)
+        self.text_view.set_top_margin(SHEET_TOP)
+        self.text_view.set_bottom_margin(SHEET_TOP)
+        self._update_sheet()
         pal = self.palette()
         head_color = pal["head"]
         self._md_tags = {
@@ -2507,7 +2554,12 @@ class RuscaWriterWindow(EssayMixin, OutlineMixin, SourcesMixin, ReviewMixin,
                                       ellipsize=Pango.EllipsizeMode.END)
         statusbar.set_center_widget(self.detail_label)
         self.totalcount_label = Gtk.Label(label="Totale progetto: 0", xalign=1)
+        # avanzamento verso l'obiettivo di parole, quando c'è
+        self.goal_bar = Gtk.ProgressBar(valign=Gtk.Align.CENTER, visible=False)
+        self.goal_bar.set_size_request(GOAL_BAR_PX, -1)
+        self.goal_bar.add_css_class("rw-progress")
         end = Gtk.Box(spacing=6)
+        end.append(self.goal_bar)
         end.append(self.totalcount_label)
         end.append(self.spell_combo)
         end.append(self.font_size_spin)
@@ -2533,15 +2585,62 @@ class RuscaWriterWindow(EssayMixin, OutlineMixin, SourcesMixin, ReviewMixin,
             self.lbl_right.set_text(self.right_stack.get_page(child).get_title() or "")
 
     def _chapter_item_setup(self, factory, list_item):
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
         label = Gtk.Label(xalign=0)
         label.set_ellipsize(Pango.EllipsizeMode.END)
         label.add_css_class("chapter-list")
-        list_item.set_child(label)
+        box.append(label)
+        # nel saggio: le parole della parte rispetto al suo obiettivo
+        bar = Gtk.ProgressBar(visible=False)
+        bar.add_css_class("rw-progress")
+        box.append(bar)
+        box._rw_label, box._rw_bar = label, bar
+        list_item.set_child(box)
 
     def _chapter_item_bind(self, factory, list_item):
-        label = list_item.get_child()
+        box = list_item.get_child()
         item = list_item.get_item()
-        label.set_text(item.get_string())
+        box._rw_label.set_text(item.get_string())
+        pos = list_item.get_position()
+        if not hasattr(self, "_part_bars"):
+            self._part_bars = {}
+        self._part_bars[pos] = box._rw_bar
+        self._fill_part_bar(pos)
+
+    def _fill_part_bar(self, pos):
+        bar = getattr(self, "_part_bars", {}).get(pos)
+        if bar is None:
+            return
+        ci = self._row_to_index(pos)
+        if not self.project.is_essay() or not (0 <= ci < len(self.project.chapters)):
+            bar.set_visible(False)
+            return
+        ch = self.project.chapters[ci]
+        self._set_progress(bar, self._count_words(ch.text),
+                           int(getattr(ch, "target_words", 0) or 0))
+
+    def _update_part_bar(self):
+        """L'avanzamento della parte aperta, mentre si scrive."""
+        if self.current is None or self.current not in self.project.chapters:
+            return
+        self._fill_part_bar(self._index_to_row(self.project.chapters.index(self.current)))
+
+    @staticmethod
+    def _set_progress(bar, words, goal):
+        """Una barra d'avanzamento: visibile solo con un obiettivo; a
+        obiettivo raggiunto prende il colore quieto dei segni."""
+        if not goal:
+            bar.set_visible(False)
+            return
+        bar.set_visible(True)
+        bar.set_fraction(min(1.0, words / goal))
+        if words >= goal:
+            bar.add_css_class("rw-done")
+        else:
+            bar.remove_css_class("rw-done")
+        tip = f"{words} / {goal}"
+        bar.set_tooltip_text(tip)
+        bar.update_property([Gtk.AccessibleProperty.LABEL], [tip])
 
     def _update_tag_colors(self):
         """Riallinea i colori del testo Markdown alla tavolozza corrente.
@@ -2596,6 +2695,10 @@ class RuscaWriterWindow(EssayMixin, OutlineMixin, SourcesMixin, ReviewMixin,
             detail += "    " + self.t("goal_status",
                                       c=total, g=self.word_goal, p=pct)
         self.detail_label.set_text(detail)
+        goal = (self.project.essay.get("target_words", 0) if self.project.is_essay()
+                else getattr(self, "word_goal", 0))
+        self._set_progress(self.goal_bar, total, goal)
+        self._update_part_bar()
 
     def _chapter_title(self, ch):
         return ch.title_with_fallback(

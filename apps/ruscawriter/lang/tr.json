@@ -514,5 +514,10 @@
   "fn_order": "sıra",
   "fn_reformulation": "yeniden ifade",
   "fn_conclusion": "varılan sonuç",
-  "outline_sign_tip": "Paragrafı açan bağlaç ve işlevi. Yalnızca eklemelerden oluşan bir metin akıl yürütme değil, listedir."
+  "outline_sign_tip": "Paragrafı açan bağlaç ve işlevi. Yalnızca eklemelerden oluşan bir metin akıl yürütme değil, listedir.",
+  "ed_summary_notes": "“{part}” içinde bakılacak noktalar: {n}",
+  "ed_count": "{i}/{n}",
+  "ed_goto": "Bölüme git",
+  "ed_mark_done": "Tamam",
+  "ed_mark_undo": "Yapılmadı"
 }

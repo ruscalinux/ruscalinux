@@ -514,5 +514,10 @@
   "fn_order": "volgorde",
   "fn_reformulation": "herformulering",
   "fn_conclusion": "conclusie",
-  "outline_sign_tip": "Het verbindingswoord aan het begin van de alinea en zijn functie. Een tekst met alleen toevoegingen is een lijst, geen redenering."
+  "outline_sign_tip": "Het verbindingswoord aan het begin van de alinea en zijn functie. Een tekst met alleen toevoegingen is een lijst, geen redenering.",
+  "ed_summary_notes": "Punten om na te kijken in ‘{part}’: {n}",
+  "ed_count": "{i} van {n}",
+  "ed_goto": "Naar de passage",
+  "ed_mark_done": "Klaar",
+  "ed_mark_undo": "Nog doen"
 }

@@ -169,6 +169,23 @@ def run_checks(win, app):
           win.wordcount_label.get_text() == "Parte: 5 di 300 parole")
     check("parole del saggio rispetto all'obiettivo",
           win.totalcount_label.get_text() == "Saggio: 5 di 2000 parole")
+    check("la barra in basso mostra l'avanzamento verso l'obiettivo",
+          win.goal_bar.get_visible() and abs(win.goal_bar.get_fraction() - 5 / 2000) < 1e-6)
+    ci = win.project.chapters.index(win.current)
+    bar = win._part_bars.get(win._index_to_row(ci))
+    check("e l'elenco delle parti quella della parte",
+          bar is not None and bar.get_visible() and abs(bar.get_fraction() - 5 / 300) < 1e-6)
+    check("le parti senza obiettivo non hanno barra",
+          not any(b.get_visible() for r, b in win._part_bars.items()
+                  if r != win._index_to_row(ci)))
+    check("il foglio ha i colori della tavolozza", win.text_view.sheet_colors is not None)
+    dark_before = [c.to_string() for c in win.text_view.sheet_colors]
+    win.on_toggle_dark()
+    pump(30)
+    check("e cambiano con il modo scuro",
+          [c.to_string() for c in win.text_view.sheet_colors] != dark_before)
+    win.on_toggle_dark()
+    pump(30)
 
     print("\n== Cambio di parte ==")
     win._select_row(3)

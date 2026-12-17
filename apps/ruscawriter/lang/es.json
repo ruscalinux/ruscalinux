@@ -514,5 +514,10 @@
   "fn_order": "orden",
   "fn_reformulation": "reformulación",
   "fn_conclusion": "conclusión",
-  "outline_sign_tip": "El conector que abre el párrafo y su función. Un texto hecho solo de adiciones es una lista, no un razonamiento."
+  "outline_sign_tip": "El conector que abre el párrafo y su función. Un texto hecho solo de adiciones es una lista, no un razonamiento.",
+  "ed_summary_notes": "Puntos que revisar en «{part}»: {n}",
+  "ed_count": "{i} de {n}",
+  "ed_goto": "Ir al pasaje",
+  "ed_mark_done": "Hecho",
+  "ed_mark_undo": "Por revisar"
 }

@@ -514,5 +514,10 @@
   "fn_order": "ordine",
   "fn_reformulation": "reformulare",
   "fn_conclusion": "concluzie",
-  "outline_sign_tip": "Conectorul care deschide paragraful și funcția lui. Un text format doar din adăugări este o listă, nu un raționament."
+  "outline_sign_tip": "Conectorul care deschide paragraful și funcția lui. Un text format doar din adăugări este o listă, nu un raționament.",
+  "ed_summary_notes": "Puncte de revăzut în „{part}”: {n}",
+  "ed_count": "{i} din {n}",
+  "ed_goto": "Mergi la pasaj",
+  "ed_mark_done": "Gata",
+  "ed_mark_undo": "De revăzut"
 }

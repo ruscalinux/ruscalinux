@@ -514,5 +514,10 @@
   "fn_order": "顺序",
   "fn_reformulation": "换言之",
   "fn_conclusion": "结论",
-  "outline_sign_tip": "段首的关联词及其作用。只有补充的文本是罗列，而不是论证。"
+  "outline_sign_tip": "段首的关联词及其作用。只有补充的文本是罗列，而不是论证。",
+  "ed_summary_notes": "“{part}”中需要查看的地方：{n}",
+  "ed_count": "{i}/{n}",
+  "ed_goto": "转到该处",
+  "ed_mark_done": "已处理",
+  "ed_mark_undo": "未处理"
 }

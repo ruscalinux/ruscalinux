@@ -514,5 +514,10 @@
   "fn_order": "순서",
   "fn_reformulation": "바꿔 말하기",
   "fn_conclusion": "결론",
-  "outline_sign_tip": "문단을 여는 접속어와 그 기능. 추가만 있는 글은 논증이 아니라 나열입니다."
+  "outline_sign_tip": "문단을 여는 접속어와 그 기능. 추가만 있는 글은 논증이 아니라 나열입니다.",
+  "ed_summary_notes": "“{part}”에서 살펴볼 점: {n}",
+  "ed_count": "{i}/{n}",
+  "ed_goto": "해당 부분으로",
+  "ed_mark_done": "완료",
+  "ed_mark_undo": "미완료"
 }

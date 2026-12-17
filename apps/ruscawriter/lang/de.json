@@ -514,5 +514,10 @@
   "fn_order": "Reihenfolge",
   "fn_reformulation": "Umformulierung",
   "fn_conclusion": "Schluss",
-  "outline_sign_tip": "Das Bindewort am Anfang des Absatzes und seine Funktion. Ein Text nur aus Ergänzungen ist eine Liste, keine Argumentation."
+  "outline_sign_tip": "Das Bindewort am Anfang des Absatzes und seine Funktion. Ein Text nur aus Ergänzungen ist eine Liste, keine Argumentation.",
+  "ed_summary_notes": "Zu prüfende Stellen in „{part}“: {n}",
+  "ed_count": "{i} von {n}",
+  "ed_goto": "Zur Stelle",
+  "ed_mark_done": "Erledigt",
+  "ed_mark_undo": "Noch offen"
 }
