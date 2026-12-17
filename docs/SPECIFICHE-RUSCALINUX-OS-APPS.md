@@ -1940,7 +1940,7 @@ Traduzione di documenti Markdown tra le 26 lingue della sezione 9: inglese, ital
 3. Premere “Traduci” (Ctrl+Invio).
 4. Rileggere la traduzione nel riquadro di destra e salvarla (Ctrl+S).
 
-Tra italiano e inglese il programma usa una base di conoscenza linguistica, un glossario del documento e la memoria delle traduzioni salvate.
+Tra italiano e inglese il programma usa una base di conoscenza linguistica con regole grammaticali, un glossario del documento e la memoria delle traduzioni salvate; con la **revisione automatica** (Preferenze) legge prima il documento, traduce con esempi accanto, controlla numeri, Markdown e falsi amici e corregge gli errori che trova.
 
 Entrambi i programmi usano **ruscallama-engine**, cioè llama.cpp, software esterno con licenza MIT. Tutto resta sul computer.
 
@@ -2182,7 +2182,7 @@ Translation of Markdown documents between the 26 languages of RuscaLinux OS Apps
 3. Press "Translate" (Ctrl+Enter).
 4. Review the translation in the right pane and save it (Ctrl+S).
 
-Between Italian and English the program uses a linguistic knowledge base, a document glossary and the memory of saved translations.
+Between Italian and English the program uses a linguistic knowledge base with grammar rules, a document glossary and the memory of saved translations; with **automatic review** (Preferences) it first reads the document, translates with examples alongside, checks numbers, Markdown and false friends, and fixes the errors it finds.
 
 Both programs use **ruscallama-engine**, that is llama.cpp, an external component under the MIT license. Everything stays on the computer.
 

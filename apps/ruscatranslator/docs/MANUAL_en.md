@@ -45,6 +45,24 @@ Between Italian and English, RuscaTranslator adds a **linguistic RAG** (`raglin.
 - **Translation memory**: when you save a reviewed translation, pairs of paragraphs become references for future translations (only if the number of paragraphs matches).
 - **Leftover check**: if a part still contains source-language text, that part is translated again once.
 - **Final corrections**: a few declared, general-purpose corrections, for example *smart working* → *remote work*. They never touch code, links or HTML; some apply only to certain text types.
+- **Grammar rules**: they spot the places where the two languages work differently (*da* + duration, impersonal *si*, conditionals, centuries, number format, gender of job titles…) and give the model the right rule.
+
+### Automatic review
+
+With **automatic review** (Preferences → Automatic Review) RuscaTranslator works like a human translator:
+
+1. it **reads the document** and writes a brief: topic, register, form of address, narrator, key terms;
+2. it **translates** each part with two or three hand-translated **examples** next to it, chosen for the features the part contains;
+3. it **checks** numbers, Markdown, code, links, glossary and false friends by itself (*eventualmente* → *eventually* is an error);
+4. it **rereads**: the model lists the errors in its own translation and fixes only those. The fix is kept only if the checks do not get worse and the text has not been rewritten from scratch.
+
+| Mode | When it rereads | Time |
+|---|---|---|
+| Off | Never: as in earlier versions | — |
+| Only when needed | When the checks find a problem or the part contains a known false friend | A little slower |
+| Always | Every part | About twice as long |
+
+With review on, parts are shorter (3000 characters instead of 6000): the model sees errors more easily.
 
 You can add your own entries in `~/.config/ruscatranslator/rag/personale.json`. The format is described in `README-RAG.md`, in the package documentation.
 
@@ -59,6 +77,7 @@ You can add your own entries in `~/.config/ruscatranslator/rag/personale.json`. 
 | CPU Threads | As many as the physical cores is recommended |
 | Context | 8192 is enough for 6000-character parts |
 | Linguistic Knowledge | The RAG described above |
+| Automatic Review | Off, Only when needed (default), Always: see above |
 
 Engine options apply when the engine restarts: a notice at the top offers **Restart Engine**.
 

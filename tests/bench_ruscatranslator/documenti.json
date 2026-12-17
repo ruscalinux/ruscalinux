@@ -1,0 +1,114 @@
+[
+ {
+  "id": "doc-it-saggio",
+  "dir": "it-en",
+  "uso": "saggistica",
+  "file": "it-saggio-affreschi.md",
+  "ref": "it-saggio-affreschi.ref.md",
+  "deve": [
+   "second half of the (fifteenth|15th) century",
+   "\\b(sixteenth|16th)(-| )century\\b",
+   "\\b1980s\\b",
+   "\\bcf\\.",
+   "\\bpp\\. 112 ?(ff\\.|et seq\\.)",
+   "\\[\\^1\\]",
+   "^\\[\\^1\\]:",
+   "140 (m²|square met(re|er)s|sq\\.? ?m)",
+   "(Superintendency|Soprintendenza|heritage (office|authority))",
+   "\\bwhether it was (right|worth|appropriate|advisable|wise|a good idea|necessary)",
+   "^\\| *Phase *\\|",
+   "\\b(would have|could have) (meant|entailed|led to|caused|resulted in)"
+  ],
+  "non_deve": [
+   "\\bfifteen hundred",
+   "\\bcfr\\.",
+   "\\bsegg\\.",
+   "\\bwould have behaved\\b",
+   "\\bthe case to\\b",
+   "\\bin the 80s\\b",
+   "\\bQuattrocento\\b",
+   "\\bCinquecento\\b"
+  ],
+  "nota": "secoli, convenzioni bibliografiche, nota a piè di pagina, tabella, periodo ipotetico"
+ },
+ {
+  "id": "doc-it-racconto",
+  "dir": "it-en",
+  "uso": "letteratura",
+  "file": "it-racconto-treno.md",
+  "ref": "it-racconto-treno.ref.md",
+  "deve": [
+   "\\b(for three weeks|three weeks)\\b",
+   "\\bhad been (putting off|postponing|delaying)",
+   "\\b(I wish|If only)\\b",
+   "\\b(call|ring|phone|rang|called|rung|phoned)\\w* her\\b",
+   "^# ",
+   "\\bplatform\\b"
+  ],
+  "non_deve": [
+   "[«»]",
+   "\\bMaybe\\b",
+   "\\bImagine\\b",
+   "\\b(soppresso|binario|regionale)\\b",
+   "\\bcalled him\\b",
+   "\\bgrandson\\b"
+  ],
+  "nota": "discorso indiretto libero, Magari, passaggio tu→Lei, genere dell'oggetto (chiamata)"
+ },
+ {
+  "id": "doc-it-avviso",
+  "dir": "it-en",
+  "uso": "generale",
+  "file": "it-avviso-contributi.md",
+  "ref": "it-avviso-contributi.ref.md",
+  "deve": [
+   "3,000(\\.00)?",
+   "7,500(\\.00)?",
+   "4,250\\.50",
+   "\\b31 January 2027|January 31,? 2027",
+   "\\]\\(https://servizi\\.comune\\.valfonda\\.example/bandi\\)",
+   "\\b(grants?|non-repayable)\\b",
+   "\\bDr\\.? (Laura )?Ferretti\\b",
+   "\\b(inadmissible|ineligible|rejected|not be accepted|invalid)\\b",
+   "\\btenants?\\b",
+   "\\bTuesdays? and Thursdays?\\b",
+   "^### ",
+   "^- "
+  ],
+  "non_deve": [
+   "3\\.000,00",
+   "\\bIt is informed\\b",
+   "\\bMrs\\.? (Laura )?Ferretti\\b",
+   "\\beventual\\b",
+   "\\bwithin and not (later|beyond)\\b",
+   "\\bmanagerial determination\\b",
+   "\\bcondomini\\b"
+  ],
+  "nota": "registro amministrativo, cifre, date, tabella, elenco, link, titolo femminile"
+ },
+ {
+  "id": "doc-en-guida",
+  "dir": "en-it",
+  "uso": "generale",
+  "file": "en-guida-backup.md",
+  "ref": "en-guida-backup.ref.md",
+  "deve": [
+   "```bash\\nlsblk -o NAME,SIZE,MOUNTPOINT\\n```",
+   "```bash\\nrsync -aAX --delete --info=progress2 ~/ /media/backup/home/\\n```",
+   "`--delete`",
+   "`rsync`",
+   "^> \\*\\*(Attenzione|Avviso|Avvertenza)( ?:\\*\\*|\\*\\*:)",
+   "\\b(alla fine|prima o poi|col tempo|in seguito|a un certo punto|più avanti)\\b",
+   "\\b(davvero|effettivamente|realmente|veramente)\\b",
+   "\\bcartella (home|personale|Home)\\b"
+  ],
+  "non_deve": [
+   "\\beventualmente\\b",
+   "\\battualmente\\b",
+   "\\bguarda attraverso\\b",
+   "\\bcammin",
+   "\\bWarning\\b"
+  ],
+  "nota": "codice intatto, falsi amici (eventually, actually), seconda persona, avvertenza"
+ }
+]
