@@ -1629,6 +1629,15 @@ class RuscaWriterWindow(EssayMixin, OutlineMixin, SourcesMixin, ReviewMixin,
             total = allocated
         if total <= 1:
             return False
+        # EN/IT: a right column saved while the word tabs forced it wide
+        # (before 0007) goes back to its default, once.
+        # / una colonna di destra salvata quando le linguette a parole la
+        # forzavano larga (prima della 0007) torna alla misura predefinita,
+        # una volta.
+        if not self.settings.get("right_px_icons"):
+            self.settings["right_px_icons"] = True
+            if (self.settings.get("right_px") or 0) > int(total * RIGHT_FRAC) + 40:
+                self.settings.pop("right_px", None)
         left_w, _centro, right_w = split_columns(
             total,
             self.settings.get("left_px"), self.settings.get("right_px"),
@@ -2413,7 +2422,8 @@ class RuscaWriterWindow(EssayMixin, OutlineMixin, SourcesMixin, ReviewMixin,
         right = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         right_head = Gtk.Box(spacing=6)
         self.lbl_right = Gtk.Label(label="", xalign=0, margin_start=12,
-                                   margin_top=8, margin_bottom=6)
+                                   margin_top=8, margin_bottom=6, hexpand=True,
+                                   ellipsize=Pango.EllipsizeMode.END)
         self.lbl_right.add_css_class("heading")
         right_head.append(self.lbl_right)
         # EN: in an essay the right column has two pages, the sheet and the
@@ -2421,9 +2431,19 @@ class RuscaWriterWindow(EssayMixin, OutlineMixin, SourcesMixin, ReviewMixin,
         # IT: nel saggio la colonna di destra ha due pagine, la scheda e le
         #     note; nel libro solo le note, come prima.
         self.right_stack = Gtk.Stack(vexpand=True)
+        # EN: icons, not words: five words side by side made the column at
+        #     least 672 px wide and squeezed the text. The name of the open
+        #     page is written next to them (lbl_right), each icon has it as
+        #     a tooltip.
+        # IT: icone, non parole: cinque parole affiancate rendevano la
+        #     colonna larga almeno 672 px e stringevano il testo. Il nome
+        #     della pagina aperta è scritto accanto (lbl_right), e ogni icona
+        #     lo ha come suggerimento.
         self.right_switcher = Gtk.StackSwitcher(stack=self.right_stack,
-                                                margin_start=6, margin_top=6,
-                                                margin_bottom=6, visible=False)
+                                                margin_end=6, margin_top=6,
+                                                margin_bottom=6, visible=False,
+                                                halign=Gtk.Align.END)
+        self.right_stack.connect("notify::visible-child", self._on_right_page)
         right_head.append(self.right_switcher)
         right.append(right_head)
         self.note_view = Gtk.TextView(top_margin=12, bottom_margin=12,
@@ -2436,21 +2456,25 @@ class RuscaWriterWindow(EssayMixin, OutlineMixin, SourcesMixin, ReviewMixin,
         sw_right.set_policy(Gtk.PolicyType.AUTOMATIC, Gtk.PolicyType.AUTOMATIC)
         sw_right.set_vexpand(True)
         sw_right.set_child(self.note_view)
-        self.right_stack.add_titled(self._build_essay_sheet(), "sheet",
-                                    self.t("col_sheet"))
-        self.right_stack.add_titled(self._build_sources_page(), "sources",
-                                    self.t("src_title"))
-        self.right_stack.add_titled(sw_right, "notes", self.t("col_notes"))
+        for widget, name, key, icon in (
+                (self._build_essay_sheet(), "sheet", "col_sheet", "document-properties-symbolic"),
+                (self._build_sources_page(), "sources", "src_title",
+                 "bookmark-new-symbolic"),
+                (sw_right, "notes", "col_notes", "text-x-generic-symbolic")):
+            page = self.right_stack.add_titled(widget, name, self.t(key))
+            page.set_icon_name(icon)
         # EN/IT: the Review page, shown only while the Review is on
         # / la pagina della Revisione, visibile solo a Revisione accesa
         review_page = self._build_review_page()
-        self.right_stack.add_titled(review_page, "review", self.t("review_title"))
-        self.right_stack.get_page(review_page).set_visible(False)
+        page = self.right_stack.add_titled(review_page, "review", self.t("review_title"))
+        page.set_icon_name("object-select-symbolic")
+        page.set_visible(False)
         # EN/IT: the Editor, only with a local model chosen in Preferences
         # / l'Editor, solo con un modello locale scelto nelle Preferenze
         ed_page = self._build_ed_page()
-        self.right_stack.add_titled(ed_page, "editor_ai", self.t("ed_tab"))
-        self.right_stack.get_page(ed_page).set_visible(False)
+        page = self.right_stack.add_titled(ed_page, "editor_ai", self.t("ed_tab"))
+        page.set_icon_name("document-edit-symbolic")
+        page.set_visible(False)
         self.right_stack.set_visible_child_name("notes")
         right.append(self.right_stack)
 
@@ -2501,6 +2525,12 @@ class RuscaWriterWindow(EssayMixin, OutlineMixin, SourcesMixin, ReviewMixin,
         # stato iniziale corretto di barra menu / pulsante hamburger
         self._sync_menu_chrome()
         GLib.idle_add(self._update_reading_margins)
+
+    def _on_right_page(self, *_):
+        """Il nome della pagina aperta a destra, accanto alle icone."""
+        child = self.right_stack.get_visible_child()
+        if child is not None and self.right_switcher.get_visible():
+            self.lbl_right.set_text(self.right_stack.get_page(child).get_title() or "")
 
     def _chapter_item_setup(self, factory, list_item):
         label = Gtk.Label(xalign=0)
