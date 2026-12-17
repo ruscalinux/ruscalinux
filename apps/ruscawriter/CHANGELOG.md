@@ -9,6 +9,21 @@ One line per change.
 
 ## [Unreleased]
 
+- **Added** — *Short essay*: *New project* asks for the kind (book or short
+  essay) and, for an essay, a scheme (explanation, argument, exposition,
+  comparison, review or analysis, free) that creates the parts, each with its
+  purpose and guide questions
+- **Added** — essay *Sheet* in the right column, next to the notes: title,
+  author, date, question, thesis, reader, register, target length, part
+  titles on or off, and the purpose and target words of the open part
+- **Added** — above the text of an essay: the thesis, the part's purpose
+  and, while the part is empty, its guide questions; they never go into the
+  text and can be hidden
+- **Added** — the bottom bar counts the words of the part and of the essay
+  against their targets
+- **Added** — every export prints an essay as one text: title, author and
+  date, the parts as sections (or untitled), footnotes numbered throughout;
+  no cover, front matter, table of contents or page breaks
 - **Added** — *Format* button in the header bar (also in the main menu and,
   bold and italic first, in the right-click menu): bold, italic, normal text,
   section, subsection, quote, bulleted and numbered list, footnote, scene

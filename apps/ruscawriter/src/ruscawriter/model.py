@@ -2607,6 +2607,7 @@ def write_pdf(path, chapters, title="",
               frontispiece_paragraphs=None,
               colophon_paragraphs=None,
               blank_cover=False,
+              table_of_contents=True,
               justify=False,
               hyphenate=False,
               hyphen_lang="it"):
@@ -3321,7 +3322,7 @@ def write_pdf(path, chapters, title="",
         chapter_page_header.append(title_for_page)
 
     # 1b) pagina indice (sommario), senza numero, con i NUMERI DI PAGINA reali
-    if chapter_titles:
+    if chapter_titles and table_of_contents:
         # titolo "Indice" centrato in alto
         tl_size = font_size * 1.7
         tw = seg_w(toc_label, tl_size)
@@ -3366,7 +3367,7 @@ def write_pdf(path, chapters, title="",
     #     La registriamo qui, l'unico momento in cui si conoscono entrambe le
     #     meta' dell'elenco.
     outline_entries = []           # (titolo, indice assoluto di pagina)
-    if chapter_titles:
+    if chapter_titles and table_of_contents:
         # la pagina dell'indice stampato e' la prima dopo copertina e
         # frontespizio: ci si mette un segnalibro, e' li' che si torna
         outline_entries.append((toc_label, toc_page_index))
@@ -4386,6 +4387,114 @@ textview.text-editor text selection, textview.notes-editor text selection {{
 CSS = build_css(dark=False, theme=DEFAULT_THEME)
 
 
+# ---------------------------------------------------------------------------
+# EN: SHORT ESSAYS. A project is a book (chapters, cover, front matter) or an
+#     essay: the items of the list are its parts, which the exports print as
+#     sections of one text, with no page break, under the essay's title. The
+#     schemes give the parts to start from; their names, purposes and guide
+#     questions live in the language files (essay_part_<key>,
+#     essay_purpose_<key>, essay_questions_<key>).
+# IT: SAGGI BREVI. Un progetto è un libro (capitoli, copertina, pagine
+#     editoriali) o un saggio: le voci della lista sono le sue parti, che gli
+#     export stampano come sezioni di un testo solo, senza pagine nuove,
+#     sotto il titolo del saggio. Gli schemi danno le parti da cui partire;
+#     nomi, scopi e domande guida stanno nei file di lingua
+#     (essay_part_<chiave>, essay_purpose_<chiave>, essay_questions_<chiave>).
+# ---------------------------------------------------------------------------
+KIND_BOOK = "book"
+KIND_ESSAY = "essay"
+
+ESSAY_SCHEMES = {
+    "explanation": ["start_question", "what_we_know", "how_it_works",
+                    "still_open", "why_it_matters"],
+    "argument": ["intro_thesis", "argument_1", "argument_2",
+                 "objection", "conclusion"],
+    "exposition": ["introduction", "context", "aspect_1", "aspect_2",
+                   "aspect_3", "synthesis"],
+    "comparison": ["introduction", "first_term", "second_term",
+                   "comparison", "conclusion"],
+    "review": ["presentation", "content", "strengths", "limits", "verdict"],
+    "free": ["free"],
+}
+# l'ordine in cui si propongono: la spiegazione è l'articolo divulgativo tipico
+ESSAY_SCHEME_ORDER = ("explanation", "argument", "exposition",
+                      "comparison", "review", "free")
+ESSAY_DEFAULT_SCHEME = "explanation"
+ESSAY_READERS = ("general", "informed", "specialist")
+ESSAY_REGISTERS = ("popular", "formal", "personal")
+ESSAY_FIELDS = {
+    "title": "", "author": "", "date": "",
+    "question": "", "thesis": "",
+    "reader": "general", "register": "popular",
+    "target_words": 0, "scheme": ESSAY_DEFAULT_SCHEME,
+    "show_part_titles": True,
+}
+MAX_TARGET_WORDS = 200000
+
+_FOOTNOTE_LABEL_RE = re.compile(r"\[\^([^\]\s]+)\]")
+_FENCE_RE = re.compile(r"^\s{0,3}(`{3,}|~{3,})")
+
+
+def normalize_essay(data):
+    """La scheda del saggio letta da meta.json, con ogni campo al suo posto
+    e del tipo giusto: un file scritto a mano o di una versione futura non
+    deve far cadere il programma."""
+    out = dict(ESSAY_FIELDS)
+    if not isinstance(data, dict):
+        return out
+    for k, default in ESSAY_FIELDS.items():
+        v = data.get(k, default)
+        if isinstance(default, bool):
+            out[k] = bool(v) if isinstance(v, (bool, int)) else default
+        elif isinstance(default, int):
+            try:
+                out[k] = max(0, min(int(v), MAX_TARGET_WORDS))
+            except (TypeError, ValueError):
+                out[k] = default
+        else:
+            out[k] = v if isinstance(v, str) else default
+    if out["reader"] not in ESSAY_READERS:
+        out["reader"] = ESSAY_FIELDS["reader"]
+    if out["register"] not in ESSAY_REGISTERS:
+        out["register"] = ESSAY_FIELDS["register"]
+    if out["scheme"] not in ESSAY_SCHEMES:
+        out["scheme"] = ESSAY_DEFAULT_SCHEME
+    return out
+
+
+def renumber_footnotes(text, start=1):
+    """Le note di un testo rinumerate da start in su, nell'ordine in cui
+    compaiono le etichette («[^1]», «[^nota]», «[^1]: »), fuori dai blocchi
+    di codice. Nel saggio le parti diventano un testo solo: senza questo la
+    nota 1 della seconda parte prenderebbe il posto di quella della prima.
+    Restituisce (testo, prossimo numero libero)."""
+    out = []
+    fence = None
+    mapping = {}
+
+    def label(m):
+        old = m.group(1)
+        if old not in mapping:
+            mapping[old] = str(start + len(mapping))
+        return f"[^{mapping[old]}]"
+
+    for line in (text or "").split("\n"):
+        m = _FENCE_RE.match(line)
+        if fence is None and m:
+            fence = m.group(1)[0]
+        elif fence is not None and m and m.group(1)[0] == fence:
+            fence = None
+        elif fence is None:
+            line = _FOOTNOTE_LABEL_RE.sub(label, line)
+        out.append(line)
+    return "\n".join(out), start + len(mapping)
+
+
+def count_words(text):
+    """Le parole di un testo, come le conta la barra di stato."""
+    return len((text or "").split())
+
+
 class Chapter:
     """Un capitolo: testo + nota. Indice 1-based -> 01.txt / 01n.txt.
     La copertina (is_cover) usa indice 0 -> 00.txt e non e' spostabile/cancellabile."""
@@ -4395,6 +4504,14 @@ class Chapter:
         self.note = note
         self.is_cover = is_cover
         self.custom_title = custom_title or ""   # titolo scelto dall'utente
+        # EN: essay parts only: what the part has to do, its target length in
+        #     words, and the scheme part it came from (for the guide questions).
+        # IT: solo per le parti di un saggio: che cosa deve fare la parte, la
+        #     lunghezza obiettivo in parole e la parte dello schema da cui
+        #     viene (per le domande guida).
+        self.purpose = ""
+        self.target_words = 0
+        self.part_key = ""
 
     @property
     def base(self):
@@ -4450,6 +4567,89 @@ class Project:
         # professionale decisa dal programma). Vedi FRONT_FIELDS / COLO_FIELDS.
         self.frontispiece_fields = {k: "" for k in FRONT_FIELDS}
         self.colophon_fields = {k: "" for k in COLO_FIELDS}
+
+    # ---- saggio breve / short essay ----------------------------------------
+    # EN: the kind and the essay sheet live in meta.json ("kind", "essay"),
+    #     the purpose and target of each part in "parts" (like "titles").
+    # IT: il tipo e la scheda del saggio stanno in meta.json ("kind",
+    #     "essay"), scopo e obiettivo di ogni parte in "parts" (come "titles").
+    @property
+    def kind(self):
+        return KIND_ESSAY if self.meta.get("kind") == KIND_ESSAY else KIND_BOOK
+
+    def is_essay(self):
+        return self.kind == KIND_ESSAY
+
+    @property
+    def essay(self):
+        """La scheda del saggio (un dizionario, sempre completo)."""
+        return normalize_essay(self.meta.get("essay"))
+
+    def set_essay_field(self, key, value):
+        """Cambia un campo della scheda, con lo stesso controllo della
+        lettura. Restituisce il valore salvato."""
+        if key not in ESSAY_FIELDS:
+            raise KeyError(key)
+        e = dict(self.essay)
+        e[key] = value
+        e = normalize_essay(e)
+        self.meta["essay"] = e
+        return e[key]
+
+    def essay_title(self):
+        return (self.essay["title"] or "").strip() or self.title
+
+    def new_essay(self, title, scheme=ESSAY_DEFAULT_SCHEME, part_label=None):
+        """Un saggio nuovo con le parti dello schema. part_label(chiave)
+        restituisce (nome, scopo) nella lingua dell'interfaccia; senza, le
+        parti hanno il nome della chiave e nessuno scopo."""
+        self.new(title)
+        if scheme not in ESSAY_SCHEMES:
+            scheme = ESSAY_DEFAULT_SCHEME
+        self.meta["kind"] = KIND_ESSAY
+        self.meta["essay"] = normalize_essay({"title": title, "scheme": scheme})
+        for key in ESSAY_SCHEMES[scheme]:
+            name, purpose = (part_label(key) if part_label
+                             else (key.replace("_", " ").capitalize(), ""))
+            ch = self.add_chapter()
+            ch.custom_title = name
+            ch.purpose = purpose
+            ch.part_key = key
+
+    def essay_text(self, part_label="Parte {n}"):
+        """Il saggio come un testo solo, quello che stampano gli export: la
+        riga con autore e data (se ci sono), poi le parti, ognuna con il suo
+        titolo come sezione («##») e le sue sezioni un livello sotto, oppure
+        senza titoli se la scheda li nasconde. Le parti ancora vuote non si
+        stampano; le note sono rinumerate di seguito (renumber_footnotes)."""
+        e = self.essay
+        parts = []
+        byline = " · ".join(x.strip() for x in (e["author"], e["date"]) if x.strip())
+        if byline:
+            parts.append("*" + md_escape_inline(byline) + "*")
+        n = 0
+        note = 1
+        for ch in self.chapters:
+            if ch.is_cover:
+                continue
+            n += 1
+            title = ch.title_with_fallback(part_label.replace("{n}", str(n)))
+            body = chapter_body(title, ch.text).replace("\r\n", "\n").strip("\n")
+            if not body.strip():
+                continue             # una parte ancora da scrivere non si stampa
+            body, note = renumber_footnotes(body, note)
+            if e["show_part_titles"]:
+                body = relevel_headings(
+                    body, lambda lvl: max(SECTION_LEVEL, lvl) + 1)
+                parts.append("## " + md_escape_inline(title))
+            if body.strip():
+                parts.append(body)
+        return "\n\n".join(parts)
+
+    def has_cover_page(self):
+        """Il libro ha copertina, frontespizio e colophon; il saggio no:
+        comincia con il suo titolo."""
+        return not self.is_essay()
 
     # ---- margini di pagina / page margins --------------------------------
     # EN: margins belong to the BOOK, not to the program: they are saved in
@@ -4603,6 +4803,10 @@ class Project:
     def new(self, title="Nuovo progetto"):
         self.title = title
         self.path = None
+        # un progetto nuovo è un libro: niente tipo, scheda o parti del
+        # progetto di prima (le preferenze di scrittura restano)
+        for k in ("kind", "essay", "parts", "titles"):
+            self.meta.pop(k, None)
         self.cover_image = None
         self.cover_image_fmt = None
         self.images = {}
@@ -4757,6 +4961,23 @@ class Project:
                 ct = titles.get(str(ch.index))
                 if ct:
                     ch.custom_title = ct
+        # EN/IT: purpose and target of the essay parts / scopo e obiettivo
+        # delle parti del saggio
+        parts = self.meta.get("parts") or {}
+        if isinstance(parts, dict):
+            for ch in self.chapters:
+                d = parts.get(str(ch.index))
+                if not isinstance(d, dict):
+                    continue
+                if isinstance(d.get("purpose"), str):
+                    ch.purpose = d["purpose"]
+                if isinstance(d.get("key"), str):
+                    ch.part_key = d["key"]
+                try:
+                    ch.target_words = max(0, min(int(d.get("target", 0)),
+                                                 MAX_TARGET_WORDS))
+                except (TypeError, ValueError):
+                    ch.target_words = 0
         # garantisci la presenza della copertina come primo elemento
         if not self.chapters or not self.chapters[0].is_cover:
             cover = Chapter(0, self._make_cover_text(self.title), "", is_cover=True)
@@ -4841,6 +5062,21 @@ class Project:
             self.meta["titles"] = titles
         elif "titles" in self.meta:
             del self.meta["titles"]
+        parts = {}
+        for ch in self.chapters:
+            d = {}
+            if ch.purpose.strip():
+                d["purpose"] = ch.purpose
+            if ch.part_key:
+                d["key"] = ch.part_key
+            if ch.target_words:
+                d["target"] = int(ch.target_words)
+            if d and not ch.is_cover:
+                parts[str(ch.index)] = d
+        if parts:
+            self.meta["parts"] = parts
+        else:
+            self.meta.pop("parts", None)
         # EN/IT: the temporary file sits next to the destination, so the final
         # step is an atomic rename on the same disk: a crash leaves either
         # the old project or the new one, never half of one.
@@ -4899,7 +5135,7 @@ class Project:
                     out.write("\n\n")
                 wrote = True
 
-            cov = self._cover_lines()
+            cov = self._cover_lines() if self.has_cover_page() else []
             if cov:
                 sep()
                 out.write("\n".join(cov))
@@ -4987,7 +5223,14 @@ class Project:
         return [testo for testo, _ruolo in self.cover_lines_with_roles()]
 
     def _ordered_chapters(self):
-        """Capitoli di contenuto (esclusa la copertina) con titolo risolto."""
+        """Capitoli di contenuto (esclusa la copertina) con titolo risolto.
+        Il saggio è un capitolo solo: il suo titolo e tutte le parti
+        (essay_text)."""
+        if self.is_essay():
+            if not any(not ch.is_cover for ch in self.chapters):
+                return []
+            return [(self.essay_title(),
+                     self.essay_text(self.t_part_label()))]
         out = []
         n = 0
         for ch in self.chapters:
@@ -5022,6 +5265,8 @@ class Project:
         Ruoli: 'title', 'subtitle', 'author', 'meta'. La formattazione vera
         (font, dimensioni, spaziatura) la decide ogni export in base al ruolo.
         Lista vuota se non c'e' nessun campo."""
+        if not self.has_cover_page():
+            return []
         f = self.frontispiece_fields
         lines = []
         if f.get("title", "").strip():
@@ -5042,6 +5287,8 @@ class Project:
     def _colophon_lines(self):
         """Colophon come lista di righe con stile: (testo, ruolo).
         Ruoli: 'copyright', 'small'. Lista vuota se non c'e' nessun campo."""
+        if not self.has_cover_page():
+            return []
         c = self.colophon_fields
         lines = []
         if c.get("copyright", "").strip():
@@ -5118,6 +5365,21 @@ class Project:
                 if (m := _IMG_LINE_RE.match(ln.strip()))
                 and m.group("src") in self.images else ln
                 for ln in text.split("\n"))
+
+        if self.is_essay():
+            # EN: an essay is one text: its title is the «#», the parts are
+            #     «##» (essay_text), as in the other exports.
+            # IT: un saggio è un testo solo: il titolo è il «#», le parti
+            #     sono «##» (essay_text), come negli altri export.
+            with open(path, "w", encoding="utf-8") as out:
+                for ct, text in self._ordered_chapters():
+                    out.write(f"# {md_escape_inline(ct)}\n\n")
+                    body = chapter_body(ct, text).rstrip("\n")
+                    body = rewrite_refs(commonmark_paragraphs(body))
+                    if body.strip():
+                        out.write(body)
+                        out.write("\n")
+            return
 
         with open(path, "w", encoding="utf-8") as out:
             out.write(f"# {title}\n\n")
@@ -5464,6 +5726,26 @@ class Project:
             h.append('</div>')
             return "\n".join(h)
 
+        if self.is_essay():
+            # EN: an essay is one page, with no cover and no table of
+            #     contents; "one file per chapter" gives the same page as
+            #     index.html in the folder.
+            # IT: un saggio è una pagina sola, senza copertina né indice;
+            #     «un file per capitolo» dà la stessa pagina come index.html
+            #     nella cartella.
+            parts = []
+            for ct, text in chapters:
+                parts.extend(self._blocks_to_html(
+                    None, blocks=chapter_blocks(ct, text)))
+            target = path
+            if multifile:
+                folder = os.path.splitext(path)[0]
+                os.makedirs(folder, exist_ok=True)
+                target = os.path.join(folder, "index.html")
+            with open(target, "w", encoding="utf-8") as f:
+                f.write(page(self.essay_title(), "\n".join(parts)))
+            return folder if multifile else path
+
         if not multifile:
             # ---- file unico ----
             data_uri = self._cover_image_data_uri()
@@ -5592,7 +5874,9 @@ class Project:
         #     byte). Contiene la copertina (se c'e') e le immagini allegate.
         img_entries = []
         # immagine di copertina (se presente) come frame a piena larghezza
-        if self.cover_image:
+        if not self.has_cover_page():
+            pass                     # il saggio comincia con il suo titolo
+        elif self.cover_image:
             ext = IMAGE_FORMATS.get(self.cover_image_fmt, ("png",))[0]
             img_path = f"Pictures/cover.{ext}"
             img_entries.append((img_path, self._cover_image_mime(),
@@ -5956,20 +6240,24 @@ class Project:
 
         # immagine di copertina (se presente) come primo paragrafo
         cover_drawing = None
-        if self.cover_image:
+        if self.cover_image and self.has_cover_page():
             cover_drawing = add_picture(self.cover_image,
                                         self.cover_image_fmt, "cover")
 
         paras = []
-        # copertina: immagine se presente, altrimenti testo
-        if cover_drawing:
+        # copertina: immagine se presente, altrimenti testo; il saggio
+        # comincia con il suo titolo
+        if not self.has_cover_page():
+            pass
+        elif cover_drawing:
             paras.append(cover_drawing)
         else:
             paras.append(para(title, bold=True, size=24, align="center",
                               color="5C2A55"))
             for extra in cover_lines[1:]:
                 paras.append(para(extra, size=13, align="center"))
-        paras.append(para(""))   # spazio
+        if self.has_cover_page():
+            paras.append(para(""))   # spazio
         # frontespizio (dopo la copertina)
         front = self._front_paragraphs()
         for j, ln in enumerate(front):
@@ -6181,9 +6469,20 @@ class Project:
                 chapters_paragraphs.append(paras)
                 chapter_titles.append(ch.title_with_fallback(
                     fallback_template=self.t_chapter_label().replace("{n}", str(n))))
+        if self.is_essay():
+            # EN: the essay: no cover, one "chapter" made of all its parts.
+            # IT: il saggio: niente copertina, un «capitolo» fatto di tutte
+            #     le sue parti.
+            cover_paragraphs = cover_roles = None
+            chapters_paragraphs, chapter_titles = [], []
+            for ct, text in self._ordered_chapters():
+                text = render_math(text).rstrip("\n")
+                text = re.sub("[\U0001F1E6-\U0001F1FF]{2}[ \t]?", "", text)
+                chapters_paragraphs.append(list(text.split("\n\n")) if text else [""])
+                chapter_titles.append(ct)
         leading = int(round(font_size * 1.45))
         cover_img = None
-        if self.cover_image:
+        if self.cover_image and self.has_cover_page():
             cover_img = _image_to_jpeg(self.cover_image, self.cover_image_fmt)
         # EN: attached chapter images, converted to JPEG for embedding (the
         #     PDF stream uses DCTDecode). Images that cannot be converted
@@ -6199,7 +6498,7 @@ class Project:
                 chapter_images[iname] = prepared
         # copertina bianca e vuota se non c'e' immagine e i campi delle
         # Sezioni editoriali del frontespizio sono tutti vuoti
-        blank_cover = self.cover_is_blank()
+        blank_cover = self.cover_is_blank() and self.has_cover_page()
         # frontespizio/colophon come righe con stile (testo, ruolo)
         front = self._front_lines() or None
         colo = self._colophon_lines() or None
@@ -6226,6 +6525,7 @@ class Project:
                   frontispiece_paragraphs=front,
                   colophon_paragraphs=colo,
                   blank_cover=blank_cover,
+                  table_of_contents=self.has_cover_page(),
                   justify=justify, hyphenate=hyphenate, hyphen_lang=hyphen_lang)
 
     def typeset_data(self, fonts=None, font_size=11, page_size="A5",
@@ -6256,9 +6556,12 @@ class Project:
                         for k in ("top", "bottom", "inner", "outer", "gutter", "mirror")},
             "justify": justify, "hyphenate": hyphenate,
             "fonts": fonts or {},
-            "cover_image": self.cover_image or None,
+            "cover_image": (self.cover_image or None) if self.has_cover_page() else None,
             "cover_lines": self.cover_lines_with_roles(),
             "blank_cover": self.cover_is_blank(),
+            # EN/IT: an essay has no cover and no table of contents
+            # / un saggio non ha copertina né indice
+            "essay": self.is_essay(),
             "front_lines": self._front_lines(),
             "colophon_lines": self._colophon_lines(),
             "chapters": chapters,
@@ -6701,6 +7004,10 @@ class Project:
     def t_index_label(self):
         """Etichetta 'Indice' nella lingua del progetto (fallback IT/EN)."""
         return "Indice" if getattr(self, "_lang", "it") == "it" else "Contents"
+
+    def t_part_label(self):
+        """Nome di ripiego di una parte del saggio senza nome."""
+        return "Parte {n}" if getattr(self, "_lang", "it") == "it" else "Part {n}"
 
     def t_chapter_label(self):
         """Titolo di ripiego di un capitolo senza nome, nella lingua del

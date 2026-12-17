@@ -1,0 +1,230 @@
+{
+  "__comment": "Parti degli schemi del saggio breve: nome, scopo e domande guida. / Essay scheme parts: name, purpose and guide questions.",
+  "parts": {
+    "start_question": {
+      "name": "Domanda di partenza",
+      "purpose": "Porre la domanda e far capire al lettore perché lo riguarda",
+      "questions": [
+        "Qual è la domanda, detta con parole semplici?",
+        "Perché il lettore dovrebbe volerne sapere la risposta?",
+        "Quale esempio concreto la fa nascere?"
+      ]
+    },
+    "what_we_know": {
+      "name": "Che cosa sappiamo",
+      "purpose": "Dire che cosa è accertato, e da chi",
+      "questions": [
+        "Quali fatti sono accertati?",
+        "Chi lo ha dimostrato, e dove si può verificare?",
+        "Che cosa credono in molti, ma non è vero?"
+      ]
+    },
+    "how_it_works": {
+      "name": "Come funziona",
+      "purpose": "Spiegare il meccanismo, un passo alla volta",
+      "questions": [
+        "Quali sono i passaggi, in ordine?",
+        "Quale paragone o immagine aiuta a capirlo?",
+        "Quale termine tecnico va spiegato, e come?"
+      ]
+    },
+    "still_open": {
+      "name": "Che cosa resta aperto",
+      "purpose": "Distinguere ciò che si sa da ciò che si discute",
+      "questions": [
+        "Su che cosa gli esperti non sono d'accordo?",
+        "Che cosa non si sa ancora, e perché?",
+        "Come si potrebbe scoprirlo?"
+      ]
+    },
+    "why_it_matters": {
+      "name": "Perché conta",
+      "purpose": "Riportare la risposta alla vita del lettore",
+      "questions": [
+        "Che cosa cambia per il lettore, sapendolo?",
+        "Qual è la risposta alla domanda iniziale, in una frase?",
+        "Che cosa può fare o leggere chi vuole saperne di più?"
+      ]
+    },
+    "intro_thesis": {
+      "name": "Introduzione e tesi",
+      "purpose": "Presentare il problema e dichiarare la tesi",
+      "questions": [
+        "Qual è il problema, e perché è importante adesso?",
+        "Qual è la tua tesi, in una frase?",
+        "Come procederà il saggio?"
+      ]
+    },
+    "argument_1": {
+      "name": "Primo argomento",
+      "purpose": "Sostenere la tesi con la prova più forte",
+      "questions": [
+        "Qual è l'argomento più forte a favore della tesi?",
+        "Quale dato, esempio o fonte lo sostiene?",
+        "Perché prova proprio la tesi, e non altro?"
+      ]
+    },
+    "argument_2": {
+      "name": "Secondo argomento",
+      "purpose": "Aggiungere una prova di tipo diverso",
+      "questions": [
+        "Quale argomento aggiunge qualcosa di nuovo al primo?",
+        "Quale dato, esempio o fonte lo sostiene?",
+        "Come si collega al primo argomento?"
+      ]
+    },
+    "objection": {
+      "name": "Obiezione e risposta",
+      "purpose": "Affrontare la critica più forte alla tesi",
+      "questions": [
+        "Qual è la critica più forte alla tua tesi?",
+        "Che cosa ha di giusto?",
+        "Perché non basta a smentire la tesi?"
+      ]
+    },
+    "conclusion": {
+      "name": "Conclusione",
+      "purpose": "Riprendere la tesi alla luce di ciò che si è detto",
+      "questions": [
+        "Che cosa ha mostrato il saggio, in poche righe?",
+        "Come riformuleresti la tesi ora, senza ripeterla uguale?",
+        "Che cosa resta da fare o da chiedersi?"
+      ]
+    },
+    "introduction": {
+      "name": "Introduzione",
+      "purpose": "Presentare l'argomento e dire di che cosa si parlerà",
+      "questions": [
+        "Di che cosa parla il saggio, e perché interessa?",
+        "Quale fatto o esempio può aprire il testo?",
+        "In quale ordine procederai?"
+      ]
+    },
+    "context": {
+      "name": "Contesto",
+      "purpose": "Dare al lettore ciò che gli serve per capire il resto",
+      "questions": [
+        "Che cosa deve sapere il lettore prima di cominciare?",
+        "Quali date, luoghi o persone contano?",
+        "Quali termini vanno definiti?"
+      ]
+    },
+    "aspect_1": {
+      "name": "Primo aspetto",
+      "purpose": "Trattare il primo aspetto dell'argomento",
+      "questions": [
+        "Qual è l'aspetto più importante?",
+        "Quale esempio o dato lo mostra?",
+        "Quale fonte lo conferma?"
+      ]
+    },
+    "aspect_2": {
+      "name": "Secondo aspetto",
+      "purpose": "Trattare il secondo aspetto dell'argomento",
+      "questions": [
+        "Che cosa aggiunge questo aspetto al primo?",
+        "Quale esempio o dato lo mostra?",
+        "Quale fonte lo conferma?"
+      ]
+    },
+    "aspect_3": {
+      "name": "Terzo aspetto",
+      "purpose": "Trattare il terzo aspetto dell'argomento",
+      "questions": [
+        "Che cosa aggiunge questo aspetto ai precedenti?",
+        "Quale esempio o dato lo mostra?",
+        "Quale fonte lo conferma?"
+      ]
+    },
+    "synthesis": {
+      "name": "Sintesi",
+      "purpose": "Riunire gli aspetti in un quadro solo",
+      "questions": [
+        "Che cosa hanno in comune gli aspetti trattati?",
+        "Qual è l'idea da ricordare?",
+        "Che cosa resta fuori da questo saggio?"
+      ]
+    },
+    "first_term": {
+      "name": "Primo termine",
+      "purpose": "Descrivere il primo elemento del confronto",
+      "questions": [
+        "Quali sono le sue caratteristiche principali?",
+        "Quali criteri userai anche per il secondo?",
+        "Quale fonte lo descrive?"
+      ]
+    },
+    "second_term": {
+      "name": "Secondo termine",
+      "purpose": "Descrivere il secondo elemento con gli stessi criteri",
+      "questions": [
+        "Come si comporta rispetto agli stessi criteri?",
+        "Che cosa ha che il primo non ha?",
+        "Quale fonte lo descrive?"
+      ]
+    },
+    "comparison": {
+      "name": "Confronto",
+      "purpose": "Mettere a confronto i due termini, criterio per criterio",
+      "questions": [
+        "Dove si somigliano, e dove differiscono?",
+        "Quale differenza conta di più, e perché?",
+        "In quali casi è meglio l'uno o l'altro?"
+      ]
+    },
+    "presentation": {
+      "name": "Presentazione",
+      "purpose": "Dire che cos'è l'opera, di chi è e a chi si rivolge",
+      "questions": [
+        "Che cos'è l'opera, chi l'ha fatta e quando?",
+        "A chi si rivolge?",
+        "Perché vale la pena parlarne?"
+      ]
+    },
+    "content": {
+      "name": "Contenuto",
+      "purpose": "Riassumere che cosa dice o mostra l'opera",
+      "questions": [
+        "Che cosa dice o racconta l'opera, in breve?",
+        "Qual è la sua idea principale?",
+        "Come è costruita?"
+      ]
+    },
+    "strengths": {
+      "name": "Punti di forza",
+      "purpose": "Dire che cosa funziona, con esempi",
+      "questions": [
+        "Che cosa riesce meglio?",
+        "Quale passo o esempio lo mostra?",
+        "Con quali altre opere regge il confronto?"
+      ]
+    },
+    "limits": {
+      "name": "Limiti",
+      "purpose": "Dire che cosa non funziona, con esempi",
+      "questions": [
+        "Che cosa non convince?",
+        "Quale passo o esempio lo mostra?",
+        "È un limite dell'opera o una scelta dell'autore?"
+      ]
+    },
+    "verdict": {
+      "name": "Giudizio",
+      "purpose": "Dare un giudizio motivato e dire a chi consigliarla",
+      "questions": [
+        "Qual è il tuo giudizio, in una frase?",
+        "Su quali ragioni si fonda?",
+        "A chi la consiglieresti, e a chi no?"
+      ]
+    },
+    "free": {
+      "name": "Testo",
+      "purpose": "",
+      "questions": [
+        "Qual è la domanda a cui rispondi?",
+        "Qual è la tua risposta, in una frase?",
+        "Quale esempio la rende concreta?"
+      ]
+    }
+  }
+}
