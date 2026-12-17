@@ -1,0 +1,118 @@
+{
+  "__comment": "Data for RuscaWriter's Review (phase 1c): connectives by function, absolute phrases, references to studies without a source, stopwords. Analysis only, not interface.",
+  "connectives": {
+    "addition": [
+      "moreover",
+      "furthermore",
+      "also",
+      "in addition",
+      "besides",
+      "likewise",
+      "similarly",
+      "what is more"
+    ],
+    "contrast": [
+      "however",
+      "yet",
+      "but",
+      "nevertheless",
+      "nonetheless",
+      "by contrast",
+      "on the contrary",
+      "instead",
+      "on the other hand",
+      "still"
+    ],
+    "concession": [
+      "although",
+      "even though",
+      "though",
+      "admittedly",
+      "despite",
+      "in spite of",
+      "granted",
+      "while it is true"
+    ],
+    "cause": [
+      "because",
+      "since",
+      "as",
+      "indeed",
+      "for this reason",
+      "given that"
+    ],
+    "consequence": [
+      "therefore",
+      "thus",
+      "hence",
+      "consequently",
+      "so",
+      "as a result",
+      "it follows that",
+      "accordingly"
+    ],
+    "example": [
+      "for example",
+      "for instance",
+      "such as",
+      "consider",
+      "take",
+      "to illustrate"
+    ],
+    "order": [
+      "first",
+      "firstly",
+      "first of all",
+      "second",
+      "secondly",
+      "then",
+      "next",
+      "finally",
+      "lastly"
+    ],
+    "reformulation": [
+      "that is",
+      "in other words",
+      "namely",
+      "i.e."
+    ],
+    "conclusion": [
+      "in conclusion",
+      "to conclude",
+      "in summary",
+      "to sum up",
+      "in short",
+      "overall",
+      "all in all"
+    ]
+  },
+  "absolute": [
+    "it is proven that",
+    "it has been proven",
+    "science says",
+    "science has proven",
+    "everyone knows",
+    "it is well known that",
+    "without a doubt",
+    "beyond any doubt",
+    "undeniably",
+    "unquestionably",
+    "always and everywhere",
+    "nobody can deny",
+    "it is a fact that"
+  ],
+  "study": [
+    "according to a study",
+    "according to studies",
+    "studies show",
+    "studies have shown",
+    "research shows",
+    "recent studies",
+    "a study found",
+    "experts say",
+    "according to experts",
+    "the data show",
+    "statistics show"
+  ],
+  "stopwords": "a an the and or but if of in on at to for from by with without as is are was were be been being it its this that these those there here he she they we you i me him her them us my your his their our not no so do does did done have has had will would can could should may might must just only also very more most less much many some any all each every other another such than then when where which who whom whose what why how into onto over under up down out about after before between through during again once same own too s t one two three"
+}
