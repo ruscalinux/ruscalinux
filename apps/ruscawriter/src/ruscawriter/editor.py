@@ -183,6 +183,7 @@ from . import mdict as pw_mdict
 from .essay_ui import EssayMixin
 from .outline_ui import OutlineMixin
 from .sources_ui import SourcesMixin
+from .review_ui import ReviewMixin
 from .model import KIND_BOOK, KIND_ESSAY
 from .mdict import MdxError
 
@@ -781,7 +782,8 @@ def ensure_elision_dictionaries(locales):
     return written
 
 
-class RuscaWriterWindow(EssayMixin, OutlineMixin, SourcesMixin, Adw.ApplicationWindow):
+class RuscaWriterWindow(EssayMixin, OutlineMixin, SourcesMixin, ReviewMixin,
+                        Adw.ApplicationWindow):
     def __init__(self, app):
         super().__init__(application=app, title=APP_NAME)
         self.app = app
@@ -1954,6 +1956,7 @@ class RuscaWriterWindow(EssayMixin, OutlineMixin, SourcesMixin, Adw.ApplicationW
             ("preview",      self.on_toggle_preview, ["<Control>e"]),
             ("preview_all",  self.on_toggle_preview_whole, ["<Control><Shift>e"]),
             ("outline",      self.on_toggle_outline,  ["<Control><Shift>l"]),
+            ("review",       self.on_toggle_review,   ["F7"]),
             ("goal",         self.on_set_goal,       []),
             ("about",        self.on_info,           []),
             ("shortcuts",    self.show_shortcuts,    ["<Control>question"]),
@@ -2084,6 +2087,7 @@ class RuscaWriterWindow(EssayMixin, OutlineMixin, SourcesMixin, Adw.ApplicationW
         menu.append_section(None, book)
 
         tools = Gio.Menu()
+        tools.append(self.t("mi_review"), "win.review")
         tools.append(self.t("mi_find"), "win.find")
         tools.append(self.t("mi_lookup"), "win.lookup")
         tools.append(self.t("mi_dictionaries"), "win.dictionaries")
@@ -2178,11 +2182,20 @@ class RuscaWriterWindow(EssayMixin, OutlineMixin, SourcesMixin, Adw.ApplicationW
                 ("open-menu-symbolic", None, "main_menu"),
                 ("document-save-symbolic", "win.save", "mi_save"),
                 ("view-reveal-symbolic", "win.preview", "mi_preview"),
+                ("object-select-symbolic", "win.review", "mi_review"),
                 ("sidebar-show-right-symbolic", "win.toggle_right", "mi_toggle_right")):
             if action is None:
                 # pack_end va da destra verso sinistra: il menu all'estremo
                 self.menu_button = Gtk.MenuButton(icon_name=icon, primary=True)
                 header.pack_end(self.menu_button)
+                continue
+            if action == "win.review":
+                b = Gtk.ToggleButton(icon_name=icon)
+                b.connect("toggled", self._on_review_button)
+                b.set_tooltip_text(self.t(key) + " (F7)")
+                b.update_property([Gtk.AccessibleProperty.LABEL], [self.t(key)])
+                self.review_button = b
+                header.pack_end(b)
                 continue
             if action == "win.preview":
                 # EN: a toggle: pressed while the preview is shown, so the
@@ -2423,6 +2436,11 @@ class RuscaWriterWindow(EssayMixin, OutlineMixin, SourcesMixin, Adw.ApplicationW
         self.right_stack.add_titled(self._build_sources_page(), "sources",
                                     self.t("src_title"))
         self.right_stack.add_titled(sw_right, "notes", self.t("col_notes"))
+        # EN/IT: the Review page, shown only while the Review is on
+        # / la pagina della Revisione, visibile solo a Revisione accesa
+        review_page = self._build_review_page()
+        self.right_stack.add_titled(review_page, "review", self.t("review_title"))
+        self.right_stack.get_page(review_page).set_visible(False)
         self.right_stack.set_visible_child_name("notes")
         right.append(self.right_stack)
 
@@ -2765,6 +2783,8 @@ class RuscaWriterWindow(EssayMixin, OutlineMixin, SourcesMixin, Adw.ApplicationW
         if self.project.is_essay():
             self._essay_part_load()
             self._update_essay_strip()
+        if getattr(self, "_review_on", False):
+            self._review_mark_current()
         if getattr(self, "_preview_mode", False):
             self._render_preview()
 
@@ -2816,6 +2836,7 @@ class RuscaWriterWindow(EssayMixin, OutlineMixin, SourcesMixin, Adw.ApplicationW
             self.center_title.set_text(title)
         self._highlight_markdown()
         self._update_wordcount()
+        self._review_text_changed()
         if self.project.is_essay():
             # le domande guida restano solo finché la parte è vuota
             empty = not self.current.text.strip()
@@ -5645,6 +5666,7 @@ class RuscaWriterWindow(EssayMixin, OutlineMixin, SourcesMixin, Adw.ApplicationW
              tuple((key, accels[0]) for _n, key, accels in self.FORMAT_ACTIONS if accels)),
             (t("menu_view"), (("mi_preview", "<Control>e"), ("mi_preview_all", "<Control><Shift>e"),
                               ("mi_outline", "<Control><Shift>l"),
+                              ("mi_review", "F7"),
                               ("mi_toggle_left", "<Control>l"), ("mi_toggle_right", "<Control>r"),
                               ("mi_fullscreen", "F11"), ("mi_font_inc", "<Control>plus"),
                               ("mi_font_dec", "<Control>minus"),

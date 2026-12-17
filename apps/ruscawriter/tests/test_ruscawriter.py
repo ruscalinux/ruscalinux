@@ -2579,6 +2579,92 @@ def test_fonti_e_citazioni():
           normalize_source({"title": 3, "year": 1987, "x": "y"})["year"] == "1987")
 
 
+def test_revisione():
+    print("revisione: flusso, struttura, coesione, leggibilità, rigore")
+    from ruscawriter import review as rv
+    st = rv._Stemmer("it")
+    check("radici: la stessa parola in forme diverse",
+          st("restauro") == st("restauri") == st("restaurare"))
+    print(f"     (Snowball di sistema: {'sì' if st.native else 'no, ripiego'})")
+    check("frasi: le abbreviazioni non chiudono",
+          rv.split_sentences("Il dott. Rossi parlò. Poi uscì!") == ["Il dott. Rossi parlò.", "Poi uscì!"])
+    v, nw, ns = rv.readability("Il gatto dorme. Il cane abbaia.", "it")
+    check("Gulpease: la formula", nw == 6 and ns == 2
+          and v == round(89 + (300 * 2 - 10 * 24) / 6, 1) or v == 100.0)
+    check("Flesch per l'inglese", rv.readability("The cat sleeps. The dog barks.", "en")[0] > 80)
+    check("nessun indice per le altre lingue", rv.readability("Der Hund bellt.", "de") is None)
+
+    def saggio(scheme="argument"):
+        p = Project()
+        p._lang = "it"
+        p.new_essay("Cielo", scheme, lambda k: (k, ""))
+        p.set_essay_field("thesis", "Il cielo è blu per la diffusione della luce solare.")
+        return p, [i for i, ch in enumerate(p.chapters) if not ch.is_cover]
+
+    p, c = saggio()
+    p.chapters[c[0]].text = ("In conclusione, il cielo è blu per la diffusione della luce solare.\n\n"
+                             "Il 72% degli italiani non lo sa.[^1] Secondo uno studio, pochi lo sanno.\n\n"
+                             "[^1]: Una fonte.")
+    p.chapters[c[1]].text = ("È dimostrato che la luce si diffonde. "
+                             + " ".join(["parola"] * 45) + ".\n\n"
+                             "Le montagne sono alte e verdi d'estate.")
+    p.chapters[c[2]].text = "\n\n".join(["Inoltre la luce si diffonde nell'aria."] * 3)
+    p.chapters[c[4]].text = "Il cielo è blu per la diffusione della luce solare."
+    r = rv.review(p, "it")
+    k = [f["kind"] for f in r["findings"]]
+    check("analisi linguistica in italiano", r["linguistic"] and r["lang"] == "it")
+    check("conclusione annunciata all'inizio", "early_conclusion" in k)
+    check("dati con una nota: nessuna segnalazione per quel paragrafo",
+          not any(f["kind"] == "data_no_source" and f["ci"] == c[0] for f in r["findings"]))
+    check("affermazione assoluta", any(f["kind"] == "absolute" and f["excerpt"] == "è dimostrato che"
+                                       for f in r["findings"]))
+    check("frase lunga", "sentence_long" in k)
+    check("paragrafo senza legame", any(f["kind"] == "no_link" and f["ci"] == c[1] for f in r["findings"]))
+    check("connettivo ripetuto in apertura", "repeated_connective" in k)
+    check("molti paragrafi di una frase", "one_sentence_run" in k)
+    check("ripetizione ravvicinata", "repetition" in k)
+    check("parte vuota", "part_empty" in k)
+    check("nessuna obiezione nello schema argomentativo", "no_objection" in k)
+    check("la conclusione copia la tesi", "conclusion_copy" in k)
+    f = next(f for f in r["findings"] if f["kind"] == "absolute")
+    check("la posizione nel sorgente è esatta",
+          p.chapters[f["ci"]].text[f["start"]:f["end"]] == "È dimostrato che")
+    rv.ignore(p, f["id"])
+    r2 = rv.review(p, "it")
+    check("una segnalazione ignorata non torna", not any(x["id"] == f["id"] for x in r2["findings"])
+          and r2["ignored"] == 1)
+    d = tempfile.mkdtemp()
+    p.save(os.path.join(d, "r.rwr"))
+    q = Project()
+    q.load(os.path.join(d, "r.rwr"))
+    check("e il file se la ricorda", rv.review(q, "it")["ignored"] == 1)
+    rv.unignore_all(q)
+    check("finché non si chiede di rivederle", rv.review(q, "it")["ignored"] == 0)
+
+    p, c = saggio()
+    p.chapters[c[0]].text = "La neve di montagna è bianca."
+    p.chapters[c[4]].text = "Le montagne sono alte."
+    k = [f["kind"] for f in rv.review(p, "it")["findings"]]
+    check("tesi assente dall'introduzione", "thesis_missing_intro" in k)
+    check("conclusione lontana dalla tesi", "conclusion_far" in k)
+
+    p, c = saggio("explanation")
+    p.chapters[c[0]].text = "Lo disse Tyndall [@tyndall1869]. Tuttavia, non basta."
+    p.set_sources([{"key": "tyndall1869", "authors": "Tyndall, John", "title": "Blue", "year": "1869"}])
+    k = [f["kind"] for f in rv.review(p, "it")["findings"]]
+    check("fonti datate nello schema Spiegazione", "old_sources" in k)
+
+    b = Project()
+    b._lang = "de"
+    b.new("Buch")
+    b.add_chapter().text = "Es kostet 1.250,50 Euro. Wirklich."
+    r = rv.review(b, "de")
+    check("altre lingue: niente analisi linguistica", not r["linguistic"])
+    check("ma i dati senza fonte sì", [f["kind"] for f in r["findings"]] == ["data_no_source"])
+    b.chapters[1].text = "Nel 1871 Rayleigh scrisse."
+    check("un anno non è un dato da citare", rv.review(b, "it")["findings"] == [])
+
+
 def main():
     for fn in (test_save_load_roundtrip, test_autosave_non_mutating,
                test_chapter_title_priority, test_export_txt,
@@ -2611,7 +2697,7 @@ def main():
                test_pdf_tipografico,
                test_titoli_dei_capitoli, test_comandi_di_formattazione,
                test_saggio_breve, test_scaletta,
-               test_fonti_e_citazioni):
+               test_fonti_e_citazioni, test_revisione):
         fn()
     print("\n" + "=" * 50)
     print(f"RISULTATO: {PASSED} superati, {FAILED} falliti")

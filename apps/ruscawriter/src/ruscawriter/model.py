@@ -5409,7 +5409,8 @@ class Project:
         self.path = None
         # un progetto nuovo è un libro: niente tipo, scheda o parti del
         # progetto di prima (le preferenze di scrittura restano)
-        for k in ("kind", "essay", "parts", "titles", "sources", "citations"):
+        for k in ("kind", "essay", "parts", "titles", "sources", "citations",
+                  "review_ignored"):
             self.meta.pop(k, None)
         self.cover_image = None
         self.cover_image_fmt = None

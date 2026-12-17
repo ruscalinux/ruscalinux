@@ -369,10 +369,12 @@ class EssayMixin:
             self.lbl_right.set_visible(False)
             sheet = self.right_stack.get_child_by_name("sheet")
             self.right_stack.get_page(sheet).set_visible(essay)
-            if not essay:
+            if not essay and self.right_stack.get_visible_child_name() == "sheet":
                 self.right_stack.set_visible_child_name("notes")
         if hasattr(self, "_refresh_sources"):
             self._refresh_sources()
+        if getattr(self, "_review_on", False):
+            self._run_review()
         self.lbl_left.set_text(self.t("col_parts" if essay else "col_chapters"))
         for b, key in getattr(self, "_header_buttons", ()):
             if key == "mi_add":

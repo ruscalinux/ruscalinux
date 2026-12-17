@@ -1,0 +1,130 @@
+{
+  "__comment": "Dati per la Revisione di RuscaWriter (fase 1c): connettivi per funzione, espressioni assolute, rimandi a studi senza fonte, parole vuote. Solo per l'analisi, non interfaccia.",
+  "connectives": {
+    "addition": [
+      "inoltre",
+      "in più",
+      "per di più",
+      "anche",
+      "poi",
+      "oltre a ciò",
+      "allo stesso modo",
+      "analogamente",
+      "d'altra parte"
+    ],
+    "contrast": [
+      "tuttavia",
+      "però",
+      "eppure",
+      "invece",
+      "al contrario",
+      "ma",
+      "ciononostante",
+      "nondimeno",
+      "d'altro canto",
+      "viceversa"
+    ],
+    "concession": [
+      "sebbene",
+      "benché",
+      "anche se",
+      "pur",
+      "è vero che",
+      "certo",
+      "nonostante",
+      "malgrado",
+      "ammesso che"
+    ],
+    "cause": [
+      "perché",
+      "poiché",
+      "dato che",
+      "infatti",
+      "siccome",
+      "visto che",
+      "dal momento che",
+      "giacché"
+    ],
+    "consequence": [
+      "quindi",
+      "dunque",
+      "perciò",
+      "di conseguenza",
+      "pertanto",
+      "così",
+      "ne consegue che",
+      "per questo"
+    ],
+    "example": [
+      "per esempio",
+      "ad esempio",
+      "come",
+      "si pensi a",
+      "basti pensare",
+      "come mostra",
+      "prendiamo"
+    ],
+    "order": [
+      "in primo luogo",
+      "anzitutto",
+      "innanzitutto",
+      "prima di tutto",
+      "in secondo luogo",
+      "infine",
+      "da ultimo",
+      "per prima cosa"
+    ],
+    "reformulation": [
+      "cioè",
+      "in altre parole",
+      "ossia",
+      "ovvero",
+      "vale a dire",
+      "insomma"
+    ],
+    "conclusion": [
+      "in conclusione",
+      "in sintesi",
+      "per concludere",
+      "riassumendo",
+      "in definitiva",
+      "tirando le somme",
+      "in breve"
+    ]
+  },
+  "absolute": [
+    "è dimostrato che",
+    "è provato che",
+    "è stato dimostrato che",
+    "la scienza dice",
+    "la scienza ha dimostrato",
+    "lo dice la scienza",
+    "tutti sanno",
+    "è noto a tutti",
+    "senza alcun dubbio",
+    "senza ombra di dubbio",
+    "indiscutibilmente",
+    "inequivocabilmente",
+    "sempre e comunque",
+    "da sempre",
+    "mai nessuno",
+    "nessuno può negare",
+    "è un fatto che"
+  ],
+  "study": [
+    "secondo uno studio",
+    "secondo gli studi",
+    "secondo una ricerca",
+    "gli studi dimostrano",
+    "gli studi mostrano",
+    "studi recenti",
+    "una ricerca ha",
+    "le ricerche dimostrano",
+    "gli esperti dicono",
+    "secondo gli esperti",
+    "i dati dicono",
+    "i dati mostrano",
+    "le statistiche"
+  ],
+  "stopwords": "a ad al allo ai agli all alla alle anche ancora che chi ci cioè come con contro cui da dal dallo dai dagli dall dalla dalle del dello dei degli dell della delle di dove e è ed fra gli ha hanno ho i il in io la le lei li lo loro lui ma mi mio ne negli nei nel nella nelle nello noi non nostro o per perché più poi può quale quando quanto quella quelle quelli quello questa queste questi questo se sei si sia siamo sono su sua sue sui sul sull sulla sulle suo tra tu tutti tutto un una uno vi voi era erano essere stato stata stati fare fa fatto molto poco così tanto altro altri altre altra ogni anche già solo sempre mai qui lì ciò cosa due tre essa esso esse essi c l d s un' dell' all' nell' sull' dall' quell' quest' po'"
+}

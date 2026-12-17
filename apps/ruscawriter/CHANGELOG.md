@@ -9,6 +9,15 @@ One line per change.
 
 ## [Unreleased]
 
+- **Added** — *Review* (F7, or the check button in the header bar): without
+  any language model, RuscaWriter rereads the whole text and asks questions
+  about flow (connectives, paragraphs with no link), structure (thesis,
+  conclusion, balance of the parts), cohesion (thesis words, close
+  repetitions), readability (Gulpease for Italian, Flesch for English, long
+  sentences) and rigour (data without a source, absolute statements,
+  unsourced quotations, old sources). Findings are grouped in the *Review*
+  page and underlined in the text; a click goes to the spot, *Ignore* is
+  remembered by the project. Language checks in Italian and English
 - **Added** — *Sources* page in the right column, for books and essays:
   add, change and delete sources (with undo); each gets a readable key
   such as `bohren1987`
