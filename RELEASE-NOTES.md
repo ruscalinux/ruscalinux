@@ -26,6 +26,9 @@
 
 Everything in RuscaLinux 1.99.3, plus:
 
+- **A new wallpaper, Stelline**: the RuscaLinux paper plane flying on a plum
+  evening sky among little yellow stars that smile, wink and laugh. It sits
+  in Settings → Appearance next to the light/dark pair and Jolly.
 - **Debian testing** (@SUITE@) instead of Debian stable, with @DESKTOP@ and
   Linux @KERNEL@.
 - **A voice conversation.** RuscaLLisse lets you talk aloud with
