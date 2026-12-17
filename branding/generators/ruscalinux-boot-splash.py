@@ -43,7 +43,7 @@ QUI = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(QUI, "..", ".."))
 
 SCALA = 2                     # le immagini sono il doppio di quelle a 1080p
-WORDMARK_PT = 130             # corpo della scritta a 1080p
+WORDMARK_PT = 100             # corpo della scritta a 1080p: larga come la barra (43%)
 STAR_PX = 60                  # stelline a 1080p
 PLANE_PX = (45, 28)           # aeroplanino a 1080p, prima dell'inclinazione
 PLANE_TILT = 8                # gradi, in salita
