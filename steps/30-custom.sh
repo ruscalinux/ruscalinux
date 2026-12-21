@@ -325,8 +325,16 @@ mkdir -p "$(dirname "$FATTO")"
 touch "$FATTO"
 fi
 
-# Labs: separata, senza azzerare la disposizione personale degli utenti esistenti.
-if [ ! -e "$FATTO_LABS" ] && [ -f /usr/share/applications/org.ruscalinux.RuscaLore.desktop ]; then
+# Labs: le app di studio, ricerca e sperimentazione (categoria
+# X-RuscaLinux-Labs). Cartella separata, creata appena c'e' almeno un'app
+# dei Labs, senza azzerare la disposizione personale degli utenti esistenti.
+ci_sono_labs() {
+    for f in /usr/share/applications/org.ruscalinux.*.desktop; do
+        [ -e "$f" ] && grep -Eq '^Categories=.*[;=]X-RuscaLinux-Labs;' "$f" && return 0
+    done
+    return 1
+}
+if [ ! -e "$FATTO_LABS" ] && ci_sono_labs; then
     ID=RuscaLinux-Labs
     CARTELLA="org.gnome.desktop.app-folders.folder:/org/gnome/desktop/app-folders/folders/$ID/"
     gsettings set "$CARTELLA" name 'RuscaLinux Labs' &&
