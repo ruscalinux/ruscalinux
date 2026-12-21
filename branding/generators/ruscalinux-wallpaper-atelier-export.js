@@ -12,10 +12,9 @@
 //   <cartella>/ruscalinux-wallpaper-<tema>-<light|dark>-<seme>-3840x2160.png
 //
 // Il primo di DISTRO ("magico", Incanto di Ametista) è lo sfondo
-// predefinito. Con ruscalinux-wallpaper-jolly.py e
-// ruscalinux-wallpaper-stelline.py fa anche gli sfondi speciali "Jolly" e
-// "Stelline". Poi: tar -cJf ../backgrounds/ruscalinux-backgrounds.tar.xz
-// ruscalinux-backgrounds (vedi COME-FUNZIONA.md).
+// predefinito. Sono i soli sfondi della distribuzione. Poi:
+// tar -cJf ../backgrounds/ruscalinux-backgrounds.tar.xz ruscalinux-backgrounds
+// (vedi COME-FUNZIONA.md).
 //
 // Serve node-canvas (npm install canvas, nella cartella di lavoro: usa
 // Cairo, come il resto di GNOME). Il marchio è in Syne ExtraBold, preso da
@@ -77,14 +76,4 @@ for (const d of m.DISTRO) {
   }
 }
 fs.rmSync(tmp, { recursive: true, force: true });
-
-// Gli sfondi speciali.
-for (const script of ['ruscalinux-wallpaper-jolly.py', 'ruscalinux-wallpaper-stelline.py']) {
-  try {
-    execFileSync('python3', [path.join(QUI, script), cartella], { stdio: 'inherit' });
-  } catch (e) {
-    console.error(`ERRORE: ${script} non è riuscito`);
-    process.exit(1);
-  }
-}
 console.log(`Fatto: ${cartella}`);

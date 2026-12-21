@@ -5,11 +5,11 @@
 #   python3 branding/generators/ruscalinux-wallpaper-stelline.py [cartella]
 #
 # Crea ruscalinux-wallpaper-stelline-3840x2160.png nella cartella indicata, o
-# in quella corrente; lo lanciano anche ruscalinux-wallpaper-atelier-export.js
-# (sfondi 2.xx.y) e ruscalinux-wallpaper-export.js (1.99.y), che
-# preparano tutti gli sfondi della distribuzione insieme. In Impostazioni
-# -> Aspetto compare come "RuscaLinux — Stelline", accanto alle coppie
-# chiaro e scuro e a "Jolly"; non e' lo sfondo predefinito.
+# in quella corrente. In Paperjet (2.xx.y) non e' piu' uno sfondo della
+# distribuzione (gli sfondi sono quelli dell'atelier,
+# ruscalinux-wallpaper-atelier.html), ma il file resta: le stelline che
+# sorridono le prende da qui la schermata di avvio
+# (ruscalinux-boot-splash.py).
 #
 # La scena: un cielo di sera nella famiglia prugna del marchio, con un
 # banco di nuvole rosa in basso. L'aeroplanino di carta, quello del marchio,
@@ -19,7 +19,7 @@
 #
 # Colori: cielo, nuvole e aeroplanino nella famiglia prugna e rosa del
 # marchio (specifiche, sezione 4.1); le stelline in giallo caldo, perche' e'
-# uno sfondo da guardare con un sorriso, come "Jolly".
+# uno sfondo da guardare con un sorriso.
 #
 # Serve: python3, librsvg2-bin (rsvg-convert). Il disegno e' su 1920x1080 e
 # si esporta a 3840x2160. Niente casualita' vera: i puntini vengono da un

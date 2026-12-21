@@ -152,7 +152,7 @@ cd /tmp && tar --owner=root --group=root -cJf \
     ~/ruscalinux-paperjet/branding/backgrounds/ruscalinux-backgrounds.tar.xz ruscalinux-backgrounds
 ```
 
-Lo script fa anche Jolly e Stelline. `make-backgrounds-deb.sh` mette ogni
+Sono i soli sfondi di Paperjet. `make-backgrounds-deb.sh` mette ogni
 coppia in Impostazioni → Aspetto come una voce sola, che cambia con lo stile
 chiaro o scuro; lo sfondo predefinito è la coppia «magico» (collegamenti
 `ruscalinux-wallpaper-light.png` e `-dark.png`, fatti da `steps/30-custom.sh`).

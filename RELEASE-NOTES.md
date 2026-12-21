@@ -33,12 +33,10 @@ Everything in RuscaLinux 1.99.3, plus:
   one could not be drawn by Plymouth).
 - **New wallpapers.** Three light/dark pairs, each changing by itself with
   the light or dark style: **Incanto di Ametista** (silk auroras, amethyst
-  crystals and star dust, the new default), **Volo Neurale** (origami paper
+  crystals and star dust, the default), **Volo Neurale** (origami paper
   planes guided by a neural constellation) and **Binari Neurali** (a toy
-  electric train on a viaduct, with AI signals above the track). Next to
-  them in Settings → Appearance, **Jolly** and the new **Stelline**: the
-  paper plane flying on a plum evening sky among little yellow stars that
-  smile, wink and laugh.
+  electric train on a viaduct, with AI signals above the track). They
+  replace all the previous wallpapers.
 - **Debian testing** (@SUITE@) instead of Debian stable, with @DESKTOP@ and
   Linux @KERNEL@.
 - **A voice conversation.** RuscaLLisse lets you talk aloud with
