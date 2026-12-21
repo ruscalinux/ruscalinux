@@ -128,7 +128,7 @@ GenericName=Voice Conversation
 Exec=$PKG
 Icon=$APP_ID
 Terminal=false
-Categories=GNOME;GTK;Utility;X-RuscaTools;
+Categories=GNOME;GTK;Education;X-RuscaLabs;
 StartupNotify=true
 StartupWMClass=$APP_ID
 $(cat "$TMP/desktop")

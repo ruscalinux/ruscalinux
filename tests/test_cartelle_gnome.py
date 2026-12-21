@@ -60,6 +60,7 @@ class Categorie(unittest.TestCase):
         self.assertIn("X-RuscaTools", trovate.values())
         self.assertEqual(trovate.get("ruscaenglish"), "X-RuscaLabs")
         self.assertEqual(trovate.get("ruscalore"), "X-RuscaLabs")
+        self.assertEqual(trovate.get("ruscallisse"), "X-RuscaLabs")
         self.assertEqual(trovate.get("ruscamodels"), "X-RuscaTools")
 
 
