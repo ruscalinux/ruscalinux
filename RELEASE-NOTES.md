@@ -61,6 +61,14 @@ Everything in RuscaLinux 1.99.3, plus:
   channels, and records the channel you are watching with one tuner. It is the
   only RuscaLinux app that connects to the internet, and only for the
   channel lists and the channels you choose: no telemetry, no account.
+- **Learning English, offline.** RuscaEnglish, in the new RuscaLabs folder,
+  trains your ear for spoken English: a video or audio file is split into
+  sentences (from its English subtitles if it has them, otherwise with
+  Whisper); you hear one sentence at a time, slowed down if you like, write
+  what you understood and see word by word what you missed. You can say
+  the sentence aloud and have Vosk check it, have a local language model
+  translate it and explain the idioms, and keep the words you missed with
+  the real audio clip to review later.
 - **A pinball game.** RuscaPinball brings the “Amethyst” table, seen in
   perspective like the 1980s home computer pinball games: mushroom
   bumpers, a centre target that lights double bumpers, a dome kicker, the
