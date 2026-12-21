@@ -68,7 +68,11 @@ Everything in RuscaLinux 1.99.3, plus:
   what you understood and see word by word what you missed. You can say
   the sentence aloud and have Vosk check it, have a local language model
   translate it and explain the idioms, and keep the words you missed with
-  the real audio clip to review later.
+  the real audio clip to review later. And there is a story: in a room of
+  an isolated house (your computer), three characters who once were alive
+  appear every night and speak only English; you listen to their scene,
+  learn the everyday expressions they use, answer their notes in writing
+  and their questions aloud.
 - **A pinball game.** RuscaPinball brings the “Amethyst” table, seen in
   perspective like the 1980s home computer pinball games: mushroom
   bumpers, a centre target that lights double bumpers, a dome kicker, the

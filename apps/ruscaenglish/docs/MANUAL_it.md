@@ -25,7 +25,7 @@ Dieci minuti così valgono più di un'ora di film con i sottotitoli. Parti da **
 - Python ≥ 3.10, GTK ≥ 4.18, libadwaita ≥ 1.7, GStreamer con `gstreamer1.0-plugins-base` e `gstreamer1.0-plugins-good`; per i video MP4 serve anche `gstreamer1.0-libav` (consigliato dal pacchetto);
 - i pacchetti `ruscawhisper-engine` e `ffmpeg`;
 - un **modello Whisper** (vedi il punto 3), se il file non ha sottotitoli inglesi;
-- facoltativi: `ruscavosk-engine`, `pipewire-bin` e un modello Vosk inglese per **ripetere a voce** (punto 6); `ruscallama-engine` e un modello linguistico GGUF per **tradurre** (punto 7).
+- facoltativi: `ruscavosk-engine`, `pipewire-bin` e un modello Vosk inglese per **ripetere a voce** (punto 6); `ruscallama-engine` e un modello linguistico GGUF per **tradurre** (punto 7); per **la stanza** (punto 9) anche `ruscapiper-engine` e voci Piper inglesi.
 
 ## 3. Il modello Whisper
 
@@ -91,7 +91,40 @@ Quando la frase è scoperta (dopo il dettato, dopo **Mostra la frase** o dopo av
 
 Il pulsante con il numero, in alto, apre le **Parole da ripassare** (Ctrl+J): per ogni parola vedi la frase, con la parola in grassetto, e la puoi riascoltare o togliere. Lo spezzone resta anche se sposti o cancelli il video. Le schede stanno in `~/.local/share/ruscaenglish/ripasso.json` e gli spezzoni in `~/.local/share/ruscaenglish/ripasso/` (solo tu puoi leggerli).
 
-## 9. Il lavoro si salva
+## 9. La stanza
+
+**La stanza** (Ctrl+N, l'icona della luna in alto, o **Entra nella stanza** nella pagina iniziale) è la serie a puntate di RuscaEnglish. È il cuore divertente del programma, costruito sugli strumenti delle sezioni precedenti; questa è la prima struttura completa, che crescerà notte dopo notte.
+
+Una casa di campagna isolata: è il tuo computer, che non è collegato a niente. In una stanza dove è vissuto qualcuno che non si conosce c'è un **universo neuronale**: sono i modelli che hai sul disco. Ogni notte vi si manifestano tre personaggi che un tempo furono persone in carne e ossa e ora vivono nel mondo linguistico. Parlano solo inglese:
+
+- **Abe**, programmatore della prima generazione del software libero: inglese americano, veloce, pieno di forme ridotte;
+- **il professor Hale**, heideggeriano, esperto di linguaggio e filosofia della mente: inglese britannico, lento e preciso;
+- **Isla**, che organizzava convegni internazionali: inglese scozzese, diretta, piena di espressioni di tutti i giorni.
+
+Il **padrone di casa sei tu**. I nomi sono provvisori; i personaggi sono originali e non ritraggono persone reali.
+
+**Accendere la stanza.** Finché manca qualcosa la stanza è buia, e la pagina dice che cosa importare con RuscaModels:
+
+- un modello linguistico GGUF, scelto in Preferenze → Traduzione (scrive le notti);
+- voci Piper inglesi (`ruscapiper-engine`; per esempio `en_US-ryan`, `en_GB-alan`, `en_GB-alba`);
+- un modello Vosk inglese (ti sente).
+
+Poi ti chiedono come ti chiami.
+
+**Una notte** ha quattro tappe:
+
+1. **Ascolta la scena.** Il modello scrive una scena fra i tre, con tre espressioni di tutti i giorni prese da un elenco curato; Piper la legge con una voce per personaggio. La scena si apre nella pagina dell'ascolto: frase per frase, rallentata, con il dettato, Ripeti a voce, Traduci e il ripasso, come un video.
+2. **Che cosa vuol dire davvero?** Per ogni espressione della notte scegli fra il significato vero e la trappola letterale (*I'm good* = no grazie, non «sono buono»). Ogni espressione capita accende un neurone; se sbagli, va anche nel ripasso.
+3. **Il biglietto sulla scrivania.** Un personaggio ti lascia un biglietto: rispondi per iscritto. Ti restituisce le correzioni, con la spiegazione nella tua lingua, e ti risponde. Le forme corrette vanno nel ripasso.
+4. **Rispondi a voce.** Il personaggio ti fa la domanda con cui finiva la scena (**Ascolta la domanda**); rispondi a voce. Ti risponde riformulando le parti sbagliate, come fa un insegnante, e lo dice con la sua voce.
+
+Fatte le quattro tappe, **la notte finisce** e si passa alla successiva. Le prime sette notti hanno una trama scritta, con un indizio nella stanza ogni notte; poi le notti diventano libere. Chi viveva nella stanza la storia non lo dice mai del tutto. I personaggi ricordano qualche fatto che hai detto o scritto (per esempio il tuo lavoro) e lo riprendono nelle notti dopo.
+
+Il disegno della stanza mostra l'universo che cresce: un neurone acceso per ogni espressione capita e per ogni parola del ripasso.
+
+Tutto resta sul computer. Lo stato della serie (nome, notte, espressioni capite, biglietti, ricordi) è in `~/.local/share/ruscaenglish/stanza/stato.json`, e le scene in `~/.local/share/ruscaenglish/stanza/notti/`; solo tu puoi leggerli. Un modello piccolo può scrivere scene deboli o sbagliare una correzione: se una scena non va, RuscaEnglish ne chiede subito una nuova versione, e se neanche quella va te lo dice.
+
+## 10. Il lavoro si salva
 
 Per ogni file RuscaEnglish ricorda le frasi (dai sottotitoli o da Whisper), la frase a cui eri arrivato, i risultati dei dettati e delle ripetizioni a voce e le traduzioni, in `~/.local/share/ruscaenglish/ascolto/` (solo tu puoi leggerli). Riaprendo il file non si trascrive di nuovo e si riparte da dove eri. Nella pagina iniziale ci sono i **Recenti**.
 
@@ -99,17 +132,17 @@ Per ogni file RuscaEnglish ricorda le frasi (dai sottotitoli o da Whisper), la f
 - **Dimentica questo file…**: cancella frasi, risultati e traduzioni; il file non viene toccato, e le parole da ripassare restano. Riaprendolo si cercano di nuovo i sottotitoli.
 - Se il file cambia (dimensione o data), il lavoro ricomincia.
 
-## 10. Dove trovare l'inglese da ascoltare
+## 11. Dove trovare l'inglese da ascoltare
 
 Qualsiasi video o audio che hai sul computer: talk e lezioni scaricati (spesso con i sottotitoli inglesi accanto), podcast, registrazioni dei canali in inglese di **RuscaVision**. Per un passaggio che proprio non capisci, **RuscaDubbing** fa i sottotitoli nelle due lingue.
 
-## 11. Privacy
+## 12. Privacy
 
-RuscaEnglish non va su Internet. L'unica connessione è quella con il motore della traduzione, se scegli un modello: `llama-server` ascolta **solo su 127.0.0.1**, su una porta scelta ogni volta, con una chiave casuale che solo tu puoi leggere, e non scarica nulla. Con «Nessun modello» (il predefinito) non c'è nessuna connessione.
+RuscaEnglish non va su Internet. L'unica connessione è quella con il motore del modello linguistico (traduzione e stanza), se scegli un modello: `llama-server` ascolta **solo su 127.0.0.1**, su una porta scelta ogni volta, con una chiave casuale che solo tu puoi leggere, e non scarica nulla. Con «Nessun modello» (il predefinito) non c'è nessuna connessione.
 
-Whisper e FFmpeg partono, lavorano su un file locale ed escono; i file di lavoro (l'audio estratto) stanno in `~/.cache/ruscaenglish/trascrizione/` e si cancellano alla fine di ogni trascrizione, all'avvio e alla chiusura. L'audio del microfono va a Vosk e non si salva. Il lettore usa solo file locali.
+Whisper e FFmpeg partono, lavorano su un file locale ed escono; i file di lavoro (l'audio estratto) stanno in `~/.cache/ruscaenglish/trascrizione/` e si cancellano alla fine di ogni trascrizione, all'avvio e alla chiusura. L'audio del microfono va a Vosk e non si salva. Le voci dei personaggi sono scritte da Piper in file locali. Il lettore usa solo file locali.
 
-## 12. Scorciatoie
+## 13. Scorciatoie
 
 | Azione | Tasti |
 |---|---|
@@ -123,12 +156,13 @@ Whisper e FFmpeg partono, lavorano su un file locale ed escono; i file di lavoro
 | Traduci la frase | Ctrl+T |
 | Salva la frase per il ripasso | Ctrl+D |
 | Parole da ripassare | Ctrl+J |
+| La stanza | Ctrl+N |
 | Ferma (suono, trascrizione, microfono) | Esc |
 | Preferenze | Ctrl+, |
 | Scorciatoie | Ctrl+? |
 | Chiudi la finestra / esci | Ctrl+W / Ctrl+Q |
 
-## 13. Problemi
+## 14. Problemi
 
 - **«Manca un modello Whisper»**: importalo con RuscaModels (punto 3).
 - **«Manca GStreamer»**: installa `gstreamer1.0-plugins-base` e `gstreamer1.0-plugins-good`.

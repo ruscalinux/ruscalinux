@@ -25,7 +25,7 @@ Ten minutes like this are worth more than an hour of films with subtitles. Start
 - Python ≥ 3.10, GTK ≥ 4.18, libadwaita ≥ 1.7, GStreamer with `gstreamer1.0-plugins-base` and `gstreamer1.0-plugins-good`; MP4 videos also need `gstreamer1.0-libav` (recommended by the package);
 - the `ruscawhisper-engine` and `ffmpeg` packages;
 - a **Whisper model** (see point 3), if the file has no English subtitles;
-- optional: `ruscavosk-engine`, `pipewire-bin` and an English Vosk model to **repeat aloud** (point 6); `ruscallama-engine` and a GGUF language model to **translate** (point 7).
+- optional: `ruscavosk-engine`, `pipewire-bin` and an English Vosk model to **repeat aloud** (point 6); `ruscallama-engine` and a GGUF language model to **translate** (point 7); for **the Room** (point 9) also `ruscapiper-engine` and English Piper voices.
 
 ## 3. The Whisper model
 
@@ -91,7 +91,40 @@ When the sentence is revealed (after the dictation, after **Show the Sentence** 
 
 The button with the number, at the top, opens **Words to Review** (Ctrl+J): for each word you see the sentence, with the word in bold, and you can listen to it again or remove it. The clip stays even if you move or delete the video. The cards are in `~/.local/share/ruscaenglish/ripasso.json` and the clips in `~/.local/share/ruscaenglish/ripasso/` (only you can read them).
 
-## 9. The work is saved
+## 9. The Room
+
+**The Room** (Ctrl+N, the moon icon at the top, or **Enter the Room** on the start page) is the RuscaEnglish series. It is the fun heart of the program, built on the tools of the previous sections; this is its first complete structure, and it will grow night after night.
+
+An isolated country house: it is your computer, which is not connected to anything. In a room where someone unknown once lived there is a **neural universe**: the models on your disk. Every night three characters appear there, who once were people of flesh and blood and now live in the world of language. They speak only English:
+
+- **Abe**, a programmer from the first generation of free software: American English, fast, full of reduced forms;
+- **Professor Hale**, a Heideggerian, expert in language and philosophy of mind: British English, slow and precise;
+- **Isla**, who organised international conferences: Scottish English, direct, full of everyday expressions.
+
+**You are the landlord.** The names are provisional; the characters are original and do not portray real people.
+
+**Lighting the room.** While something is missing the room is dark, and the page says what to import with RuscaModels:
+
+- a GGUF language model, chosen in Preferences → Translation (it writes the nights);
+- English Piper voices (`ruscapiper-engine`; for example `en_US-ryan`, `en_GB-alan`, `en_GB-alba`);
+- an English Vosk model (it hears you).
+
+Then they ask your name.
+
+**A night** has four steps:
+
+1. **Listen to the Scene.** The model writes a scene among the three, with three everyday expressions from a curated list; Piper reads it with one voice per character. The scene opens in the listening page: sentence by sentence, slowed down, with dictation, Repeat Aloud, Translate and the review, like a video.
+2. **What Does It Really Mean?** For each expression of the night, choose between the real meaning and the literal trap (*I'm good* = no thanks, not "I am a good person"). Each expression you understand lights a neuron; if you get it wrong, it also goes into the review.
+3. **The Note on the Desk.** A character leaves you a note: answer in writing. They give back the corrections, explained in your language, and reply. The correct forms go into the review.
+4. **Answer Aloud.** The character asks the question the scene ended with (**Hear the Question**); answer aloud. They reply, recasting what was wrong as a teacher does, and say it with their own voice.
+
+When the four steps are done, **the night ends** and you go on to the next one. The first seven nights have a written plot, with a clue in the room each night; then the nights become free. The story never fully says who lived in the room. The characters remember a few facts you said or wrote (your work, for example) and come back to them in later nights.
+
+The drawing of the room shows the universe growing: one neuron lit for each expression understood and each word in the review.
+
+Everything stays on the computer. The state of the series (name, night, expressions understood, notes, memories) is in `~/.local/share/ruscaenglish/stanza/stato.json`, and the scenes in `~/.local/share/ruscaenglish/stanza/notti/`; only you can read them. A small model may write weak scenes or get a correction wrong: if a scene is unusable, RuscaEnglish asks for a new version at once, and if that fails too it tells you.
+
+## 10. The work is saved
 
 For each file RuscaEnglish remembers the sentences (from the subtitles or from Whisper), the sentence you had reached, the results of the dictations and of the spoken repetitions, and the translations, in `~/.local/share/ruscaenglish/ascolto/` (only you can read them). When you reopen the file it is not transcribed again and you start where you were. The start page lists the **Recent** files.
 
@@ -99,17 +132,17 @@ For each file RuscaEnglish remembers the sentences (from the subtitles or from W
 - **Forget This File…**: deletes the sentences, the results and the translations; the file itself is not touched, and the words to review stay. When you reopen it, the subtitles are looked for again.
 - If the file changes (size or date), the work starts again.
 
-## 10. Where to find English to listen to
+## 11. Where to find English to listen to
 
 Any video or audio on your computer: downloaded talks and lessons (often with the English subtitles next to them), podcasts, recordings of the English channels of **RuscaVision**. For a passage you really cannot understand, **RuscaDubbing** makes subtitles in both languages.
 
-## 11. Privacy
+## 12. Privacy
 
-RuscaEnglish does not go on the Internet. The only connection is the one with the translation engine, if you choose a model: `llama-server` listens **only on 127.0.0.1**, on a port chosen each time, with a random key only you can read, and downloads nothing. With "No Model" (the default) there is no connection at all.
+RuscaEnglish does not go on the Internet. The only connection is the one with the language model engine (translation and the Room), if you choose a model: `llama-server` listens **only on 127.0.0.1**, on a port chosen each time, with a random key only you can read, and downloads nothing. With "No Model" (the default) there is no connection at all.
 
-Whisper and FFmpeg start, work on a local file and exit; the work files (the extracted audio) are in `~/.cache/ruscaenglish/trascrizione/` and are deleted at the end of each transcription, at start and at close. The microphone audio goes to Vosk and is not saved. The player uses only local files.
+Whisper and FFmpeg start, work on a local file and exit; the work files (the extracted audio) are in `~/.cache/ruscaenglish/trascrizione/` and are deleted at the end of each transcription, at start and at close. The microphone audio goes to Vosk and is not saved. The characters' voices are written by Piper to local files. The player uses only local files.
 
-## 12. Keyboard shortcuts
+## 13. Keyboard shortcuts
 
 | Action | Keys |
 |---|---|
@@ -123,12 +156,13 @@ Whisper and FFmpeg start, work on a local file and exit; the work files (the ext
 | Translate the sentence | Ctrl+T |
 | Save the sentence for review | Ctrl+D |
 | Words to review | Ctrl+J |
+| The Room | Ctrl+N |
 | Stop (sound, transcription, microphone) | Esc |
 | Preferences | Ctrl+, |
 | Shortcuts | Ctrl+? |
 | Close the window / quit | Ctrl+W / Ctrl+Q |
 
-## 13. Troubleshooting
+## 14. Troubleshooting
 
 - **"A Whisper model is missing"**: import it with RuscaModels (point 3).
 - **"GStreamer is missing"**: install `gstreamer1.0-plugins-base` and `gstreamer1.0-plugins-good`.

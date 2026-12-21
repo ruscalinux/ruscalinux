@@ -92,13 +92,18 @@ class Translator:
     def __init__(self, on_log=None):
         self.engine = engine.Engine(APP_KEY, on_log=on_log)
         self.thread = None
+        self._active = False
 
     @property
     def running(self):
-        return self.thread is not None and self.thread.is_alive()
+        """Una richiesta in corso. Torna falso prima che on_done arrivi: dentro
+        on_done si può già fare la richiesta successiva."""
+        return self._active
 
     def translate(self, model, gpu, body, on_done):
         from gi.repository import GLib
+
+        self._active = True
 
         def run():
             try:
@@ -113,6 +118,9 @@ class Translator:
                 text, error = "", e
             except OSError as e:
                 text, error = "", engine.EngineError("err_http", str(e))
+            except Exception as e:                  # noqa: BLE001 — mai bloccati per sempre
+                text, error = "", engine.EngineError("err_http", f"{type(e).__name__}: {e}")
+            self._active = False
             GLib.idle_add(lambda: on_done(error, text) and False)
         self.thread = threading.Thread(target=run, daemon=True)
         self.thread.start()

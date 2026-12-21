@@ -14,7 +14,8 @@
 # Facoltativi: Vosk (ruscavosk-engine) e pw-record (pipewire-bin) per
 # ripetere a voce, llama-server (ruscallama-engine) per tradurre la frase;
 # rusca_vosk.py è la copia di quello di RuscaMark, rusca_engine.py di
-# quello di RuscaTranslator.
+# quello di RuscaTranslator. «La stanza» usa anche ruscapiper-engine (le
+# voci dei personaggi) e i dati di stanza/ (personaggi, notti, espressioni).
 # ---------------------------------------------------------------------------
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -32,7 +33,8 @@ HOMEPAGE="https://www.ruscalinux.org/"
 LANGS="en $(cd lang && ls -1 -- *.json | sed 's/\.json$//' | grep -vx en | sort | tr '\n' ' ')"
 SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-$(date +%s)}"
 FILES="rusca_models.py ruscaenglish.py rusca_listen.py listen_player.py rusca_whisper.py
-       english_media.py english_voice.py english_translate.py rusca_vosk.py rusca_engine.py"
+       english_media.py english_voice.py english_translate.py rusca_vosk.py rusca_engine.py
+       stanza_world.py stanza_script.py stanza_voice.py stanza_ui.py"
 
 die() { echo "ERRORE: $*" >&2; exit 1; }
 for l in en it; do [ -f "lang/$l.json" ] || die "manca lang/$l.json"; done
@@ -113,6 +115,10 @@ for f in $FILES; do
         install -m 644 "$f" "$SHARE/$f"
     fi
 done
+# «La stanza»: personaggi, trama delle notti, espressioni.
+mkdir -p "$SHARE/stanza/personaggi"
+install -m 644 stanza/*.json "$SHARE/stanza/"
+install -m 644 stanza/personaggi/*.md "$SHARE/stanza/personaggi/"
 chmod 755 "$SHARE/$PKG.py"
 install -m 644 style.css "$PKG.svg" "$SHARE/"
 for c in $LANGS; do install -m 644 "lang/$c.json" "$SHARE/lang/"; done
@@ -243,9 +249,9 @@ Version: $VER
 Section: education
 Priority: optional
 Architecture: $ARCH
-Depends: python3 (>= 3.10), python3-gi, gir1.2-gtk-4.0 (>= 4.18), gir1.2-adw-1 (>= 1.7), gir1.2-gstreamer-1.0, python3-gst-1.0, gstreamer1.0-plugins-base, gstreamer1.0-plugins-good, ruscawhisper-engine (>= $VER), ffmpeg
+Depends: python3 (>= 3.10), python3-gi, python3-gi-cairo, gir1.2-gtk-4.0 (>= 4.18), gir1.2-adw-1 (>= 1.7), gir1.2-gstreamer-1.0, python3-gst-1.0, gstreamer1.0-plugins-base, gstreamer1.0-plugins-good, ruscawhisper-engine (>= $VER), ffmpeg
 Recommends: gstreamer1.0-libav, gstreamer1.0-pipewire, ruscamodels, ruscavosk-engine, pipewire-bin
-Suggests: ruscallama-engine
+Suggests: ruscallama-engine, ruscapiper-engine
 Maintainer: $MAINT
 Homepage: $HOMEPAGE
 Installed-Size: $(du -sk "$ROOT/usr" | cut -f1)

@@ -13,6 +13,10 @@ da un modello locale (llama.cpp). Le parole perse vanno nel ripasso, con lo
 spezzone audio vero. Il lavoro su ogni file si salva. Tutto resta sul
 computer.
 
+«La stanza» (stanza_ui.py) è la serie: ogni notte tre personaggi parlano
+in una stanza della casa (il computer); la scena si ascolta qui, frase per
+frase, poi si risponde per iscritto e a voce.
+
 Copyright (C) 2026 Nunzio Curcuruto — https://www.ruscalinux.org
 Licenza: GNU GPL 3.0 o successiva.
 
@@ -41,6 +45,7 @@ import english_voice as voice  # noqa: E402
 import rusca_listen as listen  # noqa: E402
 import rusca_models as models  # noqa: E402
 import rusca_whisper as whisper  # noqa: E402
+import stanza_ui  # noqa: E402
 
 try:
     import listen_player as player
@@ -332,7 +337,7 @@ class EnglishWindow(Adw.ApplicationWindow):
         self.repeater = voice.Repeater(self._on_heard_partial, self._on_heard)
         self.translator = translate.Translator(on_log=self._on_log)
         self.review = listen.load_review()
-        self.reviewing = False           # la pagina del ripasso è aperta
+        self.aside = False               # è aperta una pagina a parte (ripasso, stanza)
         self.clip_playing = None
         self.vosk_models = []
         self.voice_missing = "err_no_vosk"
@@ -357,6 +362,7 @@ class EnglishWindow(Adw.ApplicationWindow):
                          ("repeat", self.repeat), ("translate", self.translate_sentence),
                          ("save-sentence", lambda: self.add_card(None)),
                          ("review", self.show_review), ("back", self.leave_review),
+                         ("room", self.show_room),
                          ("preferences", self.show_preferences), ("show-log", self.show_log),
                          ("guide", self.show_guide), ("shortcuts", self.show_shortcuts),
                          ("about", self.show_about)):
@@ -388,6 +394,10 @@ class EnglishWindow(Adw.ApplicationWindow):
         self.review_btn.set_child(Adw.ButtonContent(icon_name="view-list-bullet-symbolic",
                                                     label=""))
         header.pack_start(self.review_btn)
+        room_btn = Gtk.Button(icon_name="weather-clear-night-symbolic", action_name="win.room",
+                              tooltip_text=_("room"))
+        room_btn.update_property([Gtk.AccessibleProperty.LABEL], [_("room")])
+        header.pack_start(room_btn)
         menu = Gio.Menu()
         work = Gio.Menu()
         work.append(_("retranscribe"), "win.retranscribe")
@@ -414,6 +424,8 @@ class EnglishWindow(Adw.ApplicationWindow):
         self.stack.add_named(self._work_page(), "work")
         self.stack.add_named(self._listen_page(), "listen")
         self.stack.add_named(self._review_page(), "review")
+        self.room = stanza_ui.RoomPage(self, _, LANG)
+        self.stack.add_named(self.room, "room")
         drop = Gtk.DropTarget.new(Gio.File, Gdk.DragAction.COPY)
         drop.connect("drop", lambda _t, f, _x, _y: self._dropped(f))
         self.stack.add_controller(drop)
@@ -439,7 +451,14 @@ class EnglishWindow(Adw.ApplicationWindow):
                             halign=Gtk.Align.CENTER)
         choose.add_css_class("suggested-action")
         choose.add_css_class("pill")
-        status.set_child(choose)
+        room = Gtk.Button(label=_("room_enter"), action_name="win.room",
+                          halign=Gtk.Align.CENTER)
+        room.add_css_class("pill")
+        buttons = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12,
+                          halign=Gtk.Align.CENTER)
+        buttons.append(choose)
+        buttons.append(room)
+        status.set_child(buttons)
         box.append(status)
         self.recent_group = Adw.PreferencesGroup(title=_("recent_title"))
         box.append(self.recent_group)
@@ -617,11 +636,11 @@ class EnglishWindow(Adw.ApplicationWindow):
             self._recent_rows.append(row)
         self.recent_group.set_visible(bool(self._recent_rows))
         self.title.set_subtitle("")
-        self.reviewing = False
+        self.aside = False
         self.stack.set_visible_child_name("empty")
         self._enable(listen=False, previous=False, next=False, reveal=False, check=False,
                      retranscribe=False, forget=False, close_file=False, stop=False,
-                     repeat=False, translate=False, save_sentence=False, review=True)
+                     repeat=False, translate=False, save_sentence=False, review=True, room=True)
         self._refresh_review_button()
 
     def _refresh_models(self):
@@ -729,6 +748,27 @@ class EnglishWindow(Adw.ApplicationWindow):
         self.repeater.cancel()
         self.project, self.media, self.sentences = None, None, []
         self._show_empty()
+
+    def open_scene(self, path, segments, key, title):
+        """Una scena della stanza nella pagina dell'ascolto: i tempi delle
+        battute sono già noti, non si trascrive."""
+        if self._busy():
+            return
+        self._save_project()
+        self._stop_playing()
+        self.repeater.cancel()
+        try:
+            self.project = listen.load_project(path)
+        except OSError as e:
+            self._show_error(_("open_error"), str(e))
+            return
+        self.project["title"] = title
+        self.media = path
+        self.title.set_subtitle(title)
+        if listen.transcript(self.project, None) is None or self.project.get("model") != key:
+            listen.set_transcript(self.project, None, segments, key=key)
+            self._save_project()
+        self._show_listen(listen.transcript(self.project))
 
     # ── sottotitoli già pronti ────────────────────────────────────────────
     def _find_subtitles(self):
@@ -875,10 +915,10 @@ class EnglishWindow(Adw.ApplicationWindow):
             except player.PlayerError as e:
                 self._show_error(_(e.key), e.detail)
         self.index = max(0, min(int(self.project.get("pos", 0)), len(self.sentences) - 1))
-        self.reviewing = False
+        self.aside = False
         self.stack.set_visible_child_name("listen")
         self._enable(retranscribe=True, forget=True, close_file=True, check=True, reveal=True,
-                     stop=True, save_sentence=True, review=True)
+                     stop=True, save_sentence=True, review=True, room=True)
         self._show_sentence(autoplay=self.cfg["autoplay"])
 
     def _show_sentence(self, autoplay=False):
@@ -1043,7 +1083,7 @@ class EnglishWindow(Adw.ApplicationWindow):
 
     # ── ripeti a voce ─────────────────────────────────────────────────────
     def _enable_tools(self):
-        ready = bool(self.sentences) and not self.reviewing
+        ready = bool(self.sentences) and not self.aside
         self._enable(repeat=ready and self.voice_missing is None,
                      translate=ready and bool(self.cfg["llm_model"]) and
                      bool(translate.engine.find_binary()))
@@ -1189,6 +1229,17 @@ class EnglishWindow(Adw.ApplicationWindow):
         media.cut_clip(job, self.media, sentence["start"], sentence["end"], out,
                        lambda e, path: self._on_clip(job, card["id"], e, path))
 
+    def add_text_card(self, word, sentence):
+        """Una scheda senza audio (dalla stanza: un'espressione sbagliata,
+        una correzione del biglietto)."""
+        if listen.has_card(self.review, word, sentence):
+            return
+        card = listen.new_card(word, sentence, "", 0, 0)
+        card["media"] = ""
+        self.review.insert(0, card)
+        self._save_review()
+        self._refresh_review_button()
+
     def _on_clip(self, job, card_id, error, path):
         if job in self.clip_jobs:
             self.clip_jobs.remove(job)
@@ -1218,11 +1269,24 @@ class EnglishWindow(Adw.ApplicationWindow):
         self._stop_playing()
         self.repeater.cancel()
         self.review = listen.load_review()
-        self.reviewing = True
+        self.aside = True
         self._fill_review()
         self.stack.set_visible_child_name("review")
         self._enable(listen=False, previous=False, next=False, reveal=False, check=False,
-                     repeat=False, translate=False, save_sentence=False, review=False)
+                     repeat=False, translate=False, save_sentence=False, review=False, room=True)
+
+    def show_room(self):
+        if self._busy():
+            return
+        self._stop_playing()
+        self.repeater.cancel()
+        self.aside = True
+        self.review = listen.load_review()
+        self._refresh_models()
+        self.room.refresh()
+        self.stack.set_visible_child_name("room")
+        self._enable(listen=False, previous=False, next=False, reveal=False, check=False,
+                     repeat=False, translate=False, save_sentence=False, review=True, room=False)
 
     def _fill_review(self):
         for row in self._review_rows:
@@ -1287,10 +1351,10 @@ class EnglishWindow(Adw.ApplicationWindow):
         self._fill_review()
 
     def leave_review(self):
-        if not self.reviewing:
+        if not self.aside:
             return
         self._stop_playing()
-        self.reviewing = False
+        self.aside = False
         if self.sentences and self.media:
             if self.player is not None and self.player.path != self.media:
                 try:
@@ -1298,7 +1362,7 @@ class EnglishWindow(Adw.ApplicationWindow):
                 except player.PlayerError as e:
                     self._show_error(_(e.key), e.detail)
             self.stack.set_visible_child_name("listen")
-            self._enable(review=True, save_sentence=True, check=True, reveal=True)
+            self._enable(review=True, save_sentence=True, check=True, reveal=True, room=True)
             self._show_sentence()
         else:
             self._show_empty()
@@ -1388,7 +1452,7 @@ class EnglishWindow(Adw.ApplicationWindow):
                 self._set("llm_model", chosen)
                 if not chosen:
                     self.translator.close()      # «Nessun modello»: il server si ferma
-                if self.sentences and not self.reviewing:
+                if self.sentences and not self.aside:
                     self._enable_tools()
                     self._show_translation(self._saved_translation())
         trow.connect("notify::selected", on_llm)
@@ -1450,7 +1514,8 @@ class EnglishWindow(Adw.ApplicationWindow):
                 (_("previous"), "<Alt>Left"), (_("next"), "<Alt>Right"),
                 (_("check"), "Return"), (_("reveal"), "<Control>h"),
                 (_("repeat"), "<Control>m"), (_("translate"), "<Control>t"),
-                (_("save_sentence"), "<Control>d"), (_("review"), "<Control>j")]
+                (_("save_sentence"), "<Control>d"), (_("review"), "<Control>j"),
+                (_("room"), "<Control>n")]
         rows += [(_("speed_value", speed=speed_text(s)), f"<Control>{i + 1}")
                  for i, s in enumerate(listen.SPEEDS)]
         rows += [(_("stop"), "Escape"), (_("preferences"), "<Control>comma"),
@@ -1506,6 +1571,7 @@ class EnglishWindow(Adw.ApplicationWindow):
             job.cancel()
             job.wait(5)
         self.repeater.close()
+        self.room.close()
         self.translator.close()
         self._save_project()
         if self.player is not None:
@@ -1547,6 +1613,7 @@ class EnglishApp(Adw.Application):
                   ("win.reveal", ["<Control>h"]), ("win.stop", ["Escape"]),
                   ("win.repeat", ["<Control>m"]), ("win.translate", ["<Control>t"]),
                   ("win.save-sentence", ["<Control>d"]), ("win.review", ["<Control>j"]),
+                  ("win.room", ["<Control>n"]),
                   ("win.preferences", ["<Control>comma"]),
                   ("win.shortcuts", ["<Control>question"])]
         accels += [(f"win.speed('{s:g}')", [f"<Control>{i + 1}"])

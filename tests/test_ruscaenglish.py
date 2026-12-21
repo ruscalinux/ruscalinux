@@ -199,7 +199,8 @@ class Files(unittest.TestCase):
     def test_no_network_modules(self):
         net = {"socket", "http", "urllib", "requests", "ssl", "ftplib", "smtplib", "asyncio"}
         for name in ("ruscaenglish.py", "rusca_listen.py", "listen_player.py", "english_media.py",
-                     "english_voice.py", "english_translate.py", "rusca_vosk.py"):
+                     "english_voice.py", "english_translate.py", "rusca_vosk.py",
+                     "stanza_world.py", "stanza_script.py", "stanza_voice.py", "stanza_ui.py"):
             tree = ast.parse(_read(os.path.join(APP, name)))
             for node in ast.walk(tree):
                 mods = []

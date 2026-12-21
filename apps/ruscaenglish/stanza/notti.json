@@ -1,0 +1,108 @@
+{
+ "_nota": "La trama delle notti: premessa per il modello (in inglese), titolo e indizio per chi studia. Dopo l'ultima, le notti libere (free).",
+ "nights": [
+  {
+   "n": 1,
+   "lead": "organizer",
+   "title": {
+    "en": "The room wakes up",
+    "it": "La stanza si sveglia"
+   },
+   "premise": "It is the first night. The three notice that someone new is in the house: the landlord. They introduce themselves briefly and argue about how they ended up inside the neural universe. Nobody remembers. Isla takes control and welcomes the landlord.",
+   "clue": {
+    "en": "A cold cup of tea on the desk, as if someone had just left.",
+    "it": "Una tazza di tè fredda sulla scrivania, come se qualcuno fosse appena uscito."
+   }
+  },
+  {
+   "n": 2,
+   "lead": "programmer",
+   "title": {
+    "en": "The old terminal",
+    "it": "Il vecchio terminale"
+   },
+   "premise": "Abe finds an old terminal glowing inside the universe and shows it to the others. He explains why software should be free and what a patch is. The professor asks philosophical questions about code; Isla makes them keep it short.",
+   "clue": {
+    "en": "Initials scratched under the keyboard: M. R.",
+    "it": "Due iniziali graffiate sotto la tastiera: M. R."
+   }
+  },
+  {
+   "n": 3,
+   "lead": "professor",
+   "title": {
+    "en": "A lecture without students",
+    "it": "Una lezione senza studenti"
+   },
+   "premise": "Professor Hale gives a short lecture to an empty room: language as the house of Being. Abe teases him; Isla asks him to explain it as if to a speaker at a coffee break. They wonder whether they still exist or are only words.",
+   "clue": {
+    "en": "A book with margin notes written in Italian.",
+    "it": "Un libro con note a margine scritte in italiano."
+   }
+  },
+  {
+   "n": 4,
+   "lead": "organizer",
+   "title": {
+    "en": "The conference that never happened",
+    "it": "Il convegno che non si fece mai"
+   },
+   "premise": "Isla opens her old schedule: a conference she was organising when she died. She trains the others in corridor small talk: how to start, keep and end a conversation. They rehearse introductions.",
+   "clue": {
+    "en": "A badge with a date and no name.",
+    "it": "Un badge con una data e nessun nome."
+   }
+  },
+  {
+   "n": 5,
+   "lead": "programmer",
+   "title": {
+    "en": "Talking to upstream",
+    "it": "Parlare con upstream"
+   },
+   "premise": "Abe explains how to write a good bug report and a polite email to another project. The professor insists on precise words. Isla insists on brevity. They ask about the landlord's own project.",
+   "clue": {
+    "en": "A printed email, never sent, that begins with 'Dear maintainers'.",
+    "it": "Una email stampata, mai spedita, che comincia con «Dear maintainers»."
+   }
+  },
+  {
+   "n": 6,
+   "lead": "professor",
+   "title": {
+    "en": "The question after the talk",
+    "it": "La domanda dopo il talk"
+   },
+   "premise": "The three stage a talk about artificial intelligence and consciousness. The professor shows how to ask a clear question from the audience; Abe asks a rude one by mistake; Isla teaches how to say 'I don't know, but I'll look into it'.",
+   "clue": {
+    "en": "A recording on the desk, labelled 'Q&A, do not delete'.",
+    "it": "Una registrazione sulla scrivania con scritto «Q&A, do not delete»."
+   }
+  },
+  {
+   "n": 7,
+   "lead": "organizer",
+   "title": {
+    "en": "Who lived here?",
+    "it": "Chi viveva qui?"
+   },
+   "premise": "The three put the clues together (the tea, the initials, the Italian notes, the badge, the email, the recording) and make different theories about the person who lived in the room. They do not agree, and nothing is revealed for certain.",
+   "clue": {
+    "en": "A note in English, unfinished: 'If you are reading this, the room is'.",
+    "it": "Un biglietto in inglese, non finito: «If you are reading this, the room is»."
+   }
+  }
+ ],
+ "free": {
+  "lead": "",
+  "title": {
+   "en": "Another night",
+   "it": "Un'altra notte"
+  },
+  "premise": "A free night. The three talk about a subject from their worlds (free software, philosophy of mind, conferences) and about what the landlord told them in earlier nights. They may notice a new small detail in the room, but the mystery of who lived there is never fully solved.",
+  "clue": {
+   "en": "",
+   "it": ""
+  }
+ }
+}

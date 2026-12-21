@@ -1,0 +1,725 @@
+{
+ "_nota": "Le espressioni di tutti i giorni (elenco curato, da allargare). Scritte per RuscaLinux con l'aiuto dell'IA (regola 9.1.9), GPL-3.0. meaning e trap: in inglese semplice e in italiano; per le altre lingue dell'interfaccia vale l'inglese. register: informal, neutral, rude.",
+ "expressions": [
+  {
+   "id": "im-good",
+   "text": "I'm good",
+   "variety": "common",
+   "register": "informal",
+   "meaning": {
+    "en": "No thanks (when offered something).",
+    "it": "No, grazie (quando ti offrono qualcosa)."
+   },
+   "trap": {
+    "en": "I am a good person.",
+    "it": "Sono una brava persona."
+   },
+   "examples": [
+    "– Want some coffee? – I'm good, thanks.",
+    "– More cake? – Oh, I'm good."
+   ]
+  },
+  {
+   "id": "im-down",
+   "text": "I'm down",
+   "variety": "US",
+   "register": "informal",
+   "meaning": {
+    "en": "I'm in, I agree to do it.",
+    "it": "Ci sto, sono d'accordo."
+   },
+   "trap": {
+    "en": "I feel sad.",
+    "it": "Sono giù di morale."
+   },
+   "examples": [
+    "– Pizza after the talk? – I'm down.",
+    "If you're doing a hackathon, I'm down."
+   ]
+  },
+  {
+   "id": "fair-enough",
+   "text": "Fair enough",
+   "variety": "common",
+   "register": "neutral",
+   "meaning": {
+    "en": "That's reasonable, I accept your point.",
+    "it": "Giusto, ci sta."
+   },
+   "trap": {
+    "en": "That's fair and sufficient.",
+    "it": "È abbastanza giusto (come voto)."
+   },
+   "examples": [
+    "– I can't come, I'm on call. – Fair enough.",
+    "Fair enough, let's do it your way."
+   ]
+  },
+  {
+   "id": "my-bad",
+   "text": "My bad",
+   "variety": "US",
+   "register": "informal",
+   "meaning": {
+    "en": "Sorry, my mistake.",
+    "it": "Colpa mia, scusa."
+   },
+   "trap": {
+    "en": "My evil.",
+    "it": "Il mio male."
+   },
+   "examples": [
+    "My bad, I pushed to the wrong branch.",
+    "Oh, my bad, I thought you were done."
+   ]
+  },
+  {
+   "id": "its-on-me",
+   "text": "It's on me",
+   "variety": "common",
+   "register": "informal",
+   "meaning": {
+    "en": "I'll pay.",
+    "it": "Offro io."
+   },
+   "trap": {
+    "en": "It's on top of me.",
+    "it": "Ce l'ho addosso."
+   },
+   "examples": [
+    "Put your wallet away, it's on me.",
+    "Dinner's on me tonight."
+   ]
+  },
+  {
+   "id": "ill-pass",
+   "text": "I'll pass",
+   "variety": "common",
+   "register": "neutral",
+   "meaning": {
+    "en": "No thanks, I won't take part.",
+    "it": "Passo, no grazie."
+   },
+   "trap": {
+    "en": "I will go past you.",
+    "it": "Ti passerò davanti."
+   },
+   "examples": [
+    "– Karaoke? – I'll pass.",
+    "Thanks, but I'll pass on the dessert."
+   ]
+  },
+  {
+   "id": "no-worries",
+   "text": "No worries",
+   "variety": "common",
+   "register": "informal",
+   "meaning": {
+    "en": "It's fine, don't worry (also: you're welcome).",
+    "it": "Tranquillo, figurati."
+   },
+   "trap": {
+    "en": "I have no problems in my life.",
+    "it": "Non ho preoccupazioni nella vita."
+   },
+   "examples": [
+    "– Sorry I'm late. – No worries.",
+    "– Thanks for the help! – No worries."
+   ]
+  },
+  {
+   "id": "whats-up",
+   "text": "What's up?",
+   "variety": "common",
+   "register": "informal",
+   "meaning": {
+    "en": "Hi, how are things? What's happening?",
+    "it": "Ciao, come va? Che succede?"
+   },
+   "trap": {
+    "en": "What is above us?",
+    "it": "Che cosa c'è sopra?"
+   },
+   "examples": [
+    "Hey, what's up? Long time no see.",
+    "What's up with the build? It's red again."
+   ]
+  },
+  {
+   "id": "hows-it-going",
+   "text": "How's it going?",
+   "variety": "common",
+   "register": "informal",
+   "meaning": {
+    "en": "How are you? (a greeting)",
+    "it": "Come va?"
+   },
+   "trap": {
+    "en": "Where is it going?",
+    "it": "Dove sta andando?"
+   },
+   "examples": [
+    "Hi Abe, how's it going?",
+    "How's it going with the new release?"
+   ]
+  },
+  {
+   "id": "long-time-no-see",
+   "text": "Long time no see",
+   "variety": "common",
+   "register": "informal",
+   "meaning": {
+    "en": "It's been a long time since we met.",
+    "it": "Da quanto tempo!"
+   },
+   "trap": {
+    "en": "I haven't seen anything for a long time.",
+    "it": "Non vedo niente da tanto."
+   },
+   "examples": [
+    "Isla! Long time no see!",
+    "Long time no see, how was Berlin?"
+   ]
+  },
+  {
+   "id": "catch-up",
+   "text": "Catch up",
+   "variety": "common",
+   "register": "neutral",
+   "meaning": {
+    "en": "Talk to share recent news.",
+    "it": "Aggiornarsi, fare due chiacchiere."
+   },
+   "trap": {
+    "en": "Catch someone who is running.",
+    "it": "Acchiappare qualcuno."
+   },
+   "examples": [
+    "Let's grab a coffee and catch up.",
+    "We should catch up after the keynote."
+   ]
+  },
+  {
+   "id": "grab-a-coffee",
+   "text": "Grab a coffee",
+   "variety": "common",
+   "register": "informal",
+   "meaning": {
+    "en": "Go and have a quick coffee together.",
+    "it": "Prendere un caffè (al volo)."
+   },
+   "trap": {
+    "en": "Snatch someone's coffee.",
+    "it": "Strappare il caffè a qualcuno."
+   },
+   "examples": [
+    "Want to grab a coffee before the next session?",
+    "Let's grab a coffee and talk about it."
+   ]
+  },
+  {
+   "id": "im-swamped",
+   "text": "I'm swamped",
+   "variety": "common",
+   "register": "informal",
+   "meaning": {
+    "en": "I'm extremely busy.",
+    "it": "Sono sommerso di lavoro."
+   },
+   "trap": {
+    "en": "I am in a swamp.",
+    "it": "Sono in una palude."
+   },
+   "examples": [
+    "Sorry, I'm swamped this week.",
+    "I'd love to help, but I'm swamped."
+   ]
+  },
+  {
+   "id": "hang-on",
+   "text": "Hang on",
+   "variety": "common",
+   "register": "informal",
+   "meaning": {
+    "en": "Wait a moment.",
+    "it": "Aspetta un attimo."
+   },
+   "trap": {
+    "en": "Hang yourself on something.",
+    "it": "Appenditi."
+   },
+   "examples": [
+    "Hang on, let me check the schedule.",
+    "Hang on a sec, I'm on the phone."
+   ]
+  },
+  {
+   "id": "hang-out",
+   "text": "Hang out",
+   "variety": "common",
+   "register": "informal",
+   "meaning": {
+    "en": "Spend time together casually.",
+    "it": "Stare insieme, passare il tempo."
+   },
+   "trap": {
+    "en": "Hang clothes outside.",
+    "it": "Stendere i panni fuori."
+   },
+   "examples": [
+    "We usually hang out in the hallway track.",
+    "Do you want to hang out after the conference?"
+   ]
+  },
+  {
+   "id": "im-on-it",
+   "text": "I'm on it",
+   "variety": "common",
+   "register": "informal",
+   "meaning": {
+    "en": "I'm dealing with it right now.",
+    "it": "Ci penso io, ci sto lavorando."
+   },
+   "trap": {
+    "en": "I am standing on top of it.",
+    "it": "Ci sono sopra (fisicamente)."
+   },
+   "examples": [
+    "– The server is down! – I'm on it.",
+    "I'm on it, I'll send a patch tonight."
+   ]
+  },
+  {
+   "id": "sounds-good",
+   "text": "Sounds good",
+   "variety": "common",
+   "register": "neutral",
+   "meaning": {
+    "en": "OK, I agree.",
+    "it": "Va bene, d'accordo."
+   },
+   "trap": {
+    "en": "It has a nice sound.",
+    "it": "Ha un bel suono."
+   },
+   "examples": [
+    "– Meet at nine? – Sounds good.",
+    "Sounds good to me, let's merge it."
+   ]
+  },
+  {
+   "id": "makes-sense",
+   "text": "Makes sense",
+   "variety": "common",
+   "register": "neutral",
+   "meaning": {
+    "en": "I understand and agree; it is logical.",
+    "it": "Ha senso, capisco."
+   },
+   "trap": {
+    "en": "It produces meaning.",
+    "it": "Fabbrica il significato."
+   },
+   "examples": [
+    "Makes sense, thanks for explaining.",
+    "That makes sense now."
+   ]
+  },
+  {
+   "id": "to-be-honest",
+   "text": "To be honest",
+   "variety": "common",
+   "register": "neutral",
+   "meaning": {
+    "en": "Frankly (often before a small criticism).",
+    "it": "A dire il vero, sinceramente."
+   },
+   "trap": {
+    "en": "In order to become honest.",
+    "it": "Per diventare onesto."
+   },
+   "examples": [
+    "To be honest, I didn't get the second slide.",
+    "To be honest, I prefer the old version."
+   ]
+  },
+  {
+   "id": "kind-of",
+   "text": "Kind of",
+   "variety": "common",
+   "register": "informal",
+   "meaning": {
+    "en": "Somewhat, a little.",
+    "it": "Un po', più o meno."
+   },
+   "trap": {
+    "en": "A type of.",
+    "it": "Un tipo di (soltanto)."
+   },
+   "examples": [
+    "It's kind of slow on old laptops.",
+    "I kind of agree with you."
+   ]
+  },
+  {
+   "id": "im-not-sure-i-follow",
+   "text": "I'm not sure I follow",
+   "variety": "common",
+   "register": "neutral",
+   "meaning": {
+    "en": "I don't understand what you mean, can you explain?",
+    "it": "Non sono sicuro di aver capito."
+   },
+   "trap": {
+    "en": "I don't want to walk behind you.",
+    "it": "Non voglio seguirti per strada."
+   },
+   "examples": [
+    "Sorry, I'm not sure I follow. Could you rephrase?",
+    "I'm not sure I follow, what do you mean by Being?"
+   ]
+  },
+  {
+   "id": "could-you-say-that-again",
+   "text": "Could you say that again?",
+   "variety": "common",
+   "register": "neutral",
+   "meaning": {
+    "en": "Please repeat.",
+    "it": "Puoi ripetere?"
+   },
+   "trap": {
+    "en": "Could you speak a second time on stage?",
+    "it": "Puoi fare di nuovo il discorso?"
+   },
+   "examples": [
+    "Sorry, could you say that again a bit slower?",
+    "Could you say that again? It's noisy here."
+   ]
+  },
+  {
+   "id": "off-the-top-of-my-head",
+   "text": "Off the top of my head",
+   "variety": "common",
+   "register": "neutral",
+   "meaning": {
+    "en": "Without checking, from memory.",
+    "it": "Così su due piedi, a memoria."
+   },
+   "trap": {
+    "en": "From the top of my skull.",
+    "it": "Dalla cima della mia testa."
+   },
+   "examples": [
+    "Off the top of my head, I'd say three releases.",
+    "I don't know off the top of my head."
+   ]
+  },
+  {
+   "id": "ill-look-into-it",
+   "text": "I'll look into it",
+   "variety": "common",
+   "register": "neutral",
+   "meaning": {
+    "en": "I'll investigate and get back to you.",
+    "it": "Ci guardo e ti faccio sapere."
+   },
+   "trap": {
+    "en": "I'll look inside it.",
+    "it": "Ci guarderò dentro."
+   },
+   "examples": [
+    "Good question, I'll look into it.",
+    "I don't know yet, but I'll look into it."
+   ]
+  },
+  {
+   "id": "get-back-to-you",
+   "text": "Get back to you",
+   "variety": "common",
+   "register": "neutral",
+   "meaning": {
+    "en": "Answer you later.",
+    "it": "Ti faccio sapere, ti rispondo più tardi."
+   },
+   "trap": {
+    "en": "Return behind you.",
+    "it": "Tornare dietro di te."
+   },
+   "examples": [
+    "Let me check and get back to you.",
+    "I'll get back to you by Friday."
+   ]
+  },
+  {
+   "id": "heads-up",
+   "text": "Heads up",
+   "variety": "common",
+   "register": "informal",
+   "meaning": {
+    "en": "A warning in advance.",
+    "it": "Un avviso, una dritta."
+   },
+   "trap": {
+    "en": "Lift your head.",
+    "it": "Alza la testa."
+   },
+   "examples": [
+    "Just a heads up: the talk starts earlier.",
+    "Thanks for the heads up."
+   ]
+  },
+  {
+   "id": "ballpark-figure",
+   "text": "Ballpark figure",
+   "variety": "US",
+   "register": "informal",
+   "meaning": {
+    "en": "A rough estimate.",
+    "it": "Una stima approssimativa."
+   },
+   "trap": {
+    "en": "The number of a baseball stadium.",
+    "it": "Il numero dello stadio."
+   },
+   "examples": [
+    "Give me a ballpark figure: how many users?",
+    "A ballpark figure is fine."
+   ]
+  },
+  {
+   "id": "on-the-same-page",
+   "text": "On the same page",
+   "variety": "common",
+   "register": "neutral",
+   "meaning": {
+    "en": "Agreeing, understanding things the same way.",
+    "it": "D'accordo, allineati."
+   },
+   "trap": {
+    "en": "Reading the same page of a book.",
+    "it": "Alla stessa pagina del libro."
+   },
+   "examples": [
+    "Let's make sure we're on the same page.",
+    "We're on the same page about privacy."
+   ]
+  },
+  {
+   "id": "wrap-up",
+   "text": "Wrap up",
+   "variety": "common",
+   "register": "neutral",
+   "meaning": {
+    "en": "Finish, conclude.",
+    "it": "Concludere, chiudere."
+   },
+   "trap": {
+    "en": "Wrap a present.",
+    "it": "Incartare un regalo."
+   },
+   "examples": [
+    "Let's wrap up, we're out of time.",
+    "To wrap up, everything runs locally."
+   ]
+  },
+  {
+   "id": "cheers",
+   "text": "Cheers",
+   "variety": "UK",
+   "register": "informal",
+   "meaning": {
+    "en": "Thanks (also: goodbye, or a toast).",
+    "it": "Grazie (anche: ciao, o salute!)."
+   },
+   "trap": {
+    "en": "Only a toast when drinking.",
+    "it": "Solo il brindisi."
+   },
+   "examples": [
+    "– Here's your badge. – Cheers!",
+    "Cheers, see you tomorrow."
+   ]
+  },
+  {
+   "id": "brilliant",
+   "text": "Brilliant",
+   "variety": "UK",
+   "register": "informal",
+   "meaning": {
+    "en": "Great, perfect (often just 'OK, good').",
+    "it": "Ottimo, perfetto."
+   },
+   "trap": {
+    "en": "Extremely intelligent.",
+    "it": "Geniale (sempre)."
+   },
+   "examples": [
+    "– The room is booked. – Brilliant.",
+    "Brilliant, thanks a lot."
+   ]
+  },
+  {
+   "id": "not-bad",
+   "text": "Not bad",
+   "variety": "common",
+   "register": "informal",
+   "meaning": {
+    "en": "Quite good (often: good).",
+    "it": "Niente male (spesso: bene)."
+   },
+   "trap": {
+    "en": "Bad, but less bad.",
+    "it": "Un po' meno brutto."
+   },
+   "examples": [
+    "– How was the talk? – Not bad at all.",
+    "Not bad for a first release."
+   ]
+  },
+  {
+   "id": "im-afraid",
+   "text": "I'm afraid",
+   "variety": "UK",
+   "register": "neutral",
+   "meaning": {
+    "en": "A polite way to give bad news: unfortunately.",
+    "it": "Purtroppo (forma cortese)."
+   },
+   "trap": {
+    "en": "I am scared.",
+    "it": "Ho paura."
+   },
+   "examples": [
+    "I'm afraid the session is full.",
+    "I'm afraid I can't make it."
+   ]
+  },
+  {
+   "id": "bear-with-me",
+   "text": "Bear with me",
+   "variety": "common",
+   "register": "neutral",
+   "meaning": {
+    "en": "Please be patient for a moment.",
+    "it": "Abbi pazienza un attimo."
+   },
+   "trap": {
+    "en": "Be a bear together with me.",
+    "it": "Fai l'orso con me."
+   },
+   "examples": [
+    "Bear with me, the projector is slow.",
+    "Bear with me, I'm still learning English."
+   ]
+  },
+  {
+   "id": "give-it-a-shot",
+   "text": "Give it a shot",
+   "variety": "common",
+   "register": "informal",
+   "meaning": {
+    "en": "Try it.",
+    "it": "Provaci."
+   },
+   "trap": {
+    "en": "Shoot at it.",
+    "it": "Sparagli."
+   },
+   "examples": [
+    "Never used Debian? Give it a shot.",
+    "I'll give it a shot tonight."
+   ]
+  },
+  {
+   "id": "figure-out",
+   "text": "Figure out",
+   "variety": "common",
+   "register": "neutral",
+   "meaning": {
+    "en": "Understand or solve after thinking.",
+    "it": "Capire, venire a capo di."
+   },
+   "trap": {
+    "en": "Draw a figure outside.",
+    "it": "Disegnare una figura fuori."
+   },
+   "examples": [
+    "I can't figure out why it crashes.",
+    "We'll figure it out together."
+   ]
+  },
+  {
+   "id": "run-into",
+   "text": "Run into",
+   "variety": "common",
+   "register": "neutral",
+   "meaning": {
+    "en": "Meet by chance; or encounter a problem.",
+    "it": "Incontrare per caso; imbattersi in un problema."
+   },
+   "trap": {
+    "en": "Run inside something.",
+    "it": "Correre dentro qualcosa."
+   },
+   "examples": [
+    "I ran into Isla at the coffee break.",
+    "We ran into a bug with the new kernel."
+   ]
+  },
+  {
+   "id": "call-it-a-day",
+   "text": "Call it a day",
+   "variety": "common",
+   "register": "informal",
+   "meaning": {
+    "en": "Stop working for today.",
+    "it": "Per oggi basta."
+   },
+   "trap": {
+    "en": "Name the day.",
+    "it": "Dare un nome al giorno."
+   },
+   "examples": [
+    "It's late, let's call it a day.",
+    "We fixed it, let's call it a day."
+   ]
+  },
+  {
+   "id": "gonna",
+   "text": "Gonna",
+   "variety": "common",
+   "register": "informal",
+   "meaning": {
+    "en": "Spoken form of 'going to'.",
+    "it": "Forma parlata di «going to»."
+   },
+   "trap": {
+    "en": "A strange new word.",
+    "it": "Una parola straniera sconosciuta."
+   },
+   "examples": [
+    "What are you gonna do?",
+    "It's gonna be fine."
+   ]
+  },
+  {
+   "id": "yknow",
+   "text": "Y'know",
+   "variety": "common",
+   "register": "informal",
+   "meaning": {
+    "en": "Spoken 'you know': a filler, or 'as you know'.",
+    "it": "«Sai», intercalare del parlato."
+   },
+   "trap": {
+    "en": "Why now?",
+    "it": "Perché adesso?"
+   },
+   "examples": [
+    "It's, y'know, kinda complicated.",
+    "Y'know what? Let's ship it."
+   ]
+  }
+ ]
+}
