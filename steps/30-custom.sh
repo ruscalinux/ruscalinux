@@ -1680,7 +1680,7 @@ cat <<'EOF' > "$PLYMOUTH_THEME_DIR/ruscalinux.script"
 # ── RuscaLinux: la schermata di avvio ────────────────────────────────────
 # Sul fondo prugna del menu di GRUB, la scritta del marchio; sotto, una
 # barra sottile rosa che fa da scia all'aeroplanino di carta; al suo
-# passaggio si accendono tre stelline che sorridono. Le immagini sono al
+# passaggio si accendono tre stelline a quattro punte. Le immagini sono al
 # doppio della grandezza a 1080p: qui si riducono secondo lo schermo.
 
 # ── Colori del marchio (gli stessi di GRUB) ──────────────────────────────

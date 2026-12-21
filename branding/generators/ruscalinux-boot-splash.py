@@ -9,8 +9,8 @@
 #
 #   wordmark.png   la scritta "ruscalinux" in Syne ExtraBold, color crema
 #   plane.png      l'aeroplanino di carta del marchio, inclinato in salita
-#   star-1.png     tre stelline che sorridono, quelle dello sfondo
-#   star-2.png     "Stelline" (ruscalinux-wallpaper-stelline.py)
+#   star-1.png     tre stelline a quattro punte, lucenti e senza volto:
+#   star-2.png     crema, rosa e una piu' piccola, con un alone morbido
 #   star-3.png
 #   bar-track.png  la barra: un pixel di larghezza, il colore del binario
 #   bar-fill.png   e quello della scia (Plymouth non sa disegnare un
@@ -24,12 +24,12 @@
 #
 # L'idea: su un fondo prugna (gli stessi colori del menu di GRUB) la scritta
 # del marchio; sotto, una barra sottile rosa che fa da scia all'aeroplanino;
-# mentre l'aeroplanino avanza, al suo passaggio si accendono le stelline.
+# mentre l'aeroplanino avanza, al suo passaggio si accendono le stelline:
+# scintille sobrie, come quelle degli sfondi e del menu di GRUB.
 #
 # Serve: python3-pil, librsvg2-bin (rsvg-convert).
 # Font: Syne da branding/fonts/DM_Sans,Syne.zip (OFL).
 # =============================================================================
-import importlib.util
 import io
 import os
 import subprocess
@@ -63,18 +63,41 @@ AEREO_SVG = '''<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -6 90 56" wid
 <line x1="11" y1="22" x2="78" y2="22" stroke="#7a2357" stroke-opacity="0.35" stroke-width="0.6"/>
 </svg>'''
 
-STELLINA_DEFS = '''<defs>
-  <linearGradient id="oro" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0%" stop-color="#ffe59a"/><stop offset="100%" stop-color="#ffc94d"/>
-  </linearGradient>
-  <filter id="alone" x="-60%" y="-60%" width="220%" height="220%">
-    <feGaussianBlur in="SourceAlpha" stdDeviation="6"/>
-    <feFlood flood-color="#ffe59a" flood-opacity="0.5"/>
-    <feComposite operator="in" in2="SourceAlpha" result="g0"/>
-    <feGaussianBlur in="g0" stdDeviation="6" result="a"/>
-    <feMerge><feMergeNode in="a"/><feMergeNode in="SourceGraphic"/></feMerge>
-  </filter>
-</defs>'''
+# Le stelline: una scintilla a quattro punte con i lati incurvati verso
+# l'interno, una croce piu' sottile ruotata di 45 gradi e un alone morbido.
+# (colore della punta, colore del centro, colore dell'alone, grandezza 0..1,
+# rotazione in gradi)
+STELLINE = (
+    ("#fff7f0", "#ffffff", "#f2a7c8", 1.00, 0),
+    ("#f5b8d3", "#fff7f0", "#d985b0", 0.86, 12),
+    ("#fff7f0", "#ffffff", "#f5b8d3", 0.70, -8),
+)
+
+
+def stellina_svg(punta, centro, alone, grandezza, rotazione):
+    r = 46 * grandezza          # raggio delle punte principali (viewBox 160)
+    k = r * 0.09                # quanto i lati rientrano: piu' piccolo, piu' sottile
+    q = r * 0.48                # le punte secondarie, a 45 gradi
+    kq = q * 0.16
+
+    def scintilla(r, k):
+        return (f"M0,{-r} Q{k},{-k} {r},0 Q{k},{k} 0,{r} "
+                f"Q{-k},{k} {-r},0 Q{-k},{-k} 0,{-r} Z")
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="-80 -80 160 160" width="160" height="160">
+<defs>
+  <radialGradient id="luce"><stop offset="0%" stop-color="{alone}" stop-opacity="0.55"/>
+    <stop offset="45%" stop-color="{alone}" stop-opacity="0.16"/>
+    <stop offset="100%" stop-color="{alone}" stop-opacity="0"/></radialGradient>
+  <radialGradient id="corpo"><stop offset="0%" stop-color="{centro}"/>
+    <stop offset="100%" stop-color="{punta}"/></radialGradient>
+</defs>
+<circle r="{r * 1.25:.1f}" fill="url(#luce)"/>
+<g transform="rotate({rotazione})">
+  <path d="{scintilla(q, kq)}" transform="rotate(45)" fill="{punta}" opacity="0.55"/>
+  <path d="{scintilla(r, k)}" fill="url(#corpo)"/>
+  <circle r="{r * 0.09:.1f}" fill="#ffffff"/>
+</g>
+</svg>'''
 
 
 def svg_png(svg, w, h):
@@ -86,14 +109,6 @@ def svg_png(svg, w, h):
     finally:
         os.unlink(f.name)
     return Image.open(io.BytesIO(out)).convert("RGBA")
-
-
-def stelline_mod():
-    spec = importlib.util.spec_from_file_location(
-        "stelline", os.path.join(QUI, "ruscalinux-wallpaper-stelline.py"))
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod
 
 
 def syne(size):
@@ -119,13 +134,7 @@ def plane():
 
 
 def stars():
-    st = stelline_mod()
-    out = []
-    for viso in ("sorriso", "occhiolino", "felice"):
-        svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="-80 -80 160 160" '
-               f'width="160" height="160">{STELLINA_DEFS}{st.stellina(0, 0, 50, 0, viso)}</svg>')
-        out.append(svg_png(svg, STAR_PX * SCALA, STAR_PX * SCALA))
-    return out
+    return [svg_png(stellina_svg(*s), STAR_PX * SCALA, STAR_PX * SCALA) for s in STELLINE]
 
 
 def preview(word, pl, st):
@@ -149,7 +158,7 @@ def preview(word, pl, st):
     d.rounded_rectangle([bx, by, bx + bw, by + 4], radius=2, fill=BINARIO)
     fx = bx + int(bw * 0.85)
     d.rounded_rectangle([bx, by, fx, by + 4], radius=2, fill=ROSA_300)
-    for img, (fr, dy) in zip(s, ((0.16, -44), (0.80, -52))):
+    for img, (fr, dy) in zip(s, ((0.16, -44), (0.80, -52), (0.95, -84))):
         im.alpha_composite(img, (bx + int(bw * fr) - img.width // 2, by + dy - img.height // 2))
     im.alpha_composite(p, (fx - p.width + 12, by - p.height + 6))
     return im.convert("RGB")
