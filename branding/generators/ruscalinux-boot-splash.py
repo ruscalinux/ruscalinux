@@ -9,8 +9,8 @@
 #
 #   wordmark.png   la scritta "ruscalinux" in Syne ExtraBold, color crema
 #   plane.png      l'aeroplanino di carta del marchio, inclinato in salita
-#   star-1.png     tre stelline a quattro punte, lucenti e senza volto:
-#   star-2.png     crema, rosa e una piu' piccola, con un alone morbido
+#   star-1.png     tre punti di luce che brillano: nucleo chiaro, alone
+#   star-2.png     morbido e raggi sottilissimi, in crema e rosa
 #   star-3.png
 #   bar-track.png  la barra: un pixel di larghezza, il colore del binario
 #   bar-fill.png   e quello della scia (Plymouth non sa disegnare un
@@ -63,40 +63,46 @@ AEREO_SVG = '''<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -6 90 56" wid
 <line x1="11" y1="22" x2="78" y2="22" stroke="#7a2357" stroke-opacity="0.35" stroke-width="0.6"/>
 </svg>'''
 
-# Le stelline: una scintilla a quattro punte con i lati incurvati verso
-# l'interno, una croce piu' sottile ruotata di 45 gradi e un alone morbido.
-# (colore della punta, colore del centro, colore dell'alone, grandezza 0..1,
-# rotazione in gradi)
+# Le stelline: punti di luce che brillano, come una stella vista di notte.
+# Un nucleo piccolo e chiaro, un alone morbido e raggi sottilissimi che
+# sfumano: lunghi in orizzontale e in verticale, corti in diagonale. Niente
+# forme piene a punte (una stella piena a quattro punte con i lati incurvati
+# ricorda un marchio noto). (colore del nucleo, colore dei raggi e
+# dell'alone, grandezza 0..1, rotazione dei raggi in gradi)
 STELLINE = (
-    ("#fff7f0", "#ffffff", "#f2a7c8", 1.00, 0),
-    ("#f5b8d3", "#fff7f0", "#d985b0", 0.86, 12),
-    ("#fff7f0", "#ffffff", "#f5b8d3", 0.70, -8),
+    ("#ffffff", "#f5b8d3", 1.00, 0),
+    ("#fff7f0", "#f2a7c8", 0.84, 10),
+    ("#ffffff", "#f5b8d3", 0.68, -6),
 )
 
 
-def stellina_svg(punta, centro, alone, grandezza, rotazione):
-    r = 46 * grandezza          # raggio delle punte principali (viewBox 160)
-    k = r * 0.09                # quanto i lati rientrano: piu' piccolo, piu' sottile
-    q = r * 0.48                # le punte secondarie, a 45 gradi
-    kq = q * 0.16
+def raggio(lunghezza, spessore, colore, opacita, angolo):
+    """Un raggio di luce: un fuso molto sottile che si spegne in punta."""
+    return (f'<g transform="rotate({angolo})"><path d="M0,{-lunghezza} '
+            f'Q{spessore},0 0,{lunghezza} Q{-spessore},0 0,{-lunghezza} Z" '
+            f'fill="url(#raggio)" opacity="{opacita}"/></g>')
 
-    def scintilla(r, k):
-        return (f"M0,{-r} Q{k},{-k} {r},0 Q{k},{k} 0,{r} "
-                f"Q{-k},{k} {-r},0 Q{-k},{-k} 0,{-r} Z")
+
+def stellina_svg(nucleo, luce, grandezza, rotazione):
+    r = 58 * grandezza          # lunghezza dei raggi principali (viewBox 160)
+    raggi = "".join(raggio(r, r * 0.06, luce, 0.95, a) for a in (0, 90)) + \
+        "".join(raggio(r * 0.42, r * 0.05, luce, 0.55, a) for a in (45, 135))
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="-80 -80 160 160" width="160" height="160">
 <defs>
-  <radialGradient id="luce"><stop offset="0%" stop-color="{alone}" stop-opacity="0.55"/>
-    <stop offset="45%" stop-color="{alone}" stop-opacity="0.16"/>
-    <stop offset="100%" stop-color="{alone}" stop-opacity="0"/></radialGradient>
-  <radialGradient id="corpo"><stop offset="0%" stop-color="{centro}"/>
-    <stop offset="100%" stop-color="{punta}"/></radialGradient>
+  <radialGradient id="alone"><stop offset="0%" stop-color="{luce}" stop-opacity="0.50"/>
+    <stop offset="35%" stop-color="{luce}" stop-opacity="0.14"/>
+    <stop offset="100%" stop-color="{luce}" stop-opacity="0"/></radialGradient>
+  <radialGradient id="raggio" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="{r:.1f}">
+    <stop offset="0%" stop-color="{nucleo}"/>
+    <stop offset="40%" stop-color="{luce}" stop-opacity="0.75"/>
+    <stop offset="100%" stop-color="{luce}" stop-opacity="0"/></radialGradient>
+  <radialGradient id="cuore"><stop offset="0%" stop-color="{nucleo}"/>
+    <stop offset="60%" stop-color="{nucleo}" stop-opacity="0.9"/>
+    <stop offset="100%" stop-color="{luce}" stop-opacity="0"/></radialGradient>
 </defs>
-<circle r="{r * 1.25:.1f}" fill="url(#luce)"/>
-<g transform="rotate({rotazione})">
-  <path d="{scintilla(q, kq)}" transform="rotate(45)" fill="{punta}" opacity="0.55"/>
-  <path d="{scintilla(r, k)}" fill="url(#corpo)"/>
-  <circle r="{r * 0.09:.1f}" fill="#ffffff"/>
-</g>
+<circle r="{r * 0.55:.1f}" fill="url(#alone)"/>
+<g transform="rotate({rotazione})">{raggi}</g>
+<circle r="{r * 0.13:.1f}" fill="url(#cuore)"/>
 </svg>'''
 
 
