@@ -8,7 +8,11 @@
 #     (compare()), parola per parola, con le forme ridotte e le
 #     contrazioni dell'inglese parlato contate come la forma piena;
 #   * il lavoro salvato per ogni file (trascrizione, frase a cui si era
-#     arrivati, risultati), in ~/.local/share/ruscaenglish/ascolto/.
+#     arrivati, risultati), in ~/.local/share/ruscaenglish/ascolto/;
+#   * i sottotitoli già pronti (SRT e WebVTT) al posto della trascrizione,
+#     se ci sono e sono in inglese (subtitle_files(), parse_subtitles());
+#   * le parole da ripassare, con lo spezzone audio della frase vera
+#     (ruscaenglish/ripasso.json e ripasso/*.ogg).
 #
 # Nessun modulo di rete e nessun motore: lo usano la finestra e i test.
 import difflib
@@ -18,6 +22,7 @@ import os
 import re
 import tempfile
 import time
+import uuid
 
 # ── frasi ───────────────────────────────────────────────────────────────────
 MAX_MS = 12000          # una frase da ascoltare non dura più di così...
@@ -358,10 +363,13 @@ def forget_project(project, base=None):
         pass
 
 
-def set_transcript(project, model, segments):
-    project["transcripts"][model_key(model)] = [[int(s[0]), int(s[1]), str(s[2])]
-                                                for s in segments]
-    project["model"] = model_key(model)
+def set_transcript(project, model, segments, key=None):
+    """Salva le righe (di Whisper o dei sottotitoli) e le rende quelle in
+    uso. key: la chiave da usare al posto di quella del modello (per i
+    sottotitoli, subtitle_key())."""
+    key = key or model_key(model)
+    project["transcripts"][key] = [[int(s[0]), int(s[1]), str(s[2])] for s in segments]
+    project["model"] = key
 
 
 def transcript(project, model=None):
@@ -381,9 +389,17 @@ def record(project, index, score=None, shown=None):
     return r
 
 
+def record_spoken(project, index, score):
+    """Il miglior punteggio della frase ripetuta a voce."""
+    r = project["results"].setdefault(str(index), {"best": 0.0, "shown": False})
+    r["spoken"] = max(r.get("spoken", 0.0), float(score))
+    return r
+
+
 def done_count(project):
-    """Le frasi già lavorate: dettate o lette."""
-    return sum(1 for r in project["results"].values() if r.get("shown") or r.get("best", 0) > 0)
+    """Le frasi già lavorate: dettate, ripetute a voce o lette."""
+    return sum(1 for r in project["results"].values()
+               if r.get("shown") or r.get("best", 0) > 0 or r.get("spoken", 0) > 0)
 
 
 def recent(limit=6, base=None):
@@ -408,3 +424,183 @@ def recent(limit=6, base=None):
             continue
     found.sort(key=lambda d: d.get("updated", 0), reverse=True)
     return found[:limit]
+
+
+# ── sottotitoli già pronti ──────────────────────────────────────────────────
+SUBTITLE_EXT = (".srt", ".vtt")
+# Le lingue dei sottotitoli nel nome del file: film.en.srt, film.eng.srt...
+_EN_TAGS = ("en", "eng", "english", "en-us", "en-gb", "en_us", "en_gb")
+_TIME = r"(?:(\d+):)?(\d{1,2}):(\d{2})[,.](\d{1,3})"
+_CUE_TIME = re.compile(_TIME + r"\s*-->\s*" + _TIME)
+# Righe che non sono parlato: [Music], (laughs), ♪ ... ♪
+_NOT_SPEECH = re.compile(r"^\s*(?:\[[^\]]*\]|\([^)]*\)|♪[^♪]*♪?|[♪♫#\s]+)\s*$")
+
+
+def _ms(h, m, s, frac):
+    return ((int(h or 0) * 60 + int(m)) * 60 + int(s)) * 1000 + int((frac + "00")[:3])
+
+
+def clean_cue(text):
+    """Il testo di un sottotitolo: senza etichette (<i>, {\\an8}, <00:01.000>),
+    senza righe che non sono parlato, senza il trattino di chi parla, su una
+    riga sola."""
+    text = re.sub(r"<[^>]*>|\{[^}]*\}", "", text)
+    lines = []
+    for line in text.splitlines():
+        line = line.strip()
+        if not line or _NOT_SPEECH.match(line):
+            continue
+        line = re.sub(r"^[-–—]\s*", "", line)                 # - Who are you?
+        line = re.sub(r"\[[^\]]*\]|\([A-Z ]+\)", "", line).strip()   # [laughs] in riga
+        line = re.sub(r"^[A-Z][A-Z .'-]{1,20}:\s+", "", line)   # JOHN: Hello
+        if line:
+            lines.append(line)
+    return " ".join(" ".join(lines).split())
+
+
+def parse_subtitles(text):
+    """SRT o WebVTT → righe (inizio, fine, testo), tempi in ms, in ordine.
+    Accetta BOM, a capo di Windows, numeri dei blocchi o no, impostazioni
+    dei blocchi WebVTT (align:start...), ore facoltative."""
+    text = text.lstrip("\ufeff").replace("\r\n", "\n").replace("\r", "\n")
+    out = []
+    for block in re.split(r"\n\s*\n", text):
+        lines = block.strip("\n").split("\n")
+        for i, line in enumerate(lines):
+            m = _CUE_TIME.search(line)
+            if not m:
+                continue
+            start, end = _ms(*m.group(1, 2, 3, 4)), _ms(*m.group(5, 6, 7, 8))
+            cue = clean_cue("\n".join(lines[i + 1:]))
+            if cue and end > start:
+                out.append((start, end, cue))
+            break
+    out.sort(key=lambda c: c[0])
+    # Sottotitoli «a rullo» (YouTube): lo stesso testo ripetuto nella riga dopo.
+    merged = []
+    for c in out:
+        if merged and c[2] == merged[-1][2]:
+            merged[-1] = (merged[-1][0], max(merged[-1][1], c[1]), c[2])
+        else:
+            merged.append(c)
+    return merged
+
+
+_COMMON_EN = set("""the a an and of to in is are was were it you i he she we they that this
+what for on with be have has not do does don't can will would just so but at as or your my
+there know like yeah okay right about if all get one think go out up""".split())
+
+
+def looks_english(segments, minimum=0.12):
+    """I sottotitoli sono in inglese? Almeno minimum delle parole sono fra
+    le più comuni dell'inglese (in un testo inglese sono più di un quarto)."""
+    words = [w.lower().strip(".,!?;:\"'()") for _a, _b, t in segments for w in t.split()]
+    words = [w for w in words if w]
+    if len(words) < 5:
+        return False
+    return sum(1 for w in words if w in _COMMON_EN) / len(words) >= minimum
+
+
+def subtitle_files(media):
+    """I file di sottotitoli accanto al video, dal più probabile: prima con
+    la lingua inglese nel nome (talk.en.srt), poi senza lingua (talk.srt).
+    I file con un'altra lingua nel nome (talk.it.srt) non si guardano."""
+    folder = os.path.dirname(os.path.abspath(media))
+    stem = os.path.splitext(os.path.basename(media))[0]
+    try:
+        names = os.listdir(folder)
+    except OSError:
+        return []
+    tagged, plain = [], []
+    for name in sorted(names):
+        base, ext = os.path.splitext(name)
+        if ext.lower() not in SUBTITLE_EXT or not base.startswith(stem):
+            continue
+        rest = base[len(stem):]
+        path = os.path.join(folder, name)
+        if rest == "":
+            plain.append(path)
+        elif rest[0] in "._-" and rest[1:].lower() in _EN_TAGS:
+            tagged.append(path)
+    return tagged + plain
+
+
+def subtitle_key(name):
+    """La chiave della trascrizione presa da sottotitoli (non da Whisper)."""
+    return f"subs|{name}"
+
+
+def is_subtitle_key(key):
+    return str(key).startswith("subs|")
+
+
+# ── parole da ripassare ─────────────────────────────────────────────────────
+def review_dir():
+    return os.path.join(os.path.dirname(data_dir()), "ripasso")
+
+
+def review_file():
+    return os.path.join(os.path.dirname(data_dir()), "ripasso.json")
+
+
+def load_review(path=None):
+    """Le schede del ripasso, dalla più recente."""
+    try:
+        with open(path or review_file(), encoding="utf-8") as f:
+            data = json.load(f)
+        cards = [c for c in data.get("cards", []) if isinstance(c, dict) and c.get("id")]
+    except (OSError, ValueError, AttributeError):
+        cards = []
+    cards.sort(key=lambda c: c.get("added", 0), reverse=True)
+    return cards
+
+
+def save_review(cards, path=None):
+    path = path or review_file()
+    base = os.path.dirname(path)
+    os.makedirs(base, mode=0o700, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(prefix=".tmp-", dir=base)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            json.dump({"version": 1, "cards": cards}, f, ensure_ascii=False, indent=1)
+        os.chmod(tmp, 0o600)
+        os.replace(tmp, path)
+    except OSError:
+        try:
+            os.unlink(tmp)
+        except OSError:
+            pass
+        raise
+
+
+def new_card(word, sentence, media, start, end):
+    """Una scheda: la parola (o None per la frase intera), la frase, da dove
+    viene. Lo spezzone audio si aggiunge dopo (clip)."""
+    return {"id": uuid.uuid4().hex[:16], "word": word, "sentence": sentence,
+            "media": os.path.basename(media), "start": int(start), "end": int(end),
+            "clip": "", "added": int(time.time())}
+
+
+def card_word(word):
+    """La parola da salvare, senza la punteggiatura intorno."""
+    return word.strip(".,!?;:\"'“”‘’()[]—–-…")
+
+
+def has_card(cards, word, sentence):
+    return any(c.get("word") == word and c.get("sentence") == sentence for c in cards)
+
+
+def remove_card(cards, card_id, clips=None):
+    """Toglie la scheda e il suo spezzone audio."""
+    keep = []
+    for c in cards:
+        if c.get("id") == card_id:
+            clip = c.get("clip")
+            if clip:
+                try:
+                    os.unlink(os.path.join(clips or review_dir(), clip))
+                except OSError:
+                    pass
+        else:
+            keep.append(c)
+    return keep

@@ -11,6 +11,10 @@
 # componente esterno MIT, il comando ffmpeg di Debian e GStreamer (Debian)
 # per ascoltare le frasi. rusca_whisper.py e style.css sono copie identiche
 # di quelli di RuscaVox, rusca_models.py di quello di RuscaModels.
+# Facoltativi: Vosk (ruscavosk-engine) e pw-record (pipewire-bin) per
+# ripetere a voce, llama-server (ruscallama-engine) per tradurre la frase;
+# rusca_vosk.py è la copia di quello di RuscaMark, rusca_engine.py di
+# quello di RuscaTranslator.
 # ---------------------------------------------------------------------------
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -27,7 +31,8 @@ HOMEPAGE="https://www.ruscalinux.org/"
 # predefiniti di menu e metainfo).
 LANGS="en $(cd lang && ls -1 -- *.json | sed 's/\.json$//' | grep -vx en | sort | tr '\n' ' ')"
 SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-$(date +%s)}"
-FILES="rusca_models.py ruscaenglish.py rusca_listen.py listen_player.py rusca_whisper.py"
+FILES="rusca_models.py ruscaenglish.py rusca_listen.py listen_player.py rusca_whisper.py
+       english_media.py english_voice.py english_translate.py rusca_vosk.py rusca_engine.py"
 
 die() { echo "ERRORE: $*" >&2; exit 1; }
 for l in en it; do [ -f "lang/$l.json" ] || die "manca lang/$l.json"; done
@@ -43,6 +48,11 @@ for f in rusca_whisper.py style.css; do
     [ ! -f "../ruscavox/$f" ] || cmp -s "$f" "../ruscavox/$f" \
         || die "$f non è identico a ../ruscavox/$f (copialo da lì)."
 done
+# rusca_vosk.py è quello di RuscaMark, rusca_engine.py quello di RuscaTranslator.
+[ ! -f ../ruscamark/rusca_vosk.py ] || cmp -s rusca_vosk.py ../ruscamark/rusca_vosk.py \
+    || die "rusca_vosk.py non è identico a ../ruscamark/rusca_vosk.py (copialo da lì)."
+[ ! -f ../ruscatranslator/rusca_engine.py ] || cmp -s rusca_engine.py ../ruscatranslator/rusca_engine.py \
+    || die "rusca_engine.py non è identico a ../ruscatranslator/rusca_engine.py (copialo da lì)."
 grep -q "^APP_VERSION = \"$VER\"" "$PKG.py" || die "APP_VERSION in $PKG.py diversa da $VER"
 command -v dpkg-deb >/dev/null || die "serve dpkg-deb (pacchetto dpkg)"
 python3 -m py_compile $(for f in $FILES; do case $f in *.py) echo "$f";; esac; done) \
@@ -234,7 +244,8 @@ Section: education
 Priority: optional
 Architecture: $ARCH
 Depends: python3 (>= 3.10), python3-gi, gir1.2-gtk-4.0 (>= 4.18), gir1.2-adw-1 (>= 1.7), gir1.2-gstreamer-1.0, python3-gst-1.0, gstreamer1.0-plugins-base, gstreamer1.0-plugins-good, ruscawhisper-engine (>= $VER), ffmpeg
-Recommends: gstreamer1.0-libav, gstreamer1.0-pipewire, ruscamodels
+Recommends: gstreamer1.0-libav, gstreamer1.0-pipewire, ruscamodels, ruscavosk-engine, pipewire-bin
+Suggests: ruscallama-engine
 Maintainer: $MAINT
 Homepage: $HOMEPAGE
 Installed-Size: $(du -sk "$ROOT/usr" | cut -f1)

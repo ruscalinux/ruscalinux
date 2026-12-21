@@ -3,18 +3,23 @@
 """
 RuscaEnglish 2.00.0 — imparare l'inglese su RuscaLinux, senza rete.
 
-Prima parte: l'ascolto intensivo. Da un video o un audio in inglese,
-Whisper (ruscawhisper-engine, cioè whisper.cpp: software esterno, licenza
-MIT) scrive le frasi con i loro tempi; si ascolta una frase alla volta,
-anche rallentata senza cambiare la voce, si scrive quello che si è capito e
-si confronta con la frase vera. Il lavoro su ogni file si salva. Tutto
-resta sul computer.
+Prima parte: l'ascolto intensivo. Da un video o un audio in inglese si
+prendono le frasi con i loro tempi: dai sottotitoli già pronti, se ci sono
+e sono in inglese, se no da Whisper (ruscawhisper-engine, cioè whisper.cpp:
+software esterno, licenza MIT). Si ascolta una frase alla volta, anche
+rallentata senza cambiare la voce, si scrive quello che si è capito e si
+confronta con la frase vera; la si ripete a voce (Vosk) e la si fa tradurre
+da un modello locale (llama.cpp). Le parole perse vanno nel ripasso, con lo
+spezzone audio vero. Il lavoro su ogni file si salva. Tutto resta sul
+computer.
 
 Copyright (C) 2026 Nunzio Curcuruto — https://www.ruscalinux.org
 Licenza: GNU GPL 3.0 o successiva.
 
 Requisiti: Python 3.10+, PyGObject, GTK 4.18+, libadwaita 1.7+, GStreamer
 (gstreamer1.0-plugins-base e -good), ruscawhisper-engine, ffmpeg.
+Facoltativi: ruscavosk-engine e pipewire-bin (ripeti a voce),
+ruscallama-engine (traduzione).
 """
 
 import json
@@ -30,6 +35,9 @@ from gi.repository import Adw, Gdk, Gio, GLib, Gtk  # noqa: E402
 BASE_DIR = os.path.dirname(os.path.realpath(__file__))
 sys.path.insert(0, BASE_DIR)
 
+import english_media as media  # noqa: E402
+import english_translate as translate  # noqa: E402
+import english_voice as voice  # noqa: E402
 import rusca_listen as listen  # noqa: E402
 import rusca_models as models  # noqa: E402
 import rusca_whisper as whisper  # noqa: E402
@@ -62,13 +70,16 @@ COMPONENTS = (
     ("whisper.cpp (whisper-cli)", "MIT — The ggml authors", "https://github.com/ggml-org/whisper.cpp"),
     ("FFmpeg", "LGPL 2.1 / GPL — The FFmpeg developers", "https://ffmpeg.org/"),
     ("GStreamer", "LGPL 2.1 — The GStreamer developers", "https://gstreamer.freedesktop.org/"),
+    ("Vosk", "Apache 2.0 — Alpha Cephei", "https://alphacephei.com/vosk/"),
+    ("llama.cpp (llama-server)", "MIT — The ggml authors", "https://github.com/ggml-org/llama.cpp"),
 )
 MEDIA_PATTERNS = ("mp4", "mkv", "webm", "mov", "avi", "m4v", "mpg", "mpeg", "ts", "ogv",
                   "mp3", "m4a", "aac", "ogg", "oga", "opus", "flac", "wav")
 THEMES = ("system", "light", "dark")
 DEFAULTS = {
     "whisper_model": "", "whisper_gpu": False, "whisper_device": "",
-    "speed": 1.0, "autoplay": True,
+    "speed": 1.0, "autoplay": True, "subtitles": True,
+    "vosk_model": "", "llm_model": "", "llm_gpu": False,
     "width": 760, "height": 760, "maximized": False, "theme": "system",
 }
 # Alla prima apertura: il modello e la scheda già scelti in RuscaVox.
@@ -182,7 +193,27 @@ def load_settings():
     if cfg["theme"] not in THEMES:
         cfg["theme"] = "system"
     cfg["whisper_model"] = models.updated_path(cfg["whisper_model"])
+    cfg["llm_model"] = models.updated_path(cfg["llm_model"])
     return cfg
+
+
+def subtitle_segments(text):
+    """Le righe dei sottotitoli, se sono in inglese e ce n'è almeno una."""
+    segments = listen.parse_subtitles(text)
+    return segments if segments and listen.looks_english(segments) else None
+
+
+def side_subtitles(path):
+    """(righe, nome del file) dei sottotitoli inglesi accanto al video."""
+    for sub in listen.subtitle_files(path):
+        try:
+            with open(sub, encoding="utf-8", errors="replace") as f:
+                segments = subtitle_segments(f.read(2_000_000))
+        except OSError:
+            continue
+        if segments:
+            return segments, os.path.basename(sub)
+    return None, None
 
 
 def save_settings(cfg):
@@ -281,6 +312,7 @@ class EnglishWindow(Adw.ApplicationWindow):
         self.index = 0
         self.revealed = False
         self.result = None               # confronto dell'ultimo dettato
+        self.heard = None                # confronto dell'ultima frase ripetuta a voce
         self.log_lines = []
         self.whisper_models = []
         self._force_close = False
@@ -295,6 +327,16 @@ class EnglishWindow(Adw.ApplicationWindow):
             self.player_error = _("err_no_gstreamer")
         self.transcriber = whisper.Transcriber(on_stage=self._on_stage, on_log=self._on_log,
                                                on_done=self._on_transcribed)
+        self.subs_job = media.Job()      # sottotitoli dentro il video
+        self.clip_jobs = []              # spezzoni audio del ripasso
+        self.repeater = voice.Repeater(self._on_heard_partial, self._on_heard)
+        self.translator = translate.Translator(on_log=self._on_log)
+        self.review = listen.load_review()
+        self.reviewing = False           # la pagina del ripasso è aperta
+        self.clip_playing = None
+        self.vosk_models = []
+        self.voice_missing = "err_no_vosk"
+        self.llm_models = []
         self._build_actions()
         self._build_ui()
         _use_work_dir()
@@ -312,6 +354,9 @@ class EnglishWindow(Adw.ApplicationWindow):
                          ("next", lambda: self.go(1)), ("reveal", self.toggle_reveal),
                          ("check", self.check), ("stop", self.stop),
                          ("retranscribe", self.retranscribe), ("forget", self.forget),
+                         ("repeat", self.repeat), ("translate", self.translate_sentence),
+                         ("save-sentence", lambda: self.add_card(None)),
+                         ("review", self.show_review), ("back", self.leave_review),
                          ("preferences", self.show_preferences), ("show-log", self.show_log),
                          ("guide", self.show_guide), ("shortcuts", self.show_shortcuts),
                          ("about", self.show_about)):
@@ -338,6 +383,11 @@ class EnglishWindow(Adw.ApplicationWindow):
                               tooltip_text=_("open"))
         open_btn.update_property([Gtk.AccessibleProperty.LABEL], [_("open")])
         header.pack_start(open_btn)
+        self.review_btn = Gtk.Button(action_name="win.review", tooltip_text=_("review"))
+        self.review_btn.update_property([Gtk.AccessibleProperty.LABEL], [_("review")])
+        self.review_btn.set_child(Adw.ButtonContent(icon_name="view-list-bullet-symbolic",
+                                                    label=""))
+        header.pack_start(self.review_btn)
         menu = Gio.Menu()
         work = Gio.Menu()
         work.append(_("retranscribe"), "win.retranscribe")
@@ -363,6 +413,7 @@ class EnglishWindow(Adw.ApplicationWindow):
         self.stack.add_named(self._empty_page(), "empty")
         self.stack.add_named(self._work_page(), "work")
         self.stack.add_named(self._listen_page(), "listen")
+        self.stack.add_named(self._review_page(), "review")
         drop = Gtk.DropTarget.new(Gio.File, Gdk.DragAction.COPY)
         drop.connect("drop", lambda _t, f, _x, _y: self._dropped(f))
         self.stack.add_controller(drop)
@@ -490,11 +541,65 @@ class EnglishWindow(Adw.ApplicationWindow):
         box.append(self.result_label)
         box.append(self.legend)
 
+        tools = Gtk.Box(spacing=6, halign=Gtk.Align.CENTER)
+        self.repeat_btn = Gtk.Button(action_name="win.repeat")
+        self.repeat_content = Adw.ButtonContent(icon_name="audio-input-microphone-symbolic",
+                                                label=_("repeat"))
+        self.repeat_btn.set_child(self.repeat_content)
+        self.repeat_btn.add_css_class("pill")
+        translate_btn = Gtk.Button(action_name="win.translate")
+        translate_btn.set_child(Adw.ButtonContent(icon_name="accessories-dictionary-symbolic",
+                                                  label=_("translate")))
+        translate_btn.add_css_class("pill")
+        save = Gtk.Button(icon_name="bookmark-new-symbolic", action_name="win.save-sentence",
+                          tooltip_text=_("save_sentence"), valign=Gtk.Align.CENTER)
+        save.add_css_class("circular")
+        save.update_property([Gtk.AccessibleProperty.LABEL], [_("save_sentence")])
+        for w in (self.repeat_btn, translate_btn, save):
+            tools.append(w)
+        box.append(tools)
+
+        self.heard_label = Gtk.Label(wrap=True, xalign=0, selectable=True)
+        self.heard_label.update_property([Gtk.AccessibleProperty.LABEL], [_("heard_title")])
+        box.append(self.heard_label)
+
+        self.translation_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        self.translation_box.add_css_class("card")
+        inner_t = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, margin_top=12,
+                          margin_bottom=12, margin_start=12, margin_end=12)
+        self.translation_label = Gtk.Label(wrap=True, xalign=0, selectable=True)
+        self.translation_note = Gtk.Label(wrap=True, xalign=0, selectable=True)
+        self.translation_note.add_css_class("dim-label")
+        self.translation_spinner = Adw.Spinner() if hasattr(Adw, "Spinner") else Gtk.Spinner(
+            spinning=True)
+        inner_t.append(self.translation_spinner)
+        inner_t.append(self.translation_label)
+        inner_t.append(self.translation_note)
+        self.translation_box.append(inner_t)
+        self.translation_box.set_visible(False)
+        box.append(self.translation_box)
+
         self.reveal_btn = Gtk.Button(label=_("reveal"), action_name="win.reveal",
                                      halign=Gtk.Align.START)
         self.reveal_btn.add_css_class("flat")
         box.append(self.reveal_btn)
         return self._scrolled(box, 720)
+
+    def _review_page(self):
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        back = Gtk.Button(action_name="win.back", halign=Gtk.Align.START)
+        back.set_child(Adw.ButtonContent(icon_name="go-previous-symbolic", label=_("back")))
+        back.add_css_class("flat")
+        box.append(back)
+        self.review_empty = Adw.StatusPage(icon_name="view-list-bullet-symbolic",
+                                           title=_("review_empty_title"),
+                                           description=_("review_empty_desc"))
+        box.append(self.review_empty)
+        self.review_group = Adw.PreferencesGroup(title=_("review"),
+                                                 description=_("review_desc"))
+        box.append(self.review_group)
+        self._review_rows = []
+        return self._scrolled(box)
 
     # ── stato delle pagine ────────────────────────────────────────────────
     def _show_empty(self):
@@ -512,11 +617,24 @@ class EnglishWindow(Adw.ApplicationWindow):
             self._recent_rows.append(row)
         self.recent_group.set_visible(bool(self._recent_rows))
         self.title.set_subtitle("")
+        self.reviewing = False
         self.stack.set_visible_child_name("empty")
         self._enable(listen=False, previous=False, next=False, reveal=False, check=False,
-                     retranscribe=False, forget=False, close_file=False, stop=False)
+                     retranscribe=False, forget=False, close_file=False, stop=False,
+                     repeat=False, translate=False, save_sentence=False, review=True)
+        self._refresh_review_button()
 
     def _refresh_models(self):
+        self.vosk_models = voice.english_models()
+        self.voice_missing = voice.missing()
+        if self.cfg["vosk_model"] not in self.vosk_models:
+            self.cfg["vosk_model"] = self.vosk_models[0] if self.vosk_models else ""
+        self.llm_models = translate.engine.find_models()
+        if self.cfg["llm_model"] and self.cfg["llm_model"] not in self.llm_models:
+            self.cfg["llm_model"] = ""          # il modello non c'è più: «Nessun modello»
+            save_settings(self.cfg)
+        if self.sentences and self.stack.get_visible_child_name() == "listen":
+            self._enable_tools()
         self.whisper_models = whisper.find_models()
         if self.cfg["whisper_model"] not in self.whisper_models:
             theirs = sibling_settings().get("whisper_model", "")
@@ -543,8 +661,11 @@ class EnglishWindow(Adw.ApplicationWindow):
         self.banner.set_revealed(True)
 
     # ── file ──────────────────────────────────────────────────────────────
+    def _busy(self):
+        return self.transcriber.running or self.subs_job.running
+
     def open_file(self):
-        if self.transcriber.running:
+        if self._busy():
             return
         dialog = Gtk.FileDialog(title=_("choose_file"), modal=True)
         filters = Gio.ListStore.new(Gtk.FileFilter)
@@ -570,19 +691,20 @@ class EnglishWindow(Adw.ApplicationWindow):
         dialog.open(self, None, done)
 
     def _dropped(self, f):
-        if f.get_path() and not self.transcriber.running:
+        if f.get_path() and not self._busy():
             self.open_path(f.get_path())
             return True
         return False
 
     def open_path(self, path):
-        if self.transcriber.running:
+        if self._busy():
             return
         if not os.path.isfile(path):
             self._show_error(_("open_error"), path)
             return
         self._save_project()
         self._stop_playing()
+        self.repeater.cancel()
         try:
             self.project = listen.load_project(path)
         except OSError as e:
@@ -590,20 +712,69 @@ class EnglishWindow(Adw.ApplicationWindow):
             return
         self.media = path
         self.title.set_subtitle(os.path.basename(path))
-        segments = listen.transcript(self.project, self.cfg["whisper_model"]) \
-            or listen.transcript(self.project)
-        if segments is None:
-            self._transcribe()
-        else:
+        segments = listen.transcript(self.project) \
+            or listen.transcript(self.project, self.cfg["whisper_model"])
+        if segments is not None:
             self._show_listen(segments)
+        elif self.cfg["subtitles"]:
+            self._find_subtitles()
+        else:
+            self._transcribe()
 
     def close_file(self):
-        if self.transcriber.running:
+        if self._busy():
             return
         self._save_project()
         self._stop_playing()
+        self.repeater.cancel()
         self.project, self.media, self.sentences = None, None, []
         self._show_empty()
+
+    # ── sottotitoli già pronti ────────────────────────────────────────────
+    def _find_subtitles(self):
+        """Prima i file accanto al video (subito), poi quelli dentro il video
+        (FFmpeg, in un thread); se non ci sono, o non sono in inglese, Whisper."""
+        segments, name = side_subtitles(self.media)
+        if segments:
+            self._use_subtitles(segments, name)
+            return
+        if not whisper.find_ffmpeg():
+            self._transcribe()
+            return
+        self.work_status.set_title(_("work_title", name=os.path.basename(self.media)))
+        self.work_status.set_description(_("subs_searching_desc"))
+        self.work_bar.set_fraction(0)
+        self.work_bar.pulse()
+        self.work_label.set_label(_("subs_searching"))
+        self.stack.set_visible_child_name("work")
+        self._enable(listen=False, previous=False, next=False, reveal=False, check=False,
+                     retranscribe=False, forget=False, close_file=False, stop=True,
+                     repeat=False, translate=False, save_sentence=False, review=False)
+        media.find_embedded(self.subs_job, self.media, self._on_embedded)
+
+    def _on_embedded(self, error, found):
+        if self.media is None:
+            return
+        if error is not None and error.key == "cancelled":
+            self.project = self.media = None
+            self._show_empty()
+            self.toasts.add_toast(Adw.Toast(title=_("stopped"), timeout=4))
+            return
+        if error is not None:
+            self._on_log(f"ffmpeg: {error}")
+        segments = subtitle_segments(found[0]) if error is None and found else None
+        if segments:
+            stream = found[1]
+            name = _("subs_embedded", n=stream["n"] + 1, lang=stream["lang"] or "?")
+            self._use_subtitles(segments, name)
+        else:
+            self._transcribe()
+
+    def _use_subtitles(self, segments, name):
+        listen.set_transcript(self.project, None, segments, key=listen.subtitle_key(name))
+        self._save_project()
+        self.toasts.add_toast(Adw.Toast(title=_("subs_used", name=name), timeout=5))
+        self._show_listen(listen.transcript(self.project))
 
     # ── trascrizione ──────────────────────────────────────────────────────
     def _transcribe(self):
@@ -662,8 +833,10 @@ class EnglishWindow(Adw.ApplicationWindow):
         self._show_listen(listen.transcript(self.project))
 
     def retranscribe(self):
-        if self.media and not self.transcriber.running:
+        """Con Whisper, anche quando le frasi vengono dai sottotitoli."""
+        if self.media and not self._busy():
             self._stop_playing()
+            self.repeater.cancel()
             self.project["transcripts"].pop(listen.model_key(self.cfg["whisper_model"]), None)
             self._transcribe()
 
@@ -680,6 +853,7 @@ class EnglishWindow(Adw.ApplicationWindow):
         def answered(_d, response):
             if response == "forget" and self.project:
                 self._stop_playing()
+                self.repeater.cancel()
                 listen.forget_project(self.project)
                 self.project, self.media, self.sentences = None, None, []
                 self._show_empty()
@@ -701,23 +875,29 @@ class EnglishWindow(Adw.ApplicationWindow):
             except player.PlayerError as e:
                 self._show_error(_(e.key), e.detail)
         self.index = max(0, min(int(self.project.get("pos", 0)), len(self.sentences) - 1))
+        self.reviewing = False
         self.stack.set_visible_child_name("listen")
         self._enable(retranscribe=True, forget=True, close_file=True, check=True, reveal=True,
-                     stop=True)
+                     stop=True, save_sentence=True, review=True)
         self._show_sentence(autoplay=self.cfg["autoplay"])
 
     def _show_sentence(self, autoplay=False):
         n = len(self.sentences)
         self.revealed = False
         self.result = None
+        self.heard = None
         self.entry.set_text("")
         self.result_label.set_label("")
+        self.heard_label.set_label("")
+        self.heard_label.set_visible(False)
+        self._show_translation(self._saved_translation())
         self.counter.set_label(_("counter", i=self.index + 1, n=n))
         done = listen.done_count(self.project)
         self.done_bar.set_fraction(done / n if n else 0)
         self.done_label.set_label(_("progress_done", done=done, n=n))
         self._enable(previous=self.index > 0, next=self.index < n - 1,
                      listen=self.player is not None and not self.player_error)
+        self._enable_tools()
         self._draw_words()
         self.entry.grab_focus()
         if autoplay:
@@ -732,8 +912,9 @@ class EnglishWindow(Adw.ApplicationWindow):
             self.words.remove(child)
             child = nxt
         text = self.sentences[self.index]["text"]
-        if self.result is not None:
-            items = self.result["words"]
+        shown = self.heard if self.heard is not None else self.result
+        if shown is not None:
+            items = shown["words"]
         elif self.revealed:
             items = [(w, None) for w in text.split()]
         else:
@@ -744,21 +925,30 @@ class EnglishWindow(Adw.ApplicationWindow):
         tips = {listen.OK: _("state_ok"), listen.CLOSE: _("state_close"),
                 listen.MISSED: _("state_missed")}
         for word, state in items:
-            label = Gtk.Label(label=word, selectable=state != "hidden")
+            label = Gtk.Label(label=word)
             label.add_css_class("title-3")
             if state in css:
                 label.add_css_class(css[state])
             if state == listen.MISSED:
                 # Non solo il colore: le parole perse sono anche sottolineate.
                 label.set_markup(f"<u>{GLib.markup_escape_text(word)}</u>")
-            if state in tips:
-                label.set_tooltip_text(tips[state])
-                label.update_property([Gtk.AccessibleProperty.DESCRIPTION], [tips[state]])
-            self.words.append(label)
-        hidden = self.result is None and not self.revealed
+            if state == "hidden":
+                self.words.append(label)
+                continue
+            # Una parola scoperta si tocca e va nel ripasso, con la frase.
+            button = Gtk.Button(child=label, tooltip_text=_("add_word"))
+            button.add_css_class("flat")
+            button.update_property([Gtk.AccessibleProperty.LABEL], [word])
+            description = tips.get(state, "")
+            button.update_property([Gtk.AccessibleProperty.DESCRIPTION],
+                                   [f"{description}. {_('add_word')}" if description
+                                    else _("add_word")])
+            button.connect("clicked", lambda _b, w=word: self.add_card(w))
+            self.words.append(button)
+        hidden = shown is None and not self.revealed
         self.hint.set_label(_("hidden_hint", n=len(text.split())) if hidden else "")
         self.hint.set_visible(hidden)
-        self.legend.set_visible(self.result is not None)
+        self.legend.set_visible(shown is not None)
         self.reveal_btn.set_label(_("hide") if not hidden else _("reveal"))
 
     def listen(self):
@@ -789,6 +979,7 @@ class EnglishWindow(Adw.ApplicationWindow):
         if index == self.index:
             return
         self._stop_playing()
+        self.repeater.cancel()
         self.index = index
         self.project["pos"] = index
         self._save_project()
@@ -797,8 +988,8 @@ class EnglishWindow(Adw.ApplicationWindow):
     def toggle_reveal(self):
         if not self.sentences:
             return
-        if self.result is not None or self.revealed:
-            self.result, self.revealed = None, False
+        if self.result is not None or self.heard is not None or self.revealed:
+            self.result, self.heard, self.revealed = None, None, False
         else:
             self.revealed = True
             listen.record(self.project, self.index, shown=True)
@@ -812,6 +1003,7 @@ class EnglishWindow(Adw.ApplicationWindow):
         if not typed:
             self.entry.grab_focus()
             return
+        self.heard = None
         self.result = listen.compare(self.sentences[self.index]["text"], typed)
         listen.record(self.project, self.index, score=self.result["score"])
         self._save_project()
@@ -842,8 +1034,274 @@ class EnglishWindow(Adw.ApplicationWindow):
     def stop(self):
         if self.transcriber.running:
             self.transcriber.cancel()
+        elif self.subs_job.running:
+            self.subs_job.cancel()
+        elif self.repeater.running:
+            self.repeater.stop()
         else:
             self._stop_playing()
+
+    # ── ripeti a voce ─────────────────────────────────────────────────────
+    def _enable_tools(self):
+        ready = bool(self.sentences) and not self.reviewing
+        self._enable(repeat=ready and self.voice_missing is None,
+                     translate=ready and bool(self.cfg["llm_model"]) and
+                     bool(translate.engine.find_binary()))
+        self.repeat_btn.set_tooltip_text(_(self.voice_missing or "repeat_tip"))
+        self._refresh_review_button()
+
+    def repeat(self):
+        if not self.sentences:
+            return
+        if self.repeater.running:
+            self.repeater.stop()
+            return
+        self._stop_playing()
+        sentence = self.sentences[self.index]
+        # Il tempo per dirla: il doppio della frase, più qualche secondo.
+        limit = 2 * (sentence["end"] - sentence["start"]) + 4000
+        self.repeater.start(self.cfg["vosk_model"], limit)
+        self.repeat_content.set_icon_name("media-playback-stop-symbolic")
+        self.repeat_content.set_label(_("repeat_listening"))
+        self.heard_label.set_label(_("repeat_speak"))
+        self.heard_label.set_visible(True)
+
+    def _on_heard_partial(self, text):
+        if self.repeater.running and text:
+            self.heard_label.set_label(_("heard", text=text))
+
+    def _on_heard(self, error, text):
+        self.repeat_content.set_icon_name("audio-input-microphone-symbolic")
+        self.repeat_content.set_label(_("repeat"))
+        if error is not None:
+            self.heard_label.set_visible(False)
+            if error.key != "cancelled":
+                self._show_error(_(error.key), error.detail)
+            return
+        if not self.sentences:
+            return
+        if not text.strip():
+            self.heard_label.set_label(_("heard_nothing"))
+            return
+        self.result = None
+        self.heard = listen.compare(self.sentences[self.index]["text"], text)
+        listen.record_spoken(self.project, self.index, self.heard["score"])
+        self._save_project()
+        h = self.heard
+        verdict = _("spoken_perfect") if h["total"] and h["ok"] == h["total"] else \
+            _("spoken_result", ok=h["ok"], total=h["total"])
+        self.heard_label.set_label(_("heard", text=text) + "\n" + verdict)
+        self.result_label.set_label("")
+        self._draw_words()
+        n = len(self.sentences)
+        done = listen.done_count(self.project)
+        self.done_bar.set_fraction(done / n if n else 0)
+        self.done_label.set_label(_("progress_done", done=done, n=n))
+
+    # ── traduzione ────────────────────────────────────────────────────────
+    def _translation_key(self):
+        return f"{LANG}|{os.path.basename(self.cfg['llm_model'])}"
+
+    def _saved_translation(self):
+        r = self.project["results"].get(str(self.index), {}) if self.project else {}
+        return (r.get("translations") or {}).get(self._translation_key())
+
+    def _show_translation(self, text, busy=False):
+        self.translation_spinner.set_visible(busy)
+        if text is None and not busy:
+            self.translation_box.set_visible(False)
+            return
+        main, note = translate.split_answer(text or "")
+        self.translation_label.set_label(main if not busy else _("translating"))
+        self.translation_note.set_label(note)
+        self.translation_note.set_visible(bool(note) and not busy)
+        self.translation_box.set_visible(True)
+
+    def translate_sentence(self):
+        if not self.sentences or self.translator.running:
+            return
+        saved = self._saved_translation()
+        if saved:
+            self._show_translation(saved)
+            return
+        i = self.index
+        before = self.sentences[i - 1]["text"] if i > 0 else ""
+        after = self.sentences[i + 1]["text"] if i + 1 < len(self.sentences) else ""
+        body = translate.request(self.sentences[i]["text"], LANG, before, after)
+        first = not self.translator.engine.running
+        self._show_translation(None, busy=True)
+        if first:
+            self.translation_label.set_label(_("translator_starting"))
+        project, key = self.project, self._translation_key()
+        self.translator.translate(self.cfg["llm_model"], self.cfg["llm_gpu"], body,
+                                  lambda e, t: self._on_translated(e, t, project, i, key))
+
+    def _on_translated(self, error, text, project, index, key):
+        if error is not None:
+            if project is self.project and index == self.index:
+                self._show_translation(None)
+            self._show_error(_("translate_failed"), f"{_(error.key)} {error.detail}".strip(),
+                             log=True)
+            return
+        r = project["results"].setdefault(str(index), {"best": 0.0, "shown": False})
+        r.setdefault("translations", {})[key] = text.strip()
+        if project is not self.project:             # nel frattempo si è aperto un altro file
+            try:
+                listen.save_project(project)
+            except OSError:
+                pass
+            return
+        self._save_project()
+        if index == self.index:
+            self._show_translation(text)
+
+    # ── ripasso ───────────────────────────────────────────────────────────
+    def _refresh_review_button(self):
+        n = len(self.review)
+        self.review_btn.get_child().set_label(str(n) if n else "")
+        self.review_btn.set_tooltip_text(_("review_count", n=n))
+
+    def add_card(self, word):
+        """Una parola (o la frase intera, word=None) nel ripasso, con lo
+        spezzone audio della frase vera."""
+        if not self.sentences or not self.media:
+            return
+        sentence = self.sentences[self.index]
+        word = listen.card_word(word) if word else None
+        if word == "":
+            return
+        if listen.has_card(self.review, word, sentence["text"]):
+            self.toasts.add_toast(Adw.Toast(title=_("already_in_review"), timeout=3))
+            return
+        card = listen.new_card(word, sentence["text"], self.media, sentence["start"],
+                               sentence["end"])
+        card["path"] = self.media
+        self.review.insert(0, card)
+        self._save_review()
+        self._refresh_review_button()
+        self.toasts.add_toast(Adw.Toast(
+            title=_("added_word", word=word) if word else _("added_sentence"), timeout=3))
+        if not whisper.find_ffmpeg():
+            return
+        job = media.Job()
+        self.clip_jobs.append(job)
+        out = os.path.join(listen.review_dir(), f"{card['id']}.ogg")
+        media.cut_clip(job, self.media, sentence["start"], sentence["end"], out,
+                       lambda e, path: self._on_clip(job, card["id"], e, path))
+
+    def _on_clip(self, job, card_id, error, path):
+        if job in self.clip_jobs:
+            self.clip_jobs.remove(job)
+        if error is not None:
+            self._on_log(f"ffmpeg: {error}")
+            return
+        for c in self.review:
+            if c["id"] == card_id:
+                c["clip"] = os.path.basename(path)
+                self._save_review()
+                break
+        else:                                   # tolta prima che lo spezzone fosse pronto
+            try:
+                os.unlink(path)
+            except OSError:
+                pass
+
+    def _save_review(self):
+        try:
+            listen.save_review(self.review)
+        except OSError as e:
+            self.toasts.add_toast(Adw.Toast(title=_("save_error") + f": {e}", timeout=6))
+
+    def show_review(self):
+        if self._busy():
+            return
+        self._stop_playing()
+        self.repeater.cancel()
+        self.review = listen.load_review()
+        self.reviewing = True
+        self._fill_review()
+        self.stack.set_visible_child_name("review")
+        self._enable(listen=False, previous=False, next=False, reveal=False, check=False,
+                     repeat=False, translate=False, save_sentence=False, review=False)
+
+    def _fill_review(self):
+        for row in self._review_rows:
+            self.review_group.remove(row)
+        self._review_rows = []
+        for card in self.review:
+            sentence = GLib.markup_escape_text(card.get("sentence", ""))
+            word = card.get("word")
+            if word:
+                sentence = sentence.replace(GLib.markup_escape_text(word),
+                                            f"<b>{GLib.markup_escape_text(word)}</b>", 1)
+            row = Adw.ActionRow(title=GLib.markup_escape_text(word or _("whole_sentence")),
+                                subtitle=sentence, subtitle_lines=0)
+            source = self._card_source(card)
+            play = Gtk.Button(icon_name="media-playback-start-symbolic", valign=Gtk.Align.CENTER,
+                              tooltip_text=_("listen"), sensitive=source is not None and
+                              self.player is not None)
+            play.add_css_class("flat")
+            play.update_property([Gtk.AccessibleProperty.LABEL], [_("listen")])
+            play.connect("clicked", lambda _b, c=card: self.play_card(c))
+            remove = Gtk.Button(icon_name="user-trash-symbolic", valign=Gtk.Align.CENTER,
+                                tooltip_text=_("remove_card"))
+            remove.add_css_class("flat")
+            remove.update_property([Gtk.AccessibleProperty.LABEL], [_("remove_card")])
+            remove.connect("clicked", lambda _b, c=card: self.remove_card(c))
+            row.add_suffix(play)
+            row.add_suffix(remove)
+            self.review_group.add(row)
+            self._review_rows.append(row)
+        self.review_group.set_visible(bool(self.review))
+        self.review_empty.set_visible(not self.review)
+        self._refresh_review_button()
+
+    def _card_source(self, card):
+        """(file, inizio, fine) da suonare: lo spezzone, o il file originale
+        se c'è ancora."""
+        clip = os.path.join(listen.review_dir(), card.get("clip") or "")
+        if card.get("clip") and os.path.isfile(clip):
+            return clip, 0, card["end"] - max(0, card["start"] - media.CLIP_PAD_MS) + \
+                media.CLIP_PAD_MS
+        path = card.get("path")
+        if path and os.path.isfile(path):
+            return (path,) + listen.play_window(card)
+        return None
+
+    def play_card(self, card):
+        source = self._card_source(card)
+        if source is None or self.player is None:
+            return
+        path, start, end = source
+        try:
+            if self.player.path != path:
+                self.player.load(path)
+        except player.PlayerError as e:
+            self._show_error(_(e.key), e.detail)
+            return
+        self.player.play(start, end, self.cfg["speed"])
+
+    def remove_card(self, card):
+        self.review = listen.remove_card(self.review, card["id"])
+        self._save_review()
+        self._fill_review()
+
+    def leave_review(self):
+        if not self.reviewing:
+            return
+        self._stop_playing()
+        self.reviewing = False
+        if self.sentences and self.media:
+            if self.player is not None and self.player.path != self.media:
+                try:
+                    self.player.load(self.media)
+                except player.PlayerError as e:
+                    self._show_error(_(e.key), e.detail)
+            self.stack.set_visible_child_name("listen")
+            self._enable(review=True, save_sentence=True, check=True, reveal=True)
+            self._show_sentence()
+        else:
+            self._show_empty()
 
     def _save_project(self):
         if self.project and self.project.get("transcripts"):
@@ -894,7 +1352,54 @@ class EnglishWindow(Adw.ApplicationWindow):
                              active=self.cfg["autoplay"])
         auto.connect("notify::active", lambda r, _p: self._set("autoplay", r.get_active()))
         lgroup.add(auto)
+        subs = Adw.SwitchRow(title=_("use_subtitles"), subtitle=_("use_subtitles_sub"),
+                             active=self.cfg["subtitles"])
+        subs.connect("notify::active", lambda r, _p: self._set("subtitles", r.get_active()))
+        lgroup.add(subs)
         page.add(lgroup)
+
+        vgroup = Adw.PreferencesGroup(title=_("group_voice"), description=_("voice_hint"))
+        vnames = [os.path.basename(p) for p in self.vosk_models] or [_("no_model")]
+        vrow = Adw.ComboRow(title=_("vosk_model"), model=Gtk.StringList.new(vnames))
+        if self.cfg["vosk_model"] in self.vosk_models:
+            vrow.set_selected(self.vosk_models.index(self.cfg["vosk_model"]))
+        vrow.set_sensitive(bool(self.vosk_models))
+
+        def on_vosk(row, _p):
+            i = row.get_selected()
+            if 0 <= i < len(self.vosk_models):
+                self.repeater.cancel()
+                self._set("vosk_model", self.vosk_models[i])
+        vrow.connect("notify::selected", on_vosk)
+        vgroup.add(vrow)
+        page.add(vgroup)
+
+        tgroup = Adw.PreferencesGroup(title=_("group_translate"),
+                                      description=_("translate_hint"))
+        tnames = [_("no_model_choice")] + [os.path.basename(p) for p in self.llm_models]
+        trow = Adw.ComboRow(title=_("llm_model"), model=Gtk.StringList.new(tnames))
+        if self.cfg["llm_model"] in self.llm_models:
+            trow.set_selected(self.llm_models.index(self.cfg["llm_model"]) + 1)
+
+        def on_llm(row, _p):
+            i = row.get_selected()
+            chosen = self.llm_models[i - 1] if 1 <= i <= len(self.llm_models) else ""
+            if chosen != self.cfg["llm_model"]:
+                self._set("llm_model", chosen)
+                if not chosen:
+                    self.translator.close()      # «Nessun modello»: il server si ferma
+                if self.sentences and not self.reviewing:
+                    self._enable_tools()
+                    self._show_translation(self._saved_translation())
+        trow.connect("notify::selected", on_llm)
+        tgroup.add(trow)
+        lgpu = Adw.SwitchRow(title=_("gpu"), subtitle=_("llm_gpu_sub"),
+                             active=self.cfg["llm_gpu"])
+        lgpu.connect("notify::active", lambda r, _p: self._set("llm_gpu", r.get_active()))
+        tgroup.add(lgpu)
+        if not translate.engine.find_binary():
+            tgroup.set_description(_("translate_hint") + "\n" + _("err_no_engine"))
+        page.add(tgroup)
 
         look = Adw.PreferencesGroup(title=_("group_look"))
         theme = Adw.ComboRow(title=_("theme"), model=Gtk.StringList.new(
@@ -943,7 +1448,9 @@ class EnglishWindow(Adw.ApplicationWindow):
         group = Adw.PreferencesGroup()
         rows = [(_("open"), "<Control>o"), (_("listen"), "<Control>r"),
                 (_("previous"), "<Alt>Left"), (_("next"), "<Alt>Right"),
-                (_("check"), "Return"), (_("reveal"), "<Control>h")]
+                (_("check"), "Return"), (_("reveal"), "<Control>h"),
+                (_("repeat"), "<Control>m"), (_("translate"), "<Control>t"),
+                (_("save_sentence"), "<Control>d"), (_("review"), "<Control>j")]
         rows += [(_("speed_value", speed=speed_text(s)), f"<Control>{i + 1}")
                  for i, s in enumerate(listen.SPEEDS)]
         rows += [(_("stop"), "Escape"), (_("preferences"), "<Control>comma"),
@@ -995,6 +1502,11 @@ class EnglishWindow(Adw.ApplicationWindow):
         if self.transcriber.running:
             self.transcriber.cancel()
             self.transcriber.wait(5)
+        for job in [self.subs_job] + self.clip_jobs:
+            job.cancel()
+            job.wait(5)
+        self.repeater.close()
+        self.translator.close()
         self._save_project()
         if self.player is not None:
             self.player.close()
@@ -1033,6 +1545,8 @@ class EnglishApp(Adw.Application):
                   ("win.previous", ["<Alt>Left", "<Control>Page_Up"]),
                   ("win.next", ["<Alt>Right", "<Control>Page_Down"]),
                   ("win.reveal", ["<Control>h"]), ("win.stop", ["Escape"]),
+                  ("win.repeat", ["<Control>m"]), ("win.translate", ["<Control>t"]),
+                  ("win.save-sentence", ["<Control>d"]), ("win.review", ["<Control>j"]),
                   ("win.preferences", ["<Control>comma"]),
                   ("win.shortcuts", ["<Control>question"])]
         accels += [(f"win.speed('{s:g}')", [f"<Control>{i + 1}"])
