@@ -912,7 +912,7 @@ python3 tests/bench_ruscatranslator/bench.py controlla
 
 ### 1.13 L’inglese: RuscaEnglish
 
-**Stato: prima fase, solo in Paperjet (2.00.0).** RuscaEnglish (`apps/ruscaenglish/`) è il programma per imparare l’inglese di RuscaLinux; la proposta completa (serie a puntate, giochi, scrittura, conversazione) è in `claude/PROPOSTA-RUSCAENGLISH.md` del progetto. Questa fase fa l’**ascolto intensivo**, la priorità dell’autore: capire l’inglese parlato. Usa solo motori che RuscaLinux ha già: `whisper-cli` di ruscawhisper-engine per la trascrizione, `ffmpeg` di Debian, GStreamer di Debian per ascoltare. Niente rete.
+**Stato: prima fase, solo in Paperjet (2.00.0).** RuscaEnglish (`apps/ruscaenglish/`) è il programma per imparare l’inglese di RuscaLinux, nella famiglia **RuscaLinux Labs** (categoria `X-RuscaLinux-Labs;`, sezione 16.4); la proposta completa (serie a puntate, giochi, scrittura, conversazione) è in `claude/PROPOSTA-RUSCAENGLISH.md` del progetto. Questa fase fa l’**ascolto intensivo**, la priorità dell’autore: capire l’inglese parlato. Usa solo motori che RuscaLinux ha già: `whisper-cli` di ruscawhisper-engine per la trascrizione, `ffmpeg` di Debian, GStreamer di Debian per ascoltare. Niente rete.
 
 | Modulo | Ruolo | GTK |
 |---|---|---|
@@ -2467,7 +2467,7 @@ I progetti risiedono in `$XDG_DATA_HOME/ruscalore/projects` (predefinito `~/.loc
 
 ## 16.4 RuscaLinux Labs
 
-La nuova famiglia GNOME «RuscaLinux Labs» è destinata alle applicazioni di studio e ricerca linguistica, culturale, scientifica e sull’intelligenza artificiale. Non è sinonimo di software instabile. RuscaLore usa la categoria desktop `X-RuscaLinux-Labs;`. La creazione effettiva della cartella nella ISO deve essere verificata durante l’integrazione GNOME. RuscaLinux Apps rimane invariata; nessun trasferimento automatico di RuscaModels.
+La nuova famiglia GNOME «RuscaLinux Labs» fa parte delle RuscaLinux OS Apps, ma ha una cartella sua nella griglia delle applicazioni: è destinata alle applicazioni di studio, ricerca e sperimentazione (linguistica, culturale, scientifica e sull’intelligenza artificiale). Non è sinonimo di software instabile. Un’app entra nei Labs con la categoria desktop `X-RuscaLinux-Labs;` al posto di `X-RuscaLinux-Apps;`; oggi la usano RuscaLore e RuscaEnglish (sezione 1.13). Lo script `ruscalinux-apps-folder` (scritto da `steps/30-custom.sh`) crea la cartella «RuscaLinux Labs» una volta per utente, al primo accesso in cui è installata **almeno un’app** con quella categoria, senza azzerare la disposizione personale; le app dei Labs non entrano nella cartella «RuscaLinux Apps». La creazione effettiva della cartella nella ISO deve essere verificata durante l’integrazione GNOME. RuscaLinux Apps rimane invariata; nessun trasferimento automatico di RuscaModels.
 
 ## 16.5 Pacchetti e criteri di completamento
 
