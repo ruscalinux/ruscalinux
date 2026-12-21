@@ -2,7 +2,7 @@
 
 ## Il tuo sapere, la tua intelligenza artificiale
 
-Guida introduttiva • RuscaLinux Labs • Paperjet
+Guida introduttiva • RuscaLabs • Paperjet
 
 Progetto diretto da Nunzio Curcuruto (ruscalinux-dev).
 
@@ -16,7 +16,7 @@ Un modello può formulare una spiegazione convincente e tuttavia sbagliare. La r
 
 ## 2. RuscaLinux e l'autonomia
 
-RuscaLinux è un sistema basato su Debian. Paperjet è il ramo di sviluppo Testing, identificato dalla versione 2.00.0 e dal numero di build. RuscaLore è destinato alla famiglia RuscaLinux Labs, dedicata allo studio e alla ricerca.
+RuscaLinux è un sistema basato su Debian. Paperjet è il ramo di sviluppo Testing, identificato dalla versione 2.00.0 e dal numero di build. RuscaLore è destinato alla famiglia RuscaLabs, dedicata allo studio e alla ricerca.
 
 L'architettura è progettata per elaborare i dati sul computer dell'utente, senza servizi di inferenza remoti. I modelli devono essere procurati separatamente. La distribuzione della guida non comprende libri esterni, modelli neurali, archivi personali o conoscenze preapprovate.
 
@@ -131,4 +131,4 @@ Ripetere le domande nelle modalità disponibili e confrontare le risposte con i 
 
 ---
 
-Documento originale per RuscaLinux Labs. La guida descrive un’applicazione in sviluppo e deve essere aggiornata dopo il collaudo funzionale dell’autore sulla build Paperjet.
+Documento originale per RuscaLabs. La guida descrive un’applicazione in sviluppo e deve essere aggiornata dopo il collaudo funzionale dell’autore sulla build Paperjet.

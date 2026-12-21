@@ -23,7 +23,7 @@ Comment[it]=Laboratorio locale di conoscenza culturale
 Exec=ruscalore
 Icon=org.ruscalinux.RuscaLore
 Terminal=false
-Categories=GNOME;GTK;Education;X-RuscaLinux-Labs;
+Categories=GNOME;GTK;Education;X-RuscaLabs;
 StartupWMClass=org.ruscalinux.RuscaLore
 EOF
 

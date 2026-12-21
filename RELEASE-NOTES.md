@@ -67,7 +67,7 @@ Everything in RuscaLinux 1.99.3, plus:
   bonus trap, a ring of bonus lamps that counts down at the
   end of each ball, the SPECIAL for an extra ball and the R-U-S-C-A
   letters. Original table, graphics and sounds; keyboard or gamepad. It is
-  in the RuscaLinux Tools folder and in the Games category.
+  in the RuscaTools folder and in the Games category.
 
 ## The image
 

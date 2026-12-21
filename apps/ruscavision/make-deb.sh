@@ -121,7 +121,7 @@ GenericName=Internet TV
 Exec=$PKG
 Icon=$APP_ID
 Terminal=false
-Categories=GNOME;GTK;AudioVideo;Video;TV;Player;X-RuscaLinux-Apps;
+Categories=GNOME;GTK;AudioVideo;Video;TV;Player;X-RuscaTools;
 StartupNotify=true
 StartupWMClass=$APP_ID
 DESKTOP

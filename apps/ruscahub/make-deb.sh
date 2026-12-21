@@ -110,7 +110,7 @@ Name=RuscaHub
 Exec=ruscahub
 Icon=org.ruscalinux.RuscaHub
 Terminal=false
-Categories=GTK;GNOME;Utility;X-RuscaLinux-Apps;
+Categories=GTK;GNOME;Utility;X-RuscaTools;
 StartupNotify=true
 StartupWMClass=org.ruscalinux.RuscaHub
 EOF

@@ -2,7 +2,7 @@
 
 ## Your knowledge, your artificial intelligence
 
-Introductory guide • RuscaLinux Labs • Paperjet
+Introductory guide • RuscaLabs • Paperjet
 
 Project led by Nunzio Curcuruto (ruscalinux-dev).
 
@@ -16,7 +16,7 @@ A model can produce a convincing explanation and still be wrong. Responsibility 
 
 ## 2. RuscaLinux and autonomy
 
-RuscaLinux is a Debian-based operating system. Paperjet is its Testing development branch, identified by version 2.00.0 and a build number. RuscaLore is intended for RuscaLinux Labs, a family of applications for study and research.
+RuscaLinux is a Debian-based operating system. Paperjet is its Testing development branch, identified by version 2.00.0 and a build number. RuscaLore is intended for RuscaLabs, a family of applications for study and research.
 
 The architecture is designed to process data on the user's computer, without remote inference services. Models must be obtained separately. Distribution of this guide includes no external books, neural models, personal archives or pre-approved knowledge.
 
@@ -131,4 +131,4 @@ Repeat the questions in available modes and compare answers with the relevant ch
 
 ---
 
-Original document for RuscaLinux Labs. This guide describes an application under development and must be updated after functional testing of the Paperjet build by the author.
+Original document for RuscaLabs. This guide describes an application under development and must be updated after functional testing of the Paperjet build by the author.
