@@ -70,7 +70,8 @@ class Cartelle(Home, unittest.TestCase):
     def test_cartelle(self):
         self.assertEqual(models.user_dir("llm"), os.path.join(self.data, "ruscalinux", "models", "llm"))
         self.assertEqual(models.dirs("whisper")[-1], models.user_dir("whisper"))
-        self.assertEqual(set(models.KINDS), {"llm", "whisper", "vosk", "piper", "tts", "diffusion"})
+        self.assertEqual(set(models.KINDS), {"llm", "whisper", "vosk", "piper", "tts", "diffusion",
+                                             "embedding", "lora"})
 
     def test_spostamento(self):
         old = os.path.join(self.data, "ruscallama", "models")
