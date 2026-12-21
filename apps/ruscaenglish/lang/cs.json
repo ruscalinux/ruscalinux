@@ -204,5 +204,6 @@
   "variety_common": "společné všem variantám",
   "voice_answer": "Odpovědět",
   "voice_asks": "{name} se ptá:",
-  "voice_hear": "Poslechnout otázku"
+  "voice_hear": "Poslechnout otázku",
+  "room_suggested": "Doporučené: {names}"
 }

@@ -204,5 +204,6 @@
   "variety_common": "sama di semua ragam",
   "voice_answer": "Jawab",
   "voice_asks": "{name} bertanya:",
-  "voice_hear": "Dengarkan pertanyaan"
+  "voice_hear": "Dengarkan pertanyaan",
+  "room_suggested": "Disarankan: {names}"
 }

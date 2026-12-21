@@ -204,5 +204,6 @@
   "variety_common": "общий для всех вариантов",
   "voice_answer": "Ответить",
   "voice_asks": "{name} спрашивает вас:",
-  "voice_hear": "Прослушать вопрос"
+  "voice_hear": "Прослушать вопрос",
+  "room_suggested": "Рекомендуем: {names}"
 }

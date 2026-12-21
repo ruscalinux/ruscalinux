@@ -204,5 +204,6 @@
   "variety_common": "tüm çeşitlerde ortak",
   "voice_answer": "Cevap ver",
   "voice_asks": "{name} soruyor:",
-  "voice_hear": "Soruyu dinle"
+  "voice_hear": "Soruyu dinle",
+  "room_suggested": "Önerilenler: {names}"
 }

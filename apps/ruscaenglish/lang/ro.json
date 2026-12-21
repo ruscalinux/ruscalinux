@@ -204,5 +204,6 @@
   "variety_common": "comun tuturor variantelor",
   "voice_answer": "Răspunde",
   "voice_asks": "{name} te întreabă:",
-  "voice_hear": "Ascultă întrebarea"
+  "voice_hear": "Ascultă întrebarea",
+  "room_suggested": "Recomandate: {names}"
 }

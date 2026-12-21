@@ -117,6 +117,19 @@ class Data(unittest.TestCase):
         for real in ("stallman", "rms", "gnu", "emacs", "fsf"):
             self.assertIsNone(re.search(rf"\b{real}\b", text), real)
 
+    def test_suggestions(self):
+        """Che cosa scaricare: una voce per personaggio, preferita da assign(),
+        e modelli Vosk inglesi."""
+        tips = W.suggestions()
+        chars = W.characters()
+        self.assertEqual([n for n, _v in tips["voices"]], [c["name"] for c in chars])
+        for c in chars:
+            self.assertTrue(any(want in c["suggested_voice"] for want in c["voices"][:1]),
+                            c["id"])
+        self.assertTrue(tips["vosk"])
+        for m in tips["vosk"]:
+            self.assertTrue(m.startswith("vosk-model-") and "-en-" in m, m)
+
     def test_expressions(self):
         exprs = W.expressions()
         self.assertGreaterEqual(len(exprs), 40)
@@ -461,6 +474,8 @@ class Room(base.Window):
         room = win.room
         self.assertTrue(room.dark.get_visible())
         self.assertEqual(len(room._dark_rows), 2)              # modello e Vosk (Piper finto c'è)
+        vosk_row = room._dark_rows[1]
+        self.assertIn("vosk-model-small-en-us-0.15", vosk_row.get_subtitle())
         self.assertFalse(room.steps.get_visible())
         self.assertFalse(self.enabled("room"))
         win.lookup_action("back").activate(None)

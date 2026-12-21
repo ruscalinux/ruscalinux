@@ -204,5 +204,6 @@
   "variety_common": "gemeenschappelijk voor alle varianten",
   "voice_answer": "Antwoorden",
   "voice_asks": "{name} vraagt je:",
-  "voice_hear": "Luister naar de vraag"
+  "voice_hear": "Luister naar de vraag",
+  "room_suggested": "Aanbevolen: {names}"
 }

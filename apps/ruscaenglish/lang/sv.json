@@ -204,5 +204,6 @@
   "variety_common": "gemensamt för alla varianter",
   "voice_answer": "Svara",
   "voice_asks": "{name} frågar dig:",
-  "voice_hear": "Lyssna på frågan"
+  "voice_hear": "Lyssna på frågan",
+  "room_suggested": "Rekommenderade: {names}"
 }

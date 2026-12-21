@@ -204,5 +204,6 @@
   "variety_common": "مشترك بين كل اللهجات",
   "voice_answer": "أجب",
   "voice_asks": "{name} يسألك:",
-  "voice_hear": "استمع إلى السؤال"
+  "voice_hear": "استمع إلى السؤال",
+  "room_suggested": "المقترحة: {names}"
 }

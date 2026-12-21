@@ -1,5 +1,5 @@
 {
-  "_nota": "I tre personaggi della stanza. Nomi provvisori. Personaggi originali: nessun nome, volto, frase celebre o tratto riconoscibile di persone reali. voices: parti del nome delle voci Piper inglesi da preferire, in ordine; pace: velocità della voce (1 = normale, più alto = più lento).",
+  "_nota": "I tre personaggi della stanza. Nomi provvisori. Personaggi originali: nessun nome, volto, frase celebre o tratto riconoscibile di persone reali. voices: parti del nome delle voci Piper inglesi da preferire, in ordine; pace: velocità della voce (1 = normale, più alto = più lento). suggested_voice: la voce consigliata da scaricare (le voci non sono nella ISO: si importano con RuscaModels).",
   "characters": [
     {
       "id": "programmer",
@@ -7,9 +7,21 @@
       "file": "personaggi/programmer.md",
       "accent": "American",
       "track": "opensource",
-      "voices": ["en_US-ryan", "en_US-joe", "en_US-john", "en_US-norman", "en_US-hfc_male", "en_US-lessac"],
+      "voices": [
+        "en_US-ryan",
+        "en_US-joe",
+        "en_US-john",
+        "en_US-norman",
+        "en_US-hfc_male",
+        "en_US-lessac"
+      ],
       "pace": 0.95,
-      "color": [0.36, 0.78, 0.62]
+      "color": [
+        0.36,
+        0.78,
+        0.62
+      ],
+      "suggested_voice": "en_US-ryan-high"
     },
     {
       "id": "professor",
@@ -17,9 +29,20 @@
       "file": "personaggi/professor.md",
       "accent": "British",
       "track": "philosophy",
-      "voices": ["en_GB-alan", "en_GB-northern_english_male", "en_GB-aru", "en_GB-vctk", "en_US-ryan"],
+      "voices": [
+        "en_GB-alan",
+        "en_GB-northern_english_male",
+        "en_GB-aru",
+        "en_GB-vctk",
+        "en_US-ryan"
+      ],
       "pace": 1.15,
-      "color": [0.95, 0.75, 0.35]
+      "color": [
+        0.95,
+        0.75,
+        0.35
+      ],
+      "suggested_voice": "en_GB-alan-medium"
     },
     {
       "id": "organizer",
@@ -27,9 +50,25 @@
       "file": "personaggi/organizer.md",
       "accent": "Scottish",
       "track": "conferences",
-      "voices": ["en_GB-alba", "en_GB-jenny_dioco", "en_GB-cori", "en_US-amy", "en_US-kristin", "en_US-lessac"],
+      "voices": [
+        "en_GB-alba",
+        "en_GB-jenny_dioco",
+        "en_GB-cori",
+        "en_US-amy",
+        "en_US-kristin",
+        "en_US-lessac"
+      ],
       "pace": 0.9,
-      "color": [0.85, 0.42, 0.62]
+      "color": [
+        0.85,
+        0.42,
+        0.62
+      ],
+      "suggested_voice": "en_GB-alba-medium"
     }
+  ],
+  "suggested_vosk": [
+    "vosk-model-small-en-us-0.15",
+    "vosk-model-en-us-0.22-lgraph"
   ]
 }

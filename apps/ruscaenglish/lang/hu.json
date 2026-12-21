@@ -204,5 +204,6 @@
   "variety_common": "minden változatban közös",
   "voice_answer": "Válasz",
   "voice_asks": "{name} kérdezi:",
-  "voice_hear": "A kérdés meghallgatása"
+  "voice_hear": "A kérdés meghallgatása",
+  "room_suggested": "Ajánlott: {names}"
 }

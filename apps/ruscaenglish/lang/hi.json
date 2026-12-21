@@ -204,5 +204,6 @@
   "variety_common": "सभी रूपों में समान",
   "voice_answer": "जवाब दें",
   "voice_asks": "{name} पूछते हैं:",
-  "voice_hear": "सवाल सुनें"
+  "voice_hear": "सवाल सुनें",
+  "room_suggested": "सुझाए गए: {names}"
 }

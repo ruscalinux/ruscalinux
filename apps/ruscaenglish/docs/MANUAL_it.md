@@ -111,6 +111,18 @@ Il **padrone di casa sei tu**. I nomi sono provvisori; i personaggi sono origina
 
 Poi ti chiedono come ti chiami.
 
+**Che cosa scaricare.** Voci e modelli non sono nella ISO: si scaricano a mano e si importano con RuscaModels (per le voci, i due file `.onnx` e `.onnx.json` nella stessa cartella). La stanza buia mostra gli stessi consigli.
+
+| Che cosa | Consigliato | Dove | Licenza |
+|---|---|---|---|
+| Voce di Abe | `en_US-ryan-high` | [rhasspy/piper-voices](https://huggingface.co/rhasspy/piper-voices) su Hugging Face, cartella `en/en_US/ryan/high` | CC BY-NC-SA 4.0: solo uso non commerciale |
+| Voce del professor Hale | `en_GB-alan-medium` | stessa raccolta, `en/en_GB/alan/medium` | quella della fonte indicata nel suo `MODEL_CARD` |
+| Voce di Isla | `en_GB-alba-medium` (scozzese) | stessa raccolta, `en/en_GB/alba/medium` | CC BY 4.0 |
+| Vosk inglese | `vosk-model-small-en-us-0.15` (40 MB), oppure `vosk-model-en-us-0.22-lgraph` (più preciso) | [alphacephei.com/vosk/models](https://alphacephei.com/vosk/models) | Apache 2.0 |
+| Modello linguistico | un modello GGUF «instruct» da 4–12 miliardi di parametri, quantizzato Q4 | quelli che usi già con RuscaLLama vanno bene | quella del modello |
+
+Se una voce consigliata manca, il personaggio usa un'altra voce inglese che hai; con una voce sola, parlano tutti con quella.
+
 **Una notte** ha quattro tappe:
 
 1. **Ascolta la scena.** Il modello scrive una scena fra i tre, con tre espressioni di tutti i giorni prese da un elenco curato; Piper la legge con una voce per personaggio. La scena si apre nella pagina dell'ascolto: frase per frase, rallentata, con il dettato, Ripeti a voce, Traduci e il ripasso, come un video.

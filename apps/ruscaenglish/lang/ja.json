@@ -204,5 +204,6 @@
   "variety_common": "すべての変種に共通",
   "voice_answer": "答える",
   "voice_asks": "{name} があなたに尋ねます：",
-  "voice_hear": "質問を聞く"
+  "voice_hear": "質問を聞く",
+  "room_suggested": "おすすめ：{names}"
 }

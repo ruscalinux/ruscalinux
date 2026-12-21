@@ -258,10 +258,17 @@ class RoomPage(Gtk.ScrolledWindow):
         for row in self._dark_rows:
             self.dark.remove(row)
         self._dark_rows = []
+        tips = world.suggestions()
+        extra = {"need_piper": " · ".join(f"{name}: {v}" for name, v in tips["voices"]),
+                 "need_vosk": " · ".join(tips["vosk"])}
         for key, ok in reqs:
             if ok:
                 continue
-            row = Adw.ActionRow(title=_(key), subtitle=_(f"{key}_sub"), subtitle_lines=0)
+            sub = _(f"{key}_sub")
+            if extra.get(key):
+                sub += "\n" + _("room_suggested", names=extra[key])
+            row = Adw.ActionRow(title=_(key), subtitle=GLib.markup_escape_text(sub),
+                                subtitle_lines=0)
             btn = Gtk.Button(label=_("manage_models"), valign=Gtk.Align.CENTER)
             btn.connect("clicked", lambda _b, k=NEEDS[key]: models.open_manager(k))
             row.add_suffix(btn)

@@ -204,5 +204,6 @@
   "variety_common": "各种变体通用",
   "voice_answer": "回答",
   "voice_asks": "{name} 问你：",
-  "voice_hear": "听问题"
+  "voice_hear": "听问题",
+  "room_suggested": "推荐：{names}"
 }

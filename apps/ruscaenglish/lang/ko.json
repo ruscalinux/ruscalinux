@@ -204,5 +204,6 @@
   "variety_common": "모든 변종에 공통",
   "voice_answer": "답하기",
   "voice_asks": "{name}이(가) 묻습니다:",
-  "voice_hear": "질문 듣기"
+  "voice_hear": "질문 듣기",
+  "room_suggested": "추천: {names}"
 }

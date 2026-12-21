@@ -204,5 +204,6 @@
   "variety_common": "κοινό σε όλες τις παραλλαγές",
   "voice_answer": "Απάντησε",
   "voice_asks": "{name} σε ρωτά:",
-  "voice_hear": "Άκου την ερώτηση"
+  "voice_hear": "Άκου την ερώτηση",
+  "room_suggested": "Προτείνονται: {names}"
 }

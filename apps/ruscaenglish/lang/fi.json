@@ -204,5 +204,6 @@
   "variety_common": "yhteinen kaikille varianteille",
   "voice_answer": "Vastaa",
   "voice_asks": "{name} kysyy sinulta:",
-  "voice_hear": "Kuuntele kysymys"
+  "voice_hear": "Kuuntele kysymys",
+  "room_suggested": "Suositellut: {names}"
 }

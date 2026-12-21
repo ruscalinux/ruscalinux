@@ -204,5 +204,6 @@
   "variety_common": "wspólny dla wszystkich odmian",
   "voice_answer": "Odpowiedz",
   "voice_asks": "{name} pyta cię:",
-  "voice_hear": "Posłuchaj pytania"
+  "voice_hear": "Posłuchaj pytania",
+  "room_suggested": "Polecane: {names}"
 }

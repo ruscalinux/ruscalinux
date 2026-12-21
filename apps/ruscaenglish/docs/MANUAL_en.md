@@ -111,6 +111,18 @@ An isolated country house: it is your computer, which is not connected to anythi
 
 Then they ask your name.
 
+**What to download.** Voices and models are not in the ISO: you download them by hand and import them with RuscaModels (for voices, the two files `.onnx` and `.onnx.json` in the same folder). The dark room shows the same suggestions.
+
+| What | Suggested | Where | License |
+|---|---|---|---|
+| Abe's voice | `en_US-ryan-high` | [rhasspy/piper-voices](https://huggingface.co/rhasspy/piper-voices) on Hugging Face, folder `en/en_US/ryan/high` | CC BY-NC-SA 4.0: non-commercial use only |
+| Professor Hale's voice | `en_GB-alan-medium` | same collection, `en/en_GB/alan/medium` | that of the source named in its `MODEL_CARD` |
+| Isla's voice | `en_GB-alba-medium` (Scottish) | same collection, `en/en_GB/alba/medium` | CC BY 4.0 |
+| English Vosk | `vosk-model-small-en-us-0.15` (40 MB), or `vosk-model-en-us-0.22-lgraph` (more accurate) | [alphacephei.com/vosk/models](https://alphacephei.com/vosk/models) | Apache 2.0 |
+| Language model | an "instruct" GGUF model with 4–12 billion parameters, Q4 quantized | the ones you already use with RuscaLLama are fine | the model's own |
+
+If a suggested voice is missing, the character uses another English voice you have; with a single voice, they all speak with it.
+
 **A night** has four steps:
 
 1. **Listen to the Scene.** The model writes a scene among the three, with three everyday expressions from a curated list; Piper reads it with one voice per character. The scene opens in the listening page: sentence by sentence, slowed down, with dictation, Repeat Aloud, Translate and the review, like a video.

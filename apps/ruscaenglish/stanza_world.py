@@ -47,6 +47,15 @@ def characters():
     return out
 
 
+def suggestions():
+    """Che cosa conviene scaricare (le voci e i modelli non sono nella ISO):
+    {"voices": [(nome del personaggio, voce)], "vosk": [modelli]}."""
+    data = _load("personaggi.json")
+    return {"voices": [(c["name"], c["suggested_voice"]) for c in data["characters"]
+                       if c.get("suggested_voice")],
+            "vosk": list(data.get("suggested_vosk", []))}
+
+
 def character(chars, cid):
     for c in chars:
         if c["id"] == cid:

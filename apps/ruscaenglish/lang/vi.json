@@ -204,5 +204,6 @@
   "variety_common": "chung cho mọi biến thể",
   "voice_answer": "Trả lời",
   "voice_asks": "{name} hỏi bạn:",
-  "voice_hear": "Nghe câu hỏi"
+  "voice_hear": "Nghe câu hỏi",
+  "room_suggested": "Gợi ý: {names}"
 }
