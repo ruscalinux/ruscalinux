@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <!-- RuscaFlash, icona simbolica: chiavetta USB con un lampo. Un solo colore, GNOME la ricolora. -->
+  <g fill="#2e3436" transform="rotate(35 8 8)">
+    <path d="M6 0.5h4v3H6z M7 1.3v1h0.8v-1z M8.2 1.3v1H9v-1z" fill-rule="evenodd"/>
+    <path d="M5.5 3.5h5a1 1 0 0 1 1 1v9a1.5 1.5 0 0 1-1.5 1.5H6a1.5 1.5 0 0 1-1.5-1.5v-9a1 1 0 0 1 1-1z M8.6 5.5L6.5 9.3h1.4l-0.6 3.2 2.3-4.1H8.2l0.9-2.9z" fill-rule="evenodd"/>
+  </g>
+</svg>

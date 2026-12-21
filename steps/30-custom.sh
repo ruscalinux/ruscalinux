@@ -7,7 +7,7 @@ set -e
 # apps/ (ruscacleaner, ruscahub, ruscamark, ruscawriter, ruscallama-engine, ruscallama,
 # ruscatranslator, ruscawhisper-engine, ruscavox,
 # ruscadiffusion-engine, ruscapinball, ruscavosk-engine, ruscapiper-engine,
-# ruscallisse, ruscadubbing, ruscamodels, ruscavision, ruscaenglish)
+# ruscallisse, ruscadubbing, ruscamodels, ruscavision, ruscaenglish, ruscaflash)
 cp local/extra_debs/*.deb .work/config/packages.chroot/
 
 # IMPOSTAZIONE splash.png BINARY

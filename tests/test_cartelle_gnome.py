@@ -62,6 +62,7 @@ class Categorie(unittest.TestCase):
         self.assertEqual(trovate.get("ruscalore"), "X-RuscaLabs")
         self.assertEqual(trovate.get("ruscallisse"), "X-RuscaLabs")
         self.assertEqual(trovate.get("ruscamodels"), "X-RuscaTools")
+        self.assertEqual(trovate.get("ruscaflash"), "X-RuscaTools")
 
 
 @unittest.skipIf(shutil.which("sh") is None, "serve sh")

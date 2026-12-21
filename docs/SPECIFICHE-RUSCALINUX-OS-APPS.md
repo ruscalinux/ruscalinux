@@ -69,8 +69,9 @@ Si trova nel repository in `docs/SPECIFICHE-RUSCALINUX-OS-APPS.md`. Durante lo s
 | RuscaModels | Il pannello unico in cui si importano i modelli di tutti i motori di intelligenza artificiale | Gestione dei modelli | `org.ruscalinux.RuscaModels` | `ruscamodels` | No |
 | RuscaVision | Canali TV gratuiti di tutto il mondo e digitale terrestre (DVB-T/T2): visione, registrazione per uso personale, canali aggiunti a mano | Televisione | `org.ruscalinux.RuscaVision` | `ruscavision` | No |
 | RuscaEnglish | Imparare l’inglese senza rete. Prima parte: l’ascolto intensivo (un video o un audio diviso in frasi dai sottotitoli già pronti o da Whisper, ascoltate una alla volta anche rallentate, dettato confrontato parola per parola, ripetizione a voce con Vosk, traduzione con un modello locale, parole da ripassare con l’audio vero) | Lingue | `org.ruscalinux.RuscaEnglish` | `ruscaenglish` | No |
+| RuscaFlash | Scrittura di un’immagine di avvio (la ISO di RuscaLinux, o qualunque .iso o .img, anche compressa) su chiavetta USB o scheda SD, con controllo della copia e ripristino della chiavetta a disco normale | Utility di sistema | `org.ruscalinux.RuscaFlash` | `ruscaflash` | No |
 
-**La stabile e Paperjet.** RuscaLinux ha due linee (vedi `COME-FUNZIONA.md`): la **stabile**, quella che si pubblica, su Debian stable (versioni X.99.y, nessun nome in codice, ramo `paperplane`), e **Paperjet**, la testing su Debian testing, un progetto di lavoro che non si pubblica (versioni (X+1).00.y: lo 00 indica la testing, come il 99 la stabile; ramo `paperjet`). La tabella e le sezioni di questo documento descrivono tutte le app, come sono in Paperjet. **La stabile 1.99.x non contiene** RuscaPinball (sezione 1.5), RuscaLLisse (1.7), ruscavosk-engine e ruscapiper-engine (1.8) RuscaVision (1.11) e RuscaEnglish (1.13); RuscaMark non ha la voce (1.3.1: dettatura, «Importa da audio», «Leggi ad alta voce») ma ha il carattere Literata; RuscaModels non ha le pagine Vosk e Piper.
+**La stabile e Paperjet.** RuscaLinux ha due linee (vedi `COME-FUNZIONA.md`): la **stabile**, quella che si pubblica, su Debian stable (versioni X.99.y, nessun nome in codice, ramo `paperplane`), e **Paperjet**, la testing su Debian testing, un progetto di lavoro che non si pubblica (versioni (X+1).00.y: lo 00 indica la testing, come il 99 la stabile; ramo `paperjet`). La tabella e le sezioni di questo documento descrivono tutte le app, come sono in Paperjet. **La stabile 1.99.x non contiene** RuscaPinball (sezione 1.5), RuscaLLisse (1.7), ruscavosk-engine e ruscapiper-engine (1.8) RuscaVision (1.11), RuscaEnglish (1.13) e RuscaFlash (1.14); RuscaMark non ha la voce (1.3.1: dettatura, «Importa da audio», «Leggi ad alta voce») ma ha il carattere Literata; RuscaModels non ha le pagine Vosk e Piper.
 
 RuscaPallas (Pallasio, il manul che cammina sul desktop) è stato tolto durante lo sviluppo della 1.99.3, prima di essere provato sulle macchine RuscaLinux: il sorgente è conservato fuori dal repository per uno sviluppo futuro.
 
@@ -966,6 +967,40 @@ xvfb-run python3 -m unittest tests/test_ruscaenglish.py   # anche la finestra
 
 ---
 
+### 1.14 Le chiavette di avvio: RuscaFlash
+
+**Stato: solo in Paperjet (2.00.0).** RuscaFlash (`apps/ruscaflash/`) scrive un’immagine di avvio su una chiavetta USB o una scheda SD, nella cartella **RuscaTools** (categoria `X-RuscaTools;`). È il modo di RuscaLinux di preparare la propria chiavetta di installazione, e funziona per qualunque immagine ibrida: `.iso`, `.img`, `.raw`, anche compresse (`.xz`, `.gz`, gzip a più membri). **Solo da un file**: non scarica niente e non usa la rete. Non gira come root: apre il disco con **UDisks2** (D-Bus di sistema), e la password la chiede polkit; niente `pkexec` né policy proprie (sezione 11, regola 3).
+
+| Modulo | Ruolo | GTK |
+|---|---|---|
+| `ruscaflash.py` | Finestra: immagine, impronta attesa, dispositivo, conferma, avanzamento, fine, ripristino | Sì |
+| `flash_core.py` | Immagini (`image_size()`, `chunks()`), impronte (`expected_hash()`, `hash_for()`, `clean_hash()`), regole dei dischi (`candidates()`), scrittura e controllo in un thread (`Flasher`) | No (GLib) |
+| `udisks_devices.py` | UDisks2: elenco (`devices()`, `watch()`), smontaggio (`unmount_all()`), apertura (`open_rw()`, `open_read()`), ripristino (`restore()`), espulsione (`power_off()`) | No (Gio) |
+| `style.css` | **Copia identica** di quello degli altri tool | — |
+
+- **Quali dischi** (`candidates()`, da `GetManagedObjects`). Solo dischi interi (non partizioni) con il supporto inserito, sul bus `usb` o `sdio` (lettori di schede SD) oppure rimovibili; mai in sola lettura, `HintIgnore`, a grandezza zero, lettori ottici, dispositivi dentro un contenitore cifrato. Un disco si esclude se una sua partizione, o un volume cifrato aperto sopra una sua partizione, è montata su `/`, `/boot`, `/boot/efi`, `/efi`, `/home`, `/usr`, `/var`, `/opt`, `/srv` o sulla chiavetta della sessione live (`/run/live/medium`, `/lib/live/mount/medium`, `/cdrom`); con `HintSystem` si esclude se non è USB o SD. L’elenco si aggiorna da solo (`InterfacesAdded`/`InterfacesRemoved`, raccolti in 400 ms); se c’è un solo disco, adatto all’immagine, è già scelto; quelli troppo piccoli sono grigi.
+- **Immagine.** La grandezza scritta è quella del file, o per `.xz` quella dell’indice in coda al file (senza decomprimere); per `.gz` non si sa prima (il campo ISIZE vale modulo 4 GiB), e l’avanzamento segue il file letto. Un file compresso troncato è un errore (`err_image`). Per le ISO di RuscaLinux la riga mostra la versione (`ruscalinux_version()`).
+- **Impronta attesa** (facoltativa). Letta da `<nome>.sha256`, `<nome>.sha256sum`, `SHA256SUMS`, `SHA256SUMS.txt`, `sha256sum.txt`, `sha256sums.txt` accanto all’immagine (formato GNU `impronta  nome` o `*nome`, formato BSD `SHA256 (nome) = impronta`; un file `<nome>.sha256` con una sola impronta e nessun nome vale per l’immagine), o incollata a mano (64 cifre esadecimali, spazi ignorati; altrimenti «Scrivi» è spento). Vale l’impronta del file così com’è o, per un file compresso, quella dell’immagine decompressa.
+- **Scrittura** (`Flasher`, in un thread). Prima si smontano le partizioni del disco (`Filesystem.Unmount`, anche dentro i contenitori cifrati, poi `Encrypted.Lock`); poi `Block.OpenDevice("rw", {flags: O_EXCL})`: lettura e scrittura in esclusiva, un solo accesso per scrivere e rileggere, così il montaggio automatico di GNOME non tocca la chiavetta fra le due cose. Con un UDisks2 che non accetta i flag si riprova senza; senza `OpenDevice` (prima della 2.7.3) si scrive con `OpenForRestore` e si rilegge con `OpenForBackup`. Il descrittore arriva con il bus (`call_with_unix_fd_list_sync`, autorizzazione interattiva). Blocchi di 4 MiB, `fdatasync` ogni 64 MiB (l’avanzamento non corre avanti alla chiavetta), `fsync` alla fine; ENOSPC = `err_too_small`. Mentre lavora l’app impedisce sospensione e uscita (`Gtk.Application.inhibit`). L’impronta del file si calcola mentre lo si legge: se non coincide con quella attesa la scrittura finisce con `err_file_hash` (la chiavetta è scritta ma non va usata).
+- **Controllo della copia** (preferenza `verify`, acceso). Subito dopo `fsync`, prima di qualunque avvio, si rilegge **solo la lunghezza dell’immagine** (`posix_fadvise(DONTNEED)` prima, per leggere dal dispositivo e non dalla cache) e se ne confronta lo SHA256 con quello di ciò che si è scritto. Non si confronta il dispositivo intero: è più grande dell’immagine, e al primo avvio molti sistemi live lo cambiano (una partizione in più, la tabella allargata), per cui l’impronta del dispositivo non coincide più con quella del file anche se la copia era perfetta. La pagina finale lo dice. Una copia diversa = `err_verify` (chiavetta difettosa o contraffatta).
+- **Conferma.** Una finestra con nome, percorso (`/dev/sdX`) e grandezza del disco, il nome dell’immagine, le cartelle aperte che verranno chiuse e, oltre 256 GB (`BIG_DISK`), il promemoria di non scrivere sul disco dei backup; pulsante distruttivo «Cancella e scrivi», predefinito «Annulla».
+- **Fermare.** «Ferma» chiede conferma (la chiavetta resta scritta a metà e non si avvia); chiudendo la finestra durante la scrittura si chiede lo stesso, e la finestra si chiude quando il thread si è fermato. La password non data = `err_auth`, «non è stato scritto nulla».
+- **Fine.** Fatto (controllata o no, byte e tempo), con **Espelli** (`Drive.PowerOff`, o `Eject` se non si può) e Indietro.
+- **Riporta a disco normale** (menu principale). `Block.Format("dos")` e `PartitionTable.CreatePartitionAndFormat` da 1 MiB fino alla fine del disco, tipo `0x0c` con FAT32 o `0x07` con exFAT, con il nome scelto (FAT32: 11 caratteri maiuscoli senza segni vietati; exFAT: 15). Raccomandati `dosfstools` e `exfatprogs`.
+- **Apri con.** `.desktop` con `MimeType` per ISO e immagini disco (anche `.xz`): «Apri con RuscaFlash» dal gestore dei file; `ruscaflash file.iso` dal terminale.
+- **Preferenze** (`~/.config/ruscaflash/settings.json`): cartella dell’ultima immagine, controllo della copia, dimensione della finestra.
+- **Scorciatoie.** Ctrl+O immagine, F5 aggiorna i dispositivi, Ctrl+Invio scrivi, Ctrl+? scorciatoie, Ctrl+W, Ctrl+Q.
+- **Dipendenze.** `udisks2`; raccomandati `dosfstools`, `exfatprogs`.
+- **Fasi successive** (non in questa versione): persistenza per la sessione live, più chiavette insieme, immagini Windows (che non sono ibride).
+
+**Test.** `tests/test_ruscaflash.py` prova le immagini (grandezze, decompressione `.xz` e `.gz` anche a più membri, file troncati), le impronte (file accanto e loro ordine, formati GNU e BSD, impronta incollata), la scrittura su un file che fa da dispositivo (tre formati, solo la lunghezza dell’immagine scritta e riletta, impronta del file compresso, impronta sbagliata, rilettura da un secondo descrittore, copia sbagliata scoperta, senza controllo, dispositivo piccolo, Ferma, password negata), le regole dei dischi (chiavetta sì, disco interno no, disco USB con `/home`, chiavetta live, sistema dentro una partizione cifrata, lettore SD, sola lettura, ottico, non rimovibile), le etichette; con un **UDisks2 finto** sul bus di sessione (un processo con le stesse firme D-Bus, che passa il descrittore di un file): elenco, disco occupato finché montato, smontaggio, `OpenDevice` con `O_EXCL`, ripristino, espulsione, ripiego su `OpenForRestore`/`OpenForBackup`; la finestra vera con quel servizio (scrittura controllata ed espulsione, conferma annullata, disco troppo piccolo, impronta sbagliata, ripristino in exFAT), il pacchetto e l’assenza di moduli di rete.
+
+```bash
+dbus-run-session -- xvfb-run python3 -m unittest tests/test_ruscaflash.py
+```
+
+---
+
 ## ⚙️ 2. SPECIFICHE TECNICHE
 
 | Voce | Valore |
@@ -1795,6 +1830,16 @@ Regole aggiuntive per il riconoscimento vocale (RuscaVox, modalità Trascrivi):
 | Confinamento | Profilo AppArmor per `whisper-cli`, in modalità complain: nega la rete, `.ssh`, `.gnupg`, `.config`, profili di Firefox e Thunderbird |
 | Avviso all’utente | Il manuale ricorda che la trascrizione automatica va riletta |
 
+Regole aggiuntive per RuscaFlash (sezione 1.14):
+
+| Regola | Come è applicata |
+|---|---|
+| Nessuna rete | Nessun modulo di rete nel codice (lo controlla il test): l’immagine è sempre un file locale scelto dall’utente |
+| Nessun privilegio nel programma | Il disco lo apre UDisks2 con le sue azioni polkit (password dell’amministratore); il programma riceve solo il descrittore del file, non gira mai come root e non ha policy proprie |
+| Mai il disco sbagliato | Solo dischi USB e SD (o rimovibili), mai quelli con il sistema montato né la chiavetta della sessione live (`candidates()`); conferma con nome, percorso e grandezza; promemoria oltre 256 GB |
+| Operazione distruttiva chiara | Pulsante rosso «Cancella e scrivi», predefinito «Annulla»; le cartelle aperte da chiudere sono elencate |
+| Dati salvati | Solo cartella dell’ultima immagine, scelta del controllo e dimensione della finestra |
+
 Regole aggiuntive per RuscaEnglish (sezione 1.13):
 
 | Regola | Come è applicata |
@@ -2163,6 +2208,17 @@ Imparare a capire l’inglese parlato, una frase alla volta. Tutto resta sul com
 
 Riaprendo un file si riprende dalla frase a cui eri arrivato. Non va su Internet: la traduzione usa un motore che ascolta solo su 127.0.0.1, e l’audio del microfono non si salva.
 
+## 💾 RuscaFlash
+
+Prepara una chiavetta USB o una scheda SD da cui avviare RuscaLinux (o un altro sistema), da un file che hai già.
+
+1. **Scegli…** l’immagine (`.iso`, `.img`, anche `.xz` o `.gz`). Se accanto c’è il file con lo SHA256, l’impronta si legge da sola; altrimenti puoi incollarla.
+2. Inserisci la chiavetta: compare nell’elenco (mai i dischi interni).
+3. **Scrivi**, conferma (tutto quello che c’è sulla chiavetta verrà cancellato) e dai la password.
+4. Alla fine RuscaFlash rilegge la copia e la confronta con l’immagine. **Espelli** e togli la chiavetta.
+
+Dopo il primo avvio l’impronta della chiavetta non coincide più con quella della ISO: è normale, il sistema live la modifica; il controllo di RuscaFlash si fa prima, solo sulla lunghezza dell’immagine. Per usare di nuovo la chiavetta per i file: menu → **Riporta a disco normale…** (FAT32 o exFAT).
+
 ## 🎱 RuscaPinball
 
 Flipper con il tavolo «Amethyst», visto in prospettiva come nei flipper per home computer degli anni ’80.
@@ -2226,6 +2282,7 @@ Tutti i dati elaborati dalle RuscaLinux OS Apps rimangono in locale. Nessun dato
 | RuscaModels | The single panel where the models of every AI engine are imported |
 | RuscaVision | Free TV channels from all over the world and digital terrestrial TV (DVB-T/T2): watch, record for personal use, add streams by hand |
 | RuscaEnglish | Learning English without the network. First part: intensive listening (a video or an audio split into sentences by ready-made subtitles or by Whisper, listened to one at a time, also slowed down, with dictation compared word by word, repetition aloud with Vosk, translation with a local model, words to review with the real audio) |
+| RuscaFlash | Writing a boot image (the RuscaLinux ISO, or any .iso or .img, also compressed) to a USB stick or SD card, with a check of the copy and restoring the stick to a normal disk |
 | RuscaLLisse | Voice conversation with Ellittica, a silent-film actress returned as an animated digital entity who knows AI and the theories of consciousness; other entities with the personality you decide |
 | ruscavosk-engine | Real-time speech recognition engine of RuscaLLisse: Vosk, an external component (Apache 2.0) |
 | ruscapiper-engine | Speech synthesis engine of RuscaLLisse: Piper (piper1-gpl), an external component (GPL-3.0) |
@@ -2432,6 +2489,17 @@ Learn to understand spoken English, one sentence at a time. Everything stays on 
 8. **The Room** (Ctrl+N): every night three characters speak only English in a room of the house. You listen to their scene, find out the real meaning of everyday expressions, answer the note on the desk and their question aloud. It needs a language model, English Piper voices and an English Vosk model.
 
 When you reopen a file you continue from the sentence you had reached. It does not go on the Internet: translation uses an engine that listens only on 127.0.0.1, and the microphone audio is not saved.
+
+## 💾 RuscaFlash
+
+Prepare a USB stick or SD card to boot RuscaLinux (or another system) from, using a file you already have.
+
+1. **Choose…** the image (`.iso`, `.img`, also `.xz` or `.gz`). If the SHA256 file is next to it, the checksum is read by itself; otherwise you can paste it.
+2. Insert the stick: it appears in the list (internal disks never do).
+3. **Write**, confirm (everything on the stick will be erased) and give the password.
+4. At the end RuscaFlash reads the copy back and compares it with the image. **Eject** and remove the stick.
+
+After the first boot the stick’s checksum no longer matches the ISO’s: this is normal, the live system modifies it; RuscaFlash’s check is done before, on the image length only. To use the stick for files again: menu → **Restore as Normal Disk…** (FAT32 or exFAT).
 
 ## 🎱 RuscaPinball
 

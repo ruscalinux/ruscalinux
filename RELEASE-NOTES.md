@@ -77,6 +77,15 @@ Everything in RuscaLinux 1.99.3, plus:
   appear every night and speak only English; you listen to their scene,
   learn the everyday expressions they use, answer their notes in writing
   and their questions aloud.
+- **Boot sticks made in RuscaLinux.** RuscaFlash, in RuscaTools, writes
+  the RuscaLinux ISO, or any .iso or .img image (also .xz or .gz), to a
+  USB stick or SD card. It only shows removable sticks and cards, never
+  the disk you are running on, asks for confirmation with the device's
+  name and size, and checks the copy right after writing by reading back
+  the length of the image — the only check that still holds once a live
+  system has changed the stick on its first boot. It can also turn the
+  stick back into a normal FAT32 or exFAT disk. No network, no root: the
+  disk is opened by UDisks2 and the system asks for the password.
 - **A pinball game.** RuscaPinball brings the “Amethyst” table, seen in
   perspective like the 1980s home computer pinball games: mushroom
   bumpers, a centre target that lights double bumpers, a dome kicker, the

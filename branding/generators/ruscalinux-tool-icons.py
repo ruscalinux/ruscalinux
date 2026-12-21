@@ -174,6 +174,31 @@ def english():
   {star(386, 176, 20, CREAM, .9)}{star(130, 168, 12, R200, .9)}'''
 
 
+def flash():
+    """Una chiavetta USB inclinata con un lampo: l'immagine che passa dal
+    file alla chiavetta. Dal connettore escono tre righe di luce."""
+    return f'''<defs>
+    {lin("fl-cor", 190, 0, 322, 0, (0, P400), (.45, P500), (1, P800))}
+    {lin("fl-met", 214, 0, 298, 0, (0, R100), (.5, CREAM), (1, R300))}
+    {lin("fl-lam", 0, 230, 0, 380, (0, CREAM), (.6, R100), (1, R300))}
+  </defs>
+  {glow(256, 300, 170, R300, .5, "fl-alone")}
+  <g transform="rotate(35 256 300)">
+    <rect x="218" y="132" width="76" height="66" rx="6" fill="url(#fl-met)"/>
+    <rect x="234" y="148" width="16" height="16" rx="3" fill="{P700}"/>
+    <rect x="262" y="148" width="16" height="16" rx="3" fill="{P700}"/>
+    <path d="M218 192H294" stroke="{P600}" stroke-width="4" opacity=".4"/>
+    <rect x="192" y="194" width="128" height="244" rx="30" fill="url(#fl-cor)"/>
+    <rect x="202" y="206" width="14" height="216" rx="7" fill="{R200}" opacity=".3"/>
+    <circle cx="256" cy="412" r="9" fill="{R300}" opacity=".8"/>
+    <path d="M272 236L222 318H254L238 388L292 296H260Z" fill="url(#fl-lam)"/>
+  </g>
+  <g stroke="{R200}" stroke-width="8" stroke-linecap="round" opacity=".85">
+    <path d="M378 118l26 -26"/><path d="M398 156l36 -8" opacity=".75"/><path d="M342 96l8 -34" opacity=".75"/>
+  </g>
+  {star(132, 196, 22)}{star(400, 360, 14, R200, .9)}{star(112, 398, 12, R200, .8)}'''
+
+
 def hub():
     def tessera(x, y, ang, fondo, segno, id_):
         return f'''<g transform="translate({x} {y}) rotate({ang})">
@@ -408,6 +433,7 @@ SOGGETTI = {
     "ruscacleaner": ("RuscaCleaner", cleaner),
     "ruscadubbing": ("RuscaDubbing", dubbing),
     "ruscaenglish": ("RuscaEnglish", english),
+    "ruscaflash": ("RuscaFlash", flash),
     "ruscahub": ("RuscaHub", hub),
     "ruscallama": ("RuscaLLama", llama),
     "ruscamark": ("RuscaMark", mark),
