@@ -1109,6 +1109,41 @@ EOF
 chmod +x .work/config/hooks/normal/9989-ruscalinux-diversions.hook.chroot
 
 # ---------------------------------------------------------------------------
+# CREAZIONE DELL'UTENTE DA GNOME INITIAL SETUP (v@VERSION@)
+# ---------------------------------------------------------------------------
+# Al primo avvio del sistema installato g-i-s crea l'utente tramite
+# accounts-daemon, che lancia «adduser --quiet --disabled-password --gecos
+# <nome> <utente>» (patch Debian di accountsservice). accounts-daemon gira
+# con ProtectSystem=strict: tutto il sistema e' in sola lettura, tranne
+# /etc, /var/log/lastlog, /var/log/tallylog, /var/mail e
+# /var/lib/AccountsService. Da adduser 3.157 (forky) adduser tiene uno
+# stato in /var/lib/adduser (AdduserStatefile.pm): non puo' crearlo, Perl
+# muore con errno 30 (EROFS) e g-i-s mostra «Failed to run adduser: Child
+# process exited with code 30». Lo stesso accadrebbe aggiungendo un utente
+# da Impostazioni.
+#
+# Rimedio: un drop-in che apre in scrittura, per accounts-daemon, solo
+# /var/lib/adduser e il file di lock /run/adduser; tmpfiles li crea al boot,
+# prima di accounts-daemon (che parte After=systemd-tmpfiles-setup.service),
+# perche' ReadWritePaths= vale solo per percorsi che esistono. Il «-»
+# davanti ai percorsi lo rende innocuo se un giorno adduser cambia posto.
+mkdir -p .work/config/includes.chroot_after_packages/etc/systemd/system/accounts-daemon.service.d
+cat <<'EOF' > .work/config/includes.chroot_after_packages/etc/systemd/system/accounts-daemon.service.d/ruscalinux-adduser.conf
+# RuscaLinux: adduser (>= 3.157) scrive in /var/lib/adduser e /run/adduser.
+# Senza queste righe la creazione dell'utente da gnome-initial-setup e da
+# Impostazioni fallisce con «exited with code 30» (sola lettura).
+[Service]
+ReadWritePaths=-/var/lib/adduser -/run/adduser
+EOF
+mkdir -p .work/config/includes.chroot_after_packages/usr/lib/tmpfiles.d
+cat <<'EOF' > .work/config/includes.chroot_after_packages/usr/lib/tmpfiles.d/ruscalinux-adduser.conf
+# RuscaLinux: i percorsi di adduser devono esistere prima di accounts-daemon
+# (vedi /etc/systemd/system/accounts-daemon.service.d/ruscalinux-adduser.conf).
+d /var/lib/adduser 0755 root root -
+f /run/adduser 0644 root root -
+EOF
+
+# ---------------------------------------------------------------------------
 # RIMOZIONE AVATAR DEBIAN DA /etc/skel (v@VERSION@)
 # ---------------------------------------------------------------------------
 # Requisito 3: niente icone Debian nella home. In trixie il pacchetto
