@@ -6,7 +6,7 @@ Introductory guide • RuscaLinux Labs • Paperjet
 
 Project led by Nunzio Curcuruto (ruscalinux-dev).
 
-**Development edition:** intended for editorial review and private testing. The procedures describe the intended workflow; Paperjet integration has not yet been validated. No programming knowledge is required to read this guide.
+**Development edition:** intended for experimental testing. The procedures describe workflows implemented in the experimental build; Paperjet integration has not yet been validated. No programming knowledge is required to read this guide.
 
 ## 1. The philosophy of RuscaLore
 
@@ -32,18 +32,18 @@ A useful analogy is a library: weights represent general preparation, context re
 
 | Component | Purpose | Status |
 |---|---|---|
-| RuscaLore | GTK4 and libadwaita interface | Prototype available |
-| ruscalore-engine | Document retrieval, study and cultural knowledge | Experimental modules; package integration pending |
+| RuscaLore | GTK4 and libadwaita interface | Interface integrated into the source tree; testing pending |
+| ruscalore-engine | Document retrieval, study and cultural knowledge | Experimental modules and packaging recipe integrated; testing pending |
 | ruscallama-engine | Inference and embeddings through llama.cpp | Automatic integration awaiting validation |
-| RuscaModels | Shared model library | Embedding and LoRA categories pending integration |
+| RuscaModels | Shared model library | Embedding and LoRA categories integrated into the source tree; testing pending |
 
-The three interface sections are Prompt, Knowledge and Training. The project envisages two separate packages, with personal data outside installation directories. The engine is intended to use local connections, dynamic ports and temporary keys in accordance with RuscaLinux conventions.
+The three interface sections are Prompt, Knowledge and Training. The project includes packaging recipes for two separate packages, with personal data outside installation directories. The engine is intended to use local connections, dynamic ports and temporary keys in accordance with RuscaLinux conventions.
 
 ## 5. Organising a cultural project
 
 A project defines a research topic. It may contain documents, indexes, study cards, revisions, corrections and concepts. Separate projects help prevent confusion between sources and interpretations belonging to different contexts.
 
-The intended starting workflow is to create a project, select models, import a document and build its index. Guided creation and import through the interface still need to be completed. Do not edit databases directly to simulate these operations.
+The intended starting workflow is to create a project, select models, import a document and build its index. Project creation and import through the interface are implemented in the experimental build and await functional testing. Do not edit databases directly to simulate these operations.
 
 Keep copies of original documents and bibliographic information. Import only material you are authorised to use.
 
@@ -87,7 +87,7 @@ Fine-tuning adapts a model using additional training examples. LoRA (Low-Rank Ad
 
 A dataset is a structured collection of examples. Separating training, validation and testing reduces the risk of evaluating the model on the same examples used to adapt it.
 
-**Status:** guided dataset preparation, LoRA training and adapter management are not yet available as a complete application workflow. A Training section does not imply that weights are being modified. RAG and cultural acquisition are different operations.
+**Status:** manual preparation and export of JSONL examples are implemented and await functional testing. LoRA training is disabled; complete adapter management is not yet available. A Training section does not imply that weights are being modified. RAG and cultural acquisition are different operations.
 
 ## 12. Evaluating results
 
@@ -103,7 +103,7 @@ Protect documents and backups. Local processing does not replace operating syste
 
 ## 14. First laboratory: getting to know RuscaLore
 
-This guide is the laboratory's introductory document. Once guided import is available, create a project called “Getting to know RuscaLore” and import this edition, initially without other sources.
+This guide is the laboratory's introductory document. To try the experimental import workflow, create a project called “Getting to know RuscaLore” and import this edition, initially without other sources.
 
 | Exercise | Question | Verification criterion |
 |---|---|---|
@@ -131,4 +131,4 @@ Repeat the questions in available modes and compare answers with the relevant ch
 
 ---
 
-Original document for RuscaLinux Labs. Proposed licence: CC BY-SA 4.0, subject to confirmation by the project leader. This guide describes an application under development and must be updated after validation of the Paperjet build.
+Original document for RuscaLinux Labs. This guide describes an application under development and must be updated after functional testing of the Paperjet build by the author.

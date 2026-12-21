@@ -131,4 +131,4 @@ Ripetere le domande nelle modalità disponibili e confrontare le risposte con i 
 
 ---
 
-Documento originale per RuscaLinux Labs. Licenza proposta: CC BY-SA 4.0, da confermare dal responsabile del progetto. La guida descrive un'applicazione in sviluppo e deve essere aggiornata dopo il collaudo della build Paperjet.
+Documento originale per RuscaLinux Labs. La guida descrive un’applicazione in sviluppo e deve essere aggiornata dopo il collaudo funzionale dell’autore sulla build Paperjet.

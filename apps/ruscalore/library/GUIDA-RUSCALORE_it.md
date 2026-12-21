@@ -6,7 +6,7 @@ Guida introduttiva • RuscaLinux Labs • Paperjet
 
 Progetto diretto da Nunzio Curcuruto (ruscalinux-dev).
 
-**Edizione di sviluppo:** testo destinato alla revisione editoriale e al collaudo privato. Le procedure descrivono il percorso previsto; l'integrazione in Paperjet non è ancora collaudata. Non occorre saper programmare per leggere questa guida.
+**Edizione di sviluppo:** testo destinato alla sperimentazione. Le procedure descrivono i percorsi implementati nella build sperimentale; l'integrazione in Paperjet non è ancora collaudata. Non occorre saper programmare per leggere questa guida.
 
 ## 1. La filosofia di RuscaLore
 
@@ -32,18 +32,18 @@ Un'analogia utile è quella della biblioteca: i pesi rappresentano la preparazio
 
 | Componente | Compito | Stato |
 |---|---|---|
-| RuscaLore | Interfaccia GTK4 e libadwaita | Prototipo disponibile |
-| ruscalore-engine | Recupero documentale, studio e patrimonio culturale | Moduli sperimentali; pacchetto da integrare |
+| RuscaLore | Interfaccia GTK4 e libadwaita | Interfaccia integrata nei sorgenti; da collaudare |
+| ruscalore-engine | Recupero documentale, studio e patrimonio culturale | Moduli e ricetta del pacchetto integrati; da collaudare |
 | ruscallama-engine | Inferenza ed embedding tramite llama.cpp | Integrazione automatica da collaudare |
-| RuscaModels | Archivio comune dei modelli | Categorie embedding e LoRA da integrare |
+| RuscaModels | Archivio comune dei modelli | Categorie embedding e LoRA integrate nei sorgenti; da collaudare |
 
-Le tre sezioni dell'interfaccia sono Prompt, Conoscenza e Addestramento. Il progetto prevede due pacchetti separati, con i dati personali fuori dalle directory di installazione. Il motore dovrà utilizzare connessioni locali, porte dinamiche e chiavi temporanee secondo le convenzioni RuscaLinux.
+Le tre sezioni dell'interfaccia sono Prompt, Conoscenza e Addestramento. Il progetto contiene le ricette di due pacchetti separati, con i dati personali fuori dalle directory di installazione. Il motore dovrà utilizzare connessioni locali, porte dinamiche e chiavi temporanee secondo le convenzioni RuscaLinux.
 
 ## 5. Organizzare un progetto culturale
 
 Un progetto delimita un argomento di ricerca. Può contenere documenti, indici, schede di studio, revisioni, correzioni e concetti. La separazione fra progetti evita di confondere fonti e interpretazioni appartenenti a contesti differenti.
 
-Per iniziare, il percorso previsto è creare un progetto, scegliere i modelli, importare un documento e costruirne l'indice. La creazione e l'importazione guidate dall'interfaccia devono ancora essere completate. Non modificare direttamente le banche dati per simulare queste operazioni.
+Per iniziare, il percorso previsto è creare un progetto, scegliere i modelli, importare un documento e costruirne l'indice. La creazione e l'importazione tramite interfaccia sono implementate nella build sperimentale e restano da collaudare. Non modificare direttamente le banche dati per simulare queste operazioni.
 
 Conservare una copia dei documenti originali e delle informazioni bibliografiche. Importare soltanto materiali che si è autorizzati a utilizzare.
 
@@ -87,7 +87,7 @@ Il fine-tuning adatta un modello mediante ulteriori esempi di addestramento. LoR
 
 Un dataset è una raccolta strutturata di esempi. Separare addestramento, validazione e test riduce il rischio di valutare il modello sugli stessi esempi utilizzati per adattarlo.
 
-**Stato:** preparazione guidata dei dataset, addestramento LoRA e gestione degli adattatori non sono ancora disponibili come percorso completo nell'applicazione. La presenza di una sezione Addestramento non implica che i pesi vengano modificati. Il RAG e l'acquisizione culturale sono operazioni differenti.
+**Stato:** la preparazione manuale e l'esportazione di esempi JSONL sono implementate e da collaudare. L'addestramento LoRA è disabilitato; la gestione completa degli adattatori non è ancora disponibile. La presenza di una sezione Addestramento non implica che i pesi vengano modificati. Il RAG e l'acquisizione culturale sono operazioni differenti.
 
 ## 12. Valutare i risultati
 
@@ -103,7 +103,7 @@ Proteggere i documenti e le copie di sicurezza. L'elaborazione locale non sostit
 
 ## 14. Primo laboratorio: conoscere RuscaLore
 
-Questa guida è il documento introduttivo del laboratorio. Quando l'importazione guidata sarà disponibile, creare un progetto denominato «Conoscere RuscaLore» e importare questa edizione, senza aggiungere inizialmente altre fonti.
+Questa guida è il documento introduttivo del laboratorio. Per provare il percorso sperimentale di importazione, creare un progetto denominato «Conoscere RuscaLore» e importare questa edizione, senza aggiungere inizialmente altre fonti.
 
 | Esercizio | Domanda | Criterio di verifica |
 |---|---|---|
@@ -131,4 +131,4 @@ Ripetere le domande nelle modalità disponibili e confrontare le risposte con i 
 
 ---
 
-Documento originale per RuscaLinux Labs. Licenza proposta: CC BY-SA 4.0, da confermare dal responsabile del progetto. La guida descrive un'applicazione in sviluppo e deve essere aggiornata dopo il collaudo della build Paperjet.
+Documento originale per RuscaLinux Labs. La guida descrive un’applicazione in sviluppo e deve essere aggiornata dopo il collaudo funzionale dell’autore sulla build Paperjet.

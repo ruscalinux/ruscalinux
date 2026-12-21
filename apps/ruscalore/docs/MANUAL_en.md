@@ -131,4 +131,4 @@ Repeat the questions in available modes and compare answers with the relevant ch
 
 ---
 
-Original document for RuscaLinux Labs. Proposed licence: CC BY-SA 4.0, subject to confirmation by the project leader. This guide describes an application under development and must be updated after validation of the Paperjet build.
+Original document for RuscaLinux Labs. This guide describes an application under development and must be updated after functional testing of the Paperjet build by the author.
