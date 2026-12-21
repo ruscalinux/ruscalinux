@@ -96,5 +96,11 @@
  "vid_guide_wan22": "Empfohlen: die beste Qualität für eine Grafikkarte im Heim-PC. Erstellt ein Video aus einer Beschreibung oder animiert ein Bild. 24 Bilder pro Sekunde, Lizenz Apache 2.0.",
  "img_part_model": "Modell",
  "img_part_te": "Textencoder",
- "err_voice_json": "Die Datei {name}, die die Stimme beschreibt, fehlt: Lade sie zusammen mit dem Modell herunter"
+ "err_voice_json": "Die Datei {name}, die die Stimme beschreibt, fehlt: Lade sie zusammen mit dem Modell herunter",
+ "kind_embedding": "Embedding",
+ "kind_lora": "LoRA",
+ "desc_embedding": "GGUF embedding models for document search.",
+ "desc_lora": "Adapter files only; training and activation are not available in RuscaLore yet.",
+ "guide_embedding": "Choose a GGUF model supporting embeddings.",
+ "guide_lora": "Check the adapter format and base model compatibility."
 }

@@ -1,0 +1,16 @@
+{
+  "about_website": "Webové stránky",
+  "about_support": "Podpora",
+  "about_license": "Licence",
+  "dev_note_title": "Poznámka k vývoji",
+  "ai_note": "Návrh, specifikace a testování od autora; kód napsán s pomocí nástrojů umělé inteligence.",
+  "theme_light": "Světlý",
+  "theme_dark": "Tmavý",
+  "theme_system": "Podle systému",
+  "sc_quit": "Ukončit",
+  "menu_about": "O aplikaci",
+  "tab_prompt": "Prompt",
+  "tab_knowledge": "Znalosti",
+  "tab_training": "Trénování",
+  "local_environment": "Místní prostředí"
+}

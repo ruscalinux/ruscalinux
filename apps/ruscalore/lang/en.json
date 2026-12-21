@@ -1,0 +1,16 @@
+{
+  "about_website": "Website",
+  "about_support": "Support",
+  "about_license": "License",
+  "dev_note_title": "Development Note",
+  "ai_note": "Design, specifications and testing by the author; code written with the assistance of AI tools.",
+  "theme_light": "Light",
+  "theme_dark": "Dark",
+  "theme_system": "Follow System",
+  "sc_quit": "Quit",
+  "menu_about": "About",
+  "tab_prompt": "Prompt",
+  "tab_knowledge": "Knowledge",
+  "tab_training": "Training",
+  "local_environment": "Local environment"
+}

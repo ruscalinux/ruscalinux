@@ -1,0 +1,16 @@
+{
+  "about_website": "Webseite",
+  "about_support": "Unterstützung",
+  "about_license": "Lizenz",
+  "dev_note_title": "Entwicklungshinweis",
+  "ai_note": "Entwurf, Spezifikationen und Tests vom Autor; Code mit Unterstützung von KI-Werkzeugen geschrieben.",
+  "theme_light": "Hell",
+  "theme_dark": "Dunkel",
+  "theme_system": "Systemeinstellung folgen",
+  "sc_quit": "Beenden",
+  "menu_about": "Über",
+  "tab_prompt": "Prompt",
+  "tab_knowledge": "Wissen",
+  "tab_training": "Training",
+  "local_environment": "Lokale Umgebung"
+}

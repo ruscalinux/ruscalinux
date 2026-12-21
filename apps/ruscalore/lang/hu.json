@@ -1,0 +1,16 @@
+{
+  "about_website": "Weboldal",
+  "about_support": "Támogatás",
+  "about_license": "Licenc",
+  "dev_note_title": "Fejlesztési megjegyzés",
+  "ai_note": "Tervezés, specifikáció és tesztelés: a szerző; a kód mesterséges intelligencia eszközök segítségével készült.",
+  "theme_light": "Világos",
+  "theme_dark": "Sötét",
+  "theme_system": "Rendszer követése",
+  "sc_quit": "Kilépés",
+  "menu_about": "Névjegy",
+  "tab_prompt": "Prompt",
+  "tab_knowledge": "Tudás",
+  "tab_training": "Tanítás",
+  "local_environment": "Helyi környezet"
+}

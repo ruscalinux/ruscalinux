@@ -1,0 +1,16 @@
+{
+  "about_website": "Webbplats",
+  "about_support": "Support",
+  "about_license": "Licens",
+  "dev_note_title": "Utvecklingsanteckning",
+  "ai_note": "Design, specifikationer och tester av upphovspersonen; kod skriven med hjälp av AI-verktyg.",
+  "theme_light": "Ljust",
+  "theme_dark": "Mörkt",
+  "theme_system": "Följ systemet",
+  "sc_quit": "Avsluta",
+  "menu_about": "Om",
+  "tab_prompt": "Prompt",
+  "tab_knowledge": "Kunskap",
+  "tab_training": "Träning",
+  "local_environment": "Lokal miljö"
+}

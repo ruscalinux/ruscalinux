@@ -2369,3 +2369,48 @@ Development note: “Design, specifications and testing by the author; code writ
 ---
 
 Questo file è il riferimento unico per specifiche, interfaccia, tema, pacchetti, supporto linguistico, privacy, sicurezza e guida utente delle RuscaLinux OS Apps.
+
+
+---
+
+# 16. Integrazione sperimentale Paperjet — RuscaLore
+
+Questa sezione integra le specifiche precedenti esclusivamente per Paperjet (Debian Testing). Non modifica i requisiti di Paperplane (Debian Stable). Paperjet mantiene la versione 2.00.0; le singole compilazioni sono distinte dal numero di build del sistema. Un eventuale rilascio stabile della serie 2.99.x richiederà una decisione esplicita del project leader.
+
+## 16.1 Finalità e architettura
+
+RuscaLore è un laboratorio locale di conoscenza culturale, studio delle fonti e preparazione di dataset per modelli linguistici. Il progetto distingue la fonte originale, l’elaborazione generata e la conoscenza approvata dall’utente. Il recupero documentale (RAG) non modifica i pesi del modello.
+
+- `apps/ruscalore/`: interfaccia Python, GTK 4 e libadwaita, tema Prugna, identificativo `org.ruscalinux.RuscaLore`.
+- `apps/ruscalore-engine/`: elaborazione documentale, indicizzazione, recupero, studio, revisione, acquisizione e preparazione dataset; nessuna voce autonoma nel menu applicazioni.
+- `ruscallama-engine`: motore di inferenza condiviso, senza necessità di un fork specifico per RuscaLore.
+- `RuscaModels`: gestione dei modelli, con categorie embedding e LoRA previste dall’estensione Paperjet. La presenza di un adattatore non implica che sia utilizzabile per l’addestramento.
+
+## 16.2 Interfaccia e stato delle funzionalità
+
+Le tre sezioni principali sono Prompt, Conoscenza e Addestramento. La build sperimentale contiene i percorsi per prompt libero, documentale e formativo, gestione dei progetti, importazione e indicizzazione, selezione dei modelli, studio e revisione, acquisizione esplicita delle definizioni ed esportazione manuale di esempi JSONL. La disponibilità effettiva dipende dai modelli, dalle dipendenze e dal collaudo sul sistema di destinazione.
+
+Le funzioni generali di formazione culturale e valutazione non ancora implementate sono indicate come «In sviluppo». L’addestramento LoRA è disabilitato: nessuna modifica dei pesi, nessuna promessa di addestramento operativo. L’esportazione JSONL non equivale a un dataset validato né a un addestramento.
+
+## 16.3 Dati e controllo umano
+
+I progetti risiedono in `$XDG_DATA_HOME/ruscalore/projects` (predefinito `~/.local/share/ruscalore/projects`). Documenti, indici, correzioni, concetti, revisioni e dataset restano locali. Le fonti documentali e le elaborazioni devono rimanere distinguibili; le acquisizioni e le esportazioni richiedono un’azione esplicita dell’utente. I riferimenti e le verifiche di integrità non costituiscono una certificazione della correttezza filosofica delle risposte. L’inferenza usa servizi locali su loopback; non sono previsti servizi remoti o telemetria.
+
+## 16.4 RuscaLinux Labs
+
+La nuova famiglia GNOME «RuscaLinux Labs» è destinata alle applicazioni di studio e ricerca linguistica, culturale, scientifica e sull’intelligenza artificiale. Non è sinonimo di software instabile. RuscaLore usa la categoria desktop `X-RuscaLinux-Labs;`. La creazione effettiva della cartella nella ISO deve essere verificata durante l’integrazione GNOME. RuscaLinux Apps rimane invariata; nessun trasferimento automatico di RuscaModels.
+
+## 16.5 Pacchetti e criteri di completamento
+
+- `ruscalore-ruscalinux_2.00.0_all.deb`
+- `ruscalore-engine-ruscalinux_2.00.0_all.deb`
+
+Maintainer: Nunzio Curcuruto <info@ruscalinux.org>. La GUI dipende dal motore culturale della stessa versione; il motore culturale dipende da ruscallama-engine. I pacchetti sperimentali producono SHA256SUMS. Restano requisiti di completamento: documentazione di licenza GPL-3.0-or-later e licenze dei componenti incorporati, metadati AppStream, manuali italiano/inglese, localizzazione conforme alle 26 lingue, verifica delle dipendenze, installazione, avvio, integrazione GNOME e collaudo funzionale con modelli reali. La presenza dei sorgenti o la costruzione dei pacchetti non dimostra il superamento di questi controlli.
+
+## 16.6 Guida sperimentale italiana
+
+Aprire RuscaLore, creare un progetto in Conoscenza, importare un documento supportato e selezionare un modello di embedding per l’indicizzazione. Selezionare un modello linguistico per il Prompt e scegliere la modalità appropriata. In Addestramento è possibile avviare lo studio delle fonti e preparare manualmente esempi JSONL. Verificare sempre le fonti e le elaborazioni prima di approvare o esportare contenuti. LoRA non è ancora disponibile.
+
+## 16.7 Experimental English guide
+
+RuscaLore is a local cultural knowledge laboratory for Paperjet. Create a project in Knowledge, import a supported document and select an embedding model for indexing. Select a language model in Prompt and choose the appropriate mode. Training provides source study and manual JSONL example preparation. Review sources and generated content before approval or export. LoRA training is not yet available. The experimental build is not a stable release and remains subject to functional and packaging checks.

@@ -1,0 +1,16 @@
+{
+  "about_website": "网站",
+  "about_support": "支持",
+  "about_license": "许可证",
+  "dev_note_title": "开发说明",
+  "ai_note": "设计、规格说明和测试由作者完成；代码在人工智能工具的辅助下编写。",
+  "theme_light": "浅色",
+  "theme_dark": "深色",
+  "theme_system": "跟随系统",
+  "sc_quit": "退出",
+  "menu_about": "关于",
+  "tab_prompt": "提示词",
+  "tab_knowledge": "知识",
+  "tab_training": "训练",
+  "local_environment": "本地环境"
+}

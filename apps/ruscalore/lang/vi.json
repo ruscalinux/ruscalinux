@@ -1,0 +1,16 @@
+{
+  "about_website": "Trang web",
+  "about_support": "Hỗ trợ",
+  "about_license": "Giấy phép",
+  "dev_note_title": "Ghi chú phát triển",
+  "ai_note": "Thiết kế, đặc tả và kiểm thử do tác giả thực hiện; mã được viết với sự hỗ trợ của các công cụ trí tuệ nhân tạo.",
+  "theme_light": "Sáng",
+  "theme_dark": "Tối",
+  "theme_system": "Theo hệ thống",
+  "sc_quit": "Thoát",
+  "menu_about": "Giới thiệu",
+  "tab_prompt": "Lời nhắc",
+  "tab_knowledge": "Tri thức",
+  "tab_training": "Huấn luyện",
+  "local_environment": "Môi trường cục bộ"
+}

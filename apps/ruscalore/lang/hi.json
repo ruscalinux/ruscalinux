@@ -1,0 +1,16 @@
+{
+  "about_website": "वेबसाइट",
+  "about_support": "सहायता",
+  "about_license": "लाइसेंस",
+  "dev_note_title": "विकास नोट",
+  "ai_note": "डिज़ाइन, विनिर्देश और परीक्षण लेखक द्वारा; कोड कृत्रिम बुद्धिमत्ता उपकरणों की सहायता से लिखा गया।",
+  "theme_light": "हल्की",
+  "theme_dark": "गहरी",
+  "theme_system": "सिस्टम के अनुसार",
+  "sc_quit": "बाहर निकलें",
+  "menu_about": "जानकारी",
+  "tab_prompt": "प्रॉम्प्ट",
+  "tab_knowledge": "ज्ञान",
+  "tab_training": "प्रशिक्षण",
+  "local_environment": "स्थानीय परिवेश"
+}

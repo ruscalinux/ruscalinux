@@ -96,5 +96,11 @@
  "vid_guide_wan22": "Rekommenderas: bästa kvaliteten för ett grafikkort hemma. Skapar en video från en beskrivning eller animerar en bild. 24 bildrutor per sekund, licens Apache 2.0.",
  "img_part_model": "Modell",
  "img_part_te": "Textkodare",
- "err_voice_json": "Filen {name}, som beskriver rösten, saknas: ladda ner den tillsammans med modellen"
+ "err_voice_json": "Filen {name}, som beskriver rösten, saknas: ladda ner den tillsammans med modellen",
+ "kind_embedding": "Embedding",
+ "kind_lora": "LoRA",
+ "desc_embedding": "GGUF embedding models for document search.",
+ "desc_lora": "Adapter files only; training and activation are not available in RuscaLore yet.",
+ "guide_embedding": "Choose a GGUF model supporting embeddings.",
+ "guide_lora": "Check the adapter format and base model compatibility."
 }

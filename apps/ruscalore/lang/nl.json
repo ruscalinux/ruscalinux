@@ -1,0 +1,16 @@
+{
+  "about_website": "Website",
+  "about_support": "Ondersteuning",
+  "about_license": "Licentie",
+  "dev_note_title": "Ontwikkelingsnotitie",
+  "ai_note": "Ontwerp, specificaties en tests door de auteur; code geschreven met behulp van AI-hulpmiddelen.",
+  "theme_light": "Licht",
+  "theme_dark": "Donker",
+  "theme_system": "Systeem volgen",
+  "sc_quit": "Afsluiten",
+  "menu_about": "Over",
+  "tab_prompt": "Prompt",
+  "tab_knowledge": "Kennis",
+  "tab_training": "Training",
+  "local_environment": "Lokale omgeving"
+}

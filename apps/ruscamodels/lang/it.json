@@ -96,5 +96,11 @@
  "vid_guide_wan22": "Consigliato: la qualità migliore per una scheda video di casa. Crea un video da una descrizione o anima un’immagine. 24 fotogrammi al secondo, licenza Apache 2.0.",
  "img_part_model": "Modello",
  "img_part_te": "Codificatore di testo",
- "err_voice_json": "Manca il file {name}, che descrive la voce: va scaricato insieme al modello"
+ "err_voice_json": "Manca il file {name}, che descrive la voce: va scaricato insieme al modello",
+ "kind_embedding": "Embedding",
+ "kind_lora": "LoRA",
+ "desc_embedding": "Modelli GGUF per la ricerca documentale.",
+ "desc_lora": "Solo file degli adattatori; addestramento e attivazione non ancora disponibili in RuscaLore.",
+ "guide_embedding": "Scegli un modello GGUF che supporti gli embedding.",
+ "guide_lora": "Verifica il formato e la compatibilità con il modello base."
 }

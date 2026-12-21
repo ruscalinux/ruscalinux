@@ -1,0 +1,16 @@
+{
+  "about_website": "Verkkosivusto",
+  "about_support": "Tuki",
+  "about_license": "Lisenssi",
+  "dev_note_title": "Kehityshuomautus",
+  "ai_note": "Suunnittelu, määrittelyt ja testaus: tekijä; koodi kirjoitettu tekoälytyökalujen avulla.",
+  "theme_light": "Vaalea",
+  "theme_dark": "Tumma",
+  "theme_system": "Seuraa järjestelmää",
+  "sc_quit": "Lopeta",
+  "menu_about": "Tietoja",
+  "tab_prompt": "Kehote",
+  "tab_knowledge": "Tietämys",
+  "tab_training": "Koulutus",
+  "local_environment": "Paikallinen ympäristö"
+}

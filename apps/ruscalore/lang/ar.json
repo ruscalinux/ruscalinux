@@ -1,0 +1,16 @@
+{
+  "about_website": "الموقع",
+  "about_support": "الدعم",
+  "about_license": "الترخيص",
+  "dev_note_title": "ملاحظة التطوير",
+  "ai_note": "التصميم والمواصفات والاختبار من عمل المؤلف؛ والشيفرة مكتوبة بمساعدة أدوات الذكاء الاصطناعي.",
+  "theme_light": "فاتحة",
+  "theme_dark": "داكنة",
+  "theme_system": "حسب النظام",
+  "sc_quit": "إنهاء",
+  "menu_about": "حول",
+  "tab_prompt": "الموجّه",
+  "tab_knowledge": "المعرفة",
+  "tab_training": "التدريب",
+  "local_environment": "بيئة محلية"
+}

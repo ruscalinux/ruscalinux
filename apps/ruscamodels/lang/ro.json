@@ -96,5 +96,11 @@
  "vid_guide_wan22": "Recomandat: cea mai bună calitate pentru o placă grafică de acasă. Creează un videoclip dintr-o descriere sau animează o imagine. 24 de cadre pe secundă, licență Apache 2.0.",
  "img_part_model": "Model",
  "img_part_te": "Codificator de text",
- "err_voice_json": "Lipsește fișierul {name}, care descrie vocea: descarcă-l împreună cu modelul"
+ "err_voice_json": "Lipsește fișierul {name}, care descrie vocea: descarcă-l împreună cu modelul",
+ "kind_embedding": "Embedding",
+ "kind_lora": "LoRA",
+ "desc_embedding": "GGUF embedding models for document search.",
+ "desc_lora": "Adapter files only; training and activation are not available in RuscaLore yet.",
+ "guide_embedding": "Choose a GGUF model supporting embeddings.",
+ "guide_lora": "Check the adapter format and base model compatibility."
 }

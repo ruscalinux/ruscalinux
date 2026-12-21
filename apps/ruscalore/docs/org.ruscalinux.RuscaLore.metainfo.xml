@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>org.ruscalinux.RuscaLore</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>RuscaLore</name>
+  <summary>Local cultural knowledge laboratory</summary>
+  <summary xml:lang="it">Laboratorio locale di conoscenza culturale</summary>
+  <developer id="org.ruscalinux"><name>Nunzio Curcuruto</name></developer>
+  <description>
+    <p>Experimental Paperjet application for studying documents, retrieving local knowledge and preparing datasets. LoRA training is not available.</p>
+    <p xml:lang="it">Applicazione sperimentale Paperjet per lo studio dei documenti, il recupero della conoscenza locale e la preparazione di dataset. L’addestramento LoRA non è disponibile.</p>
+  </description>
+  <launchable type="desktop-id">org.ruscalinux.RuscaLore.desktop</launchable>
+  <url type="homepage">https://www.ruscalinux.org/</url>
+  <provides><binary>ruscalore</binary></provides>
+  <branding><color type="primary" scheme_preference="light">#f8d7e6</color><color type="primary" scheme_preference="dark">#2d0a1d</color></branding>
+  <content_rating type="oars-1.1"/>
+</component>

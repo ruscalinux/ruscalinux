@@ -1,0 +1,16 @@
+{
+  "about_website": "Sito web",
+  "about_support": "Supporto",
+  "about_license": "Licenza",
+  "dev_note_title": "Nota di sviluppo",
+  "ai_note": "Progettazione, specifiche e verifica dell’autore; codice scritto con l’assistenza di strumenti di intelligenza artificiale.",
+  "theme_light": "Chiaro",
+  "theme_dark": "Scuro",
+  "theme_system": "Segui il sistema",
+  "sc_quit": "Esci",
+  "menu_about": "Informazioni",
+  "tab_prompt": "Prompt",
+  "tab_knowledge": "Conoscenza",
+  "tab_training": "Addestramento",
+  "local_environment": "Ambiente locale"
+}

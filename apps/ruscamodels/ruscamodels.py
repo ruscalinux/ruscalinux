@@ -42,6 +42,8 @@ THEMES = ("system", "light", "dark")
 
 # Le pagine, nell'ordine della barra laterale: tipo, icona, app che lo usano.
 PAGES = (
+    ("embedding", "system-search-symbolic", "RuscaLore"),
+    ("lora", "applications-science-symbolic", "RuscaLore"),
     ("llm", "accessories-dictionary-symbolic", "RuscaLLama, RuscaTranslator, RuscaLLisse, RuscaDubbing"),
     ("whisper", "audio-x-generic-symbolic", "RuscaVox, RuscaDubbing, RuscaMark"),
     ("vosk", "audio-input-microphone-symbolic", "RuscaLLisse, RuscaMark"),

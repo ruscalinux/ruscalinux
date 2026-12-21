@@ -1,0 +1,16 @@
+{
+  "about_website": "Situs web",
+  "about_support": "Dukungan",
+  "about_license": "Lisensi",
+  "dev_note_title": "Catatan pengembangan",
+  "ai_note": "Rancangan, spesifikasi, dan pengujian oleh penulis; kode ditulis dengan bantuan alat kecerdasan buatan.",
+  "theme_light": "Terang",
+  "theme_dark": "Gelap",
+  "theme_system": "Ikuti sistem",
+  "sc_quit": "Keluar",
+  "menu_about": "Tentang",
+  "tab_prompt": "Prompt",
+  "tab_knowledge": "Pengetahuan",
+  "tab_training": "Pelatihan",
+  "local_environment": "Lingkungan lokal"
+}

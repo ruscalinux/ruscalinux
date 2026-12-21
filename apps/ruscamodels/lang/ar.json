@@ -96,5 +96,11 @@
  "vid_guide_wan22": "موصى به: أفضل جودة لبطاقة رسوميات منزلية. يُنشئ فيديو من وصف أو يحرّك صورة. 24 إطارًا في الثانية، رخصة Apache 2.0.",
  "img_part_model": "النموذج",
  "img_part_te": "مُرمِّز النص",
- "err_voice_json": "الملف {name} الذي يصف الصوت غير موجود: نزّله مع النموذج"
+ "err_voice_json": "الملف {name} الذي يصف الصوت غير موجود: نزّله مع النموذج",
+ "kind_embedding": "Embedding",
+ "kind_lora": "LoRA",
+ "desc_embedding": "GGUF embedding models for document search.",
+ "desc_lora": "Adapter files only; training and activation are not available in RuscaLore yet.",
+ "guide_embedding": "Choose a GGUF model supporting embeddings.",
+ "guide_lora": "Check the adapter format and base model compatibility."
 }

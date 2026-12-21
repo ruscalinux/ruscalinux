@@ -1,0 +1,16 @@
+{
+  "about_website": "Strona internetowa",
+  "about_support": "Pomoc",
+  "about_license": "Licencja",
+  "dev_note_title": "Uwaga dotycząca rozwoju",
+  "ai_note": "Projekt, specyfikacja i testy: autor; kod napisany z pomocą narzędzi sztucznej inteligencji.",
+  "theme_light": "Jasny",
+  "theme_dark": "Ciemny",
+  "theme_system": "Zgodnie z systemem",
+  "sc_quit": "Zakończ",
+  "menu_about": "O programie",
+  "tab_prompt": "Prompt",
+  "tab_knowledge": "Wiedza",
+  "tab_training": "Trenowanie",
+  "local_environment": "Środowisko lokalne"
+}

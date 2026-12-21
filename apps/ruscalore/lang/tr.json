@@ -1,0 +1,16 @@
+{
+  "about_website": "Web sitesi",
+  "about_support": "Destek",
+  "about_license": "Lisans",
+  "dev_note_title": "Geliştirme notu",
+  "ai_note": "Tasarım, belirtimler ve test yazara aittir; kod yapay zekâ araçlarının yardımıyla yazılmıştır.",
+  "theme_light": "Açık",
+  "theme_dark": "Koyu",
+  "theme_system": "Sistemi izle",
+  "sc_quit": "Çık",
+  "menu_about": "Hakkında",
+  "tab_prompt": "İstem",
+  "tab_knowledge": "Bilgi",
+  "tab_training": "Eğitim",
+  "local_environment": "Yerel ortam"
+}

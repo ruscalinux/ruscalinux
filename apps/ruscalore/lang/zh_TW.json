@@ -1,0 +1,16 @@
+{
+  "about_website": "網站",
+  "about_support": "支援",
+  "about_license": "授權",
+  "dev_note_title": "開發說明",
+  "ai_note": "設計、規格說明和測試由作者完成；程式碼在人工智慧工具的輔助下編寫。",
+  "theme_light": "淺色",
+  "theme_dark": "深色",
+  "theme_system": "跟隨系統",
+  "sc_quit": "離開",
+  "menu_about": "關於",
+  "tab_prompt": "提示詞",
+  "tab_knowledge": "知識",
+  "tab_training": "訓練",
+  "local_environment": "本機環境"
+}

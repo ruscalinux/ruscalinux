@@ -1,0 +1,16 @@
+{
+  "about_website": "Site web",
+  "about_support": "Asistență",
+  "about_license": "Licență",
+  "dev_note_title": "Notă de dezvoltare",
+  "ai_note": "Proiectare, specificații și testare de către autor; cod scris cu ajutorul instrumentelor de inteligență artificială.",
+  "theme_light": "Luminoasă",
+  "theme_dark": "Întunecată",
+  "theme_system": "Urmează sistemul",
+  "sc_quit": "Ieșire",
+  "menu_about": "Despre",
+  "tab_prompt": "Prompt",
+  "tab_knowledge": "Cunoaștere",
+  "tab_training": "Antrenare",
+  "local_environment": "Mediu local"
+}

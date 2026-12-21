@@ -280,7 +280,8 @@ CARTELLE=org.gnome.desktop.app-folders
 CARTELLA="org.gnome.desktop.app-folders.folder:/org/gnome/desktop/app-folders/folders/$ID/"
 FATTO="${XDG_CONFIG_HOME:-$HOME/.config}/ruscalinux/ruscalinux-apps-folder.fatto"
 
-[ -e "$FATTO" ] && exit 0
+FATTO_LABS="${XDG_CONFIG_HOME:-$HOME/.config}/ruscalinux/ruscalinux-labs-folder.fatto"
+[ -e "$FATTO" ] && [ -e "$FATTO_LABS" ] && exit 0
 [ "$(id -u)" -ge 1000 ] || exit 0                         # utenti di sistema (GDM, g-i-s)
 command -v gsettings > /dev/null || exit 0
 
@@ -293,10 +294,12 @@ while [ "$(gsettings get "$CARTELLE" folder-children)" = "@as []" ]; do
     sleep 1
 done
 
+if [ ! -e "$FATTO" ]; then
 # I tool gia' installati, oltre alla categoria.
 APPS=""
 for f in /usr/share/applications/org.ruscalinux.*.desktop; do
     [ -e "$f" ] || continue
+    grep -Eq '^Categories=.*[;=]X-RuscaLinux-Labs;' "$f" && continue
     APPS="${APPS:+$APPS, }'$(basename "$f")'"
 done
 
@@ -320,6 +323,22 @@ gsettings reset org.gnome.shell app-picker-layout
 
 mkdir -p "$(dirname "$FATTO")"
 touch "$FATTO"
+fi
+
+# Labs: separata, senza azzerare la disposizione personale degli utenti esistenti.
+if [ ! -e "$FATTO_LABS" ] && [ -f /usr/share/applications/org.ruscalinux.RuscaLore.desktop ]; then
+    ID=RuscaLinux-Labs
+    CARTELLA="org.gnome.desktop.app-folders.folder:/org/gnome/desktop/app-folders/folders/$ID/"
+    gsettings set "$CARTELLA" name 'RuscaLinux Labs' &&
+    gsettings set "$CARTELLA" translate false &&
+    gsettings set "$CARTELLA" categories "['X-RuscaLinux-Labs']" || exit 1
+    FIGLI=$(gsettings get "$CARTELLE" folder-children) || exit 1
+    case "$FIGLI" in
+        *"'$ID'"*) ;;
+        *) gsettings set "$CARTELLE" folder-children "${FIGLI%]}, '$ID']" || exit 1 ;;
+    esac
+    mkdir -p "$(dirname "$FATTO_LABS")" && touch "$FATTO_LABS"
+fi
 EOF
 chmod +x .work/config/includes.chroot_after_packages/usr/lib/ruscalinux/ruscalinux-apps-folder
 

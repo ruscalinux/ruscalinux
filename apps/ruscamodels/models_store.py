@@ -22,6 +22,8 @@ PART = ".part"
 # Dove si trovano i file (le pagine si aprono nel browser: RuscaModels non
 # scarica). Per ogni tipo: (titolo, chiave della descrizione, indirizzo).
 GUIDES = {
+    "embedding": (("Hugging Face — GGUF", "guide_embedding", "https://huggingface.co/models?library=gguf"),),
+    "lora": (("Hugging Face", "guide_lora", "https://huggingface.co/models"),),
     "llm": (("Hugging Face — GGUF", "guide_llm", "https://huggingface.co/models?library=gguf"),),
     "whisper": (("whisper.cpp — ggml", "guide_whisper",
                  "https://huggingface.co/ggerganov/whisper.cpp/tree/main"),
@@ -74,6 +76,8 @@ DIFFUSION_GUIDE = (
 # Che cosa si importa in ogni tipo: estensioni dei file e se si accettano
 # cartelle intere.
 RULES = {
+    "embedding": {"ext": (".gguf",), "folder": False},
+    "lora": {"ext": (".gguf", ".safetensors"), "folder": False},
     "llm": {"ext": (".gguf",), "folder": False},
     "whisper": {"ext": (".bin",), "folder": False},
     "vosk": {"ext": (".zip",), "folder": True},

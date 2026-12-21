@@ -1,0 +1,16 @@
+{
+  "about_website": "ウェブサイト",
+  "about_support": "サポート",
+  "about_license": "ライセンス",
+  "dev_note_title": "開発メモ",
+  "ai_note": "設計・仕様・検証は作者によるもの。コードは AI ツールの支援を受けて書かれています。",
+  "theme_light": "ライト",
+  "theme_dark": "ダーク",
+  "theme_system": "システムに従う",
+  "sc_quit": "終了",
+  "menu_about": "情報",
+  "tab_prompt": "プロンプト",
+  "tab_knowledge": "知識",
+  "tab_training": "学習",
+  "local_environment": "ローカル環境"
+}

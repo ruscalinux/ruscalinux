@@ -96,5 +96,11 @@
  "vid_guide_wan22": "추천: 가정용 그래픽 카드에서 가장 좋은 품질. 설명으로 동영상을 만들거나 이미지를 움직입니다. 초당 24프레임, Apache 2.0 라이선스.",
  "img_part_model": "모델",
  "img_part_te": "텍스트 인코더",
- "err_voice_json": "목소리를 설명하는 파일 {name}이(가) 없습니다. 모델과 함께 내려받으세요"
+ "err_voice_json": "목소리를 설명하는 파일 {name}이(가) 없습니다. 모델과 함께 내려받으세요",
+ "kind_embedding": "Embedding",
+ "kind_lora": "LoRA",
+ "desc_embedding": "GGUF embedding models for document search.",
+ "desc_lora": "Adapter files only; training and activation are not available in RuscaLore yet.",
+ "guide_embedding": "Choose a GGUF model supporting embeddings.",
+ "guide_lora": "Check the adapter format and base model compatibility."
 }

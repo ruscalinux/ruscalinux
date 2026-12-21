@@ -96,5 +96,11 @@
  "vid_guide_wan22": "推荐：家用显卡上的最佳画质。可以根据描述创建视频，也可以让图像动起来。每秒 24 帧，Apache 2.0 许可证。",
  "img_part_model": "模型",
  "img_part_te": "文本编码器",
- "err_voice_json": "缺少描述该声音的文件 {name}：请与模型一起下载"
+ "err_voice_json": "缺少描述该声音的文件 {name}：请与模型一起下载",
+ "kind_embedding": "Embedding",
+ "kind_lora": "LoRA",
+ "desc_embedding": "GGUF embedding models for document search.",
+ "desc_lora": "Adapter files only; training and activation are not available in RuscaLore yet.",
+ "guide_embedding": "Choose a GGUF model supporting embeddings.",
+ "guide_lora": "Check the adapter format and base model compatibility."
 }

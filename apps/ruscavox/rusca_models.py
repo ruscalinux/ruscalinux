@@ -21,6 +21,8 @@ from gi.repository import GLib
 
 # tipo: (cartella di prima dell'utente, cartella di prima del sistema)
 KINDS = {
+    "embedding": (None, None),
+    "lora": (None, None),
     "llm": ("ruscallama/models", "/usr/share/ruscallama/models"),
     "whisper": ("ruscawhisper/models", "/usr/share/ruscawhisper/models"),
     "vosk": ("ruscavosk/models", "/usr/share/ruscavosk/models"),
@@ -30,7 +32,7 @@ KINDS = {
 }
 # Tipi che accettano cartelle collegate (modelli grandi su un altro disco):
 # si usano dov'erano, senza copiarli.
-LINKABLE = ("llm", "diffusion")
+LINKABLE = ("llm", "diffusion", "embedding", "lora")
 SYSTEM_ROOT = "/usr/share/ruscalinux/models"
 APP_ID = "org.ruscalinux.RuscaModels"
 
@@ -57,12 +59,12 @@ def user_dir(kind):
 
 
 def legacy_user_dir(kind):
-    return os.path.join(_data_dir(), KINDS[kind][0])
+    return os.path.join(_data_dir(), KINDS[kind][0]) if KINDS[kind][0] else None
 
 
 def system_dirs(kind):
     """Cartelle di sistema, in sola lettura: la nuova e quella di prima."""
-    return (os.path.join(SYSTEM_ROOT, kind), KINDS[kind][1])
+    return (os.path.join(SYSTEM_ROOT, kind),) + ((KINDS[kind][1],) if KINDS[kind][1] else ())
 
 
 def dirs(kind):
@@ -71,7 +73,7 @@ def dirs(kind):
     come prima). Le cartelle collegate sono a parte: linked()."""
     found = system_dirs(kind) + (user_dir(kind),)
     old = legacy_user_dir(kind)
-    if os.path.isdir(old) and not os.path.islink(old):
+    if old and os.path.isdir(old) and not os.path.islink(old):
         found += (old,)                  # file rimasti indietro (vedi migrate)
     return found
 
@@ -156,7 +158,7 @@ def migrate(extra_linked=None):
     for kind in KINDS:
         old = legacy_user_dir(kind)
         new = user_dir(kind)
-        if os.path.islink(old) or not os.path.isdir(old):
+        if not old or os.path.islink(old) or not os.path.isdir(old):
             continue
         try:
             if not os.path.exists(new):
@@ -166,7 +168,7 @@ def migrate(extra_linked=None):
             else:
                 left = _move_into(old, new)
             if not left:
-                if os.path.isdir(old) and not os.path.islink(old):
+                if old and os.path.isdir(old) and not os.path.islink(old):
                     os.rmdir(old)
                 os.symlink(new, old)
             else:
@@ -191,7 +193,7 @@ def updated_path(path):
         return path
     for kind in KINDS:
         old = legacy_user_dir(kind)
-        if path == old or path.startswith(old + os.sep):
+        if old and (path == old or path.startswith(old + os.sep)):
             new = user_dir(kind) + path[len(old):]
             if os.path.exists(new):
                 return new

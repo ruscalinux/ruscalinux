@@ -96,5 +96,11 @@
  "vid_guide_wan22": "Suositeltu: paras laatu kotikoneen näytönohjaimelle. Luo videon kuvauksesta tai animoi kuvan. 24 kuvaa sekunnissa, lisenssi Apache 2.0.",
  "img_part_model": "Malli",
  "img_part_te": "Tekstikooderi",
- "err_voice_json": "Ääntä kuvaava tiedosto {name} puuttuu: lataa se mallin mukana"
+ "err_voice_json": "Ääntä kuvaava tiedosto {name} puuttuu: lataa se mallin mukana",
+ "kind_embedding": "Embedding",
+ "kind_lora": "LoRA",
+ "desc_embedding": "GGUF embedding models for document search.",
+ "desc_lora": "Adapter files only; training and activation are not available in RuscaLore yet.",
+ "guide_embedding": "Choose a GGUF model supporting embeddings.",
+ "guide_lora": "Check the adapter format and base model compatibility."
 }

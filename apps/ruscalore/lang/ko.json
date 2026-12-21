@@ -1,0 +1,16 @@
+{
+  "about_website": "웹사이트",
+  "about_support": "지원",
+  "about_license": "라이선스",
+  "dev_note_title": "개발 참고 사항",
+  "ai_note": "설계, 명세, 검증은 저자가 맡았으며, 코드는 인공지능 도구의 도움을 받아 작성되었습니다.",
+  "theme_light": "밝게",
+  "theme_dark": "어둡게",
+  "theme_system": "시스템 설정 따르기",
+  "sc_quit": "끝내기",
+  "menu_about": "정보",
+  "tab_prompt": "프롬프트",
+  "tab_knowledge": "지식",
+  "tab_training": "훈련",
+  "local_environment": "로컬 환경"
+}

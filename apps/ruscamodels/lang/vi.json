@@ -96,5 +96,11 @@
  "vid_guide_wan22": "Khuyên dùng: chất lượng tốt nhất cho card đồ họa gia đình. Tạo video từ mô tả hoặc tạo chuyển động cho ảnh. 24 khung hình/giây, giấy phép Apache 2.0.",
  "img_part_model": "Mô hình",
  "img_part_te": "Bộ mã hóa văn bản",
- "err_voice_json": "Thiếu tệp {name} mô tả giọng nói: hãy tải cùng với mô hình"
+ "err_voice_json": "Thiếu tệp {name} mô tả giọng nói: hãy tải cùng với mô hình",
+ "kind_embedding": "Embedding",
+ "kind_lora": "LoRA",
+ "desc_embedding": "GGUF embedding models for document search.",
+ "desc_lora": "Adapter files only; training and activation are not available in RuscaLore yet.",
+ "guide_embedding": "Choose a GGUF model supporting embeddings.",
+ "guide_lora": "Check the adapter format and base model compatibility."
 }
