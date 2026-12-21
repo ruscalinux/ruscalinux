@@ -142,9 +142,10 @@ Gli sfondi stanno già pronti in `branding/backgrounds/ruscalinux-backgrounds.ta
 la build non li ridisegna. In Paperjet (2.xx.y) il modello di tutti gli sfondi
 nuovi è l'atelier, `branding/generators/ruscalinux-wallpaper-atelier.html`: si
 apre nel browser per comporre e provare. Ogni sfondo è una coppia chiaro/scuro
-con la stessa composizione; i tre di oggi sono **Incanto di Ametista** (tema
-«magico», il predefinito), **Volo Neurale** e **Binari Neurali** (`DISTRO`
-nella pagina). Per rifarli, senza browser e senza rete:
+con la stessa composizione; i due di oggi sono **Incanto di Ametista** (tema
+«magico», il predefinito) e **Binari Neurali** (`DISTRO` nella pagina; il tema
+«aeroplanini», Volo Neurale, resta nell'atelier ma non è più nella
+distribuzione). Per rifarli, senza browser e senza rete:
 
 ```bash
 cd ~/ruscalinux-paperjet/branding/generators

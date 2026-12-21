@@ -31,10 +31,9 @@ Everything in RuscaLinux 1.99.3, plus:
   and little twinkling stars light up as it passes. The password prompt for
   an encrypted disk is now drawn on it, and the bar shows again (the old
   one could not be drawn by Plymouth).
-- **New wallpapers.** Three light/dark pairs, each changing by itself with
+- **New wallpapers.** Two light/dark pairs, each changing by itself with
   the light or dark style: **Incanto di Ametista** (silk auroras, amethyst
-  crystals and star dust, the default), **Volo Neurale** (origami paper
-  planes guided by a neural constellation) and **Binari Neurali** (a toy
+  crystals and star dust, the default) and **Binari Neurali** (a toy
   electric train on a viaduct, with AI signals above the track). They
   replace all the previous wallpapers.
 - **Debian testing** (@SUITE@) instead of Debian stable, with @DESKTOP@ and
