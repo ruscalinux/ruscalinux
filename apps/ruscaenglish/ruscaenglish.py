@@ -48,9 +48,15 @@ LANG_DIR = os.path.join(BASE_DIR, "lang")
 DOC_DIRS = (os.path.join(BASE_DIR, "docs"), "/usr/share/doc/ruscaenglish")
 CONFIG_DIR = os.path.join(GLib.get_user_config_dir(), "ruscaenglish")
 CONFIG_FILE = os.path.join(CONFIG_DIR, "settings.json")
-# La trascrizione lavora in una cartella sua (rusca_whisper.py è una copia
-# identica di quello di RuscaVox: si cambia solo la cartella di lavoro).
-whisper.WORK_DIR = os.path.join(GLib.get_user_cache_dir(), "ruscaenglish", "trascrizione")
+# La trascrizione lavora in una cartella sua. rusca_whisper.py è una copia
+# identica di quello di RuscaVox: si cambia solo la sua cartella di lavoro,
+# e la si cambia quando la finestra lavora (_use_work_dir()), non all'import:
+# nei test di tutti i tool, nello stesso processo, il modulo è condiviso.
+WORK_DIR = os.path.join(GLib.get_user_cache_dir(), "ruscaenglish", "trascrizione")
+
+
+def _use_work_dir():
+    whisper.WORK_DIR = WORK_DIR
 
 COMPONENTS = (
     ("whisper.cpp (whisper-cli)", "MIT — The ggml authors", "https://github.com/ggml-org/whisper.cpp"),
@@ -291,6 +297,7 @@ class EnglishWindow(Adw.ApplicationWindow):
                                                on_done=self._on_transcribed)
         self._build_actions()
         self._build_ui()
+        _use_work_dir()
         whisper.clean_work_dir()
         self._refresh_models()
         self._show_empty()
@@ -607,6 +614,7 @@ class EnglishWindow(Adw.ApplicationWindow):
             self._show_error(_("err_no_model"), _("banner_no_whisper_model"))
             return
         self.log_lines = []
+        _use_work_dir()
         try:
             self.transcriber.start(self.media, model, language="en",
                                    gpu=self.cfg["whisper_gpu"],
@@ -990,6 +998,7 @@ class EnglishWindow(Adw.ApplicationWindow):
         self._save_project()
         if self.player is not None:
             self.player.close()
+        _use_work_dir()
         whisper.clean_work_dir()
         w, h = self.get_default_size()
         self.cfg.update(width=w, height=h, maximized=self.is_maximized())

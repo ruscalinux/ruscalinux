@@ -31,7 +31,7 @@ try:
     import gi
     gi.require_version("Gtk", "4.0")
     gi.require_version("Adw", "1")
-    from gi.repository import Adw, Gdk, GLib
+    from gi.repository import Adw, Gdk, Gio, GLib
     import ruscavox as ui
 except (ImportError, ValueError):
     ui = None
@@ -210,6 +210,12 @@ class Window(unittest.TestCase):
         if Gdk.Display.get_default() is None:
             raise unittest.SkipTest("nessuno schermo (prova con xvfb-run)")
         Adw.init()
+        # Una sola applicazione per tutta la classe, con un ID suo: con il bus
+        # di sessione, una seconda applicazione anonima nello stesso processo
+        # non si registra (/org/gtk/Application/anonymous è già esportato).
+        cls.app = Adw.Application(application_id="org.ruscalinux.Test.RuscaVox",
+                                  flags=Gio.ApplicationFlags.NON_UNIQUE)
+        cls.app.register(None)
 
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -249,8 +255,6 @@ class Window(unittest.TestCase):
         s.USER_MODEL_DIR, s.VOICE_DIR = dirs["tts"], dirs["voci"]
         ui.CONFIG_DIR = dirs["config"]
         ui.CONFIG_FILE = os.path.join(dirs["config"], "settings.json")
-        self.app = Adw.Application(application_id=None)
-        self.app.register(None)
         self.win = ui.VoxWindow(self.app)
 
     def tearDown(self):

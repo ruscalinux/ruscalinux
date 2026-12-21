@@ -35,7 +35,7 @@ except (ImportError, ValueError):
 try:
     gi.require_version("Gtk", "4.0")
     gi.require_version("Adw", "1")
-    from gi.repository import Adw, Gdk
+    from gi.repository import Adw, Gdk, Gio
     import ruscaenglish as ui
 except (ImportError, ValueError, NameError):
     ui = None
@@ -105,6 +105,12 @@ class Files(unittest.TestCase):
                 for m in mods:
                     with self.subTest(file=name, module=m):
                         self.assertNotIn(m.split(".")[0], net)
+
+    def test_work_dir_not_changed_at_import(self):
+        """Il modulo comune non si tocca all'import: nei test di tutti i tool,
+        nello stesso processo, rusca_whisper è condiviso con RuscaDubbing."""
+        src = _read(os.path.join(APP, "ruscaenglish.py"))
+        self.assertNotIn("\nwhisper.WORK_DIR =", src)
 
     def test_version(self):
         mk = _read(os.path.join(APP, "make-deb.sh"))
@@ -331,6 +337,12 @@ class Window(unittest.TestCase):
         if Gdk.Display.get_default() is None:
             raise unittest.SkipTest("nessuno schermo (prova con xvfb-run)")
         Adw.init()
+        # Una sola applicazione per tutta la classe, con un ID suo: con il bus
+        # di sessione, una seconda applicazione anonima nello stesso processo
+        # non si registra (/org/gtk/Application/anonymous è già esportato).
+        cls.app = Adw.Application(application_id="org.ruscalinux.Test.RuscaEnglish",
+                                  flags=Gio.ApplicationFlags.NON_UNIQUE)
+        cls.app.register(None)
 
     def setUp(self):
         os.environ["RUSCAENGLISH_AUDIO_SINK"] = "fakesink sync=true"
@@ -352,15 +364,13 @@ class Window(unittest.TestCase):
         w = ui.whisper
         self.saved = [(mod, name, getattr(mod, name)) for mod, name in (
             (w, "ENGINE_DIRS"), (w, "FFMPEG_PATHS"), (w, "WORK_DIR"), (w, "MODEL_DIRS"),
-            (w, "USER_MODEL_DIR"), (ui, "CONFIG_DIR"), (ui, "CONFIG_FILE"))]
+            (w, "USER_MODEL_DIR"), (ui, "WORK_DIR"), (ui, "CONFIG_DIR"), (ui, "CONFIG_FILE"))]
         self.saved_env = os.environ.get("XDG_DATA_HOME")
         os.environ["XDG_DATA_HOME"] = os.path.join(t, "data")
         w.ENGINE_DIRS, w.FFMPEG_PATHS = (engines,), (FFMPEG,)
-        w.WORK_DIR, w.MODEL_DIRS, w.USER_MODEL_DIR = os.path.join(t, "lavoro"), (models,), models
+        ui.WORK_DIR, w.MODEL_DIRS, w.USER_MODEL_DIR = os.path.join(t, "lavoro"), (models,), models
         ui.CONFIG_DIR = os.path.join(t, "config")
         ui.CONFIG_FILE = os.path.join(ui.CONFIG_DIR, "settings.json")
-        self.app = Adw.Application(application_id=None)
-        self.app.register(None)
         self.win = ui.EnglishWindow(self.app)
         self.errors = []
         self.win._show_error = lambda heading, detail="", log=False: self.errors.append(heading)

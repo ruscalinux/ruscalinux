@@ -412,8 +412,13 @@ class Source(unittest.TestCase):
             self.assertEqual(a, b, f)
 
     def test_work_dirs(self):
-        self.assertTrue(rd.whisper.WORK_DIR.startswith(rd.WORK_DIR))
-        self.assertTrue(rd.tts.WORK_DIR.startswith(rd.WORK_DIR))
+        # Si guarda il sorgente e non rd.whisper.WORK_DIR: nello stesso
+        # processo dei test degli altri tool i moduli comuni (rusca_whisper,
+        # rusca_tts) sono condivisi, e un altro tool può averne spostato la
+        # cartella di lavoro (come fa il test di RuscaMark).
+        src = open(os.path.join(APP, "rusca_dubbing.py"), encoding="utf-8").read()
+        self.assertIn('whisper.WORK_DIR = os.path.join(WORK_DIR, "whisper")', src)
+        self.assertIn('tts.WORK_DIR = os.path.join(WORK_DIR, "voce")', src)
 
     def test_lang_keys(self):
         """Le due lingue hanno le stesse chiavi, e ci sono tutte quelle usate."""
