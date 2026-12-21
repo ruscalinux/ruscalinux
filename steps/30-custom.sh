@@ -247,9 +247,13 @@ glib-compile-schemas /usr/share/glib-2.0/schemas/
 EOF
 
 # ---------------------------------------------------------------------------
-# CARTELLA "RuscaLinux Apps" NELLA GRIGLIA DELLE APPLICAZIONI
+# CARTELLE "RuscaLinux Tools" E "RuscaLinux Labs" NELLA GRIGLIA DELLE APPLICAZIONI
 #
-# Tutte le RuscaLinux OS Apps stanno in una cartella. GNOME Shell 48 crea le
+# Le RuscaLinux OS Apps stanno in due cartelle: "RuscaLinux Tools", gli
+# strumenti di ogni giorno, e "RuscaLinux Labs", le app di studio, ricerca e
+# sperimentazione (specifiche, sezione 16.4). Fino al 21 dicembre 2026 la
+# prima si chiamava "RuscaLinux Apps": l'ID per dconf (RuscaLinux-Apps) e la
+# categoria (X-RuscaLinux-Apps) restano quelli, cambia solo il nome visibile. GNOME Shell 48 crea le
 # sue cartelle (Sistema, Utilita') al primo accesso di ogni utente, ma solo
 # se l'elenco delle cartelle e' vuoto (js/ui/appDisplay.js,
 # _ensureDefaultFolders): un elenco predefinito messo con dconf gli
@@ -267,21 +271,23 @@ mkdir -p .work/config/includes.chroot_after_packages/usr/lib/ruscalinux \
          .work/config/includes.chroot_after_packages/etc/xdg/autostart
 cat <<'EOF' > .work/config/includes.chroot_after_packages/usr/lib/ruscalinux/ruscalinux-apps-folder
 #!/bin/sh
-# RuscaLinux — mette le RuscaLinux OS Apps nella cartella "RuscaLinux Apps"
-# della griglia delle applicazioni di GNOME, una volta per utente. Scritto da
+# RuscaLinux — mette le RuscaLinux OS Apps nelle cartelle "RuscaLinux Tools"
+# e "RuscaLinux Labs" della griglia delle applicazioni di GNOME, una volta
+# per utente. Scritto da
 # steps/30-custom.sh; avviato da
 # /etc/xdg/autostart/ruscalinux-apps-folder.desktop.
 
 # ID e' il nome della cartella per dconf (niente spazi); NOME e' quello che
 # si vede nella griglia.
 ID=RuscaLinux-Apps
-NOME="RuscaLinux Apps"
+NOME="RuscaLinux Tools"
 CARTELLE=org.gnome.desktop.app-folders
 CARTELLA="org.gnome.desktop.app-folders.folder:/org/gnome/desktop/app-folders/folders/$ID/"
 FATTO="${XDG_CONFIG_HOME:-$HOME/.config}/ruscalinux/ruscalinux-apps-folder.fatto"
 
 FATTO_LABS="${XDG_CONFIG_HOME:-$HOME/.config}/ruscalinux/ruscalinux-labs-folder.fatto"
-[ -e "$FATTO" ] && [ -e "$FATTO_LABS" ] && exit 0
+FATTO_NOME="${XDG_CONFIG_HOME:-$HOME/.config}/ruscalinux/ruscalinux-tools-name.fatto"
+[ -e "$FATTO" ] && [ -e "$FATTO_LABS" ] && [ -e "$FATTO_NOME" ] && exit 0
 [ "$(id -u)" -ge 1000 ] || exit 0                         # utenti di sistema (GDM, g-i-s)
 command -v gsettings > /dev/null || exit 0
 
@@ -293,6 +299,15 @@ while [ "$(gsettings get "$CARTELLE" folder-children)" = "@as []" ]; do
     [ "$i" -gt 60 ] && exit 0                      # si riprova al prossimo accesso
     sleep 1
 done
+
+# La cartella si chiamava "RuscaLinux Apps": a chi l'ha gia' si cambia il
+# nome, una volta sola, e solo se e' ancora quello (un nome scelto
+# dall'utente resta). La disposizione delle icone non si tocca.
+if [ -e "$FATTO" ] && [ ! -e "$FATTO_NOME" ]; then
+    [ "$(gsettings get "$CARTELLA" name)" = "'RuscaLinux Apps'" ] &&
+        gsettings set "$CARTELLA" name "$NOME"
+    mkdir -p "$(dirname "$FATTO_NOME")" && touch "$FATTO_NOME"
+fi
 
 if [ ! -e "$FATTO" ]; then
 # I tool gia' installati, oltre alla categoria.
@@ -322,7 +337,7 @@ sleep 5
 gsettings reset org.gnome.shell app-picker-layout
 
 mkdir -p "$(dirname "$FATTO")"
-touch "$FATTO"
+touch "$FATTO" "$FATTO_NOME"
 fi
 
 # Labs: le app di studio, ricerca e sperimentazione (categoria
@@ -353,8 +368,8 @@ chmod +x .work/config/includes.chroot_after_packages/usr/lib/ruscalinux/ruscalin
 cat <<'EOF' > .work/config/includes.chroot_after_packages/etc/xdg/autostart/ruscalinux-apps-folder.desktop
 [Desktop Entry]
 Type=Application
-Name=RuscaLinux Apps folder
-Comment=Puts the RuscaLinux OS Apps in their folder of the app grid, once per user
+Name=RuscaLinux Tools and Labs folders
+Comment=Puts the RuscaLinux OS Apps in their folders of the app grid, once per user
 Exec=/usr/lib/ruscalinux/ruscalinux-apps-folder
 OnlyShowIn=GNOME;
 NoDisplay=true
@@ -366,7 +381,7 @@ EOF
 #
 # GNOME Shell tiene la posizione di ogni icona e non la ricompatta: quando
 # delle applicazioni spariscono da una pagina (le RuscaLinux OS Apps che al
-# primo accesso entrano nella cartella RuscaLinux Apps, o applicazioni tolte
+# primo accesso entrano nella cartella RuscaLinux Tools, o applicazioni tolte
 # o rinominate da un aggiornamento) restano dei posti vuoti e la pagina dopo
 # non scala (pagina 2 con quattro posti vuoti, pagina 3 con quattro icone).
 # Azzerare la disposizione salvata non basta: GNOME ha gia' le icone in
@@ -384,7 +399,7 @@ cat <<'EOF' > .work/config/includes.chroot_after_packages/usr/lib/ruscalinux/rus
 # GNOME Shell tiene la posizione di ogni icona (org.gnome.shell
 # app-picker-layout) e non la ricompatta. Quando delle applicazioni spariscono
 # da una pagina (tolte, rinominate o spostate in una cartella, come le
-# RuscaLinux OS Apps che entrano nella cartella RuscaLinux Apps al primo
+# RuscaLinux OS Apps che entrano nella cartella RuscaLinux Tools al primo
 # accesso) restano dei posti vuoti, e la pagina dopo non scala: pagina 2 con
 # quattro posti vuoti, pagina 3 con quattro icone. Succede anche quando la
 # disposizione salvata e' vuota (azzerata al primo accesso): GNOME ha gia'
