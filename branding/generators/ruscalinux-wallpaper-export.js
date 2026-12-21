@@ -25,7 +25,9 @@
 // nell'SVG: lo script li installa per l'utente (Syne e DM Sans, in
 // ~/.local/share/fonts/ruscalinux-wallpaper/).
 //
-// Gli sfondi di Paperjet (2.00.0) sono: seme 4526880, mondo neuronale.
+// La coppia della stabile 1.99.y: seme 4526880, mondo neuronale. Paperjet
+// (2.xx.y) usa gli sfondi dell'atelier: ruscalinux-wallpaper-atelier.html e
+// ruscalinux-wallpaper-atelier-export.js, che lancia anche Jolly e Stelline.
 // ---------------------------------------------------------------------------
 'use strict';
 const fs = require('fs');

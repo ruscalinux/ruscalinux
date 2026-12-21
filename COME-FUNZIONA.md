@@ -134,6 +134,29 @@ configurazione senza aspettare la build lunga.
 | `.work/` | Dove lavora live-build. Si rigenera, non sta in git. |
 | `.gen/` | Gli script di `steps/` col numero di versione dentro. |
 
+## Gli sfondi
+
+Gli sfondi stanno già pronti in `branding/backgrounds/ruscalinux-backgrounds.tar.xz`:
+la build non li ridisegna. In Paperjet (2.xx.y) il modello di tutti gli sfondi
+nuovi è l'atelier, `branding/generators/ruscalinux-wallpaper-atelier.html`: si
+apre nel browser per comporre e provare. Ogni sfondo è una coppia chiaro/scuro
+con la stessa composizione; i tre di oggi sono **Incanto di Ametista** (tema
+«magico», il predefinito), **Volo Neurale** e **Binari Neurali** (`DISTRO`
+nella pagina). Per rifarli, senza browser e senza rete:
+
+```bash
+cd ~/ruscalinux-paperjet/branding/generators
+npm install canvas                       # una volta; node_modules non va nel commit
+node ruscalinux-wallpaper-atelier-export.js /tmp/ruscalinux-backgrounds
+cd /tmp && tar --owner=root --group=root -cJf \
+    ~/ruscalinux-paperjet/branding/backgrounds/ruscalinux-backgrounds.tar.xz ruscalinux-backgrounds
+```
+
+Lo script fa anche Jolly e Stelline. `make-backgrounds-deb.sh` mette ogni
+coppia in Impostazioni → Aspetto come una voce sola, che cambia con lo stile
+chiaro o scuro; lo sfondo predefinito è la coppia «magico» (collegamenti
+`ruscalinux-wallpaper-light.png` e `-dark.png`, fatti da `steps/30-custom.sh`).
+
 ## Aggiungere un'applicazione
 
 Crea `apps/<nome>/` con dentro uno script `make-deb.sh` che:

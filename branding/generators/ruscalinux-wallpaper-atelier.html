@@ -1,0 +1,1728 @@
+<!DOCTYPE html>
+<!--
+  RuscaLinux — Atelier degli sfondi 4K (modello degli sfondi 2.xx.y)
+
+  Apri questo file nel browser per comporre e provare gli sfondi; gli sfondi
+  della distribuzione si esportano senza browser con
+  ruscalinux-wallpaper-atelier-export.js, che usa lo stesso motore (la parte
+  fra "MOTORE: inizio" e "MOTORE: fine") e le impostazioni di DISTRO.
+
+  Ogni sfondo è una coppia chiaro/scuro con la stessa composizione (stesso
+  seme). Tre temi: Incanto di Ametista ("magico", il predefinito della
+  distribuzione), Volo Neurale ("aeroplanini"), Binari Neurali ("trenini").
+  Il marchio è "ruscalinux" in Syne ExtraBold (specifiche, sezione 4).
+
+  Nel browser i caratteri arrivano da Google Fonts e lo stile della pagina da
+  Tailwind: servono la rete e servono solo all'anteprima. L'esportazione
+  ufficiale non usa la rete: prende Syne da branding/fonts/.
+-->
+<html lang="it" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RuscaLinux — Generatore Sfondi 4K GNOME</title>
+  <!-- Google Fonts: Syne ExtraBold (800) per il logo ruscalinux e Inter per la UI -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            syne: ['Syne', 'sans-serif'],
+          },
+          colors: {
+            prugna: {
+              950: '#11080F',
+              900: '#1B0E17',
+              850: '#24131F',
+              800: '#331A2C',
+              700: '#4A223D',
+              600: '#6B2C55',
+              500: '#9A3F74',
+              400: '#D96596',
+              300: '#F098BC',
+              200: '#F7C6DA',
+              100: '#FAF4F7',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Personalizzazione sottile per slider e scrollbar in stile GNOME Adwaita-Prugna */
+    body {
+      background-color: #11080F;
+      color: #F4EAF0;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: #331A2C;
+      height: 6px;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #F098BC;
+      border: 2px solid #24131F;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(217, 101, 150, 0.45);
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      background: #F7C6DA;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #F098BC;
+      border: 2px solid #24131F;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(217, 101, 150, 0.45);
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #3B1E32;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#11080F] text-[#F4EAF0] antialiased selection:bg-prugna-400/30 selection:text-white">
+
+  <!-- Barra superiore stile GNOME HeaderBar -->
+  <header class="sticky top-0 z-30 border-b border-prugna-800/80 bg-[#180C15]/90 backdrop-blur-md">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <!-- Emblema minimale a doppio vortice RuscaLinux -->
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-prugna-600 to-prugna-400 flex items-center justify-center shadow-lg shadow-prugna-400/20 shrink-0">
+          <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
+            <path d="M12 3a9 9 0 0 1 8.48 6M12 21a9 9 0 0 1-8.48-6" />
+            <path d="M12 6.5a5.5 5.5 0 0 1 5.1 3.5M12 17.5a5.5 5.5 0 0 1-5.1-3.5" />
+            <circle cx="12" cy="12" r="2" fill="currentColor" stroke="none" />
+          </svg>
+        </div>
+        <div class="truncate">
+          <div class="flex items-baseline gap-2">
+            <span class="font-syne font-extrabold tracking-[-0.02em] text-lg text-white">ruscalinux</span>
+            <span class="hidden sm:inline-block text-xs font-medium px-2 py-0.5 rounded-full bg-prugna-800 text-prugna-300 border border-prugna-700/70">Atelier Sfondi 4K</span>
+          </div>
+          <p class="text-[11px] text-prugna-200/60 truncate">Coppie GNOME Chiaro &amp; Scuro • 3840×2160 UHD</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="btnOpenXml" type="button" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-prugna-850 hover:bg-prugna-800 text-prugna-200 border border-prugna-700/70 transition flex items-center gap-2">
+          <svg class="w-4 h-4 text-prugna-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="16 18 22 12 16 6"></polyline>
+            <polyline points="8 6 2 12 8 18"></polyline>
+          </svg>
+          <span class="hidden sm:inline">XML GNOME</span>
+        </button>
+        <a href="https://www.ruscalinux.org/" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-prugna-850 hover:bg-prugna-800 text-prugna-200 border border-prugna-700/70 transition hidden md:inline-flex items-center gap-1.5">
+          <span>ruscalinux.org</span>
+          <svg class="w-3.5 h-3.5 opacity-70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <line x1="10" y1="14" x2="21" y2="3"></line>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Area principale: Sidebar controlli + Stage anteprima 16:9 -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 py-5 flex flex-col lg:flex-row gap-6">
+
+    <!-- Sidebar Controlli -->
+    <aside class="w-full lg:w-[360px] xl:w-[390px] shrink-0 flex flex-col gap-4 lg:max-h-[calc(100vh-6.5rem)] lg:overflow-y-auto custom-scroll pr-0 lg:pr-1">
+
+      <!-- Selezione Tema -->
+      <section class="rounded-2xl bg-[#1B0E17] border border-prugna-800/90 p-4 shadow-xl">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-prugna-300/80">1. Tema dello Sfondo</h2>
+          <span class="text-[11px] text-prugna-200/50">IA &amp; Immaginazione</span>
+        </div>
+        <div class="grid grid-cols-1 gap-2.5" id="themeSelector">
+          <!-- Tema 1: Aeroplanini di carta -->
+          <button type="button" data-theme="aeroplanini" class="theme-card group text-left p-3 rounded-xl border transition-all flex items-start gap-3 bg-[#21111C] border-prugna-800 hover:border-prugna-600">
+            <div class="w-10 h-10 rounded-xl bg-prugna-700/80 text-prugna-300 flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 2L11 13"></path>
+                <path d="M22 2L15 22L11 13L2 9L22 2Z"></path>
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <div class="font-semibold text-sm text-white">Aeroplanini di Carta &amp; IA</div>
+              <p class="text-xs text-prugna-200/70 leading-snug mt-0.5">“Volo Neurale” — Origami in volo guidati da costellazioni sinaptiche e correnti luminose.</p>
+            </div>
+          </button>
+
+          <!-- Tema 2: Trenini elettrici -->
+          <button type="button" data-theme="trenini" class="theme-card group text-left p-3 rounded-xl border transition-all flex items-start gap-3 bg-[#21111C] border-prugna-800 hover:border-prugna-600">
+            <div class="w-10 h-10 rounded-xl bg-prugna-800/90 text-prugna-300 flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="4" y="3" width="16" height="13" rx="3"></rect>
+                <path d="M4 11h16"></path>
+                <path d="M12 3v8"></path>
+                <path d="M8 19l-2 3"></path>
+                <path d="M16 19l2 3"></path>
+                <circle cx="8.5" cy="13.5" r="0.8" fill="currentColor"></circle>
+                <circle cx="15.5" cy="13.5" r="0.8" fill="currentColor"></circle>
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <div class="font-semibold text-sm text-white">Trenini Elettrici &amp; IA</div>
+              <p class="text-xs text-prugna-200/70 leading-snug mt-0.5">“Binari Neurali” — Convogli in miniatura su viadotti e tracciati ottici connessi all’IA.</p>
+            </div>
+          </button>
+
+          <!-- Tema 3: Libero Magico -->
+          <button type="button" data-theme="magico" class="theme-card group text-left p-3 rounded-xl border transition-all flex items-start gap-3 bg-prugna-800/70 border-prugna-400 shadow-md shadow-prugna-400/10">
+            <div class="w-10 h-10 rounded-xl bg-prugna-800/90 text-prugna-300 flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"></path>
+                <path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z"></path>
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <div class="font-semibold text-sm text-white">Sfondo Libero Magico <span class="ml-1 text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-prugna-700 text-prugna-200 align-middle">predefinito</span></div>
+              <p class="text-xs text-prugna-200/70 leading-snug mt-0.5">“Incanto di Ametista” — Aurore di seta, geometrie sacre, cristalli e polvere di stelle.</p>
+            </div>
+          </button>
+        </div>
+      </section>
+
+      <!-- Palette RuscaLinux -->
+      <section class="rounded-2xl bg-[#1B0E17] border border-prugna-800/90 p-4 shadow-xl">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-prugna-300/80">2. Palette RuscaLinux</h2>
+          <span id="paletteLabel" class="text-xs font-medium text-prugna-300">Ametista (Prugna &amp; Rosa)</span>
+        </div>
+        <div class="flex items-center justify-between gap-2" id="paletteSelector">
+          <!-- Popolato via JS -->
+        </div>
+      </section>
+
+      <!-- Seed & Regolazioni -->
+      <section class="rounded-2xl bg-[#1B0E17] border border-prugna-800/90 p-4 shadow-xl space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-prugna-300/80">3. Composizione &amp; Dettagli</h2>
+          <span class="text-[11px] text-prugna-200/50">Seed Deterministico</span>
+        </div>
+
+        <!-- Seed Control -->
+        <div class="flex items-center gap-2">
+          <div class="relative flex-1">
+            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-prugna-300/70">SEED</span>
+            <input id="seedInput" type="number" min="1" max="9999999" value="421808" class="w-full pl-14 pr-3 py-2.5 rounded-xl bg-[#130910] border border-prugna-800 focus:border-prugna-400 focus:outline-none text-sm font-mono text-white" />
+          </div>
+          <button id="btnRandomSeed" type="button" class="px-3.5 py-2.5 rounded-xl bg-prugna-700/80 hover:bg-prugna-600 text-white text-xs font-semibold transition flex items-center gap-1.5 shrink-0 shadow-md">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="23 4 23 10 17 10"></polyline>
+              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+            </svg>
+            <span>Nuova</span>
+          </button>
+        </div>
+
+        <!-- Sliders -->
+        <div class="space-y-3.5 pt-1">
+          <div>
+            <div class="flex justify-between text-xs mb-1.5">
+              <label for="sliderAI" class="text-prugna-200/90 font-medium">Intensità IA (Nodi &amp; Sinapsi)</label>
+              <span id="valAI" class="font-mono text-prugna-300">75%</span>
+            </div>
+            <input id="sliderAI" type="range" min="10" max="100" value="75" class="w-full" />
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1.5">
+              <label for="sliderDensity" class="text-prugna-200/90 font-medium">Complessità / Densità Elementi</label>
+              <span id="valDensity" class="font-mono text-prugna-300">70%</span>
+            </div>
+            <input id="sliderDensity" type="range" min="25" max="100" value="70" class="w-full" />
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1.5">
+              <label for="sliderMagic" class="text-prugna-200/90 font-medium">Atmosfera / Magia (Aurora &amp; Bokeh)</label>
+              <span id="valMagic" class="font-mono text-prugna-300">80%</span>
+            </div>
+            <input id="sliderMagic" type="range" min="15" max="100" value="80" class="w-full" />
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1.5">
+              <label for="sliderLogo" class="text-prugna-200/90 font-medium">Scala Logo <span class="font-syne lowercase">ruscalinux</span></label>
+              <span id="valLogo" class="font-mono text-prugna-300">100%</span>
+            </div>
+            <input id="sliderLogo" type="range" min="60" max="140" value="100" class="w-full" />
+          </div>
+        </div>
+      </section>
+    </aside>
+
+    <!-- Stage Principale Anteprima + Export 4K -->
+    <section class="flex-1 flex flex-col gap-4 min-w-0">
+
+      <!-- Barra di controllo vista (Chiaro / Scuro / Confronto) -->
+      <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#1B0E17] border border-prugna-800/90 px-4 py-3 shadow-xl">
+        <div class="inline-flex p-1 rounded-xl bg-[#12080F] border border-prugna-800/80" role="tablist">
+          <button type="button" data-view="light" class="view-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition text-prugna-200/70 hover:text-white">
+            Chiaro (GNOME)
+          </button>
+          <button type="button" data-view="dark" class="view-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition text-prugna-200/70 hover:text-white">
+            Scuro (GNOME)
+          </button>
+          <button type="button" data-view="split" class="view-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition bg-prugna-600 text-white shadow">
+            Confronto (Chiaro / Scuro)
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2 text-xs text-prugna-200/70">
+          <span class="inline-block w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span>Composizione identica Light/Dark • 16:9 UHD</span>
+        </div>
+      </div>
+
+      <!-- Contenitore Canvas 16:9 -->
+      <div class="relative w-full aspect-video rounded-2xl overflow-hidden border border-prugna-700/80 shadow-2xl shadow-black/60 bg-[#0E070C] select-none" id="previewStage">
+        <!-- Canvas Scuro (base) -->
+        <canvas id="canvasDark" class="absolute inset-0 w-full h-full block"></canvas>
+        <!-- Canvas Chiaro (sovrapposto, ritagliato in modalità Confronto) -->
+        <canvas id="canvasLight" class="absolute inset-0 w-full h-full block"></canvas>
+
+        <!-- Etichette flottanti in modalità Confronto -->
+        <div id="splitBadges" class="pointer-events-none absolute inset-x-4 top-4 flex justify-between z-10">
+          <span class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white/80 text-[#3B1228] backdrop-blur-md shadow">Tema Chiaro GNOME</span>
+          <span class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#180C15]/80 text-[#F7C6DA] backdrop-blur-md shadow border border-white/10">Tema Scuro GNOME</span>
+        </div>
+
+        <!-- Maniglia divisoria interattiva per modalità Confronto -->
+        <div id="splitHandle" class="absolute inset-y-0 z-20 cursor-ew-resize flex items-center justify-center" style="left: 50%; transform: translateX(-50%); width: 32px;">
+          <div class="w-0.5 h-full bg-white/80 shadow-[0_0_12px_rgba(0,0,0,0.65)]"></div>
+          <div class="absolute w-9 h-9 rounded-full bg-[#1B0E17]/95 border-2 border-prugna-300 text-prugna-200 flex items-center justify-center shadow-xl">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+            <svg class="w-4 h-4 -ml-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Overlay di caricamento durante esportazione 4K -->
+        <div id="exportOverlay" class="hidden absolute inset-0 z-30 bg-[#11080F]/85 backdrop-blur-md flex flex-col items-center justify-center gap-3 p-6 text-center">
+          <div class="w-11 h-11 rounded-full border-4 border-prugna-700 border-t-prugna-300 animate-spin"></div>
+          <div id="exportStatusText" class="text-sm sm:text-base font-semibold text-white">Generazione PNG 4K (3840×2160) in corso...</div>
+          <p class="text-xs text-prugna-200/70 max-w-md">Rendering nativo ad alta precisione senza sfocature. Attendi qualche istante.</p>
+        </div>
+      </div>
+
+      <!-- Barra Esportazione 4K -->
+      <div class="rounded-2xl bg-[#1B0E17] border border-prugna-800/90 p-4 shadow-xl flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2.5 flex-1">
+          <button id="btnExportLight" type="button" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-[#FAF4F7] hover:bg-white text-[#3B1228] font-semibold text-xs sm:text-sm transition shadow-md flex items-center justify-center gap-2">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span>Esporta Chiaro 4K (PNG)</span>
+          </button>
+
+          <button id="btnExportDark" type="button" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-prugna-800 hover:bg-prugna-700 text-white border border-prugna-600/80 font-semibold text-xs sm:text-sm transition shadow-md flex items-center justify-center gap-2">
+            <svg class="w-4 h-4 text-prugna-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span>Esporta Scuro 4K (PNG)</span>
+          </button>
+        </div>
+
+        <button id="btnExportPair" type="button" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-prugna-600 via-prugna-500 to-prugna-400 hover:brightness-110 text-white font-semibold text-xs sm:text-sm transition shadow-lg shadow-prugna-400/25 flex items-center justify-center gap-2">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="4" width="14" height="10" rx="2"></rect>
+            <path d="M8 18h12a2 2 0 0 0 2-2V8"></path>
+          </svg>
+          <span>Esporta Coppia GNOME (Chiaro + Scuro 4K)</span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Notifica Toast (niente alert()) -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 translate-y-20 opacity-0 pointer-events-none transition-all duration-300 px-4 py-3 rounded-xl bg-[#24131F] border border-prugna-400/60 text-white text-sm shadow-2xl flex items-center gap-2.5">
+    <span class="w-2.5 h-2.5 rounded-full bg-prugna-400"></span>
+    <span id="toastMsg">Operazione completata</span>
+  </div>
+
+  <!-- Modale Snippet XML per GNOME Settings -->
+  <div id="xmlModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-2xl rounded-2xl bg-[#1B0E17] border border-prugna-700 shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-prugna-800 flex items-center justify-between">
+        <div>
+          <h3 class="font-semibold text-base text-white">Integrazione GNOME (Chiaro / Scuro automatico)</h3>
+          <p class="text-xs text-prugna-200/70 mt-0.5">Salva questo file in <code class="text-prugna-300">~/.local/share/gnome-background-properties/</code></p>
+        </div>
+        <button id="btnCloseXml" type="button" class="p-2 rounded-lg hover:bg-prugna-800 text-prugna-200 transition">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="p-5 space-y-3">
+        <pre id="xmlCode" class="p-4 rounded-xl bg-[#11080F] border border-prugna-800 text-xs font-mono text-prugna-200 overflow-x-auto leading-relaxed"></pre>
+        <div class="flex items-center justify-between gap-3 pt-1">
+          <p class="text-[11px] text-prugna-200/60">Sostituisci <code class="text-prugna-300">/home/UTENTE/Immagini/</code> con la cartella in cui salvi i PNG 4K.</p>
+          <button id="btnCopyXml" type="button" class="px-4 py-2 rounded-xl bg-prugna-600 hover:bg-prugna-500 text-white text-xs font-semibold transition shrink-0">
+            Copia XML
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       RUSCALINUX 4K WALLPAPER GENERATOR ENGINE
+       Motore procedurale deterministico (Mulberry32) con rendering nativo 4K
+       ========================================================================= */
+
+    // ==== MOTORE: inizio ====
+    // Da qui a "MOTORE: fine" niente DOM e niente stato globale: lo usa anche
+    // ruscalinux-wallpaper-atelier-export.js (Node e node-canvas).
+
+    // --- 1. Generatore PRNG Deterministico (Mulberry32) ---
+    function mulberry32(seed) {
+      let a = seed >>> 0;
+      return function () {
+        a |= 0;
+        a = (a + 0x6D2B79F5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    // --- 2. Palette Gemme RuscaLinux (Default: Ametista Prugna & Rosa) ---
+    const PALETTES = {
+      ametista: {
+        id: 'ametista',
+        name: 'Ametista (Prugna & Rosa)',
+        swatch: ['#3B1228', '#D96596'],
+        light: {
+          bgTop: '#FAF4F7',
+          bgMid: '#F3E5ED',
+          bgBot: '#EAD7E2',
+          primary: '#5E1D42',
+          secondary: '#8F3265',
+          accent: '#D96596',
+          highlight: '#F098BC',
+          spark: '#C88D55',
+          paperTop: '#FFFFFF',
+          paperMid: '#F7EBF1',
+          paperDark: '#DFC4D4',
+          ink: '#3B1228',
+          logo: 'rgba(59, 18, 40, 0.86)',
+          logoShadow: 'rgba(255, 255, 255, 0.65)',
+        },
+        dark: {
+          bgTop: '#11080F',
+          bgMid: '#1C0B17',
+          bgBot: '#2A0F22',
+          primary: '#5E1D42',
+          secondary: '#9D3B70',
+          accent: '#D96596',
+          highlight: '#F098BC',
+          spark: '#F7D9B4',
+          paperTop: '#F9E6F0',
+          paperMid: '#D9A7C2',
+          paperDark: '#6D3554',
+          ink: '#F7E7F0',
+          logo: 'rgba(250, 240, 246, 0.90)',
+          logoShadow: 'rgba(17, 8, 15, 0.75)',
+        }
+      },
+      rubino: {
+        id: 'rubino',
+        name: 'Rubino (Carminio & Velo Rosa)',
+        swatch: ['#5C1026', '#E55B7C'],
+        light: {
+          bgTop: '#FCF4F5',
+          bgMid: '#F5E3E7',
+          bgBot: '#EBD1D7',
+          primary: '#6E142C',
+          secondary: '#A62B4A',
+          accent: '#E55B7C',
+          highlight: '#F59BB1',
+          spark: '#D19352',
+          paperTop: '#FFFFFF',
+          paperMid: '#FAECEF',
+          paperDark: '#E3C2CA',
+          ink: '#4A0D1E',
+          logo: 'rgba(74, 13, 30, 0.86)',
+          logoShadow: 'rgba(255, 255, 255, 0.65)',
+        },
+        dark: {
+          bgTop: '#14070B',
+          bgMid: '#240B13',
+          bgBot: '#36101C',
+          primary: '#7A1833',
+          secondary: '#B83355',
+          accent: '#E55B7C',
+          highlight: '#F7A6BA',
+          spark: '#FADBB6',
+          paperTop: '#FCE8ED',
+          paperMid: '#DFA8B6',
+          paperDark: '#733144',
+          ink: '#FCEBEF',
+          logo: 'rgba(252, 238, 242, 0.90)',
+          logoShadow: 'rgba(20, 7, 11, 0.75)',
+        }
+      },
+      zaffiro: {
+        id: 'zaffiro',
+        name: 'Zaffiro (Crepuscolo & Rosa Argento)',
+        swatch: ['#1E2A4A', '#9BAEE0'],
+        light: {
+          bgTop: '#F4F6FB',
+          bgMid: '#E6EBF5',
+          bgBot: '#D8E0EE',
+          primary: '#24345E',
+          secondary: '#455D96',
+          accent: '#7D96D6',
+          highlight: '#E3A8C7',
+          spark: '#C59A6D',
+          paperTop: '#FFFFFF',
+          paperMid: '#EEF2FA',
+          paperDark: '#CBD5E8',
+          ink: '#1A2647',
+          logo: 'rgba(26, 38, 71, 0.86)',
+          logoShadow: 'rgba(255, 255, 255, 0.65)',
+        },
+        dark: {
+          bgTop: '#0A0D18',
+          bgMid: '#12182C',
+          bgBot: '#1B2542',
+          primary: '#2C3F73',
+          secondary: '#526FB3',
+          accent: '#8FA8E8',
+          highlight: '#E8B4D0',
+          spark: '#F5DFC2',
+          paperTop: '#EEF2FC',
+          paperMid: '#B5C4E6',
+          paperDark: '#445582',
+          ink: '#EDF1FA',
+          logo: 'rgba(238, 242, 252, 0.90)',
+          logoShadow: 'rgba(10, 13, 24, 0.75)',
+        }
+      },
+      giada: {
+        id: 'giada',
+        name: 'Giada (Salvia & Perla)',
+        swatch: ['#1A453B', '#72B8A4'],
+        light: {
+          bgTop: '#F3F8F6',
+          bgMid: '#E5EFEA',
+          bgBot: '#D5E4DD',
+          primary: '#1D4D42',
+          secondary: '#387A6A',
+          accent: '#5CA895',
+          highlight: '#A9D6C9',
+          spark: '#C99B63',
+          paperTop: '#FFFFFF',
+          paperMid: '#ECF4F1',
+          paperDark: '#C5DBD3',
+          ink: '#153830',
+          logo: 'rgba(21, 56, 48, 0.86)',
+          logoShadow: 'rgba(255, 255, 255, 0.65)',
+        },
+        dark: {
+          bgTop: '#081210',
+          bgMid: '#0F211D',
+          bgBot: '#16302A',
+          primary: '#22594C',
+          secondary: '#3F8A78',
+          accent: '#72C2AE',
+          highlight: '#B4E3D6',
+          spark: '#F5DEB8',
+          paperTop: '#EAF5F2',
+          paperMid: '#A9D1C6',
+          paperDark: '#3A695D',
+          ink: '#EAF4F1',
+          logo: 'rgba(234, 245, 242, 0.90)',
+          logoShadow: 'rgba(8, 18, 16, 0.75)',
+        }
+      },
+      ambra: {
+        id: 'ambra',
+        name: 'Ambra (Miele, Bronzo & Prugna)',
+        swatch: ['#592E20', '#E09B5A'],
+        light: {
+          bgTop: '#FBF7F2',
+          bgMid: '#F2E7DC',
+          bgBot: '#E6D6C7',
+          primary: '#633223',
+          secondary: '#9E5438',
+          accent: '#D48446',
+          highlight: '#EBB883',
+          spark: '#B86A84',
+          paperTop: '#FFFFFF',
+          paperMid: '#F7EFE7',
+          paperDark: '#DFCCB9',
+          ink: '#472217',
+          logo: 'rgba(71, 34, 23, 0.86)',
+          logoShadow: 'rgba(255, 255, 255, 0.65)',
+        },
+        dark: {
+          bgTop: '#140C09',
+          bgMid: '#24140F',
+          bgBot: '#331D15',
+          primary: '#753B28',
+          secondary: '#B36140',
+          accent: '#E39759',
+          highlight: '#F5C793',
+          spark: '#F098BC',
+          paperTop: '#FCF1E6',
+          paperMid: '#DFBC9D',
+          paperDark: '#734836',
+          ink: '#FAF0E6',
+          logo: 'rgba(250, 240, 230, 0.90)',
+          logoShadow: 'rgba(20, 12, 9, 0.75)',
+        }
+      }
+    };
+
+    // --- 3. Impostazioni predefinite e sfondi della distribuzione ---
+    const DEFAULTS = {
+      theme: 'magico', // 'magico' (predefinito) | 'aeroplanini' | 'trenini'
+      palette: 'ametista',
+      seed: 421808,
+      aiIntensity: 0.75,
+      density: 0.70,
+      magic: 0.80,
+      logoScale: 1.0,
+    };
+
+    // Gli sfondi della distribuzione (2.xx.y): una coppia chiaro/scuro per
+    // tema. Il primo è il predefinito. name: il nome in Impostazioni → Aspetto.
+    const DISTRO = [
+      { theme: 'magico', name: 'Incanto di Ametista', seed: 421808 },
+      { theme: 'aeroplanini', name: 'Volo Neurale', seed: 421808 },
+      { theme: 'trenini', name: 'Binari Neurali', seed: 421808 },
+    ];
+
+    // Nome dei file: come gli altri sfondi della distribuzione, con il seme
+    // e la risoluzione (make-backgrounds-deb.sh fa una voce sola per coppia).
+    function wallpaperFilename(theme, isDark, seed, w, h) {
+      return `ruscalinux-wallpaper-${theme}-${isDark ? 'dark' : 'light'}-${seed}-${w}x${h}.png`;
+    }
+
+    // --- 4. Generatore Texture Grana Fine (elimina il banding nei gradienti 4K) ---
+    let noiseTile = null;
+    function getNoiseTile(makeCanvas) {
+      if (noiseTile) return noiseTile;
+      const c = makeCanvas(180, 180);
+      const nctx = c.getContext('2d');
+      const img = nctx.createImageData(c.width, c.height);
+      const rng = mulberry32(99123);
+      for (let i = 0; i < img.data.length; i += 4) {
+        const v = Math.floor(rng() * 255);
+        img.data[i] = v;
+        img.data[i + 1] = v;
+        img.data[i + 2] = v;
+        img.data[i + 3] = 255;
+      }
+      nctx.putImageData(img, 0, 0);
+      noiseTile = c;
+      return c;
+    }
+
+    // Utility colori HEX -> RGBA
+    function hexToRgba(hex, alpha) {
+      const h = hex.replace('#', '');
+      const r = parseInt(h.substring(0, 2), 16);
+      const g = parseInt(h.substring(2, 4), 16);
+      const b = parseInt(h.substring(4, 6), 16);
+      return `rgba(${r},${g},${b},${alpha})`;
+    }
+
+    // --- 5. Funzioni Condivise di Sfondo, Atmosfera e Watermark ---
+    function drawBaseAtmosphere(ctx, w, h, pal, isDark, rng, magic) {
+      // Gradiente principale cielo / carta
+      const bg = ctx.createLinearGradient(0, 0, w * 0.25, h);
+      bg.addColorStop(0, pal.bgTop);
+      bg.addColorStop(0.55, pal.bgMid);
+      bg.addColorStop(1, pal.bgBot);
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+
+      // Nebulose / luci volumetriche morbide
+      ctx.save();
+      ctx.globalCompositeOperation = isDark ? 'screen' : 'multiply';
+      const orbCount = 4;
+      for (let i = 0; i < orbCount; i++) {
+        const ox = w * (0.15 + rng() * 0.7);
+        const oy = h * (0.12 + rng() * 0.65);
+        const or = w * (0.28 + rng() * 0.25);
+        const g = ctx.createRadialGradient(ox, oy, 0, ox, oy, or);
+        const col = i % 2 === 0 ? pal.accent : pal.primary;
+        const alpha = (isDark ? 0.22 : 0.08) * magic;
+        g.addColorStop(0, hexToRgba(col, alpha));
+        g.addColorStop(0.55, hexToRgba(col, alpha * 0.35));
+        g.addColorStop(1, hexToRgba(col, 0));
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, w, h);
+      }
+      ctx.restore();
+    }
+
+    function drawGrainAndVignette(ctx, w, h, isDark, makeCanvas) {
+      // Grana sottile anti-banding
+      ctx.save();
+      ctx.globalAlpha = isDark ? 0.032 : 0.022;
+      ctx.globalCompositeOperation = isDark ? 'overlay' : 'multiply';
+      const pat = ctx.createPattern(getNoiseTile(makeCanvas), 'repeat');
+      ctx.fillStyle = pat;
+      ctx.fillRect(0, 0, w, h);
+      ctx.restore();
+
+      // Vignettatura delicata
+      ctx.save();
+      const vig = ctx.createRadialGradient(w * 0.5, h * 0.48, w * 0.28, w * 0.5, h * 0.5, w * 0.72);
+      vig.addColorStop(0, 'rgba(0,0,0,0)');
+      vig.addColorStop(1, isDark ? 'rgba(8,3,7,0.45)' : 'rgba(59,18,40,0.11)');
+      ctx.fillStyle = vig;
+      ctx.fillRect(0, 0, w, h);
+      ctx.restore();
+    }
+
+    function drawWatermark(ctx, w, h, pal, isDark, logoScale) {
+      const s = w / 1920;
+      const fontSize = Math.round(44 * s * logoScale);
+      const y = h - Math.round(62 * s);
+      const text = 'ruscalinux';
+
+      ctx.save();
+      ctx.font = `800 ${fontSize}px "Syne", sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = pal.logo;
+      ctx.shadowColor = pal.logoShadow;
+      ctx.shadowBlur = 18 * s;
+      ctx.shadowOffsetY = 2 * s;
+
+      // Letter-spacing -0.02em manuale per massima compatibilità cross-browser
+      const tracking = -0.02 * fontSize;
+      const chars = text.split('');
+      const widths = chars.map(ch => ctx.measureText(ch).width);
+      const totalWidth = widths.reduce((a, b) => a + b, 0) + tracking * (chars.length - 1);
+      let curX = w / 2 - totalWidth / 2;
+
+      for (let i = 0; i < chars.length; i++) {
+        ctx.fillText(chars[i], curX + widths[i] / 2, y);
+        curX += widths[i] + tracking;
+      }
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // TEMA 1: AEROPLANINI DI CARTA & IA ("Volo Neurale")
+    // =========================================================================
+    function renderAeroplanini(ctx, w, h, pal, isDark, rng, cfg) {
+      const s = w / 1920;
+      const { aiIntensity, density, magic } = cfg;
+
+      // 1. Nastri di vento-dati (correnti parametriche luminose)
+      const ribbonCount = Math.round(4 + magic * 4);
+      ctx.save();
+      for (let r = 0; r < ribbonCount; r++) {
+        const yBase = h * (0.20 + r * 0.12 + (rng() - 0.5) * 0.08);
+        const amp = h * (0.06 + rng() * 0.11);
+        const phase = rng() * Math.PI * 2;
+        const freq = 1.2 + rng() * 1.1;
+
+        ctx.beginPath();
+        for (let i = 0; i <= 80; i++) {
+          const t = i / 80;
+          const x = -w * 0.05 + t * w * 1.1;
+          const y = yBase + Math.sin(t * Math.PI * freq + phase) * amp - t * h * 0.12;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        const grad = ctx.createLinearGradient(0, yBase, w, yBase - h * 0.15);
+        const a = (isDark ? 0.22 : 0.14) * magic;
+        grad.addColorStop(0, hexToRgba(pal.accent, 0));
+        grad.addColorStop(0.3, hexToRgba(pal.highlight, a));
+        grad.addColorStop(0.7, hexToRgba(pal.accent, a * 1.2));
+        grad.addColorStop(1, hexToRgba(pal.spark, 0));
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = (1.5 + rng() * 2.5) * s;
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // 2. Costellazione Neurale IA (nodi sinaptici + filamenti bezier)
+      const nodeCount = Math.round(28 + aiIntensity * 42);
+      const nodes = [];
+      for (let i = 0; i < nodeCount; i++) {
+        const t = rng();
+        const x = w * (0.06 + t * 0.88);
+        // Distribuzione lungo una diagonale poetica dal basso-sinistra all'alto-destra
+        const bandY = h * (0.76 - t * 0.52) + (rng() - 0.5) * h * 0.44;
+        nodes.push({
+          x,
+          y: Math.max(h * 0.07, Math.min(h * 0.86, bandY)),
+          r: (2.2 + rng() * 4.5) * s,
+          glow: rng() > 0.55,
+        });
+      }
+
+      ctx.save();
+      // Filamenti sinaptici
+      const maxDist = 270 * s;
+      for (let i = 0; i < nodes.length; i++) {
+        for (let j = i + 1; j < nodes.length; j++) {
+          const dx = nodes[i].x - nodes[j].x;
+          const dy = nodes[i].y - nodes[j].y;
+          const d = Math.hypot(dx, dy);
+          if (d < maxDist) {
+            const strength = (1 - d / maxDist) * aiIntensity;
+            ctx.beginPath();
+            const mx = (nodes[i].x + nodes[j].x) / 2;
+            const my = (nodes[i].y + nodes[j].y) / 2 - 18 * s;
+            ctx.moveTo(nodes[i].x, nodes[i].y);
+            ctx.quadraticCurveTo(mx, my, nodes[j].x, nodes[j].y);
+            ctx.strokeStyle = hexToRgba(isDark ? pal.highlight : pal.secondary, strength * (isDark ? 0.34 : 0.24));
+            ctx.lineWidth = (0.9 + strength * 1.1) * s;
+            ctx.stroke();
+          }
+        }
+      }
+
+      // Nodi luminosi
+      for (const n of nodes) {
+        if (n.glow) {
+          const g = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, n.r * 5.5);
+          g.addColorStop(0, hexToRgba(isDark ? pal.spark : pal.accent, 0.55 * aiIntensity));
+          g.addColorStop(1, hexToRgba(pal.accent, 0));
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, n.r * 5.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.fillStyle = isDark ? pal.highlight : pal.primary;
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, n.r * 0.65, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // 3. Stormo di Aeroplanini di Carta Origami 3D + Eco Wireframe IA
+      const planeCount = Math.round(5 + density * 9);
+      const planes = [];
+      for (let i = 0; i < planeCount; i++) {
+        const isHero = i < 2;
+        const t = isHero ? (i === 0 ? 0.56 : 0.34) : (0.1 + rng() * 0.8);
+        const px = w * t + (isHero ? (rng() - 0.5) * w * 0.08 : 0);
+        const py = h * (0.72 - t * 0.45) + (rng() - 0.5) * h * (isHero ? 0.14 : 0.34);
+        const scale = (isHero ? (1.05 + rng() * 0.35) : (0.36 + rng() * 0.52)) * s;
+        const angle = -0.32 + (rng() - 0.5) * 0.26;
+        planes.push({ x: px, y: py, scale, angle, isHero });
+      }
+      // Ordina per scala (profondità)
+      planes.sort((a, b) => a.scale - b.scale);
+
+      for (const p of planes) {
+        // Scia di portanza curva dietro ogni aeroplanino
+        ctx.save();
+        ctx.beginPath();
+        const trailLen = 340 * p.scale;
+        const tx = p.x - Math.cos(p.angle) * trailLen;
+        const ty = p.y - Math.sin(p.angle) * trailLen + 45 * p.scale;
+        ctx.moveTo(p.x - Math.cos(p.angle) * 28 * p.scale, p.y - Math.sin(p.angle) * 28 * p.scale);
+        ctx.quadraticCurveTo(
+          (p.x + tx) / 2,
+          (p.y + ty) / 2 + 22 * p.scale,
+          tx,
+          ty
+        );
+        const tGrad = ctx.createLinearGradient(p.x, p.y, tx, ty);
+        tGrad.addColorStop(0, hexToRgba(isDark ? pal.highlight : pal.accent, p.isHero ? 0.65 : 0.35));
+        tGrad.addColorStop(1, hexToRgba(pal.accent, 0));
+        ctx.strokeStyle = tGrad;
+        ctx.lineWidth = (p.isHero ? 2.4 : 1.3) * s;
+        ctx.setLineDash(p.isHero ? [] : [6 * s, 6 * s]);
+        ctx.stroke();
+        ctx.restore();
+
+        // Eco "Blueprint IA" traslucido che accompagna gli aeroplanini principali
+        if (p.isHero && aiIntensity > 0.25) {
+          drawPaperPlane(ctx, p.x + 24 * p.scale, p.y - 16 * p.scale, p.scale * 1.06, p.angle - 0.03, pal, isDark, true, aiIntensity);
+        }
+
+        // Aeroplanino origami sfaccettato
+        drawPaperPlane(ctx, p.x, p.y, p.scale, p.angle, pal, isDark, false, aiIntensity);
+      }
+
+      // 4. Scintille di polvere magica
+      drawStardust(ctx, w, h, pal, isDark, rng, Math.round(45 * magic), s);
+    }
+
+    function drawPaperPlane(ctx, x, y, scale, angle, pal, isDark, isBlueprint, aiIntensity) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      ctx.scale(scale, scale);
+
+      // Coordinate origami precise
+      const nose = [110, 0];
+      const tailTop = [-72, -52];
+      const tailMid = [-58, -6];
+      const keel = [-46, 26];
+      const tailBot = [-64, 44];
+
+      if (isBlueprint) {
+        // Eco Wireframe IA
+        ctx.strokeStyle = hexToRgba(isDark ? pal.spark : pal.accent, 0.55 * aiIntensity);
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.moveTo(...nose); ctx.lineTo(...tailTop); ctx.lineTo(...tailMid); ctx.closePath();
+        ctx.moveTo(...nose); ctx.lineTo(...tailMid); ctx.lineTo(...keel); ctx.closePath();
+        ctx.moveTo(...nose); ctx.lineTo(...keel); ctx.lineTo(...tailBot); ctx.closePath();
+        ctx.stroke();
+
+        // Nodi IA sui vertici del blueprint
+        ctx.setLineDash([]);
+        ctx.fillStyle = isDark ? pal.spark : pal.accent;
+        for (const pt of [nose, tailTop, tailMid, keel, tailBot]) {
+          ctx.beginPath();
+          ctx.arc(pt[0], pt[1], 3.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+        return;
+      }
+
+      // Ombra morbida sotto l'aeroplanino
+      // shadowBlur e shadowOffset non seguono ctx.scale(): si scalano a mano,
+      // altrimenti nel PNG 4K l'ombra è tre volte più piccola che nell'anteprima.
+      ctx.shadowColor = isDark ? 'rgba(0,0,0,0.45)' : 'rgba(59,18,40,0.18)';
+      ctx.shadowBlur = 24 * scale;
+      ctx.shadowOffsetY = 16 * scale;
+
+      // Ala inferiore (ombra profonda)
+      ctx.beginPath();
+      ctx.moveTo(...nose);
+      ctx.lineTo(...keel);
+      ctx.lineTo(...tailBot);
+      ctx.closePath();
+      ctx.fillStyle = pal.paperDark;
+      ctx.fill();
+
+      // Piega centrale interna (chiglia)
+      ctx.shadowColor = 'transparent';
+      ctx.beginPath();
+      ctx.moveTo(...nose);
+      ctx.lineTo(...tailMid);
+      ctx.lineTo(...keel);
+      ctx.closePath();
+      ctx.fillStyle = hexToRgba(pal.secondary, isDark ? 0.55 : 0.35);
+      ctx.fill();
+
+      // Ala superiore illuminata
+      ctx.beginPath();
+      ctx.moveTo(...nose);
+      ctx.lineTo(...tailTop);
+      ctx.lineTo(...tailMid);
+      ctx.closePath();
+      const wingGrad = ctx.createLinearGradient(-70, -50, 110, 0);
+      wingGrad.addColorStop(0, pal.paperMid);
+      wingGrad.addColorStop(1, pal.paperTop);
+      ctx.fillStyle = wingGrad;
+      ctx.fill();
+
+      // Riflesso luminoso sulla piega principale
+      ctx.beginPath();
+      ctx.moveTo(...nose);
+      ctx.lineTo(...tailMid);
+      ctx.strokeStyle = isDark ? 'rgba(255,255,255,0.85)' : 'rgba(255,255,255,0.95)';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      // Micro-punto sinaptico sulla punta (connessione con l'IA)
+      ctx.beginPath();
+      ctx.arc(nose[0], nose[1], 3.2, 0, Math.PI * 2);
+      ctx.fillStyle = isDark ? pal.spark : pal.accent;
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // TEMA 2: TRENINI ELETTRICI GIOCATTOLO & IA ("Binari Neurali")
+    // =========================================================================
+    function renderTrenini(ctx, w, h, pal, isDark, rng, cfg) {
+      const s = w / 1920;
+      const { aiIntensity, density, magic } = cfg;
+
+      // 1. Colline morbide e Viadotto ad archi sullo sfondo
+      ctx.save();
+      const hillY = h * 0.64;
+      ctx.beginPath();
+      ctx.moveTo(0, h);
+      for (let x = 0; x <= w; x += w / 40) {
+        const y = hillY + Math.sin(x * 0.0022 + 0.8) * h * 0.06 + Math.cos(x * 0.0045) * h * 0.025;
+        ctx.lineTo(x, y);
+      }
+      ctx.lineTo(w, h);
+      ctx.closePath();
+      ctx.fillStyle = hexToRgba(pal.primary, isDark ? 0.38 : 0.14);
+      ctx.fill();
+
+      // Viadotto ad archi eleganti
+      const viaductY = h * 0.56;
+      const archCount = 11;
+      const archSpan = w / archCount;
+      ctx.fillStyle = hexToRgba(pal.primary, isDark ? 0.45 : 0.18);
+      ctx.beginPath();
+      ctx.moveTo(0, viaductY);
+      ctx.lineTo(w, viaductY - h * 0.03);
+      ctx.lineTo(w, h);
+      ctx.lineTo(0, h);
+      ctx.closePath();
+      // Intaglio archi. (Corretto: la chiave dell'arco sta sotto il piano del
+      // viadotto, che è spesso 0,045 h; prima stava 0,03 h sopra e gli archi
+      // bucavano il piano spuntando come lapidi.)
+      for (let i = 0; i < archCount; i++) {
+        const cx = (i + 0.5) * archSpan;
+        const deck = viaductY - ((i + 0.5) / archCount) * h * 0.03;
+        const ry = h * 0.11;
+        const cy = deck + h * 0.045 + ry;
+        const rx = archSpan * 0.34;
+        ctx.moveTo(cx + rx, cy);
+        ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI, true);
+        ctx.lineTo(cx - rx, h);
+        ctx.lineTo(cx + rx, h);
+        ctx.closePath();
+      }
+      ctx.fill('evenodd');
+      ctx.restore();
+
+      // 2. Circuito Neurale / Binario Ottico superiore (segnaletica IA)
+      const trackCurve = (t) => {
+        const x = -w * 0.05 + t * w * 1.1;
+        const y = h * 0.72 - Math.sin(t * Math.PI * 1.15 - 0.2) * h * 0.18 + (t - 0.5) * h * 0.06;
+        return { x, y };
+      };
+
+      // Archi olografici di predizione rotta IA sopra il binario
+      ctx.save();
+      const arcNodes = Math.round(7 + aiIntensity * 8);
+      const arcPoints = [];
+      for (let i = 0; i < arcNodes; i++) {
+        const t = 0.08 + (i / (arcNodes - 1)) * 0.84;
+        const pt = trackCurve(t);
+        const hOff = (75 + Math.sin(i * 1.7 + rng()) * 35) * s;
+        const nx = pt.x;
+        const ny = pt.y - hOff;
+        arcPoints.push({ x: nx, y: ny });
+
+        // Linea verticale di telemetria
+        ctx.beginPath();
+        ctx.moveTo(pt.x, pt.y - 10 * s);
+        ctx.lineTo(nx, ny);
+        ctx.strokeStyle = hexToRgba(isDark ? pal.highlight : pal.accent, 0.25 * aiIntensity);
+        ctx.lineWidth = 1.2 * s;
+        ctx.setLineDash([4 * s, 5 * s]);
+        ctx.stroke();
+
+        // Nodo segnale IA luminoso
+        ctx.setLineDash([]);
+        const g = ctx.createRadialGradient(nx, ny, 0, nx, ny, 26 * s);
+        g.addColorStop(0, hexToRgba(isDark ? pal.spark : pal.accent, 0.75 * aiIntensity));
+        g.addColorStop(1, hexToRgba(pal.accent, 0));
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(nx, ny, 26 * s, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = isDark ? pal.spark : pal.primary;
+        ctx.beginPath();
+        ctx.arc(nx, ny, 3.6 * s, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Connessione al nodo successivo (catenaria neurale)
+        // (Corretto: si parte dal nodo precedente vero, con la sua parte casuale.)
+        if (i > 0) {
+          const prev = arcPoints[i - 1];
+          ctx.beginPath();
+          ctx.moveTo(prev.x, prev.y);
+          ctx.quadraticCurveTo((prev.x + nx) / 2, Math.min(prev.y, ny) - 24 * s, nx, ny);
+          ctx.strokeStyle = hexToRgba(isDark ? pal.highlight : pal.secondary, 0.42 * aiIntensity);
+          ctx.lineWidth = 1.6 * s;
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+
+      // 3. Binario Principale (Traversine + Doppie Rotaie + Tracce Circuito Luminose)
+      ctx.save();
+      const steps = 120;
+      // Traversine
+      const tieCount = Math.round(55 + density * 35);
+      for (let i = 0; i <= tieCount; i++) {
+        const t = i / tieCount;
+        const p1 = trackCurve(t);
+        const p2 = trackCurve(t + 0.005);
+        const ang = Math.atan2(p2.y - p1.y, p2.x - p1.x) + Math.PI / 2;
+        const len = 18 * s;
+        ctx.beginPath();
+        ctx.moveTo(p1.x - Math.cos(ang) * len, p1.y - Math.sin(ang) * len);
+        ctx.lineTo(p1.x + Math.cos(ang) * len, p1.y + Math.sin(ang) * len);
+        ctx.strokeStyle = hexToRgba(pal.primary, isDark ? 0.65 : 0.45);
+        ctx.lineWidth = 4.2 * s;
+        ctx.stroke();
+      }
+
+      // Doppie rotaie + bagliore ottico
+      for (const offset of [-9 * s, 9 * s]) {
+        ctx.beginPath();
+        for (let i = 0; i <= steps; i++) {
+          const t = i / steps;
+          const p = trackCurve(t);
+          const pNext = trackCurve(t + 0.005);
+          const nx = -(pNext.y - p.y);
+          const ny = (pNext.x - p.x);
+          const len = Math.hypot(nx, ny) || 1;
+          const rx = p.x + (nx / len) * offset;
+          const ry = p.y + (ny / len) * offset;
+          if (i === 0) ctx.moveTo(rx, ry);
+          else ctx.lineTo(rx, ry);
+        }
+        ctx.strokeStyle = isDark ? pal.highlight : pal.primary;
+        ctx.lineWidth = 3.2 * s;
+        ctx.shadowColor = hexToRgba(pal.accent, isDark ? 0.8 : 0.25);
+        ctx.shadowBlur = 12 * s;
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // 4. Trenino Elettrico Giocattolo (Locomotiva + Carrozze in livrea Prugna & Rosa)
+      const carriages = Math.round(2 + density * 3);
+      const leadT = 0.64;
+      const spacing = 0.072;
+
+      for (let c = carriages; c >= 0; c--) {
+        const t = leadT - c * spacing;
+        if (t < 0.05) continue;
+        const p = trackCurve(t);
+        const p2 = trackCurve(t + 0.01);
+        const angle = Math.atan2(p2.y - p.y, p2.x - p.x);
+        const isLoco = c === 0;
+        drawToyTrainCar(ctx, p.x, p.y - 12 * s, angle, s, pal, isDark, isLoco, aiIntensity);
+      }
+
+      // 5. Lucciole IA & Scintille
+      drawStardust(ctx, w, h, pal, isDark, rng, Math.round(55 * magic), s);
+    }
+
+    function drawToyTrainCar(ctx, x, y, angle, s, pal, isDark, isLoco, aiIntensity) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+
+      const carW = (isLoco ? 128 : 112) * s;
+      const carH = 44 * s;
+      const r = 14 * s;
+
+      // Fascio di luce volumetrico del faro (solo locomotiva)
+      if (isLoco) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(carW * 0.5, -carH * 0.35);
+        ctx.lineTo(carW * 0.5 + 290 * s, -carH * 1.5);
+        ctx.lineTo(carW * 0.5 + 290 * s, carH * 0.8);
+        ctx.closePath();
+        const beam = ctx.createLinearGradient(carW * 0.5, 0, carW * 0.5 + 290 * s, 0);
+        beam.addColorStop(0, hexToRgba(pal.spark, isDark ? 0.55 : 0.32));
+        beam.addColorStop(1, hexToRgba(pal.spark, 0));
+        ctx.fillStyle = beam;
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Pantografo elettrico + scintilla IA sul tetto della locomotiva
+      if (isLoco) {
+        ctx.strokeStyle = isDark ? pal.highlight : pal.primary;
+        ctx.lineWidth = 2.2 * s;
+        ctx.beginPath();
+        ctx.moveTo(-14 * s, -carH);
+        ctx.lineTo(-26 * s, -carH - 18 * s);
+        ctx.lineTo(-4 * s, -carH - 34 * s);
+        ctx.moveTo(-16 * s, -carH - 34 * s);
+        ctx.lineTo(8 * s, -carH - 34 * s);
+        ctx.stroke();
+
+        // Scintilla luminosa di connessione IA
+        const sg = ctx.createRadialGradient(-4 * s, -carH - 34 * s, 0, -4 * s, -carH - 34 * s, 20 * s);
+        sg.addColorStop(0, hexToRgba(pal.spark, 0.9 * aiIntensity));
+        sg.addColorStop(1, hexToRgba(pal.accent, 0));
+        ctx.fillStyle = sg;
+        ctx.beginPath();
+        ctx.arc(-4 * s, -carH - 34 * s, 20 * s, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Ruote giocattolo
+      ctx.fillStyle = isDark ? '#1A0B14' : '#3B1228';
+      for (const wx of [-carW * 0.32, carW * 0.32]) {
+        ctx.beginPath();
+        ctx.arc(wx, 2 * s, 9 * s, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = pal.highlight;
+        ctx.beginPath();
+        ctx.arc(wx, 2 * s, 3.5 * s, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = isDark ? '#1A0B14' : '#3B1228';
+      }
+
+      // Corpo carrozza arrotondato
+      ctx.shadowColor = isDark ? 'rgba(0,0,0,0.55)' : 'rgba(59,18,40,0.22)';
+      ctx.shadowBlur = 18 * s;
+      ctx.shadowOffsetY = 8 * s;
+
+      const bodyGrad = ctx.createLinearGradient(0, -carH, 0, 0);
+      bodyGrad.addColorStop(0, isLoco ? pal.accent : pal.secondary);
+      bodyGrad.addColorStop(1, pal.primary);
+
+      ctx.fillStyle = bodyGrad;
+      roundRectPath(ctx, -carW / 2, -carH, carW, carH, r);
+      ctx.fill();
+      ctx.shadowColor = 'transparent';
+
+      // Fascia decorativa rosa-perla
+      ctx.fillStyle = hexToRgba(pal.highlight, 0.85);
+      ctx.fillRect(-carW / 2 + 4 * s, -carH * 0.32, carW - 8 * s, 5 * s);
+
+      // Riflesso lucido superiore (effetto smalto giocattolo)
+      ctx.fillStyle = 'rgba(255,255,255,0.26)';
+      roundRectPath(ctx, -carW / 2 + 10 * s, -carH + 4 * s, carW - 20 * s, 7 * s, 4 * s);
+      ctx.fill();
+
+      // Finestrini caldi illuminati
+      const winCount = isLoco ? 3 : 4;
+      const winW = 16 * s;
+      const winH = 13 * s;
+      const gap = (carW - 28 * s - winCount * winW) / Math.max(1, winCount - 1);
+      for (let i = 0; i < winCount; i++) {
+        const wx = -carW / 2 + 14 * s + i * (winW + gap);
+        ctx.fillStyle = pal.spark;
+        ctx.shadowColor = hexToRgba(pal.spark, isDark ? 0.85 : 0.35);
+        ctx.shadowBlur = 10 * s;
+        roundRectPath(ctx, wx, -carH + 13 * s, winW, winH, 4 * s);
+        ctx.fill();
+      }
+
+      ctx.restore();
+    }
+
+    function roundRectPath(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    // =========================================================================
+    // TEMA 3: SFONDO LIBERO MAGICO ("Incanto di Ametista")
+    // =========================================================================
+    function renderMagico(ctx, w, h, pal, isDark, rng, cfg) {
+      const s = w / 1920;
+      const { aiIntensity, density, magic } = cfg;
+
+      // 1. Onde Aurora di seta traslucide
+      ctx.save();
+      ctx.globalCompositeOperation = isDark ? 'screen' : 'multiply';
+      const waveLayers = Math.round(5 + magic * 5);
+      for (let l = 0; l < waveLayers; l++) {
+        const yBase = h * (0.28 + (l / waveLayers) * 0.42);
+        const amp1 = h * (0.08 + rng() * 0.12);
+        const amp2 = h * (0.04 + rng() * 0.07);
+        const phase = rng() * Math.PI * 2;
+        const thick = h * (0.12 + rng() * 0.14);
+
+        ctx.beginPath();
+        for (let i = 0; i <= 70; i++) {
+          const t = i / 70;
+          const x = t * w;
+          const y = yBase + Math.sin(t * Math.PI * 2.2 + phase) * amp1 + Math.cos(t * Math.PI * 4.1 - phase) * amp2;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        for (let i = 70; i >= 0; i--) {
+          const t = i / 70;
+          const x = t * w;
+          const y = yBase + thick + Math.sin(t * Math.PI * 2.2 + phase + 0.35) * amp1 * 0.8;
+          ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+
+        const grad = ctx.createLinearGradient(0, yBase - amp1, w, yBase + thick);
+        const colA = l % 2 === 0 ? pal.accent : pal.primary;
+        const colB = l % 2 === 0 ? pal.highlight : pal.secondary;
+        const alpha = (isDark ? 0.18 : 0.09) * magic;
+        grad.addColorStop(0, hexToRgba(colA, 0));
+        grad.addColorStop(0.25, hexToRgba(colA, alpha));
+        grad.addColorStop(0.65, hexToRgba(colB, alpha * 1.15));
+        grad.addColorStop(1, hexToRgba(pal.spark, 0));
+        ctx.fillStyle = grad;
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // 2. Geometria Sacra: Archi a Doppio Vortice (omaggio all'emblema RuscaLinux)
+      ctx.save();
+      const cx = w * 0.5;
+      const cy = h * 0.47;
+      const rings = Math.round(5 + aiIntensity * 5);
+      for (let i = 0; i < rings; i++) {
+        const rad = (110 + i * 74) * s;
+        const startA = rng() * Math.PI * 2;
+        const span = Math.PI * (0.55 + rng() * 0.65);
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, rad, startA, startA + span);
+        ctx.strokeStyle = hexToRgba(isDark ? pal.highlight : pal.secondary, (0.28 - i * 0.02) * aiIntensity);
+        ctx.lineWidth = (1.2 + (i % 2) * 0.8) * s;
+        ctx.stroke();
+
+        // Arco simmetrico opposto
+        ctx.beginPath();
+        ctx.arc(cx, cy, rad, startA + Math.PI, startA + Math.PI + span);
+        ctx.stroke();
+
+        // Micro-nodo luminoso all'estremità
+        const nx = cx + Math.cos(startA + span) * rad;
+        const ny = cy + Math.sin(startA + span) * rad;
+        ctx.fillStyle = isDark ? pal.spark : pal.accent;
+        ctx.beginPath();
+        ctx.arc(nx, ny, 3.2 * s, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // 3. Schegge di Cristallo di Ametista Fluttuanti
+      const shardCount = Math.round(10 + density * 16);
+      ctx.save();
+      for (let i = 0; i < shardCount; i++) {
+        const sx = w * (0.1 + rng() * 0.8);
+        const sy = h * (0.14 + rng() * 0.68);
+        const size = (16 + rng() * 38) * s;
+        const rot = rng() * Math.PI * 2;
+
+        ctx.save();
+        ctx.translate(sx, sy);
+        ctx.rotate(rot);
+
+        // Facce cristalline
+        ctx.beginPath();
+        ctx.moveTo(0, -size);
+        ctx.lineTo(size * 0.48, 0);
+        ctx.lineTo(0, size * 0.85);
+        ctx.lineTo(-size * 0.48, 0);
+        ctx.closePath();
+
+        const cg = ctx.createLinearGradient(-size * 0.5, -size, size * 0.5, size);
+        cg.addColorStop(0, hexToRgba(isDark ? pal.highlight : pal.paperTop, isDark ? 0.55 : 0.72));
+        cg.addColorStop(0.5, hexToRgba(pal.accent, isDark ? 0.35 : 0.25));
+        cg.addColorStop(1, hexToRgba(pal.primary, isDark ? 0.5 : 0.3));
+        ctx.fillStyle = cg;
+        ctx.fill();
+
+        ctx.strokeStyle = hexToRgba(isDark ? pal.spark : pal.paperTop, 0.55);
+        ctx.lineWidth = 1.1 * s;
+        ctx.stroke();
+        ctx.restore();
+      }
+      ctx.restore();
+
+      // 4. Sfere Bokeh da sogno + Polvere di stelle bioluminescente
+      ctx.save();
+      ctx.globalCompositeOperation = isDark ? 'screen' : 'overlay';
+      const bokehCount = Math.round(14 + magic * 18);
+      for (let i = 0; i < bokehCount; i++) {
+        const bx = rng() * w;
+        const by = rng() * h * 0.9;
+        const br = (22 + rng() * 68) * s;
+        const bg = ctx.createRadialGradient(bx, by, 0, bx, by, br);
+        const c = i % 3 === 0 ? pal.spark : pal.highlight;
+        bg.addColorStop(0, hexToRgba(c, isDark ? 0.16 : 0.14));
+        bg.addColorStop(0.7, hexToRgba(c, isDark ? 0.07 : 0.05));
+        bg.addColorStop(1, hexToRgba(c, 0));
+        ctx.fillStyle = bg;
+        ctx.beginPath();
+        ctx.arc(bx, by, br, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      drawStardust(ctx, w, h, pal, isDark, rng, Math.round(90 * magic), s);
+    }
+
+    function drawStardust(ctx, w, h, pal, isDark, rng, count, s) {
+      ctx.save();
+      for (let i = 0; i < count; i++) {
+        const x = rng() * w;
+        const y = rng() * h * 0.9;
+        const r = (1 + rng() * 2.6) * s;
+        const isSpark = rng() > 0.6;
+        ctx.fillStyle = hexToRgba(isSpark ? pal.spark : (isDark ? pal.highlight : pal.accent), 0.35 + rng() * 0.55);
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // RENDERER PRINCIPALE (identico per anteprima e 4K 3840x2160)
+    // =========================================================================
+    // cfg: le impostazioni (vedi DEFAULTS); makeCanvas(w, h): crea una tela
+    // (nel browser un <canvas>, in Node quella di node-canvas).
+    function renderWallpaper(canvas, isDark, targetWidth, targetHeight, cfg, makeCanvas) {
+      canvas.width = targetWidth;
+      canvas.height = targetHeight;
+      const ctx = canvas.getContext('2d');
+      const pal = PALETTES[cfg.palette][isDark ? 'dark' : 'light'];
+      // Stesso seed per Chiaro e Scuro -> composizione 100% identica!
+      const rng = mulberry32(Number(cfg.seed) || 421808);
+
+      drawBaseAtmosphere(ctx, targetWidth, targetHeight, pal, isDark, rng, cfg.magic);
+
+      if (cfg.theme === 'aeroplanini') {
+        renderAeroplanini(ctx, targetWidth, targetHeight, pal, isDark, rng, cfg);
+      } else if (cfg.theme === 'trenini') {
+        renderTrenini(ctx, targetWidth, targetHeight, pal, isDark, rng, cfg);
+      } else {
+        renderMagico(ctx, targetWidth, targetHeight, pal, isDark, rng, cfg);
+      }
+
+      drawGrainAndVignette(ctx, targetWidth, targetHeight, isDark, makeCanvas);
+      drawWatermark(ctx, targetWidth, targetHeight, pal, isDark, cfg.logoScale);
+    }
+    // ==== MOTORE: fine ====
+
+    // =========================================================================
+    // GESTIONE UI, ANTEPRIMA E SPLIT-SCREEN
+    // =========================================================================
+    // Stato della pagina: le impostazioni predefinite più la vista.
+    const state = Object.assign({}, DEFAULTS, {
+      viewMode: 'split', // 'light' | 'dark' | 'split'
+      splitPos: 50,
+    });
+    const browserCanvas = (w, h) => {
+      const c = document.createElement('canvas');
+      c.width = w;
+      c.height = h;
+      return c;
+    };
+
+    const canvasDark = document.getElementById('canvasDark');
+    const canvasLight = document.getElementById('canvasLight');
+    const previewStage = document.getElementById('previewStage');
+    const splitHandle = document.getElementById('splitHandle');
+    const splitBadges = document.getElementById('splitBadges');
+
+    let renderScheduled = false;
+    function scheduleRender() {
+      if (renderScheduled) return;
+      renderScheduled = true;
+      requestAnimationFrame(() => {
+        renderScheduled = false;
+        // Risoluzione anteprima nitida 16:9 (1280x720)
+        renderWallpaper(canvasDark, true, 1280, 720, state, browserCanvas);
+        renderWallpaper(canvasLight, false, 1280, 720, state, browserCanvas);
+        updateViewModeUI();
+        updateXmlSnippet();
+      });
+    }
+
+    function updateViewModeUI() {
+      if (state.viewMode === 'light') {
+        canvasLight.style.clipPath = 'inset(0 0 0 0)';
+        canvasLight.style.display = 'block';
+        splitHandle.style.display = 'none';
+        splitBadges.style.display = 'none';
+      } else if (state.viewMode === 'dark') {
+        canvasLight.style.display = 'none';
+        splitHandle.style.display = 'none';
+        splitBadges.style.display = 'none';
+      } else {
+        canvasLight.style.display = 'block';
+        canvasLight.style.clipPath = `inset(0 ${100 - state.splitPos}% 0 0)`;
+        splitHandle.style.display = 'flex';
+        splitHandle.style.left = `${state.splitPos}%`;
+        splitBadges.style.display = 'flex';
+      }
+    }
+
+    // Popolamento selettore Palette
+    function buildPaletteButtons() {
+      const container = document.getElementById('paletteSelector');
+      container.innerHTML = '';
+      Object.values(PALETTES).forEach(p => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.title = p.name;
+        btn.className = `palette-dot flex-1 h-10 rounded-xl border-2 transition-all flex items-center justify-center p-1 ${
+          state.palette === p.id ? 'border-prugna-300 scale-105 shadow-lg' : 'border-prugna-800 hover:border-prugna-600'
+        }`;
+        btn.style.background = `linear-gradient(135deg, ${p.swatch[0]} 0%, ${p.swatch[1]} 100%)`;
+        btn.addEventListener('click', () => {
+          state.palette = p.id;
+          document.getElementById('paletteLabel').textContent = p.name;
+          buildPaletteButtons();
+          scheduleRender();
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    // Selezione Temi
+    document.querySelectorAll('.theme-card').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.theme = btn.dataset.theme;
+        document.querySelectorAll('.theme-card').forEach(b => {
+          const active = b.dataset.theme === state.theme;
+          b.className = `theme-card group text-left p-3 rounded-xl border transition-all flex items-start gap-3 ${
+            active
+              ? 'bg-prugna-800/70 border-prugna-400 shadow-md shadow-prugna-400/10'
+              : 'bg-[#21111C] border-prugna-800 hover:border-prugna-600'
+          }`;
+        });
+        scheduleRender();
+      });
+    });
+
+    // Selezione Modalità Vista
+    document.querySelectorAll('.view-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.viewMode = btn.dataset.view;
+        document.querySelectorAll('.view-btn').forEach(b => {
+          const active = b.dataset.view === state.viewMode;
+          b.className = `view-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition ${
+            active ? 'bg-prugna-600 text-white shadow' : 'text-prugna-200/70 hover:text-white'
+          }`;
+        });
+        updateViewModeUI();
+      });
+    });
+
+    // Controllo Seed & Sliders
+    const seedInput = document.getElementById('seedInput');
+    seedInput.addEventListener('input', () => {
+      state.seed = Math.max(1, parseInt(seedInput.value, 10) || 1);
+      scheduleRender();
+    });
+    document.getElementById('btnRandomSeed').addEventListener('click', () => {
+      state.seed = Math.floor(100000 + Math.random() * 899999);
+      seedInput.value = state.seed;
+      scheduleRender();
+    });
+
+    function bindSlider(id, valId, prop, scale = 100) {
+      const el = document.getElementById(id);
+      const out = document.getElementById(valId);
+      el.addEventListener('input', () => {
+        state[prop] = Number(el.value) / scale;
+        out.textContent = `${el.value}%`;
+        scheduleRender();
+      });
+    }
+    bindSlider('sliderAI', 'valAI', 'aiIntensity');
+    bindSlider('sliderDensity', 'valDensity', 'density');
+    bindSlider('sliderMagic', 'valMagic', 'magic');
+    bindSlider('sliderLogo', 'valLogo', 'logoScale');
+
+    // Drag Split-Screen (Mouse + Touch)
+    let isDraggingSplit = false;
+    function updateSplitFromClientX(clientX) {
+      const rect = previewStage.getBoundingClientRect();
+      const pct = ((clientX - rect.left) / rect.width) * 100;
+      state.splitPos = Math.max(4, Math.min(96, pct));
+      updateViewModeUI();
+    }
+    splitHandle.addEventListener('mousedown', (e) => { isDraggingSplit = true; e.preventDefault(); });
+    window.addEventListener('mousemove', (e) => { if (isDraggingSplit) updateSplitFromClientX(e.clientX); });
+    window.addEventListener('mouseup', () => { isDraggingSplit = false; });
+
+    splitHandle.addEventListener('touchstart', (e) => { isDraggingSplit = true; e.preventDefault(); }, { passive: false });
+    window.addEventListener('touchmove', (e) => {
+      if (isDraggingSplit && e.touches.length > 0) updateSplitFromClientX(e.touches[0].clientX);
+    }, { passive: true });
+    window.addEventListener('touchend', () => { isDraggingSplit = false; });
+
+    // =========================================================================
+    // ESPORTAZIONE NATIVA 4K (3840 x 2160 PNG)
+    // =========================================================================
+    const exportOverlay = document.getElementById('exportOverlay');
+    const exportStatusText = document.getElementById('exportStatusText');
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      t.classList.remove('translate-y-20', 'opacity-0');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        t.classList.add('translate-y-20', 'opacity-0');
+      }, 3200);
+    }
+
+    async function export4K(isDark) {
+      await document.fonts.ready;
+      if (!document.fonts.check('800 44px "Syne"')) {
+        showToast('Attenzione: Syne non è caricato, il marchio esce con un altro carattere.');
+      }
+      const offscreen = document.createElement('canvas');
+      renderWallpaper(offscreen, isDark, 3840, 2160, state, browserCanvas);
+
+      const filename = wallpaperFilename(state.theme, isDark, state.seed, 3840, 2160);
+
+      return new Promise((resolve) => {
+        offscreen.toBlob((blob) => {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 1500);
+          resolve(filename);
+        }, 'image/png');
+      });
+    }
+
+    document.getElementById('btnExportLight').addEventListener('click', async () => {
+      exportStatusText.textContent = 'Rendering 4K Tema Chiaro (3840×2160)...';
+      exportOverlay.classList.remove('hidden');
+      await new Promise(r => setTimeout(r, 60));
+      const name = await export4K(false);
+      exportOverlay.classList.add('hidden');
+      showToast(`Scaricato ${name}`);
+    });
+
+    document.getElementById('btnExportDark').addEventListener('click', async () => {
+      exportStatusText.textContent = 'Rendering 4K Tema Scuro (3840×2160)...';
+      exportOverlay.classList.remove('hidden');
+      await new Promise(r => setTimeout(r, 60));
+      const name = await export4K(true);
+      exportOverlay.classList.add('hidden');
+      showToast(`Scaricato ${name}`);
+    });
+
+    document.getElementById('btnExportPair').addEventListener('click', async () => {
+      exportOverlay.classList.remove('hidden');
+      exportStatusText.textContent = '1/2 — Rendering 4K Tema Chiaro GNOME...';
+      await new Promise(r => setTimeout(r, 60));
+      await export4K(false);
+
+      exportStatusText.textContent = '2/2 — Rendering 4K Tema Scuro GNOME...';
+      await new Promise(r => setTimeout(r, 120));
+      await export4K(true);
+
+      exportOverlay.classList.add('hidden');
+      showToast('Coppia GNOME 4K (Chiaro + Scuro) scaricata!');
+    });
+
+    // =========================================================================
+    // MODALE XML GNOME
+    // =========================================================================
+    const xmlModal = document.getElementById('xmlModal');
+    const xmlCode = document.getElementById('xmlCode');
+
+    function updateXmlSnippet() {
+      const themeNames = Object.fromEntries(DISTRO.map(d => [d.theme, `RuscaLinux — ${d.name}`]));
+      const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE wallpapers SYSTEM "gnome-wp-list.dtd">
+<wallpapers>
+  <wallpaper deleted="false">
+    <name>${themeNames[state.theme]}</name>
+    <filename>/home/UTENTE/Immagini/${wallpaperFilename(state.theme, false, state.seed, 3840, 2160)}</filename>
+    <filename-dark>/home/UTENTE/Immagini/${wallpaperFilename(state.theme, true, state.seed, 3840, 2160)}</filename-dark>
+    <options>zoom</options>
+    <shade_type>solid</shade_type>
+    <pcolor>#3B1228</pcolor>
+    <scolor>#11080F</scolor>
+  </wallpaper>
+</wallpapers>`;
+      xmlCode.textContent = xml;
+    }
+
+    document.getElementById('btnOpenXml').addEventListener('click', () => {
+      updateXmlSnippet();
+      xmlModal.classList.remove('hidden');
+    });
+    document.getElementById('btnCloseXml').addEventListener('click', () => {
+      xmlModal.classList.add('hidden');
+    });
+    xmlModal.addEventListener('click', (e) => {
+      if (e.target === xmlModal) xmlModal.classList.add('hidden');
+    });
+    document.getElementById('btnCopyXml').addEventListener('click', () => {
+      const ta = document.createElement('textarea');
+      ta.value = xmlCode.textContent;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Snippet XML GNOME copiato negli appunti!');
+      } catch (err) {
+        showToast('Impossibile copiare automaticamente.');
+      }
+      document.body.removeChild(ta);
+    });
+
+    // Avvio iniziale dopo il caricamento del font Syne ExtraBold
+    window.addEventListener('load', async () => {
+      buildPaletteButtons();
+      await document.fonts.ready;
+      scheduleRender();
+    });
+  </script>
+</body>
+</html>

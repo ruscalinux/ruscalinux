@@ -5,8 +5,9 @@
 #   python3 branding/generators/ruscalinux-wallpaper-jolly.py [cartella]
 #
 # Crea ruscalinux-wallpaper-jolly-3840x2160.png nella cartella indicata, o
-# in quella corrente; lo lancia anche ruscalinux-wallpaper-export.js, che
-# prepara tutti gli sfondi della distribuzione insieme. In Impostazioni
+# in quella corrente; lo lanciano anche ruscalinux-wallpaper-atelier-export.js
+# (sfondi 2.xx.y) e ruscalinux-wallpaper-export.js (1.99.y), che
+# preparano tutti gli sfondi della distribuzione insieme. In Impostazioni
 # -> Aspetto compare come "RuscaLinux — Jolly", accanto alla coppia chiaro e
 # scuro; non e' lo sfondo predefinito.
 #

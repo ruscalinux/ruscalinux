@@ -31,9 +31,14 @@ Everything in RuscaLinux 1.99.3, plus:
   and little smiling stars light up as it passes. The password prompt for
   an encrypted disk is now drawn on it, and the bar shows again (the old
   one could not be drawn by Plymouth).
-- **A new wallpaper, Stelline**: the RuscaLinux paper plane flying on a plum
-  evening sky among little yellow stars that smile, wink and laugh. It sits
-  in Settings → Appearance next to the light/dark pair and Jolly.
+- **New wallpapers.** Three light/dark pairs, each changing by itself with
+  the light or dark style: **Incanto di Ametista** (silk auroras, amethyst
+  crystals and star dust, the new default), **Volo Neurale** (origami paper
+  planes guided by a neural constellation) and **Binari Neurali** (a toy
+  electric train on a viaduct, with AI signals above the track). Next to
+  them in Settings → Appearance, **Jolly** and the new **Stelline**: the
+  paper plane flying on a plum evening sky among little yellow stars that
+  smile, wink and laugh.
 - **Debian testing** (@SUITE@) instead of Debian stable, with @DESKTOP@ and
   Linux @KERNEL@.
 - **A voice conversation.** RuscaLLisse lets you talk aloud with

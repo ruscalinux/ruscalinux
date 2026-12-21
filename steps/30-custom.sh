@@ -3000,8 +3000,8 @@ EOF
 # ---------------------------------------------------------------------------
 # NOMI STABILI PER GLI SFONDI PREDEFINITI
 #
-# I file esportati dal generatore hanno il seed nel nome
-# (ruscalinux-wallpaper-dark-4526880-3840x2160.png), e il seed cambia a ogni
+# I file esportati dal generatore hanno il tema e il seed nel nome
+# (ruscalinux-wallpaper-magico-dark-421808-3840x2160.png), e il seed cambia a ogni
 # nuova composizione. Se le chiavi gsettings puntassero a quel nome, alla
 # prossima serie di sfondi il desktop partirebbe senza sfondo — e senza alcun
 # errore, perche' una picture-uri che non esiste non produce nessun messaggio.
@@ -3018,8 +3018,12 @@ DIR=/usr/share/backgrounds/ruscalinux-backgrounds
 [ -d "$DIR" ] || exit 0
 
 for variant in light dark; do
-    # Il piu' recente che corrisponde alla variante, qualunque sia il suffisso.
-    target=$(ls -1 "$DIR"/ruscalinux-wallpaper-"$variant"-*.png 2>/dev/null | sort | tail -n1)
+    # La coppia predefinita: «Incanto di Ametista» (tema magico, sfondi
+    # 2.xx.y); se manca, la coppia senza tema delle serie precedenti. Il
+    # piu' recente che corrisponde alla variante, qualunque sia il suffisso.
+    target=$(ls -1 "$DIR"/ruscalinux-wallpaper-magico-"$variant"-*.png 2>/dev/null | sort | tail -n1)
+    [ -n "$target" ] || \
+        target=$(ls -1 "$DIR"/ruscalinux-wallpaper-"$variant"-*.png 2>/dev/null | sort | tail -n1)
     if [ -n "$target" ]; then
         ln -sfn "$(basename "$target")" "$DIR/ruscalinux-wallpaper-$variant.png"
         echo "Sfondo $variant -> $(basename "$target")"

@@ -146,36 +146,63 @@ cat > "$BUILD_DIR/usr/share/gnome-background-properties/$PACKAGE_NAME.xml" << 'X
 <wallpapers>
 XML_START
 
-# La coppia chiaro/scuro (ruscalinux-wallpaper-light-* e -dark-*) diventa una
-# voce sola: in Impostazioni -> Aspetto si vede uno sfondo "RuscaLinux" che
-# cambia da se' con lo stile chiaro o scuro (filename-dark, GNOME 42 e
-# successivi). Gli altri sfondi, se ce ne sono, restano voci a parte.
+# Ogni coppia chiaro/scuro diventa una voce sola: in Impostazioni -> Aspetto
+# si vede uno sfondo che cambia da se' con lo stile chiaro o scuro
+# (filename-dark, GNOME 42 e successivi). Le coppie hanno il tema nel nome:
+#   ruscalinux-wallpaper-<tema>-light-<seme>-3840x2160.png
+#   ruscalinux-wallpaper-<tema>-dark-<seme>-3840x2160.png
+# (sfondi 2.xx.y, dall'atelier: branding/generators/
+# ruscalinux-wallpaper-atelier.html). Vale anche la coppia senza tema delle
+# serie precedenti (ruscalinux-wallpaper-light-* e -dark-*). La coppia
+# predefinita (magico, «Incanto di Ametista») viene per prima. Gli altri
+# sfondi, se ce ne sono, restano voci a parte.
 WP_DIR="$BUILD_DIR/usr/share/backgrounds/$PACKAGE_NAME"
-COPPIA_CHIARO=$(ls -1 "$WP_DIR"/ruscalinux-wallpaper-light-* 2> /dev/null | sort | tail -n 1)
-COPPIA_SCURO=$(ls -1 "$WP_DIR"/ruscalinux-wallpaper-dark-* 2> /dev/null | sort | tail -n 1)
-if [ -n "$COPPIA_CHIARO" ] && [ -n "$COPPIA_SCURO" ]; then
-    echo "==> Coppia chiaro/scuro: $(basename "$COPPIA_CHIARO") + $(basename "$COPPIA_SCURO")"
-    cat >> "$BUILD_DIR/usr/share/gnome-background-properties/$PACKAGE_NAME.xml" << EOF
+XML_FILE="$BUILD_DIR/usr/share/gnome-background-properties/$PACKAGE_NAME.xml"
+
+nome_coppia() {
+    case "$1" in
+        magico)      echo "Incanto di Ametista" ;;
+        aeroplanini) echo "Volo Neurale" ;;
+        trenini)     echo "Binari Neurali" ;;
+        "")          echo "" ;;
+        *)           echo "$1" | sed 's/[-_]/ /g; s/\b\(.\)/\u\1/g' ;;
+    esac
+}
+
+IN_COPPIA=""
+TEMI=$(ls -1 "$WP_DIR" 2> /dev/null \
+    | sed -n 's/^ruscalinux-wallpaper-\(\([a-z0-9]*\)-\)\{0,1\}light-.*/\2/p' | sort -u)
+# Il predefinito per primo.
+TEMI=$( (echo "$TEMI" | grep -x magico; echo "$TEMI" | grep -vx magico) | sed '/^$/d')
+[ -n "$(ls -1 "$WP_DIR"/ruscalinux-wallpaper-light-* 2> /dev/null)" ] && TEMI="$TEMI
+-"
+for TEMA in $TEMI; do
+    [ "$TEMA" = "-" ] && TEMA=""
+    PREFISSO="ruscalinux-wallpaper-${TEMA:+$TEMA-}"
+    CHIARO=$(ls -1 "$WP_DIR"/"${PREFISSO}"light-* 2> /dev/null | sort | tail -n 1)
+    SCURO=$(ls -1 "$WP_DIR"/"${PREFISSO}"dark-* 2> /dev/null | sort | tail -n 1)
+    [ -n "$CHIARO" ] && [ -n "$SCURO" ] || continue
+    NOME=$(nome_coppia "$TEMA")
+    echo "==> Coppia chiaro/scuro${NOME:+ «$NOME»}: $(basename "$CHIARO") + $(basename "$SCURO")"
+    cat >> "$XML_FILE" << EOF
   <wallpaper deleted="false">
-    <name>RuscaLinux</name>
-    <filename>/usr/share/backgrounds/$PACKAGE_NAME/$(basename "$COPPIA_CHIARO")</filename>
-    <filename-dark>/usr/share/backgrounds/$PACKAGE_NAME/$(basename "$COPPIA_SCURO")</filename-dark>
+    <name>RuscaLinux${NOME:+ — $NOME}</name>
+    <filename>/usr/share/backgrounds/$PACKAGE_NAME/$(basename "$CHIARO")</filename>
+    <filename-dark>/usr/share/backgrounds/$PACKAGE_NAME/$(basename "$SCURO")</filename-dark>
     <options>zoom</options>
     <shade_type>solid</shade_type>
     <pcolor>#000000</pcolor>
     <scolor>#000000</scolor>
   </wallpaper>
 EOF
-else
-    COPPIA_CHIARO=""
-    COPPIA_SCURO=""
-fi
+    IN_COPPIA="$IN_COPPIA $CHIARO $SCURO "
+done
 
 # Aggiungi ogni altro sfondo al file XML
 for wallpaper in "$WP_DIR"/*; do
-    if [ "$wallpaper" = "$COPPIA_CHIARO" ] || [ "$wallpaper" = "$COPPIA_SCURO" ]; then
-        continue
-    fi
+    case "$IN_COPPIA" in
+        *" $wallpaper "*) continue ;;
+    esac
     if [ -f "$wallpaper" ]; then
         BASENAME=$(basename "$wallpaper")
         FILENAME="${BASENAME%.*}"
@@ -201,7 +228,7 @@ for wallpaper in "$WP_DIR"/*; do
             DISPLAY_NAME="RuscaLinux"
         fi
 
-        cat >> "$BUILD_DIR/usr/share/gnome-background-properties/$PACKAGE_NAME.xml" << EOF
+        cat >> "$XML_FILE" << EOF
   <wallpaper deleted="false">
     <name>$DISPLAY_NAME</name>
     <filename>/usr/share/backgrounds/$PACKAGE_NAME/$BASENAME</filename>

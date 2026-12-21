@@ -44,3 +44,8 @@ Thumbs.db
 # Cache di Python: le crea Python avviando i programmi dai sorgenti
 __pycache__/
 *.pyc
+
+# Atelier degli sfondi: node-canvas installato con npm install canvas
+branding/generators/node_modules/
+branding/generators/package.json
+branding/generators/package-lock.json

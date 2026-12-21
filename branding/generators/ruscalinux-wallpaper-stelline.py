@@ -5,9 +5,10 @@
 #   python3 branding/generators/ruscalinux-wallpaper-stelline.py [cartella]
 #
 # Crea ruscalinux-wallpaper-stelline-3840x2160.png nella cartella indicata, o
-# in quella corrente; lo lancia anche ruscalinux-wallpaper-export.js, che
-# prepara tutti gli sfondi della distribuzione insieme. In Impostazioni
-# -> Aspetto compare come "RuscaLinux — Stelline", accanto alla coppia
+# in quella corrente; lo lanciano anche ruscalinux-wallpaper-atelier-export.js
+# (sfondi 2.xx.y) e ruscalinux-wallpaper-export.js (1.99.y), che
+# preparano tutti gli sfondi della distribuzione insieme. In Impostazioni
+# -> Aspetto compare come "RuscaLinux — Stelline", accanto alle coppie
 # chiaro e scuro e a "Jolly"; non e' lo sfondo predefinito.
 #
 # La scena: un cielo di sera nella famiglia prugna del marchio, con un
