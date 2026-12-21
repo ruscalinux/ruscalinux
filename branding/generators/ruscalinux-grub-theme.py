@@ -71,10 +71,13 @@ FILO_Y = 290             # il filo breve sotto la testata
 FILO_LUNGO = 180
 # Voce: GRUB disegna la barra della selezione FUORI dall'altezza della voce,
 # con i bordi delle forme (SEL_BX ai lati, SEL_BY sopra e sotto). Passo fra
-# una voce e l'altra: VOCE_ALTEZZA + VOCE_SPAZIO = 68 px; la barra selezionata
-# e' alta VOCE_ALTEZZA + 2*SEL_BY = 60 px, quindi non tocca le voci vicine.
-VOCE_ALTEZZA, VOCE_SPAZIO, VOCE_RIENTRO = 36, 32, 0
-SEL_BX, SEL_BY, SEL_RAGGIO = 22, 12, 12
+# una voce e l'altra: VOCE_ALTEZZA + VOCE_SPAZIO = 58 px; la barra selezionata
+# e' alta VOCE_ALTEZZA + 2*SEL_BY = 56 px, quindi non tocca le voci vicine.
+# Le voci del menu principale sono nove (con «Update RuscaLinux», che l'hook
+# 9020 aggiunge dopo «Start installer»): 9 x 58 = 522 px, dentro il 52% di
+# 1080 (561 px), senza barra di scorrimento.
+VOCE_ALTEZZA, VOCE_SPAZIO, VOCE_RIENTRO = 36, 22, 0
+SEL_BX, SEL_BY, SEL_RAGGIO = 22, 10, 10
 FONT_VOCE, FONT_TESTO = 28, 21
 
 
@@ -457,6 +460,7 @@ VOCI_ANTEPRIMA = [
     "Live system (amd64) with NVIDIA driver",
     "Live system (amd64 fail-safe mode)",
     "Start installer",
+    "Update RuscaLinux",
     "Start installer with NVIDIA driver",
     "Start installer with speech synthesis",
     "Advanced install options ...",
