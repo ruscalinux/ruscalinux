@@ -151,6 +151,29 @@ def dubbing():
   </g>'''
 
 
+def english():
+    """Le cuffie intorno a un fumetto: ascoltare il parlato vero, una frase
+    alla volta. Le onde escono dal fumetto verso le cuffie."""
+    return f'''<defs>
+    {lin("en-arc", 0, 96, 0, 300, (0, R300), (.5, P400), (1, P700))}
+    {lin("en-cup", 0, 250, 0, 400, (0, P500), (1, P900))}
+    {lin("en-pad", 0, 250, 0, 400, (0, R200), (1, R400))}
+    {lin("en-fum", 0, 200, 0, 360, (0, CREAM), (.6, R100), (1, R300))}
+  </defs>
+  {glow(256, 280, 170, R300, .5, "en-alone")}
+  <path d="M120 300V250a136 136 0 0 1 272 0v50" fill="none" stroke="url(#en-arc)" stroke-width="26" stroke-linecap="round"/>
+  <path d="M146 196a118 118 0 0 1 62 -60" fill="none" stroke="{CREAM}" stroke-width="7" stroke-linecap="round" opacity=".45"/>
+  <rect x="86" y="262" width="74" height="132" rx="30" fill="url(#en-cup)"/>
+  <rect x="352" y="262" width="74" height="132" rx="30" fill="url(#en-cup)"/>
+  <rect x="140" y="276" width="30" height="104" rx="14" fill="url(#en-pad)"/>
+  <rect x="342" y="276" width="30" height="104" rx="14" fill="url(#en-pad)"/>
+  <path d="M196 214h120a34 34 0 0 1 34 34v62a34 34 0 0 1 -34 34h-52l-34 34v-34h-34a34 34 0 0 1 -34 -34v-62a34 34 0 0 1 34 -34Z" fill="url(#en-fum)"/>
+  <g stroke="{P600}" stroke-width="12" stroke-linecap="round">
+    <path d="M214 262v30"/><path d="M240 246v62"/><path d="M266 234v86" opacity=".9"/><path d="M292 250v54"/><path d="M318 266v22"/>
+  </g>
+  {star(386, 176, 20, CREAM, .9)}{star(130, 168, 12, R200, .9)}'''
+
+
 def hub():
     def tessera(x, y, ang, fondo, segno, id_):
         return f'''<g transform="translate({x} {y}) rotate({ang})">
@@ -384,6 +407,7 @@ def writer():
 SOGGETTI = {
     "ruscacleaner": ("RuscaCleaner", cleaner),
     "ruscadubbing": ("RuscaDubbing", dubbing),
+    "ruscaenglish": ("RuscaEnglish", english),
     "ruscahub": ("RuscaHub", hub),
     "ruscallama": ("RuscaLLama", llama),
     "ruscamark": ("RuscaMark", mark),

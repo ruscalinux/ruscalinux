@@ -30,7 +30,7 @@ except (ImportError, ValueError):
 
 # Le app che usano i modelli: hanno tutte una copia di rusca_models.py.
 APPS = ("ruscallama", "ruscatranslator", "ruscavox",
-        "ruscallisse", "ruscadubbing", "ruscamark")
+        "ruscallisse", "ruscadubbing", "ruscamark", "ruscaenglish")
 
 
 def _read(path):

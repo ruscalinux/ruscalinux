@@ -59,7 +59,7 @@ Si trova nel repository in `docs/SPECIFICHE-RUSCALINUX-OS-APPS.md`. Durante lo s
 | RuscaTranslator | Traduzione di documenti Markdown, con RAG ottimizzato per italiano ↔ inglese | Traduttore | `org.ruscalinux.RuscaTranslator` | `ruscatranslator` | No |
 | ruscallama-engine | Motore che esegue i modelli per RuscaLLama e RuscaTranslator: **llama.cpp, software esterno** | Componente di sistema, senza interfaccia | — | `ruscallama-engine` | — |
 | RuscaVox | Dalla voce al testo e dal testo alla voce: trascrizione di video e audio in testo (Markdown) e sottotitoli (SRT), lettura ad alta voce di documenti Markdown e di sottotitoli SRT (rispettandone i tempi) | Riconoscimento e sintesi vocale | `org.ruscalinux.RuscaVox` | `ruscavox` | No |
-| ruscawhisper-engine | Motore di riconoscimento vocale di RuscaVox, RuscaDubbing e RuscaMark: **whisper.cpp, software esterno** | Componente di sistema, senza interfaccia | — | `ruscawhisper-engine` | — |
+| ruscawhisper-engine | Motore di riconoscimento vocale di RuscaVox, RuscaDubbing, RuscaMark e RuscaEnglish: **whisper.cpp, software esterno** | Componente di sistema, senza interfaccia | — | `ruscawhisper-engine` | — |
 | ruscadiffusion-engine | Motore di generazione delle immagini e dei video di RuscaLLama: **stable-diffusion.cpp, software esterno** | Componente di sistema, senza interfaccia | — | `ruscadiffusion-engine` | — |
 | RuscaPinball | Flipper in stile anni ’80, con il tavolo «Amethyst» in prospettiva | Gioco | `org.ruscalinux.RuscaPinball` | `ruscapinball` | No |
 | RuscaLLisse | Conversazione a voce con Ellittica, attrice del cinema muto tornata come entità digitale animata, che conosce l’IA e le teorie della coscienza; altre entità con la personalità decisa dall’utente | Assistente vocale | `org.ruscalinux.RuscaLLisse` | `ruscallisse` | No |
@@ -68,8 +68,9 @@ Si trova nel repository in `docs/SPECIFICHE-RUSCALINUX-OS-APPS.md`. Durante lo s
 | RuscaDubbing | Doppiaggio di un video in un’altra lingua: sottotitoli nelle due lingue, audio doppiato, video con due tracce audio e due di sottotitoli | Doppiaggio video | `org.ruscalinux.RuscaDubbing` | `ruscadubbing` | No |
 | RuscaModels | Il pannello unico in cui si importano i modelli di tutti i motori di intelligenza artificiale | Gestione dei modelli | `org.ruscalinux.RuscaModels` | `ruscamodels` | No |
 | RuscaVision | Canali TV gratuiti di tutto il mondo e digitale terrestre (DVB-T/T2): visione, registrazione per uso personale, canali aggiunti a mano | Televisione | `org.ruscalinux.RuscaVision` | `ruscavision` | No |
+| RuscaEnglish | Imparare l’inglese senza rete. Prima parte: l’ascolto intensivo (un video o un audio diviso in frasi da Whisper, ascoltate una alla volta anche rallentate, dettato confrontato parola per parola) | Lingue | `org.ruscalinux.RuscaEnglish` | `ruscaenglish` | No |
 
-**La stabile e Paperjet.** RuscaLinux ha due linee (vedi `COME-FUNZIONA.md`): la **stabile**, quella che si pubblica, su Debian stable (versioni X.99.y, nessun nome in codice, ramo `paperplane`), e **Paperjet**, la testing su Debian testing, un progetto di lavoro che non si pubblica (versioni (X+1).00.y: lo 00 indica la testing, come il 99 la stabile; ramo `paperjet`). La tabella e le sezioni di questo documento descrivono tutte le app, come sono in Paperjet. **La stabile 1.99.x non contiene** RuscaPinball (sezione 1.5), RuscaLLisse (1.7), ruscavosk-engine e ruscapiper-engine (1.8) e RuscaVision (1.11); RuscaMark non ha la voce (1.3.1: dettatura, «Importa da audio», «Leggi ad alta voce») ma ha il carattere Literata; RuscaModels non ha le pagine Vosk e Piper.
+**La stabile e Paperjet.** RuscaLinux ha due linee (vedi `COME-FUNZIONA.md`): la **stabile**, quella che si pubblica, su Debian stable (versioni X.99.y, nessun nome in codice, ramo `paperplane`), e **Paperjet**, la testing su Debian testing, un progetto di lavoro che non si pubblica (versioni (X+1).00.y: lo 00 indica la testing, come il 99 la stabile; ramo `paperjet`). La tabella e le sezioni di questo documento descrivono tutte le app, come sono in Paperjet. **La stabile 1.99.x non contiene** RuscaPinball (sezione 1.5), RuscaLLisse (1.7), ruscavosk-engine e ruscapiper-engine (1.8) RuscaVision (1.11) e RuscaEnglish (1.13); RuscaMark non ha la voce (1.3.1: dettatura, «Importa da audio», «Leggi ad alta voce») ma ha il carattere Literata; RuscaModels non ha le pagine Vosk e Piper.
 
 RuscaPallas (Pallasio, il manul che cammina sul desktop) è stato tolto durante lo sviluppo della 1.99.3, prima di essere provato sulle macchine RuscaLinux: il sorgente è conservato fuori dal repository per uno sviluppo futuro.
 
@@ -765,7 +766,7 @@ python3 -m unittest tests/test_ruscadubbing.py
 | Tipo | Modelli | Cartella dell’utente | Per tutti | Li usano |
 |---|---|---|---|---|
 | `llm` | Modelli linguistici GGUF (e il loro mmproj) | `~/.local/share/ruscalinux/models/llm/` | `/usr/share/ruscalinux/models/llm/` | RuscaLLama, RuscaTranslator, RuscaLLisse, RuscaDubbing |
-| `whisper` | Whisper ggml (`.bin`), Silero VAD | `…/whisper/` | `…/whisper/` | RuscaVox, RuscaDubbing, RuscaMark |
+| `whisper` | Whisper ggml (`.bin`), Silero VAD | `…/whisper/` | `…/whisper/` | RuscaVox, RuscaDubbing, RuscaMark, RuscaEnglish |
 | `vosk` | Modelli Vosk (cartelle) | `…/vosk/` | `…/vosk/` | RuscaLLisse, RuscaMark |
 | `piper` | Voci Piper (`.onnx` + `.onnx.json`) | `…/piper/` | `…/piper/` | RuscaLLisse, RuscaMark |
 | `tts` | Sintesi vocale GGUF + mmproj (Qwen3-TTS) | `…/tts/` | `…/tts/` | RuscaVox, RuscaDubbing |
@@ -905,6 +906,39 @@ La catena non usa GTK, così il banco di prova misura esattamente quello che ric
 ```bash
 python3 -m unittest tests/test_ruscatranslator_revisione.py tests/test_ruscatranslator_markdown.py
 python3 tests/bench_ruscatranslator/bench.py controlla
+```
+
+---
+
+### 1.13 L’inglese: RuscaEnglish
+
+**Stato: prima fase, solo in Paperjet (2.00.0).** RuscaEnglish (`apps/ruscaenglish/`) è il programma per imparare l’inglese di RuscaLinux; la proposta completa (serie a puntate, giochi, scrittura, conversazione) è in `claude/PROPOSTA-RUSCAENGLISH.md` del progetto. Questa fase fa l’**ascolto intensivo**, la priorità dell’autore: capire l’inglese parlato. Usa solo motori che RuscaLinux ha già: `whisper-cli` di ruscawhisper-engine per la trascrizione, `ffmpeg` di Debian, GStreamer di Debian per ascoltare. Niente rete.
+
+| Modulo | Ruolo | GTK |
+|---|---|---|
+| `ruscaenglish.py` | Finestra, preferenze, trascrizione, ascolto, dettato | Sì |
+| `rusca_listen.py` | Frasi da ascoltare (`sentences()`, `play_window()`), confronto del dettato (`compare()`), lavoro salvato (`load_project()`, `save_project()`, `recent()`) | No |
+| `listen_player.py` | Il lettore delle frasi (`SentencePlayer`) | No (GStreamer) |
+| `rusca_whisper.py`, `style.css` | **Copie identiche** di quelli di RuscaVox | — |
+| `rusca_models.py` | **Copia identica** di quello di RuscaModels | — |
+
+`make-deb.sh` si rifiuta di costruire il pacchetto se una copia differisce. Come RuscaDubbing e RuscaMark, RuscaEnglish cambia solo la cartella di lavoro di `rusca_whisper.py` dopo l’import (`whisper.WORK_DIR` = `~/.cache/ruscaenglish/trascrizione/`).
+
+- **Trascrizione.** Una volta per file, con `-l en` e il modello scelto (Preferenze; alla prima apertura quello di RuscaVox, `sibling_settings()`); processore se non cambiato, scheda grafica a scelta (`whisper_gpu`). Valgono `-sns`, il VAD Silero se c’è, `collapse_repeats()` e la regola dell’uscita con errore dopo il lavoro (sezione 1.3).
+- **Frasi** (`sentences()`). Le righe di Whisper si dividono alle fine di frase (non dopo *Mr.*, *Dr.*, *e.g.* e simili), con i tempi in proporzione alle lettere; un pezzo senza fine di frase si unisce al successivo, e anche un pezzo più breve di 1,2 s (`MIN_MS`) se la pausa è al massimo 1 s; una frase resta entro 12 s e 220 caratteri (`MAX_MS`, `MAX_CHARS`), altrimenti si divide alla virgola più vicina al centro o fra due parole. Si suona con 200 ms prima e 350 ms dopo (`play_window()`): Whisper taglia stretto.
+- **Lettore** (`listen_player.py`). Una catena solo audio: `uridecodebin` → `audioconvert` → `scaletempo` → `audioconvert` → `audioresample` → `autoaudiosink`. Il video e i sottotitoli del file non si decodificano (`autoplug-continue` li ferma prima del decodificatore, tranne i contenitori come MP4 e MKV) e finiscono in un `fakesink`. Non si usa `playbin`: anche con il video spento prova le uscite video, e senza schermo una di queste ha fatto cadere il processo nelle prove. La frase si sceglie con un seek con inizio e fine (`FLUSH | ACCURATE`): la catena si ferma da sola alla fine (EOS). La velocità è il rate del seek (0,75, 0,9, 1); `scaletempo` tiene l’altezza della voce. Un file senza audio dà `err_no_audio`. Solo file locali (`file://` dal percorso). `RUSCAENGLISH_AUDIO_SINK` sostituisce l’uscita audio nei test (`fakesink sync=true`).
+- **Dettato** (`compare()`). Allineamento parola per parola (`difflib`) fra la frase vera e quella scritta, senza maiuscole e punteggiatura. Contrazioni e forme ridotte si sciolgono prima del confronto (*I’m* = *I am*, *gonna* = *going to*, *don’t* = *do not*), anche scritte senza apostrofo (*dont*, *im*) tranne quando senza apostrofo sono un’altra parola (*were*, *well*, *its*); i numeri fino a 99 valgono anche in lettere. Tre stati per parola: **sentita**, **quasi** (errore di battitura con somiglianza ≥ 0,8 su parole di almeno 4 lettere, una parola che suona uguale come *there/their*, *its* per *it’s*), **persa**. Punteggio: sentite + metà delle quasi, sul totale; le parole di sola punteggiatura non contano.
+- **Finestra.** Tre pagine: vuota (con i **Recenti**), trascrizione (avanzamento, Ferma), ascolto. La frase nascosta mostra un trattino per lettera; dopo il controllo le parole hanno i colori di libadwaita (`success`, `warning`, `error`) e le perse sono anche **sottolineate** (non solo il colore), con descrizione accessibile. Velocità in un gruppo di pulsanti (azione `win.speed` con stato). Alla prima apertura, se mancano il motore, il modello o GStreamer, un banner lo dice (con «Gestisci i modelli…» per il modello).
+- **Lavoro salvato.** Per ogni file (riconosciuto da percorso, dimensione e data di modifica, `media_key()`) in `~/.local/share/ruscaenglish/ascolto/<impronta>.json` (cartella 0700, file 0600, scrittura atomica): le trascrizioni per modello (nome e dimensione), la frase a cui si era arrivati, i risultati (miglior punteggio e se il testo è stato mostrato). «Trascrivi di nuovo» e «Dimentica questo file…» nel menu principale.
+- **Preferenze** (`~/.config/ruscaenglish/settings.json`): modello Whisper, scheda grafica, «Ascolta subito ogni frase nuova» (`autoplay`, acceso), velocità (`speed`), tema.
+- **Dipendenze.** `gir1.2-gstreamer-1.0`, `python3-gst-1.0`, `gstreamer1.0-plugins-base` e `-good` (scaletempo), `ruscawhisper-engine`, `ffmpeg`; raccomandati `gstreamer1.0-libav` (AAC e H.264 degli MP4), `gstreamer1.0-pipewire`, `ruscamodels`.
+- **Fasi successive** (proposta): mazzo dei fenomeni del parlato e ripasso con FSRS; parole del dettato mandate al ripasso con l’audio vero; la serie a puntate con i personaggi (Vosk, Piper, modello linguistico); il glossario di filosofia e IA (`claude/PROPOSTA-GLOSSARIO-FILOSOFIA-IA.md`).
+
+**Test.** `tests/test_ruscaenglish.py` controlla le copie identiche, l’assenza di moduli di rete, la versione; le frasi (divisione, abbreviazioni, unione dei pezzi aperti e brevi, divisione delle righe lunghe, finestra di ascolto); il dettato (contrazioni e forme ridotte nei due sensi, numeri, parole che suonano uguali, errori di battitura, parole perse e in più, punteggiatura); il lavoro salvato (permessi, file cambiato, recenti, dimentica); il lettore vero con un’uscita finta che rispetta i tempi (OGG, MP4, MKV: un secondo a 1× dura 1 s, a 0,75× circa 1,33 s; stop; file senza audio); la finestra vera con `whisper-cli` finto (trascrizione, frasi, ascolto, dettato colorato, navigazione, velocità, recenti, ripresa senza nuova trascrizione, modello mancante, trascrizione fermata).
+
+```bash
+python3 -m unittest tests/test_ruscaenglish.py
+xvfb-run python3 -m unittest tests/test_ruscaenglish.py   # anche la finestra
 ```
 
 ---
@@ -1436,7 +1470,7 @@ markdown-it-py, mdit-py-plugins e linkify-it-py (licenza MIT) non sono inclusi: 
 
 I file `copyright` di `ruscallama-engine`, `ruscawhisper-engine` e `ruscadiffusion-engine` riportano tutte queste licenze; solo gli script di costruzione e i profili AppArmor sono di RuscaLinux (GPL-3.0).
 
-FFmpeg non è incluso: RuscaVox, RuscaDubbing, RuscaMark e RuscaVision usano il comando `ffmpeg` del pacchetto Debian, che è una loro dipendenza.
+FFmpeg non è incluso: RuscaVox, RuscaDubbing, RuscaMark, RuscaVision e RuscaEnglish usano il comando `ffmpeg` del pacchetto Debian, che è una loro dipendenza.
 
 L’elenco dei canali di Free-TV/IPTV non è incluso né distribuito: RuscaVision lo scarica quando l’utente lo chiede (sezione 1.11). La finestra Informazioni di RuscaVision lo nomina nel gruppo «Componenti esterni», con il collegamento al progetto.
 
@@ -1737,6 +1771,16 @@ Regole aggiuntive per il riconoscimento vocale (RuscaVox, modalità Trascrivi):
 | Il file di partenza | Mai modificato; i risultati si salvano solo su richiesta, dove sceglie l’utente |
 | Confinamento | Profilo AppArmor per `whisper-cli`, in modalità complain: nega la rete, `.ssh`, `.gnupg`, `.config`, profili di Firefox e Thunderbird |
 | Avviso all’utente | Il manuale ricorda che la trascrizione automatica va riletta |
+
+Regole aggiuntive per RuscaEnglish (sezione 1.13):
+
+| Regola | Come è applicata |
+|---|---|
+| Nessuna rete, nemmeno locale | Nessun modulo di rete (lo controlla il test); `whisper-cli` e `ffmpeg` come in RuscaVox |
+| Il lettore legge solo file locali | GStreamer riceve sempre un indirizzo `file://` costruito dal percorso scelto |
+| Audio di lavoro | In `~/.cache/ruscaenglish/trascrizione/` con permessi 0700; cancellato alla fine di ogni trascrizione, all’avvio e alla chiusura |
+| Quello che l’utente scrive | Trascrizione e risultati in `~/.local/share/ruscaenglish/ascolto/` (0700, file 0600); «Dimentica questo file…» li cancella |
+| Il file di partenza | Mai modificato |
 
 Regole aggiuntive per la generazione delle immagini e dei video (RuscaLLama, viste Immagini e Video):
 
@@ -2077,6 +2121,18 @@ I canali televisivi gratuiti di tutto il mondo, da guardare e registrare.
 
 È l’unica app di RuscaLinux che si collega a internet: solo per gli elenchi dei canali e per i canali che si guardano o registrano. Le registrazioni sono per uso personale.
 
+## 🇬🇧 RuscaEnglish
+
+Imparare a capire l’inglese parlato, una frase alla volta. Tutto resta sul computer.
+
+1. Serve un modello Whisper, lo stesso di RuscaVox (per l’inglese vanno meglio quelli con `.en` nel nome, come `ggml-small.en.bin`): se manca, il banner apre RuscaModels.
+2. Apri (Ctrl+O) un video o un audio in inglese, o trascinalo sulla finestra. La prima volta Whisper lo divide in frasi; il lavoro si salva.
+3. **Ascolta** (Ctrl+R) la frase, anche rallentata (0,75× e 0,9×: la voce resta alla sua altezza). La frase è nascosta: un trattino per lettera.
+4. Scrivi quello che hai sentito e premi Invio: le parole diventano verdi (sentite), arancio (quasi) o rosse e sottolineate (perse). *gonna* vale *going to*, *I’m* vale *I am*.
+5. Alt+← e Alt+→ per la frase precedente e la successiva; Ctrl+H mostra la frase senza dettato.
+
+Riaprendo un file si riprende dalla frase a cui eri arrivato. Non usa la rete.
+
 ## 🎱 RuscaPinball
 
 Flipper con il tavolo «Amethyst», visto in prospettiva come nei flipper per home computer degli anni ’80.
@@ -2139,6 +2195,7 @@ Tutti i dati elaborati dalle RuscaLinux OS Apps rimangono in locale. Nessun dato
 | RuscaPinball | 1980s-style pinball, with the “Amethyst” table seen in perspective |
 | RuscaModels | The single panel where the models of every AI engine are imported |
 | RuscaVision | Free TV channels from all over the world and digital terrestrial TV (DVB-T/T2): watch, record for personal use, add streams by hand |
+| RuscaEnglish | Learning English without the network. First part: intensive listening (a video or an audio split into sentences by Whisper, listened to one at a time, also slowed down, with dictation compared word by word) |
 | RuscaLLisse | Voice conversation with Ellittica, a silent-film actress returned as an animated digital entity who knows AI and the theories of consciousness; other entities with the personality you decide |
 | ruscavosk-engine | Real-time speech recognition engine of RuscaLLisse: Vosk, an external component (Apache 2.0) |
 | ruscapiper-engine | Speech synthesis engine of RuscaLLisse: Piper (piper1-gpl), an external component (GPL-3.0) |
@@ -2330,6 +2387,18 @@ Free TV channels from all over the world, to watch and record.
 5. **Digital terrestrial:** with a DVB-T or DVB-T2 tuner and an antenna, main menu → **Search Digital Terrestrial Channels…**; the channels appear in the “📡 Digital Terrestrial” group and are watched and recorded like the others.
 
 It is the only RuscaLinux app that connects to the internet: only for the channel lists and for the channels you watch or record. Recordings are for personal use.
+
+## 🇬🇧 RuscaEnglish
+
+Learn to understand spoken English, one sentence at a time. Everything stays on the computer.
+
+1. You need a Whisper model, the same as RuscaVox (for English the ones with `.en` in the name, such as `ggml-small.en.bin`, work better): if it is missing, the banner opens RuscaModels.
+2. Open (Ctrl+O) a video or an audio in English, or drop it on the window. The first time Whisper splits it into sentences; the work is saved.
+3. **Listen** (Ctrl+R) to the sentence, also slowed down (0.75× and 0.9×: the voice keeps its pitch). The sentence is hidden: one dash per letter.
+4. Write what you heard and press Enter: the words turn green (heard), orange (almost) or red and underlined (missed). *gonna* counts as *going to*, *I’m* as *I am*.
+5. Alt+← and Alt+→ for the previous and next sentence; Ctrl+H shows the sentence without dictation.
+
+When you reopen a file you continue from the sentence you had reached. It does not use the network.
 
 ## 🎱 RuscaPinball
 
