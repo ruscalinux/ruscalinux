@@ -388,13 +388,18 @@ log() { :; }
             return d + ".deb"
 
         dpkg = ["dpkg", f"--root={r}", "--force-not-root", "--force-script-chrootless", "--log=/dev/null"]
+        # dpkg vuole trovare ldconfig e start-stop-daemon nel PATH, anche con
+        # --root; un utente normale non ha /usr/sbin e /sbin nel PATH, e dpkg
+        # si fermava con «2 expected programs not found» (codice 2).
+        env = dict(os.environ, PATH=os.pathsep.join(
+            [os.environ.get("PATH", ""), "/usr/local/sbin", "/usr/sbin", "/sbin"]))
         vecchio = deb("app-vecchia", ["/usr/lib/x/comune.so", "/usr/lib/x/solo-vecchio",
                                       "/usr/lib/y/unito.so", "/etc/app.conf"], ["/etc/app.conf"])
         nuovo = deb("app-nuova", ["/usr/lib/x/comune.so", "/usr/lib/y/unito.so", "/etc/app.conf"],
                     ["/etc/app.conf"])
-        subprocess.run(dpkg + ["-i", vecchio], check=True, capture_output=True)
+        subprocess.run(dpkg + ["-i", vecchio], check=True, capture_output=True, env=env)
         subprocess.run(dpkg + ["--force-overwrite", "--force-confnew", "-i", nuovo],
-                       check=True, capture_output=True)
+                       check=True, capture_output=True, env=env)
         # Come dopo la copia dell'update: il pacchetto vecchio ha ancora
         # tutti i suoi file (uno scritto con /lib) e il suo conffile.
         info = os.path.join(r, "var/lib/dpkg/info/app-vecchia.list")
@@ -415,7 +420,8 @@ log() { :; }
         testo_script = _read(SCRIPT)
         corpi = "\n".join(re.search(r"^" + n + r"\(\) \{.*?\n\}", testo_script, re.S | re.M).group(0)
                           for n in ("proteggi_condivisi", "rimetti_condivisi", "cartelle_mancanti", "rimetti_cartelle", "togli_vecchi"))
-        out = _sh(f'R="{r}"; WORK="{work}"; SQ="{base}/sq"; NUOVO_K=""; LOG=/dev/null; '
+        out = _sh(f'PATH="$PATH:/usr/local/sbin:/usr/sbin:/sbin"; '
+                  f'R="{r}"; WORK="{work}"; SQ="{base}/sq"; NUOVO_K=""; LOG=/dev/null; '
                   + finto + corpi + '\ntogli_vecchi; echo "$VECCHI_TOLTI|$VECCHI_RESTANO"; '
                   'wc -l < "$WORK/file-condivisi"')
         righe = out.split("\n")
@@ -426,7 +432,8 @@ log() { :; }
                 self.assertEqual(_read(os.path.join(r, p)), "app-nuova\n")
         self.assertFalse(os.path.exists(os.path.join(r, "usr/lib/x/solo-vecchio")))
         self.assertNotIn("app-vecchia", _read(st))
-        verifica = subprocess.run(dpkg + ["-V", "app-nuova"], capture_output=True, text=True)
+        verifica = subprocess.run(dpkg + ["-V", "app-nuova"], capture_output=True, text=True,
+                                  env=env)
         self.assertEqual(verifica.stdout, "")
 
     def test_remove_through_symlink(self):
