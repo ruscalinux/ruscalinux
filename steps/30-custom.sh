@@ -1911,7 +1911,7 @@ EOF
 chmod +x .work/config/hooks/normal/9991-replace-debian-logos.hook.chroot
 
 # ---------------------------------------------------------------------------
-# FIX 4 — BANNER GRAFICO INSTALLER GTK (vinaccia, "RuscaLinux @VERSION@")
+# FIX 4 — BANNER GRAFICO INSTALLER GTK (prugna, ruscalinux al centro, versione)
 # ---------------------------------------------------------------------------
 # Il banner con la versione lo disegna build.sh a ogni build
 # (branding/generators/ruscalinux-banner.py), in .gen/banner.png.
@@ -1937,6 +1937,25 @@ cp "$BANNER_SRC" .work/config/includes.installer/usr/share/desktop-base/homeworl
 
 # Copia anche sul CD in modo che l'early_command possa usarla
 cp "$BANNER_SRC" .work/config/includes.binary/banner_ruscalinux.png
+
+# L'installer di Debian 13 (cdebconf-gtk) legge il banner in
+# /usr/share/graphics: logo_installer.png e logo_installer_dark.png, che
+# rootskel-gtk collega a logo_debian.png e logo_debian_dark.png. Si mette il
+# nostro a tutti e quattro i nomi. Accanto, logo_installer.ini: il banner non
+# si ridimensiona mai; sugli schermi piu' larghi di 800 px si centra
+# (expand-direction=both, ripetendo la prima e l'ultima colonna, che nel
+# nostro banner sono uguali) e l'etichetta dell'installer («Rescue mode») va
+# a sinistra, dove non c'e' la versione.
+GRAFICA=.work/config/includes.installer/usr/share/graphics
+mkdir -p "$GRAFICA"
+for nome in logo_installer logo_installer_dark logo_debian logo_debian_dark; do
+    cp "$BANNER_SRC" "$GRAFICA/$nome.png"
+done
+cat > "$GRAFICA/logo_installer.ini" <<'INI'
+[banner]
+label-position=left
+expand-direction=both
+INI
 
 # Hook installer — sostituisce banner.png via symlink attivo a runtime
 mkdir -p .work/config/hooks/installer/

@@ -10,10 +10,10 @@ message-font: "DM Sans Regular 21"
 message-color: "#ecdbe4"
 
 + boot_menu {
-    left = 8%
-    top = 28%
-    width = 46%
-    height = 54%
+    left = 33%
+    top = 31%
+    width = 34%
+    height = 52%
     item_font = "DM Sans Regular 28"
     selected_item_font = "DM Sans Bold 28"
     item_color = "#ecdbe4"
@@ -37,32 +37,34 @@ message-color: "#ecdbe4"
 # 28 px, troppo pesante per questo disegno.
 + label {
     id = "__timeout__"
-    left = 8%
-    top = 84%
-    width = 40%
+    left = 0
+    top = 85%
+    width = 100%
     height = 30
+    align = "center"
     font = "DM Sans Regular 21"
     color = "#b994a9"
     text = "Starting the selected entry in %d s"
 }
 
-# Aiuto e versione, in basso.
+# Aiuto e versione, in basso, centrati.
 + label {
-    left = 8%
-    top = 92%
-    width = 60%
+    left = 0
+    top = 90%
+    width = 100%
     height = 30
+    align = "center"
     font = "DM Sans Regular 21"
     color = "#b994a9"
     text = "↑ ↓  Select      Enter  Start      E  Edit      C  Command line"
 }
 + label {
-    left = 72%
-    top = 92%
-    width = 20%
+    left = 0
+    top = 94%
+    width = 100%
     height = 30
-    align = "right"
+    align = "center"
     font = "DM Sans Regular 21"
-    color = "#b994a9"
+    color = "#8f6a80"
     text = "RuscaLinux {{VERSION}}"
 }

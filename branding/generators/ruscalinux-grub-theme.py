@@ -21,11 +21,15 @@
 # Serve: python3-pil, librsvg2-bin (rsvg-convert), grub-common (grub-mkfont).
 # Font: Syne e DM Sans da branding/fonts/DM_Sans,Syne.zip (OFL).
 #
-# Idea grafica: a sinistra, su fondo prugna scuro e uniforme, logo e menu, per
-# la massima leggibilita'; a destra, la scena dello sfondo scuro di Paperjet:
-# gli aeroplanini di carta del marchio che entrano nel mondo neuronale. Il fondo scuro e' una scelta di leggibilita':
-# GRUB non ha antialiasing sui bordi delle finestre e un fondo chiaro
-# metterebbe in evidenza ogni imperfezione dei font bitmap.
+# Idea grafica (Paperjet 2.xx): pulita e professionale, ma aggraziata. Tutto
+# e' centrato: in alto l'emblema e il nome ruscalinux, sotto un filo breve,
+# poi il menu in una colonna al centro; in basso, aiuto e versione. Il fondo
+# e' prugna scuro e quasi uniforme, con una luce morbida dietro il marchio e,
+# in fondo allo schermo, due nastri di seta rosa appena accennati: gli stessi
+# dello sfondo predefinito, «Incanto di Ametista». Niente sotto il menu: li'
+# il fondo resta uniforme, per leggere bene. Il fondo scuro e' una scelta di
+# leggibilita': GRUB non ha antialiasing sui bordi delle finestre e un fondo
+# chiaro metterebbe in evidenza ogni imperfezione dei font bitmap.
 #
 # Il tema e' disegnato su 1920x1080 ma usa posizioni in percentuale: con
 # GRUB_GFXMODE=1920x1080,auto la resa e' quella dell'anteprima sulla maggior
@@ -37,7 +41,7 @@ import sys
 import tempfile
 import zipfile
 
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageDraw, ImageFont
 
 QUI = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(QUI, "..", ".."))
@@ -56,11 +60,15 @@ CREMA = "#fff7f0"        # nome e voci del menu
 VOCE = "#ecdbe4"         # voci non selezionate (crema appena attenuato)
 TENUE = "#b994a9"        # conto alla rovescia, aiuto in basso
 TRACCIA = "#4a1834"      # binario della barra di scorrimento
+TRACCIA_TESTO = "#8f6a80"  # la versione, in basso: piu' discreta dell'aiuto
 
-# Zona del menu: sinistra, larga meno di meta' schermo, cosi' le voci lunghe
-# ("Live system (amd64) with NVIDIA driver") stanno su una riga.
+# Zona del menu: una colonna al centro, larga quanto basta perche' le voci
+# lunghe ("Live system (amd64) with NVIDIA driver") stiano su una riga.
 # GRUB accetta solo percentuali intere: niente decimali qui sotto.
-MENU = dict(left=0.08, top=0.28, width=0.46, height=0.54)
+MENU = dict(left=0.33, top=0.31, width=0.34, height=0.52)
+TESTATA_Y = 118          # cima dell'emblema, a 1080p
+FILO_Y = 290             # il filo breve sotto la testata
+FILO_LUNGO = 180
 # Voce: GRUB disegna la barra della selezione FUORI dall'altezza della voce,
 # con i bordi delle forme (SEL_BX ai lati, SEL_BY sopra e sotto). Passo fra
 # una voce e l'altra: VOCE_ALTEZZA + VOCE_SPAZIO = 68 px; la barra selezionata
@@ -118,174 +126,133 @@ def rsvg(svg, png, w, h):
 
 
 # =============================================================================
-# Fondo: la scena degli aeroplanini, a destra
+# Fondo: prugna, luce morbida, nastri di seta; testata e filo centrati
 # =============================================================================
-# Stessa geometria dell'aeroplanino del generatore di sfondi e del logo: due
-# falde, la coda e la piega centrale.
-def aeroplanino(x, y, angolo, scala, opacita, sfocatura=0):
-    filtro = f' filter="url(#sfoca{sfocatura})"' if sfocatura else ""
-    return f'''
-<g transform="translate({x:.1f},{y:.1f}) rotate({angolo:.1f}) scale({scala:.3f}) translate(-39,-22)" opacity="{opacita}"{filtro}>
-  <polygon points="0,0 78,22 0,44 11,22" fill="{CREMA}" fill-opacity="0.95"/>
-  <polygon points="78,22 0,44 11,22" fill="{CREMA}" fill-opacity="0.42"/>
-  <polygon points="0,44 11,22 6,33" fill="{CREMA}" fill-opacity="0.7"/>
-  <line x1="0" y1="0" x2="11" y2="22" stroke="{CREMA}" stroke-opacity="0.35" stroke-width="1.2"/>
-</g>'''
+def nastri(w, h, k=1.0):
+    """I due nastri di seta in fondo allo schermo, come nello sfondo
+    «Incanto di Ametista»: curve morbide che si spengono ai lati."""
+    import math
+    out = []
+    for i, (y0, amp, fase, spessore, colore, opacita) in enumerate((
+            (0.86, 0.040, 0.6, 0.055, ROSA_300, 0.10),
+            (0.90, 0.030, 2.1, 0.040, PRUGNA_500, 0.22))):
+        su, giu = [], []
+        for j in range(61):
+            t = j / 60
+            x = t * w
+            y = h * (y0 + amp * math.sin(t * math.pi * 2 + fase)
+                     + 0.012 * math.sin(t * math.pi * 5 - fase))
+            su.append(f"{x:.1f},{y:.1f}")
+            giu.append(f"{x:.1f},{y + h * spessore * (0.55 + 0.45 * math.sin(t * math.pi)):.1f}")
+        punti = " ".join(su + list(reversed(giu)))
+        out.append(f'<polygon points="{punti}" fill="url(#nastro{i})" opacity="{opacita}"/>')
+        out.append(f'<polyline points="{" ".join(su)}" fill="none" stroke="{ROSA_250}" '
+                   f'stroke-width="{1.2 * k:.2f}" stroke-opacity="{opacita * 1.6:.2f}" '
+                   f'stroke-linecap="round" mask="url(#lati)"/>')
+    return "\n".join(out)
 
 
-def scia(d, larghezza, opacita):
-    return (f'<path d="{d}" fill="none" stroke="url(#scia)" stroke-width="{larghezza}" '
-            f'stroke-linecap="round" opacity="{opacita}"/>')
-
-
-# --- Paperjet: il mondo neuronale degli sfondi -------------------------------
-# La stessa scena dello sfondo scuro di Paperjet (generatore di sfondi, tema
-# Dark con il mondo neuronale), ridisegnata a destra del menu: tre strati di
-# neuroni (4, 3, 2), ogni neurone legato ai due piu' vicini dello strato
-# dopo, e tre aeroplanini color crema che arrivano da sinistra in basso e
-# puntano ai neuroni del primo strato, con un tratteggio fra la punta e il
-# neurone. Il secondo neurone dall'alto non ha aereo: la rete non e' piena.
-# Colori solo della palette: nodi crema su Prugna 850, fili Rosa 300.
-PRUGNA_850 = "#230716"   # interno dei neuroni
-
-
-def rete_neuronale(cx, cy, scala=1.0):
-    """I neuroni: lista di strati, ognuno lista di (x, y). cx e' la x del
-    primo strato, cy il centro verticale."""
-    strati = [(0, 4, 100), (196, 3, 114), (380, 2, 128)]
-    rete = []
-    for dx, n, passo in strati:
-        nodi = []
-        for i in range(n):
-            y = cy + (i - (n - 1) / 2) * passo * scala
-            x = cx + dx * scala - ((y - cy) / H) ** 2 * 170 * scala
-            nodi.append((x, y))
-        rete.append(nodi)
-    return rete
-
-
-def scena_neuronale(cx, cy, scala=1.0):
-    rete = rete_neuronale(cx, cy, scala)
-    fili, nodi, aloni = [], [], []
-    # Ogni neurone si lega ai due piu' vicini dello strato dopo: curve con
-    # tangenti orizzontali, come nello sfondo.
-    for a, b in zip(rete, rete[1:]):
-        for (x0, y0) in a:
-            vicini = sorted(b, key=lambda q: abs(q[1] - y0))[:2]
-            for (x1, y1) in vicini:
-                m = (x1 - x0) * 0.5
-                fili.append(f'<path d="M {x0:.1f},{y0:.1f} C {x0 + m:.1f},{y0:.1f} '
-                            f'{x1 - m:.1f},{y1:.1f} {x1:.1f},{y1:.1f}" fill="none" '
-                            f'stroke="{ROSA_300}" stroke-opacity="0.34" stroke-width="{1.6 * scala:.2f}"/>')
-    attivi = {0, 2, 3}                    # neuroni del primo strato con un aereo
-    for li, strato in enumerate(rete):
-        for i, (x, y) in enumerate(strato):
-            spento = li == 0 and i not in attivi
-            r = 8.5 * scala
-            if not spento:
-                aloni.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r * 2.6:.1f}" fill="{ROSA_300}" '
-                             f'opacity="0.30" filter="url(#alone)"/>')
-            nodi.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r:.1f}" fill="{PRUGNA_850}" '
-                        f'stroke="{CREMA}" stroke-width="{2 * scala:.2f}" '
-                        f'stroke-opacity="{0.35 if spento else 0.95}"/>')
-            if not spento:
-                nodi.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{3 * scala:.1f}" fill="{CREMA}"/>')
-
-    # Gli aeroplanini: (neurone d'arrivo, quanto piu' in basso parte la scia,
-    # scala, opacita', sfocatura). Il primo e' il protagonista.
-    voli = [(2, 170, 1.00, 0.98, 0), (0, 110, 0.70, 0.80, 0), (3, 120, 0.58, 0.62, 1)]
-    scie, tratti, aerei = [], [], []
-    for meta, sale, sc, op, sf in voli:
-        nx, ny = rete[0][meta]
-        px, py = nx - 150 * scala, ny + 4 * scala          # dove sta l'aereo
-        x0, y0 = px - 330 * scala, py + sale * scala         # da dove arriva
-        d = (f"M {x0:.1f},{y0:.1f} C {x0 + 140 * scala:.1f},{y0 - sale * 0.45 * scala:.1f} "
-             f"{px - 120 * scala:.1f},{py + 6 * scala:.1f} {px - 30 * scala:.1f},{py:.1f}")
-        scie.append(scia(d, 2.2 * sc * scala, 0.55 * op))
-        tratti.append(f'<line x1="{px + 34 * sc * scala:.1f}" y1="{py:.1f}" x2="{nx - 14 * scala:.1f}" '
-                      f'y2="{ny:.1f}" stroke="{CREMA}" stroke-opacity="{0.55 * op:.2f}" '
-                      f'stroke-width="{1.4 * scala:.2f}" stroke-dasharray="{3 * scala:.1f} {6 * scala:.1f}"/>')
-        angolo = -6 if meta != 0 else -3
-        aerei.append(aeroplanino(px, py, angolo, sc * scala, op, sf))
-    return "\n".join(fili + aloni + nodi + scie + tratti + aerei)
-
-
-def fondo_svg(w=W, h=H, dx=0, scala=1.0):
-    """Fondo con il mondo neuronale a destra. w, h: dimensioni; dx sposta la
-    scena in orizzontale e scala la rimpicciolisce, per i formati piu'
-    stretti come il 4:3 di isolinux. Nessun elemento entra nella zona del
-    menu (x < 0.56 W): li' il fondo resta uniforme, per leggere bene."""
-    # Puntini di luce: solo a destra, piu' fitti verso il bordo.
+def fondo_svg(w=W, h=H, k=1.0):
+    """Il fondo: prugna scuro, una luce morbida dietro il marchio, poche
+    stelle lontane, i nastri in basso e una vignetta leggera. k: spessore
+    delle linee rispetto al 1080p."""
     import random
     rnd = random.Random(1992)
     stelle = []
-    for _ in range(110):
-        x = W * (0.60 + 0.40 * rnd.random() ** 0.7)
-        y = H * rnd.random()
-        r = rnd.choice([0.7, 0.9, 1.2, 1.6])
-        o = round(rnd.uniform(0.08, 0.32) * (x / W), 3)
-        stelle.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r}" fill="{CREMA}" opacity="{o}"/>')
-
-    # Il gradiente hero del marchio (Prugna 500 -> Prugna 900), come lo
-    # sfondo scuro: la luce sta dietro la rete, a destra; a sinistra il fondo
-    # e' Prugna 900 pieno.
+    for _ in range(70):
+        x, y = w * rnd.random(), h * rnd.random() * 0.8
+        # Niente stelle nella colonna del menu: li' il fondo resta pulito.
+        if 0.26 * w < x < 0.74 * w and 0.25 * h < y < 0.86 * h:
+            continue
+        r = rnd.choice([0.6, 0.8, 1.0, 1.3]) * k
+        o = round(rnd.uniform(0.10, 0.35), 2)
+        stelle.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r:.2f}" fill="{CREMA}" opacity="{o}"/>')
+    colori = ((ROSA_300, PRUGNA_500), (PRUGNA_500, ROSA_300))
+    gradienti = "".join(
+        f'<linearGradient id="nastro{i}" x1="0" y1="0" x2="1" y2="0">'
+        f'<stop offset="0" stop-color="{a}" stop-opacity="0"/>'
+        f'<stop offset="0.35" stop-color="{a}"/><stop offset="0.65" stop-color="{b}"/>'
+        f'<stop offset="1" stop-color="{b}" stop-opacity="0"/></linearGradient>'
+        for i, (a, b) in enumerate(colori))
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}">
 <defs>
-  <radialGradient id="luce" gradientUnits="userSpaceOnUse" cx="{1480 + dx}" cy="560" r="620">
-    <stop offset="0%" stop-color="{PRUGNA_500}" stop-opacity="0.80"/>
-    <stop offset="55%" stop-color="{PRUGNA_500}" stop-opacity="0.28"/>
+  <radialGradient id="luce" gradientUnits="userSpaceOnUse" cx="{w / 2}" cy="{h * 0.22}" r="{w * 0.55}">
+    <stop offset="0%" stop-color="{PRUGNA_500}" stop-opacity="0.42"/>
+    <stop offset="60%" stop-color="{PRUGNA_500}" stop-opacity="0.10"/>
     <stop offset="100%" stop-color="{PRUGNA_500}" stop-opacity="0"/>
   </radialGradient>
-  <radialGradient id="vignetta" cx="40%" cy="45%" r="85%">
-    <stop offset="60%" stop-color="{PRUGNA_950}" stop-opacity="0"/>
-    <stop offset="100%" stop-color="{PRUGNA_950}" stop-opacity="0.85"/>
+  <radialGradient id="vignetta" cx="50%" cy="45%" r="75%">
+    <stop offset="65%" stop-color="{PRUGNA_950}" stop-opacity="0"/>
+    <stop offset="100%" stop-color="{PRUGNA_950}" stop-opacity="0.75"/>
   </radialGradient>
-  <linearGradient id="scia" gradientUnits="userSpaceOnUse" x1="{900 + dx}" y1="0" x2="{1300 + dx}" y2="0">
-    <stop offset="0%" stop-color="{CREMA}" stop-opacity="0"/>
-    <stop offset="100%" stop-color="{CREMA}" stop-opacity="0.85"/>
+  <linearGradient id="latiG" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+    <stop offset="0.3" stop-color="#fff"/><stop offset="0.7" stop-color="#fff"/>
+    <stop offset="1" stop-color="#fff" stop-opacity="0"/>
   </linearGradient>
-  <filter id="alone" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="{7 * scala:.1f}"/></filter>
-  <filter id="sfoca1" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="0.8"/></filter>
-  <filter id="sfoca2" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="1.6"/></filter>
+  <mask id="lati"><rect width="{w}" height="{h}" fill="url(#latiG)"/></mask>
+  {gradienti}
 </defs>
 <rect width="{w}" height="{h}" fill="{PRUGNA_900}"/>
 <rect width="{w}" height="{h}" fill="url(#luce)"/>
-<g transform="translate({dx},0)">
 {"".join(stelle)}
-</g>
-{scena_neuronale(1360 + dx, 560, scala)}
+{nastri(w, h, k)}
 <rect width="{w}" height="{h}" fill="url(#vignetta)"/>
 </svg>'''
+
+
+def emblema_bianco(altezza):
+    with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as f:
+        percorso = f.name
+    subprocess.run(["rsvg-convert", "-h", str(altezza),
+                    os.path.join(REPO, "branding", "logos", "emblem-ruscalinux-white.svg"),
+                    "-o", percorso], check=True)
+    img = Image.open(percorso).convert("RGBA")
+    os.unlink(percorso)
+    return img
+
+
+def testata(img, font, cx, y, k=1.0, frase=True):
+    """Emblema e nome, centrati insieme su cx; sotto, la frase, centrata.
+    Le misure sono quelle del 1080p, moltiplicate per k."""
+    d = ImageDraw.Draw(img)
+    emblema = emblema_bianco(round(76 * k))
+    nome = ImageFont.truetype(font["syne-extrabold"], round(58 * k))
+    spazio = round(20 * k)
+    b = d.textbbox((0, 0), "ruscalinux", font=nome)
+    largo = emblema.width + spazio + (b[2] - b[0])
+    x = round(cx - largo / 2)
+    img.alpha_composite(emblema, (x, y))
+    # Il nome centrato in verticale sull'emblema (sulla sua parte visibile).
+    yt = y + (emblema.height - (b[3] - b[1])) // 2 - b[1]
+    d.text((x + emblema.width + spazio - b[0], yt), "ruscalinux", font=nome,
+           fill=esadecimale(CREMA))
+    if frase:
+        f = ImageFont.truetype(font["dmsans-regular"], round(22 * k))
+        t = "Free, complete, and ready to go."
+        bf = d.textbbox((0, 0), t, font=f)
+        d.text((round(cx - (bf[2] - bf[0]) / 2) - bf[0], y + emblema.height + round(22 * k)),
+               t, font=f, fill=esadecimale(ROSA_250))
+
+
+def filo(img, cx, y, lungo, k=1.0):
+    """Il filo breve sotto la testata: rosa, sfumato alle estremita'."""
+    strato = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(strato)
+    r, g, b = esadecimale(ROSA_300)[:3]
+    x0 = round(cx - lungo / 2)
+    for i in range(round(lungo)):
+        t = i / max(1, lungo - 1)
+        alfa = round(150 * (1 - abs(2 * t - 1) ** 2.2))
+        d.line([(x0 + i, y), (x0 + i, y + max(1, round(1.5 * k)) - 1)], fill=(r, g, b, alfa))
+    img.alpha_composite(strato)
 
 
 def fondo(font, png):
     rsvg(fondo_svg(), png, W, H)
     img = Image.open(png).convert("RGBA")
-
-    # Testata in alto a sinistra: emblema bianco, nome, frase.
-    with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as f:
-        emblema_png = f.name
-    subprocess.run(["rsvg-convert", "-h", "96",
-                    os.path.join(REPO, "branding", "logos", "emblem-ruscalinux-white.svg"),
-                    "-o", emblema_png], check=True)
-    emblema = Image.open(emblema_png).convert("RGBA")
-    os.unlink(emblema_png)
-    x0 = round(W * MENU["left"])
-    y0 = 92
-    img.alpha_composite(emblema, (x0 - 10, y0))
-
-    d = ImageDraw.Draw(img)
-    nome = ImageFont.truetype(font["syne-extrabold"], 62)
-    frase = ImageFont.truetype(font["dmsans-regular"], 24)
-    xt = x0 - 10 + emblema.width + 22
-    d.text((xt, y0 + 6), "ruscalinux", font=nome, fill=esadecimale(CREMA))
-    d.text((xt + 2, y0 + 78), "Free, complete, and ready to go.", font=frase,
-           fill=esadecimale(ROSA_250))
-
-    # Filo sottile che separa testata e menu: un dettaglio "da strumento".
-    yf = round(H * MENU["top"]) - 30
-    d.line([(x0, yf), (x0 + round(W * MENU["width"]), yf)],
-           fill=esadecimale(ROSA_300, 70), width=2)
+    testata(img, font, W / 2, TESTATA_Y)
+    filo(img, W / 2, FILO_Y, FILO_LUNGO)
     img.convert("RGB").save(png, optimize=True)
 
 
@@ -293,41 +260,24 @@ def fondo(font, png):
 # isolinux (avvio BIOS della ISO): stesso disegno, a 640x480
 # =============================================================================
 # vesamenu scrive con un font fisso di 8x16 pixel: lo schermo e' una griglia
-# di 80 colonne x 30 righe. Testata e filo sono allineati a quella griglia,
-# e il menu parte dalla colonna ISO_COLONNA come il menu GRUB parte dall'8%.
+# di 80 colonne x 30 righe. Il menu e' largo ISO_LARGO colonne e sta al
+# centro: (80 - ISO_LARGO) / 2 colonne a sinistra. Testata e filo sono
+# centrati sullo schermo, il filo sotto la riga ISO_RIGA_FILO.
 ISO_W, ISO_H = 640, 480
-ISO_COLONNA = 4          # menu hshift: 4 colonne = 32 px
-ISO_RIGA_FILO = 7        # il filo sta sotto la riga 7 (y = 128 px)
+ISO_LARGO = 48
+ISO_COLONNA = (80 - ISO_LARGO) // 2      # 16: menu hshift
+ISO_RIGA_FILO = 7        # il filo sta sotto la riga 7 (y = 128 px); il menu
+                         # comincia una riga piu' in basso, staccato dal filo
 
 
 def isolinux_splash(font, png):
     k = 1080 / ISO_H                       # si disegna a 1440x1080 e si riduce
     gw, gh = round(ISO_W * k), 1080
-    rsvg(fondo_svg(gw, gh, dx=-250, scala=0.72), png, gw, gh)
+    rsvg(fondo_svg(gw, gh, k=1.3), png, gw, gh)
     img = Image.open(png).convert("RGBA")
-
-    with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as f:
-        emblema_png = f.name
-    subprocess.run(["rsvg-convert", "-h", str(round(40 * k)),
-                    os.path.join(REPO, "branding", "logos", "emblem-ruscalinux-white.svg"),
-                    "-o", emblema_png], check=True)
-    emblema = Image.open(emblema_png).convert("RGBA")
-    os.unlink(emblema_png)
-    # La barra di selezione parte dalla colonna ISO_COLONNA + 1 (dopo il
-    # bordo invisibile): filo e testata si allineano a quella.
-    x0 = round((ISO_COLONNA + 1) * 8 * k)
-    y0 = round(40 * k)
-    img.alpha_composite(emblema, (x0 - round(4 * k), y0))
-    d = ImageDraw.Draw(img)
-    nome = ImageFont.truetype(font["syne-extrabold"], round(26 * k))
-    frase = ImageFont.truetype(font["dmsans-regular"], round(11 * k))
-    xt = x0 - round(4 * k) + emblema.width + round(10 * k)
-    d.text((xt, y0 + round(2 * k)), "ruscalinux", font=nome, fill=esadecimale(CREMA))
-    d.text((xt + round(1 * k), y0 + round(31 * k)), "Free, complete, and ready to go.",
-           font=frase, fill=esadecimale(ROSA_250))
-    yf = round((ISO_RIGA_FILO + 1) * 16 * k) - round(6 * k)
-    d.line([(x0, yf), (x0 + round(46 * 8 * k) - 1, yf)], fill=esadecimale(ROSA_300, 70),
-           width=round(1 * k))
+    s = 0.5 * k                            # la testata del 1080p, piu' piccola
+    testata(img, font, gw / 2, round(30 * k), k=s, frase=True)
+    filo(img, gw / 2, round(ISO_RIGA_FILO * 16 * k) - round(4 * k), round(30 * 8 * k), k=k)
     img.convert("RGB").resize((ISO_W, ISO_H), Image.LANCZOS).save(png, optimize=True)
 
 
@@ -358,10 +308,10 @@ menu color cmdline     * {argb(VOCE)} {trasp} none
 menu color timeout_msg * {argb(TENUE)} {trasp} none
 menu color timeout     * {argb(ROSA_300)} {trasp} none
 menu color help        * {argb(VOCE)} {trasp} none
-menu width 48
+menu width {ISO_LARGO}
 menu margin 0
-menu hshift {ISO_COLONNA - 1}
-menu vshift {ISO_RIGA_FILO - 1}
+menu hshift {ISO_COLONNA}
+menu vshift {ISO_RIGA_FILO}
 menu rows 14
 menu helpmsgrow 24
 menu helpmsgendrow 25
@@ -465,33 +415,35 @@ message-color: "{VOCE}"
 # 28 px, troppo pesante per questo disegno.
 + label {{
     id = "__timeout__"
-    left = {m["left"]*100:g}%
-    top = 84%
-    width = 40%
+    left = 0
+    top = 85%
+    width = 100%
     height = 30
+    align = "center"
     font = "{f_testo}"
     color = "{TENUE}"
     text = "Starting the selected entry in %d s"
 }}
 
-# Aiuto e versione, in basso.
+# Aiuto e versione, in basso, centrati.
 + label {{
-    left = {m["left"]*100:g}%
-    top = 92%
-    width = 60%
+    left = 0
+    top = 90%
+    width = 100%
     height = 30
+    align = "center"
     font = "{f_testo}"
     color = "{TENUE}"
     text = "↑ ↓  Select      Enter  Start      E  Edit      C  Command line"
 }}
 + label {{
-    left = 72%
-    top = 92%
-    width = 20%
+    left = 0
+    top = 94%
+    width = 100%
     height = 30
-    align = "right"
+    align = "center"
     font = "{f_testo}"
-    color = "{TENUE}"
+    color = "{TRACCIA_TESTO}"
     text = "RuscaLinux {{{{VERSION}}}}"
 }}
 '''
@@ -534,14 +486,11 @@ def anteprima(font, cartella, png):
         alto = f.getbbox("Ag")
         ty = yy + (VOCE_ALTEZZA - (alto[3] - alto[1])) // 2 - alto[1]
         d.text((x + SEL_BX, ty), t, font=f, fill=esadecimale(PRUGNA_900 if i == 0 else VOCE))
-    d.text((x, round(H * 0.84)), "Starting the selected entry in 5 s", font=testo,
-           fill=esadecimale(TENUE))
-    d.text((x, round(H * 0.92)),
-           "↑ ↓  Select      Enter  Start      E  Edit      C  Command line",
-           font=testo, fill=esadecimale(TENUE))
-    v = "RuscaLinux 2.00.0"
-    d.text((round(W * 0.92) - d.textlength(v, font=testo), round(H * 0.92)), v,
-           font=testo, fill=esadecimale(TENUE))
+    for t, y, c in (("Starting the selected entry in 5 s", 0.85, TENUE),
+                    ("↑ ↓  Select      Enter  Start      E  Edit      C  Command line", 0.90, TENUE),
+                    ("RuscaLinux 2.00.0", 0.94, TRACCIA_TESTO)):
+        d.text((round(W / 2 - d.textlength(t, font=testo) / 2), round(H * y)), t,
+               font=testo, fill=esadecimale(c))
     img.convert("RGB").save(png, optimize=True)
 
 
@@ -553,6 +502,7 @@ def main():
     print("Contrasti (WCAG, minimo 4,5:1 per il testo):")
     for nome, a, b in [("voci", VOCE, PRUGNA_900), ("voce selezionata", PRUGNA_900, ROSA_300),
                        ("aiuto e conto alla rovescia", TENUE, PRUGNA_900),
+                       ("versione", TRACCIA_TESTO, PRUGNA_900),
                        ("frase sotto il nome", ROSA_250, PRUGNA_900)]:
         print(f"  {nome:30s} {contrasto(a, b):5.1f}:1")
 
