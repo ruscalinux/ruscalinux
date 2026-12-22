@@ -203,6 +203,44 @@ class TestVolto(unittest.TestCase):
             m.step(1 / 60)
         self.assertIsNone(m.emotion)
 
+    def test_emozione_dura_quanto_la_voce(self):
+        import face
+        m = face.FaceModel(seed=1)
+        m.set_state("thinking")
+        m.set_emotion("malinconica")                    # arriva un attimo prima della voce
+        m.set_state("speaking")
+        for _ in range(60 * 10):
+            m.step(1 / 60)
+        self.assertEqual(m.emotion, "malinconica")      # una frase lunga non la perde
+        m.set_state("listening")
+        self.assertIsNone(m.emotion)                    # chi ascolta ha il volto di chi ascolta
+        m.set_state("speaking")
+        m.set_emotion("dolce")
+        m.set_state("idle")
+        for _ in range(int(60 * (face.EMOTION_TAIL + .2))):
+            m.step(1 / 60)
+        self.assertIsNone(m.emotion)
+
+    def test_battito_di_ciglia(self):
+        """Chiude in fretta e riapre piano, fino in fondo, anche in pausa."""
+        import face
+        m = face.FaceModel(seed=4)
+        m.start_blink(double=False)
+        lids = []
+        while m.blink > 0:
+            m.blink = max(0.0, m.blink - .01)
+            lids.append(m.lid)
+        top = lids.index(max(lids))
+        self.assertGreater(max(lids), .98)
+        self.assertLess(top, len(lids) * .4)
+        m.set_state("paused")
+        n = prev = 0
+        for _ in range(60 * 60):
+            m.step(1 / 60)
+            n += m.blink > prev
+            prev = m.blink
+        self.assertGreater(n, 8)
+
     def test_materializzazione(self):
         import face
         m = face.FaceModel()

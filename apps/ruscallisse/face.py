@@ -52,6 +52,7 @@ POSE = {"stupita": {"gaze": (0.0, -1.5), "mouth": (.42, .32, .8)},
 APPEAR_TIME = 2.8          # secondi della materializzazione
 ODD_EVERY = (6.0, 14.0)    # secondi fra una palpebra strana e l'altra (a riposo)
 ODD_HOLD = (1.6, 3.2)      # quanto resta abbassata
+EMOTION_TAIL = 4.0         # secondi di coda dell'emozione, a riposo, dopo la voce
 
 
 def _approach(cur, target, k, dt):
@@ -69,7 +70,10 @@ class FaceModel:
         self.speech = (0.0, "")          # (ampiezza, visema) dell'audio che suona
         self.emotion = None
         self.emotion_until = 0.0
+        self.emotion_speech = False      # l'emozione dura quanto la voce
         self.blink = 0.0
+        self.blink_time = .2
+        self.double = False              # il prossimo battito è il secondo di una coppia
         self.next_blink = 1.8
         self.mouth_w, self.mouth_h, self.mouth_round = .64, 0.0, 0.0
         self.tilt = self.brow = self.squint = self.smile = 0.0
@@ -78,6 +82,7 @@ class FaceModel:
         self.saccade = (0.0, 0.0)        # piccoli scatti dello sguardo
         self.next_saccade = 1.0
         self.amp = 0.0
+        self.amp_slow = 0.0              # la stessa, lenta: l'intonazione, per le sopracciglia
         self.appear = 1.0                # 1: già comparsa
         self._rnd = random.Random(seed)
         self.odd = 0.0                   # la palpebra strana, da 0 a 1
@@ -85,8 +90,12 @@ class FaceModel:
         self.next_odd = self._rnd.uniform(*ODD_EVERY) * .5
 
     def set_state(self, state):
-        if state in STATES:
-            self.state = state
+        if state not in STATES:
+            return
+        # quando torna ad ascoltare (o la voce si interrompe) l'emozione cade
+        if self.state == "speaking" and state not in ("speaking", "idle") and self.emotion_speech:
+            self.emotion = None
+        self.state = state
 
     def start_appear(self):
         """Fa materializzare il volto dal nulla (con «Animazioni ridotte»
@@ -98,17 +107,33 @@ class FaceModel:
         guarda) cala lenta e storta; l'altro occhio si apre appena."""
         self.odd_until = self.t + (seconds if seconds is not None else self._rnd.uniform(*ODD_HOLD))
 
-    def set_emotion(self, emotion, seconds=4.0):
+    def set_emotion(self, emotion, seconds=None):
+        """Senza seconds l'emozione dura finché Ellittica parla, più EMOTION_TAIL
+        secondi se poi resta a riposo."""
         if emotion in EMOTION:
+            # un cambio d'espressione porta spesso con sé un battito di ciglia
+            if emotion != self.emotion and not self.reduce_motion and self.blink <= 0:
+                self.start_blink(double=False)
             self.emotion = emotion
-            self.emotion_until = self.t + seconds
+            self.emotion_speech = seconds is None
+            self.emotion_until = self.t + (EMOTION_TAIL if seconds is None else seconds)
+
+    def start_blink(self, double=True):
+        """Un battito di ciglia; uno su sette è doppio."""
+        self.blink = 1.0
+        self.blink_time = self._rnd.uniform(.18, .24)
+        self.double = double and not self.reduce_motion and self._rnd.random() < .14
+        self.next_blink = self.blink_time + self._rnd.uniform(.1, .2) if self.double \
+            else self._rnd.uniform(2.4, 5.2)
 
     def step(self, dt):
         self.t += dt
         if self.appear < 1:
             self.appear = 1.0 if self.reduce_motion else min(1.0, self.appear + dt / APPEAR_TIME)
         t, s, rm = self.t, self.state, self.reduce_motion
-        if self.emotion and t > self.emotion_until:
+        if self.emotion and self.emotion_speech and s == "speaking":
+            self.emotion_until = t + EMOTION_TAIL
+        elif self.emotion and t > self.emotion_until:
             self.emotion = None
         # sguardo: una direzione per stato, più piccoli scatti come negli occhi veri
         self.next_saccade -= dt
@@ -134,11 +159,12 @@ class FaceModel:
         # non una rotazione: costa molto meno da disegnare)
         sway = 0.0 if rm or s not in ("idle", "speaking") else math.sin(t * .41) * 1.2 + math.sin(t * 1.13) * .5
         self.sway = _approach(self.sway, sway, .1, dt)
-        brow = {"listening": 1.0, "thinking": .6, "speaking": .35 + self.amp * .45}.get(s, .25)
+        brow = {"listening": 1.0, "thinking": .6, "speaking": .35 + self.amp_slow * .45}.get(s, .25)
         squint = {"listening": .16, "idle": .05}.get(s, 0.0)
         smile = {"listening": .75, "idle": .55, "speaking": .45}.get(s, .3)
         if self.emotion:
             brow, squint, smile = EMOTION[self.emotion]
+            brow += self.amp_slow * .1
         self.tilt = _approach(self.tilt, 0.0 if rm else tilt, .06, dt)
         self.brow = _approach(self.brow, brow, .1, dt)
         self.squint = _approach(self.squint, squint, .08, dt)
@@ -161,13 +187,13 @@ class FaceModel:
         # palpebre
         self.next_blink -= dt
         if self.next_blink <= 0:
-            self.blink = 1.0
-            self.next_blink = 2.3 + self._rnd.random() * 2.7
+            self.start_blink(double=not self.double)
         if self.blink > 0:
-            self.blink = max(0.0, self.blink - dt / .16)
+            self.blink = max(0.0, self.blink - dt / self.blink_time)
         # bocca: visema e ampiezza dell'audio
         amp, vis = self.speech if s == "speaking" else (0.0, "")
         self.amp = _approach(self.amp, min(1.0, amp * 8), .3, dt)
+        self.amp_slow = _approach(self.amp_slow, self.amp, .04, dt)
         w, h, rnd = MOUTH.get(vis, MOUTH["C"])
         if vis == "" and "mouth" in pose:       # bocca a riposo dell'emozione
             w, h, rnd = pose["mouth"]
@@ -179,7 +205,14 @@ class FaceModel:
 
     @property
     def lid(self):
-        b = math.sin(self.blink * math.pi) if self.blink > 0 else 0.0
+        # la palpebra scende in fretta (un terzo del battito) e risale piano
+        p = 1 - self.blink
+        if self.blink <= 0:
+            b = 0.0
+        elif p < .32:
+            b = math.sin(p / .32 * math.pi / 2)
+        else:
+            b = math.cos((p - .32) / .68 * math.pi / 2) ** 1.4
         return max(b, self.squint)
 
     def lid_of(self, side):
