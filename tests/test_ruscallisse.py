@@ -330,6 +330,7 @@ class TestVolto(unittest.TestCase):
             self.assertEqual((s.get_width(), s.get_height()), (box[2] - box[0], box[3] - box[1]), name)
         b = face._img(d["base"])
         self.assertEqual((b.get_width(), b.get_height()), (d["lato"], d["lato"]))
+        check(d["testa"]["file"], d["testa"]["box"])
         for lato in ("sx", "dx"):
             o = d["occhi"][lato]
             for n in [o["bulbo"]] + o["chiuso"]:
@@ -345,13 +346,61 @@ class TestVolto(unittest.TestCase):
         self.assertEqual(len(d["occhi"]["dx"]["strana"]), len(d["occhi"]["dx"]["livelli_strana"]))
         for n in d["occhi"]["dx"]["strana"] + [d["occhi"]["sx"]["aperto"]]:
             check(n, d["occhi"]["dx" if "dx" in n else "sx"]["box"])
+
+        def pieno(name, x, y):
+            """Lo strato ha la pelle, non un buco: alfa piena in (x, y), da 0 a 1."""
+            s = face._img(name)
+            s.flush()
+            i = int(y * (s.get_height() - 1)) * s.get_stride() + int(x * (s.get_width() - 1)) * 4
+            self.assertGreater(s.get_data()[i + 3], 250, f"{name}: buco in {x}, {y}")
+        for lato in ("sx", "dx"):
+            for n in d["occhi"][lato]["chiuso"] + d["occhi"][lato].get("strana", []):
+                pieno(n, .5, .03)
+            for n in d["sopracciglia"][lato]["file"]:
+                pieno(n, .5, .5)
+        for f in d["bocca"]["forme"]:
+            for n in f["file"]:
+                pieno(n, .5, .05)
+                pieno(n, .2, .3)
         forme = {f["nome"] for f in d["bocca"]["forme"]}
         self.assertIn("chiusa", forme)
         for f in d["bocca"]["forme"]:
             self.assertEqual(len(f["file"]), len(d["bocca"]["sorrisi"]))
             for n in f["file"]:
                 check(n, d["bocca"]["box"])
-        self.assertTrue(d["orbita"] and d["sagoma"])
+        self.assertTrue(d["sagoma"])
+
+    def test_si_inclina_solo_la_testa(self):
+        """Il fondo e le spalle stanno fermi, e i bordi non si scoprono mai."""
+        import face
+
+        def disegna(tilt):
+            m = face.FaceModel(reduce_motion=True)
+            m.tilt = tilt
+            s = cairo.ImageSurface(cairo.FORMAT_ARGB32, 500, 500)
+            face.draw(cairo.Context(s), 500, 500, m)
+            s.flush()
+            return bytes(s.get_data()), s.get_stride()
+        (a, st), (b, _) = disegna(0.0), disegna(.05)
+        self.assertEqual(a[400 * st:], b[400 * st:])                # le spalle
+        self.assertEqual(a[:40 * st], b[:40 * st])                  # il fondo
+        self.assertNotEqual(a[150 * st:200 * st], b[150 * st:200 * st])     # la testa
+        for y in (100, 250, 400):
+            for x in (0, 499):
+                self.assertEqual(b[y * st + x * 4 + 3], 255)
+
+    def test_la_testa_parte_e_si_ferma_piano(self):
+        import face
+        m = face.FaceModel(seed=1)
+        m.set_state("listening")
+        prev, passi = m.tilt, []
+        for _ in range(240):
+            m.step(1 / 60)
+            passi.append(abs(m.tilt - prev))
+            prev = m.tilt
+        self.assertLess(passi[0], max(passi) / 2)
+        self.assertLess(max(passi), .003)
+        self.assertLess(passi[-1], .0002)
 
     def test_tempo_di_disegno(self):
         """Il volto non deve togliere il processore ai motori (sezione 1.7.8)."""

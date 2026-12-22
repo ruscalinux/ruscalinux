@@ -34,7 +34,7 @@ done
 python3 - <<'PYEOF' || die "mancano immagini del volto (genera_volto_3d.py)"
 import json, os, sys
 d = json.load(open("volto/volto3d.json"))
-nomi = [d["base"]]
+nomi = [d["base"], d["testa"]["file"]]
 for o in d["occhi"].values():
     nomi += [o["bulbo"]] + o["chiuso"] + o.get("strana", []) + ([o["aperto"]] if "aperto" in o else [])
 for o in d["sopracciglia"].values():

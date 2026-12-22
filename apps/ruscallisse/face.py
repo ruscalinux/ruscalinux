@@ -2,20 +2,21 @@
 # face.py — RuscaLinux OS Apps 2.00.0 — GPL-3.0-or-later
 #
 # Il volto di Ellittica (specifiche, sezione 1.7.8): una donna degli anni
-# Venti che vive in un mondo di parole, renderizzata in 3D con Blender da
+# Venti, renderizzata in 3D con Blender da
 # branding/generators/ruscallisse-volto-3d/ (genera_volto_3d.py).
 # Il suo gesto: ogni tanto la palpebra sinistra di Ellittica (a destra di
 # chi guarda) cala, pesante e storta; il volto resta dolce.
 #
 # Come e' fatto:
-#   - le immagini sono gia' renderizzate, in volto/: la base (posa neutra),
-#     i due bulbi, le palpebre a passi (con il buco dove si vede l'occhio),
-#     le sopracciglia a passi, la meta' bassa del viso per ogni forma della
+#   - le immagini sono gia' renderizzate, in volto/: la base (il fondo, gli
+#     abiti e il collo), la testa con il fondo trasparente (posa neutra), i
+#     due bulbi, le palpebre a passi (con il buco dove si vede l'occhio), le
+#     sopracciglia a passi, la meta' bassa del viso per ogni forma della
 #     bocca e sorriso; volto3d.json dice dove va ognuna;
-#   - a ogni fotogramma Cairo le compone: il bulbo spostato dallo sguardo
-#     sotto la palpebra, fra due passi una dissolvenza, i bordi sfumati;
-#   - quando ascolta il volto si illumina di rosa con il microfono, quando
-#     pensa delle scintille corrono lungo l'orbita delle parole;
+#   - a ogni fotogramma Cairo le compone. Si inclina solo la testa, intorno
+#     al collo, dove sfuma nel busto: il fondo e le spalle stanno fermi;
+#   - quando ascolta una luce rosa si accende dietro di lei con il microfono,
+#     quando pensa la luce respira piano;
 #   - all'avvio si materializza: scie di luce si raccolgono nella sua sagoma
 #     e il ritratto compare.
 #
@@ -76,8 +77,10 @@ class FaceModel:
         self.double = False              # il prossimo battito è il secondo di una coppia
         self.next_blink = 1.8
         self.mouth_w, self.mouth_h, self.mouth_round = .64, 0.0, 0.0
-        self.tilt = self.brow = self.squint = self.smile = 0.0
-        self.sway = 0.0
+        self.brow = self.squint = self.smile = 0.0
+        self.tilt = self._tilt = 0.0     # inclinazione della testa (e il suo passo intermedio)
+        self.sway = 0.0                  # quanto ondeggia la testa a riposo
+        self.luce = 0.0                  # la luce dietro la testa
         self.gaze = (0.0, 0.0)
         self.saccade = (0.0, 0.0)        # piccoli scatti dello sguardo
         self.next_saccade = 1.0
@@ -142,7 +145,7 @@ class FaceModel:
             self.saccade = (0.0, 0.0) if rm else (r.uniform(-1.6, 1.6), r.uniform(-.8, .8))
             self.next_saccade = r.uniform(.6, 2.2)
         if s == "thinking":
-            gaze = (3.0 if rm else math.sin(t * .6) * 4 + 3, -5.5)
+            gaze = (2.0 if rm else math.sin(t * .6) * 3 + 2, -4.5)
         elif s == "listening":
             gaze = (0.0, .5)
         elif s == "paused":
@@ -154,18 +157,22 @@ class FaceModel:
             gaze = (pose["gaze"][0] + gaze[0] * .4, pose["gaze"][1] + gaze[1] * .4)
         self.gaze = (_approach(self.gaze[0], gaze[0], .35, dt), _approach(self.gaze[1], gaze[1], .35, dt))
         # testa, sopracciglia, occhi, sorriso
-        tilt = {"listening": -.08, "thinking": .045}.get(s, pose.get("tilt", 0.0))
-        # a riposo e mentre parla la testa ondeggia appena (uno spostamento,
-        # non una rotazione: costa molto meno da disegnare)
-        sway = 0.0 if rm or s not in ("idle", "speaking") else math.sin(t * .41) * 1.2 + math.sin(t * 1.13) * .5
-        self.sway = _approach(self.sway, sway, .1, dt)
+        tilt = {"listening": -.055, "thinking": .035}.get(s, pose.get("tilt", 0.0))
+        # la testa non sta mai del tutto ferma: tre oscillazioni lente che non
+        # si ripetono insieme, meno di un grado, più piccole quando ascolta
+        sway = 0.0 if rm or s == "paused" else \
+            (math.sin(t * .37) * .0055 + math.sin(t * .83 + 1.3) * .003 + math.sin(t * 1.61 + .4) * .0012) \
+            * (1.0 if s in ("idle", "speaking") else .5)
+        self.sway = _approach(self.sway, sway, .05, dt)
         brow = {"listening": 1.0, "thinking": .6, "speaking": .35 + self.amp_slow * .45}.get(s, .25)
         squint = {"listening": .16, "idle": .05}.get(s, 0.0)
         smile = {"listening": .75, "idle": .55, "speaking": .45}.get(s, .3)
         if self.emotion:
             brow, squint, smile = EMOTION[self.emotion]
             brow += self.amp_slow * .1
-        self.tilt = _approach(self.tilt, 0.0 if rm else tilt, .06, dt)
+        # due filtri in fila: la testa parte e si ferma piano, senza scatti
+        self._tilt = _approach(self._tilt, 0.0 if rm else tilt, .07, dt)
+        self.tilt = _approach(self.tilt, self._tilt, .07, dt)
         self.brow = _approach(self.brow, brow, .1, dt)
         self.squint = _approach(self.squint, squint, .08, dt)
         self.smile = _approach(self.smile, smile, .08, dt)
@@ -184,6 +191,12 @@ class FaceModel:
             self.odd = want if s == "thinking" else 0.0
         else:
             self.odd = _approach(self.odd, want, .035 if want > self.odd else .09, dt)
+        # la luce dietro la testa: il microfono, la voce, il respiro del pensiero
+        luce = {"listening": min(.32, .08 + self.level * .24),
+                "speaking": .04 + self.amp_slow * .08}.get(s, 0.0)
+        if s == "thinking":
+            luce = .13 if rm else .13 + .06 * math.sin(t * 1.6)
+        self.luce = _approach(self.luce, luce, .12, dt)
         # palpebre
         self.next_blink -= dt
         if self.next_blink <= 0:
@@ -224,14 +237,6 @@ class FaceModel:
         if side > 0:
             return lid
         return lid * (1 - self.odd)
-
-    @property
-    def ring(self):
-        if self.state == "listening":
-            return .3 + self.level
-        if self.state == "speaking":
-            return self.amp * .8
-        return 0.0
 
 
 # ── disegno ────────────────────────────────────────────────────────────────
@@ -319,10 +324,14 @@ def _series(cr, files, levels, v, x, y):
 def _layer(cr, box, body):
     """Disegna lo strato (body) nel riquadro, poi lo fonde con i bordi sfumati."""
     x0, y0, x1, y1 = box
+    cr.save()
+    cr.rectangle(x0, y0, x1 - x0, y1 - y0)         # il gruppo grande solo quanto lo strato
+    cr.clip()
     cr.push_group()
     body()
     cr.pop_group_to_source()
     cr.mask_surface(_feather(x1 - x0, y1 - y0), x0, y0)
+    cr.restore()
 
 
 # ── occhi, sopracciglia, bocca ───────────────────────────────────────────────
@@ -378,88 +387,39 @@ def _bocca(cr, m):
 
 
 # ── luci: ascolto e pensiero ────────────────────────────────────────────────
-def _stella(cr, x, y, r, a):
-    cr.move_to(x, y - r)
-    for px, py in ((.22, -.22), (1, 0), (.22, .22), (0, 1), (-.22, .22), (-1, 0), (-.22, -.22), (0, -1)):
-        cr.line_to(x + px * r, y + py * r)
-    cr.close_path()
-    _src(cr, "#ffffff", a)
-    cr.fill()
-    g = cairo.RadialGradient(x, y, 0, x, y, r * 2.2)
-    g.add_color_stop_rgba(0, *_rgb("#f8d7e6", a * .6))
-    g.add_color_stop_rgba(1, *_rgb("#f8d7e6", 0))
-    cr.set_source(g)
-    cr.arc(x, y, r * 2.2, 0, 2 * math.pi)
-    cr.fill()
-
-
 def _luci(cr, m):
-    """Ascolta: una luce rosa si accende con il microfono. Pensa: scintille che
-    corrono lungo l'orbita delle parole. A riposo, ogni tanto una parola brilla."""
-    ring = m.ring
-    orb = D["orbita"]
+    """La luce dietro la testa. Ascolta: si accende con il microfono. Pensa:
+    respira piano. Parla: segue appena la voce."""
+    if m.luce < .004:
+        return
     cr.save()
     cr.set_operator(cairo.OPERATOR_SCREEN)
-    if ring > 0:
-        g = cairo.RadialGradient(500, 470, 150, 500, 470, 620)
-        g.add_color_stop_rgba(0, *_rgb("#f2a7c8", 0))
-        g.add_color_stop_rgba(.5, *_rgb("#f2a7c8", min(.45, .1 + ring * .32)))
-        g.add_color_stop_rgba(1, *_rgb("#f2a7c8", 0))
-        cr.set_source(g)
-        cr.paint()
-    if not m.reduce_motion:
-        t, n = m.t, len(orb)
-        if m.state == "thinking":
-            for k in range(6):
-                f = (t * .16 + k / 6) % 1.0
-                x, y, front = orb[int(f * n) % n]
-                _stella(cr, x, y, 9 if front else 6, .9 if front else .45)
-        else:
-            for k in range(2):
-                ciclo = 4.3 + k * 1.7
-                f = ((t + k * 2.3) % ciclo) / ciclo
-                if f < .25:
-                    x, y, front = orb[(k * 37 + int((t + k * 2.3) / ciclo) * 23) % n]
-                    _stella(cr, x, y, 9, math.sin(f / .25 * math.pi) * (1 if front else .5))
+    g = cairo.RadialGradient(500, 430, 120, 500, 430, 520)
+    g.add_color_stop_rgba(0, *_rgb("#f2a7c8", m.luce))
+    g.add_color_stop_rgba(.35, *_rgb("#f2a7c8", m.luce * .7))
+    g.add_color_stop_rgba(1, *_rgb("#f2a7c8", 0))
+    cr.set_source(g)
+    cr.paint()
     cr.restore()
 
 
-# ── l'immagine ferma, in memoria ─────────────────────────────────────────────
+# ── la base e la testa alla dimensione della finestra, in memoria ────────────
 _CACHE = {}
-_MAX = 8
-TILT_STEP = .004
+_MAX = 6
 
 
-def _base():
-    return _img(D["base"])
-
-
-def _colore_fondo():
-    return tuple(c / 255 for c in D.get("fondo", (35, 7, 22)))
-
-
-def _scaled(px, tilt):
-    """L'immagine ferma alla dimensione della finestra (e inclinata)."""
-    key = (px, tilt)
+def _scaled(name, px):
+    """Un'immagine dello spazio 1000 ridotta per una finestra di px pixel."""
+    key = (px, name)
     surf = _CACHE.pop(key, None)
     if surf is None:
         while len(_CACHE) >= _MAX:
             del _CACHE[next(iter(_CACHE))]
-        surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, px, px)
+        b, k = _img(name), px / 1000
+        surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, math.ceil(b.get_width() * k),
+                                  math.ceil(b.get_height() * k))
         c = cairo.Context(surf)
-        k = px / 1000
         c.scale(k, k)
-        if tilt:
-            # inclinata, l'immagine lascerebbe scoperti gli angoli: sotto, il
-            # colore del fondo del ritratto
-            c.set_source_rgb(*_colore_fondo())
-            c.paint()
-            c.translate(500, 900)
-            c.rotate(tilt)
-            c.scale(1.03, 1.03)                         # e i bordi restano fuori dalla cornice
-            c.translate(-500, -900)
-        b = _base()
-        c.scale(1000 / b.get_width(), 1000 / b.get_height())
         c.set_source_surface(b, 0, 0)
         c.get_source().set_filter(cairo.FILTER_GOOD)
         c.paint()
@@ -486,7 +446,9 @@ def draw(cr, width, height, m):
     cr.set_line_join(cairo.LINE_JOIN_ROUND)
     a = m.appear
     reveal = _smooth((a - .3) / .55) if a < 1 else 1.0
-    br = 0.0 if m.reduce_motion else math.sin(m.t * 1.5) * 1.6
+    # il respiro: il busto si alza appena, dal basso (mai sotto la misura vera,
+    # così i bordi della cornice restano coperti)
+    br = 1.0 if m.reduce_motion else 1.003 + math.sin(m.t * 1.5) * .003
 
     # la cornice: un ritratto con gli angoli arrotondati
     r = 36
@@ -501,29 +463,33 @@ def draw(cr, width, height, m):
     if reveal > 0:
         if reveal < 1:
             cr.push_group()
-        tq = round(m.tilt / TILT_STEP) * TILT_STEP
-        tq = 0.0 if abs(tq) < 1e-9 else round(tq, 4)
         px = max(1, int(round(size * _dev(cr))))
         cr.save()
-        cr.translate(m.sway * 2.5, br)
-        cr.scale(1000 / px, 1000 / px)
-        cr.set_source_surface(_scaled(px, tq), 0, 0)
-        cr.paint()
-        cr.restore()
-        # le parti vive, inclinate con la testa
-        cr.save()
-        cr.translate(m.sway * 2.5, br)
-        cr.translate(500, 900)
-        cr.rotate(tq)
-        if tq:
-            cr.scale(1.03, 1.03)                         # come l'immagine ferma inclinata
-        cr.translate(-500, -900)
+        cr.translate(500, 1000)
+        cr.scale(br, br)
+        cr.translate(-500, -1000)
+
+        def ferma(name, x, y):
+            cr.save()
+            cr.translate(x, y)
+            cr.scale(1000 / px, 1000 / px)
+            cr.set_source_surface(_scaled(name, px), 0, 0)
+            cr.get_source().set_filter(cairo.FILTER_BILINEAR)
+            cr.paint()
+            cr.restore()
+        ferma(D["base"], 0, 0)
+        _luci(cr, m)
+        # la testa, con le parti vive: si inclina intorno al collo
+        px0, py0 = D["testa"]["perno"]
+        cr.translate(px0, py0)
+        cr.rotate(m.tilt + m.sway)
+        cr.translate(-px0, -py0)
+        ferma(D["testa"]["file"], *D["testa"]["box"][:2])
         for lato, s in LATI:
             _occhio(cr, m, lato, s)
         for lato, s in LATI:
             _sopracciglio(cr, m, lato, s)
         _bocca(cr, m)
-        _luci(cr, m)
         cr.restore()
         if reveal < 1:
             cr.pop_group_to_source()
@@ -536,7 +502,7 @@ def draw(cr, width, height, m):
 # ── la materializzazione ──────────────────────────────────────────────────
 def _targets():
     """Punti della sagoma verso cui volano le scie (spazio 1000): il contorno
-    della figura (capelli, viso, spalle), gli occhi, la bocca, l'orbita."""
+    della figura (capelli, viso, spalle), gli occhi e la bocca."""
     pts = [tuple(p) for p in D["sagoma"]]
     for cx, cy in D["punti"]["occhi"]:
         for i in range(12):
@@ -545,8 +511,6 @@ def _targets():
     bx, by = D["punti"]["bocca"]
     for i in range(10):
         pts.append((bx - 22 + i * 5, by + math.sin(i / 9 * math.pi) * 6))
-    orb = D["orbita"]
-    pts += [tuple(orb[i][:2]) for i in range(0, len(orb), 4)]
     return pts
 
 

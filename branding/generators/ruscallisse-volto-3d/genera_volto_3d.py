@@ -8,22 +8,23 @@
 #   (oppure python3 genera_volto_3d.py [opzioni], con il modulo bpy)
 #
 # Opzioni:
-#   --campioni N   campioni di Cycles (96 se omesso)
+#   --campioni N   campioni di Cycles (64 se omesso)
 #   --solo TESTO   solo gli strati il cui nome contiene TESTO (per rifarne alcuni)
 #   --riprendi     salta gli strati che esistono già (per riprendere una generazione interrotta)
 #
 # Crea, in apps/ruscallisse/volto/:
-#   base.png          il ritratto intero, 1000 x 1000, con la posa neutra
+#   base.png          il fondo, gli abiti e il collo, 1000 x 1000: non si inclinano
+#   testa.png         la testa con i capelli, con la posa neutra: il collo sfuma nella base
 #   bulbo-sx/dx.png   i due occhi da soli: face.py li sposta per lo sguardo
 #   occhio-*.png      le palpebre a passi (con il buco dove si vede l'occhio), la palpebra
 #                     strana (a destra di chi guarda: la sinistra di Ellittica), l'occhio
 #                     che si apre un poco
 #   sopracciglio-*.png  le sopracciglia a passi, da aggrottate a altissime
 #   bocca-*.png       la metà bassa del viso per ogni forma della bocca (visemi) e sorriso
-#   volto3d.json      dove va ogni strato, i livelli, l'orbita delle parole, la sagoma
+#   volto3d.json      dove va ogni strato, i livelli, il perno della testa, la sagoma
 # e apps/ruscallisse/ruscallisse.svg, l'icona.
 #
-# Serve: Blender 5 (pacchetto blender), python3-numpy, python3-pil, fonts-freefont-ttf.
+# Serve: Blender 5 (pacchetto blender), python3-numpy, python3-pil.
 # I dati della testa sono quelli CC0 di MakeHuman in makehuman/ (vedi PROVENIENZA.md).
 # Tutto è a seme fisso: la stessa versione di Blender dà le stesse immagini.
 import base64
@@ -58,6 +59,12 @@ BOCCA = {"A": (.70, 1.0, 0.0), "E": (.86, .52, 0.0), "I": (.92, .30, 0.0), "O": 
          "U": (.36, .46, 1.0), "F": (.74, .16, 0.0), "C": (.66, .34, 0.0)}
 APERTURE = [0.55, 1.0]                          # le stesse forme, più o meno aperte
 
+# la testa si inclina da sola, intorno al collo: il riquadro, il perno e la fascia del collo
+# in cui sfuma nel busto (il mento finisce a 662)
+TESTA = [270, 170, 730, 700]
+PERNO = [500, 722]
+SFUMA = (664, 698)
+
 # lati a schermo: «sx» a sinistra di chi guarda (l'occhio destro di Ellittica, chiavi "right"),
 # «dx» a destra di chi guarda (il sinistro di Ellittica, chiavi "left", la palpebra strana)
 LATI = {"sx": ("r", "right", -1), "dx": ("l", "left", 1)}
@@ -88,7 +95,7 @@ def chiavi_sopracciglio(side, b):
 
 def argomenti():
     a = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
-    opt = {"campioni": 96, "solo": None, "riprendi": False}
+    opt = {"campioni": 64, "solo": None, "riprendi": False}
     i = 0
     while i < len(a):
         if a[i] == "--campioni":
@@ -132,6 +139,25 @@ def render(sc, box, path):
     r.use_border = False
 
 
+def sclera_pulita(path, box, centro, iride, chiaro):
+    """Il bulbo da solo resta in ombra dentro l'orbita, e il bianco dell'occhio viene arancione
+    o nero: quando lo sguardo si sposta sembrerebbe un buco. Fuori dall'iride il colore torna
+    quello di una sclera, più scura verso gli angoli, e riempie tutto il riquadro."""
+    im = np.asarray(Image.open(path).convert("RGBA")).astype(np.float32)
+    h, w = im.shape[:2]
+    y, x = np.mgrid[0:h, 0:w] + 0.5
+    dx, dy = x + box[0] - centro[0], y + box[1] - centro[1]
+    ombra = np.clip(1.0 - 0.0085 * np.abs(dx) - 0.012 * np.maximum(0, -dy - 4), 0.45, 1.0)
+    bianco = np.array([176.0, 160.0, 156.0]) * chiaro * ombra[..., None]
+    t = np.clip((np.hypot(dx, dy) - iride) / 2.5, 0, 1)
+    t = (t * t * (3 - 2 * t))[..., None]
+    rgb = im[..., :3] * (1 - t) + bianco * t
+    # il riflesso della luce sulla cornea resta anche se esce dall'iride
+    luce = im[..., :3].min(-1, keepdims=True)
+    rgb = np.maximum(rgb, luce)
+    Image.fromarray(np.dstack([rgb, np.full((h, w), 255.0)]).round().astype(np.uint8), "RGBA").save(path)
+
+
 def tieni(nome, opt):
     p = os.path.join(DEST, nome)
     if opt["solo"] and opt["solo"] not in nome:
@@ -150,7 +176,7 @@ def main():
     sc = scena.Scena(tmp, res=LATO, samples=opt["campioni"])
     print(f"scena pronta in {time.time() - t0:.0f} s", flush=True)
     occhi_3d = {k: (Vector(c), r) for k, (c, r) in sc.eyes.items()}
-    man = {"lato": LATO, "base": "base.png", "occhi": {}, "sopracciglia": {}}
+    man = {"lato": LATO, "base": "base.png", "testa": {"file": "testa.png"}, "occhi": {}, "sopracciglia": {}}
 
     # riquadri: palpebre, sopracciglia (sopra le palpebre), bocca (la metà bassa del viso)
     for lato, (side, _nome, sx) in LATI.items():
@@ -159,15 +185,32 @@ def main():
                                                      -0.014, 0.0105, -0.12))}
         man["sopracciglia"][lato] = {"box": riquadro(sc, piano(c.x, c.z, *sorted((sx * -0.022, sx * 0.037)),
                                                              0.0085, 0.034, -0.115))}
-    man["bocca"] = {"box": riquadro(sc, piano(0, 0, -0.047, 0.047, 0.572, 0.668, -0.13), pad=4),
+    man["bocca"] = {"box": riquadro(sc, piano(0, 0, -0.047, 0.047, 0.568, 0.668, -0.13), pad=4),
                     "sorrisi": SORRISI, "forme": []}
 
     # 1. la base, con la posa neutra
     p = tieni("base.png", opt)
     if p:
         sc.set_pose({})
+        sc.mostra("busto")
         render(sc, [0, 0, LATO, LATO], p)
+        im = Image.open(p).convert("RGB")
+        im.save(p)
         print("base.png", flush=True)
+    man["testa"]["box"] = TESTA
+    man["testa"]["perno"] = PERNO
+    p = tieni("testa.png", opt)
+    if p:
+        sc.set_pose({})
+        sc.mostra("testa")
+        render(sc, TESTA, p)
+        im = Image.open(p)
+        a = np.asarray(im).astype(np.float32).copy()
+        y = np.arange(TESTA[1], TESTA[3]) + 0.5
+        t = np.clip((y - SFUMA[0]) / (SFUMA[1] - SFUMA[0]), 0, 1)
+        a[..., 3] *= (1 - t * t * (3 - 2 * t))[:, None]
+        Image.fromarray(a.round().astype(np.uint8)).save(p)
+        print("testa.png", flush=True)
 
     # 2. i bulbi da soli (il resto invisibile alla camera ma non alla luce: le ombre restano),
     #    con un fondo di sclera più largo, così lo sguardo può spostarli senza scoprire il vuoto
@@ -190,14 +233,16 @@ def main():
             o.visible_camera = False
         sc.sc.render.film_transparent = True
         render(sc, man["occhi"][lato]["box"], p)
-        sc.sc.render.film_transparent = False
-        for o in tolti + altri:
-            o.visible_camera = True
+        a, b = (sc.project(ctr + Vector((k * rad * 0.52, -rad * 0.85, 0))) for k in (0, 1))
+        sclera_pulita(p, man["occhi"][lato]["box"], man["occhi"][lato]["centro"], abs(b[0] - a[0]),
+                      1.0 if lato == "sx" else 0.8)              # la luce viene da sinistra
+        sc.mostra("tutto")
         bpy.data.objects.remove(fondo)
         print(p, flush=True)
 
     # 3. le palpebre: i bulbi sono «holdout», cioè buchi trasparenti da cui face.py fa vedere
     #    il bulbo spostato dallo sguardo
+    sc.mostra("testa")
     for side in sc.eyeballs:
         for o in sc.eyeballs[side][:2]:
             o.is_holdout = True
@@ -264,19 +309,20 @@ def main():
                 print(nome_f, flush=True)
         man["bocca"]["forme"].append({"nome": nome_v, "w": w, "h": h, "r": r, "file": files})
 
-    # 6. per face.py: quanto si sposta l'occhio, l'orbita delle parole, la sagoma, il fondo
+    # 6. per face.py: quanto si sposta l'occhio, la sagoma, il fondo
+    sc.mostra("tutto")
     eb, co, ctr, rad = sc.eyeballs["l"]
     a = sc.project(ctr + Vector((0, -rad, 0)))
     b = sc.project(ctr + Vector((rad * math.sin(math.radians(12)), -rad * math.cos(math.radians(12)), 0)))
     man["sguardo_px"] = round(abs(b[0] - a[0]) / 5.0, 3)     # 5 unità di FaceModel = 12 gradi
-    from parole import ORBITA_C
-    man["orbita"] = [list(sc.project(p)) + [1 if p.y < ORBITA_C.y else 0] for p in sc.orbit]
     man["punti"] = {"occhi": [man["occhi"][l]["centro"] for l in ("sx", "dx")],
                     "bocca": list(sc.project(Vector((0, -0.135, 0.628))))}
     man["sagoma"] = sagoma(sc, opt)
     base = os.path.join(DEST, "base.png")
     if os.path.exists(base):
-        im = Image.open(base).convert("RGB")
+        im = Image.open(base).convert("RGBA")
+        im.alpha_composite(Image.open(os.path.join(DEST, "testa.png")), tuple(TESTA[:2]))
+        im = im.convert("RGB")
         man["fondo"] = list(im.getpixel((12, 12)))          # in alto a sinistra: il fondo
         icona(sc, im)
     with open(os.path.join(DEST, "volto3d.json"), "w", encoding="utf-8") as f:
@@ -286,9 +332,9 @@ def main():
 
 def sagoma(sc, opt):
     """Punti del contorno della figura (per la materializzazione): un render piccolo senza
-    sfondo e senza parole, poi i pixel del bordo."""
+    sfondo, poi i pixel del bordo."""
     cache = os.path.join(sc.tmpdir, "sagoma.png")
-    nascosti = [o for o in bpy.data.objects if o.name == "sfondo" or o.type == "FONT"]
+    nascosti = [o for o in bpy.data.objects if o.name == "sfondo"]
     for o in nascosti:
         o.hide_render = True
     r = sc.sc.render

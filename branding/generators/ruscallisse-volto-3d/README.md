@@ -9,8 +9,7 @@ blender --background --python branding/generators/ruscallisse-volto-3d/genera_vo
 blender --background --python branding/generators/ruscallisse-volto-3d/genera_volto_3d.py -- --solo bocca
 ```
 
-Servono i pacchetti `blender`, `python3-numpy`, `python3-pil` e
-`fonts-freefont-ttf`. La generazione completa richiede circa un'ora su due
+Servono i pacchetti `blender`, `python3-numpy` e `python3-pil`. La generazione completa richiede circa un'ora su due
 processori, molto meno con più processori. Le immagini vanno in
 `apps/ruscallisse/volto/`, l'icona in `apps/ruscallisse/ruscallisse.svg`:
 entrambe si mettono nel repository, perché i pacchetti non usano Blender.
@@ -22,10 +21,10 @@ entrambe si mettono nel repository, perché i pacchetti non usano Blender.
 | `testa.py`, `mh.py` | la testa dai dati CC0 di MakeHuman e le chiavi di forma delle espressioni |
 | `capelli.py` | il caschetto a onde, fatto di peli veri |
 | `abiti.py` | cappotto, abito, catenina, gli orecchini con l'aeroplanino |
-| `parole.py` | l'orbita di parole, le lettere che si staccano, la lettera sul cappotto, lo sfondo |
+| `denti.py` | i denti, uno per uno, e la gengiva |
+| `sfondo.py` | il fondo prugna, senza scritte |
 | `nodi.py` | un piccolo linguaggio per scrivere i materiali come conti |
 | `makehuman/` | i dati CC0 della testa (vedi `PROVENIENZA.md`) |
 
-Tutto è a seme fisso. I testi sul cappotto e nell'orbita sono originali,
-scritti per RuscaLinux. Ellittica è un personaggio inventato: la scena non
+Tutto è a seme fisso. Ellittica è un personaggio inventato: la scena non
 copia nessuna persona reale né nessun film o costume esistente.

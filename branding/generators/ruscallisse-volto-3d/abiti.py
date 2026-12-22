@@ -159,14 +159,14 @@ def masked(mat, keep_fn):
 
 
 def dress_and_coat(body, palette, only=None):
-    DT, CT, CB, LW = 0.537, 0.548, 0.566, 0.050
+    DT, CT, CB, LW = 0.556, 0.566, 0.566, 0.050
     E = 0.0004                                     # sfumatura del bordo (antialias)
 
     def below(z, top):
         return 1 - z.smooth(top - E, top + E)
 
-    def outside_v(x, y, z, k, apex, extra=0.0):
-        w = (z - apex) * k
+    def outside_v(x, y, z, k, apex, extra=0.0, largo=0.066):
+        w = ((z - apex) * k).min(largo)          # in alto lo scollo resta vicino al collo
         front = 1 - y.smooth(-0.004, 0.004)
         inside = 1 - (x.abs() - w - extra).smooth(-E, E)
         return 1 - inside * front * z.smooth(apex - E, apex + E)
@@ -185,7 +185,7 @@ def dress_and_coat(body, palette, only=None):
         scal = (z * 140).sin().abs() * 0.0045 + LW
         band = 1 - outside_v(x, y, z, 1.15, 0.452, scal)     # dentro la fascia larga
         frontband = band * (1 - y.smooth(-0.004, 0.004))
-        back = y.smooth(0.02, 0.04) * z.smooth(CB - 0.03 - E, CB - 0.03 + E)
+        back = y.smooth(-0.004, 0.004) * z.smooth(CB - 0.03 - E, CB - 0.03 + E)
         return coat_keep(x, y, z) * frontband.max(back)
 
     keep_all = lambda c: c.z < 0.575

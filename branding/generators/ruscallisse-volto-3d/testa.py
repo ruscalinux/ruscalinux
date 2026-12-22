@@ -50,11 +50,23 @@ def tpath(rel):
     return ("cheek/" if "cheek" in rel else "eyes/") + rel
 
 
+def spalle(V):
+    """Il corpo di MakeHuman ha le braccia aperte: viste di fronte, le spalle sembrano
+    larghissime. Oltre la base del collo si stringono e scendono, come con le braccia lungo
+    i fianchi. Coordinate di MakeHuman (decimetri, y in alto); la testa non si tocca."""
+    a = np.maximum(0.0, np.abs(V[:, 0]) - 0.80)
+    fuori = 0.78 * (1 - np.exp(-a / 0.78))              # al massimo circa 16 cm dal centro
+    sotto = V[:, 1] < 5.8
+    V[sotto, 0] = np.where(a > 0, np.sign(V[:, 0]) * (0.80 + fuori), V[:, 0])[sotto]
+    V[sotto, 1] -= (0.30 * np.minimum(a - fuori, 1.2))[sotto]
+
+
 def build_shape():
     V0, VT, F = mh.read_obj()
     V = V0.copy()
     for r, w in MACRO + SHAPE:
         mh.apply(V, tpath(r), w)
+    spalle(V)
     return V, VT, F
 
 

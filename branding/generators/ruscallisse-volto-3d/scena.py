@@ -1,7 +1,7 @@
 # scena.py — RuscaLLisse — GPL-3.0-or-later
 #
 # La scena di Ellittica in Blender: pelle e trucco, occhi, ciglia e sopracciglia (peli veri),
-# capelli, abiti, gioielli, il mondo di parole, luci e camera. La scena si costruisce una
+# capelli, denti, abiti, gioielli, sfondo, luci e camera. La scena si costruisce una
 # volta (Scena()); set_pose() cambia le chiavi di forma e rifà ciglia e sopracciglia, che
 # seguono la pelle. Il trucco segue la pelle da solo (coordinate di riposo, attributo "rest").
 import math
@@ -149,6 +149,20 @@ def skin_material(eyes):
     fine = S(nt, noise(nt, tc.outputs["Object"], 700, 4, 0.6))
     nt.links.new((S(nt, pores.outputs["Distance"]) * 0.6 + fine * 0.4).sock, bump.inputs["Height"])
     nt.links.new(bump.outputs[0], b.inputs["Normal"])
+    # il busto da solo (strato «base»): la testa sopra il collo sparisce per la camera, ma
+    # fa ancora ombra. Lo accende Scena.mostra().
+    taglia = nt.nodes.new("ShaderNodeValue")
+    taglia.name = "taglia-testa"
+    taglia.outputs[0].default_value = 0.0
+    lp = nt.nodes.new("ShaderNodeLightPath")
+    via = z.smooth(0.603, 0.605).max(z.smooth(0.583, 0.585) * y.smooth(-0.084, -0.086))
+    via = via * S(nt, taglia.outputs[0]) * S(nt, lp.outputs["Is Camera Ray"])
+    tr = nt.nodes.new("ShaderNodeBsdfTransparent")
+    mix = nt.nodes.new("ShaderNodeMixShader")
+    nt.links.new(via.sock, mix.inputs[0])
+    nt.links.new(b.outputs[0], mix.inputs[1])
+    nt.links.new(tr.outputs[0], mix.inputs[2])
+    nt.links.new(mix.outputs[0], nt.nodes["Material Output"].inputs["Surface"])
     return m
 
 
@@ -189,7 +203,7 @@ def flat_mat(name, color, rough=0.5, sss=0.0, coat=0.0):
 
 
 def hair_material():
-    """Prugna scuro con riflessi ciliegia: melanina scura con una tinta prugna."""
+    """Prugna scuro con riflessi ciliegia."""
     m = bpy.data.materials.new("capelli")
     m.use_nodes = True
     nt = m.node_tree
@@ -197,14 +211,13 @@ def hair_material():
         nt.nodes.remove(n)
     out = nt.nodes.new("ShaderNodeOutputMaterial")
     h = nt.nodes.new("ShaderNodeBsdfHairPrincipled")
-    h.parametrization = "MELANIN"
-    h.inputs["Melanin"].default_value = 0.9
-    h.inputs["Melanin Redness"].default_value = 0.25
-    h.inputs["Tint"].default_value = lin("#9a3c78")
-    h.inputs["Roughness"].default_value = 0.22
-    h.inputs["Random Color"].default_value = 0.12
-    h.inputs["Random Roughness"].default_value = 0.3
-    h.inputs["Coat"].default_value = 0.15
+    h.parametrization = "COLOR"
+    info = nt.nodes.new("ShaderNodeHairInfo")
+    nt.links.new(mix_color(nt, S(nt, info.outputs["Random"]) ** 1.6, lin("#12050c"), lin("#3e1429")),
+                 h.inputs["Color"])
+    h.inputs["Roughness"].default_value = 0.30
+    h.inputs["Radial Roughness"].default_value = 0.40
+    h.inputs["Random Roughness"].default_value = 0.25
     nt.links.new(h.outputs[0], out.inputs[0])
     return m
 
@@ -300,7 +313,8 @@ class Scena:
     def __init__(self, tmpdir, res=1000, samples=96):
         import capelli
         import abiti as A
-        import parole
+        import denti
+        import sfondo
         self.tmpdir = tmpdir
         parts, eyes = testa.build()
         self.parts, self.eyes = parts, eyes
@@ -308,17 +322,13 @@ class Scena:
         body = self.body = parts["corpo"]
         body.data.materials.append(skin_material(eyes))
         sub = self.sub = body.modifiers.new("sub", "SUBSURF"); sub.levels = 1; sub.render_levels = 2
-        # bocca: denti un po' più piccoli e scuri, lingua, una cavità scura dietro le labbra
-        teeth = flat_mat("denti", (0.40, 0.36, 0.30), 0.35, 0.3, coat=0.2)
+        # bocca: denti uno per uno, lingua, una cavità scura dietro le labbra
         for n in ("helper-upper-teeth", "helper-lower-teeth"):
-            o = parts[n]
-            o.data.materials.append(teeth)
-            ctr = Vector(np.array([v.co for v in o.data.vertices]).mean(0))
-            for v in o.data.vertices:
-                v.co = ctr + (v.co - ctr) * Vector((0.88, 0.95, 0.7))
-        parts["helper-tongue"].data.materials.append(flat_mat("lingua", (0.45, 0.12, 0.12), 0.35, 0.5))
-        for n in ("helper-upper-teeth", "helper-lower-teeth", "helper-tongue"):
-            s2 = parts[n].modifiers.new("sub", "SUBSURF"); s2.levels = 1; s2.render_levels = 2
+            bpy.data.objects.remove(parts.pop(n))
+        self.arcate = denti.build()
+        self.lingua = parts["helper-tongue"]
+        self.lingua.data.materials.append(flat_mat("lingua", (0.42, 0.13, 0.13), 0.4, 0.5))
+        s2 = self.lingua.modifiers.new("sub", "SUBSURF"); s2.levels = 1; s2.render_levels = 2
         bpy.ops.mesh.primitive_uv_sphere_add(radius=0.016, location=(0, -0.106, 0.672), segments=32, ring_count=16)
         cav = bpy.context.object; cav.name = "cavita"; cav.scale = (1.3, 1.0, 0.85)
         bpy.ops.object.shade_smooth()
@@ -370,24 +380,31 @@ class Scena:
         self.brow_mat = flat_mat("peli-sopracciglia", BROW_COL, 0.5)
         self.curves = []
 
-        # capelli, abiti, gioielli, parole
-        hs = capelli.make_sleek(body, guides=950)
-        make_curves("capelli", hs, 0.00006, 0.00003, hair_material())
-        tips = [st[-1] for st in hs if st[-1][2] < 0.66 and abs(st[-1][0]) > 0.04]
+        # capelli, abiti, gioielli, sfondo
+        self.capelli = make_curves("capelli", capelli.make_sleek(body), 0.00007, 0.00003, hair_material())
         pal = {"abito": A.fabric("velluto", lin("#7a2357"), sheen=1.0, rough=0.7, scale=1400, bump=0.15),
                "cappotto": A.fabric("lana", lin("#f6e4ec"), sheen=0.6, rough=0.9, scale=700, bump=0.4),
                "risvolto": A.fabric("risvolto", lin("#f8d7e6"), sheen=0.8, rough=0.7, scale=1100, bump=0.25)}
         A.dress_and_coat(body, pal)
-        parole.build(tips, [pal["cappotto"], pal["risvolto"]], tmpdir)
-        self.orbit = parole.orbit_points()
+        self.sfondo = sfondo.build()
         gold = A.metal("oro", (0.83, 0.62, 0.32, 1), 0.2)
         enamel = A.plain("smalto", lin("#7a2357"), 0.15, coat=1.0)
         pend, n = A.surface_point(body, (0, 0, 0.492), (0, 1, 0), 0.004)
         chain = []
         for k in range(41):
             a = (k / 40 - 0.5) * 2
-            q, _ = A.surface_point(body, (0.047 * a, 0, 0.492 + 0.054 * abs(a) ** 1.6), (0, 1, 0), 0.0035)
-            chain.append(q)
+            # davanti posa sul petto; ai lati gira intorno al collo e sparisce dietro
+            f = max(0.0, abs(a) - 0.75) / 0.25
+            g = math.radians(100 * f)
+            z = 0.492 + 0.056 * min(1.0, abs(a) / 0.9) ** 1.6 + 0.010 * f
+            q, _ = A.surface_point(body, (0.041 * abs(a) / 0.75 if f == 0 else 0.0, 0, z), (0, 1, 0),
+                                   0.0035 + 0.0065 * min(1.0, abs(a) / 0.4))
+            if f:
+                d = Vector((math.sin(math.radians(48) + g), -math.cos(math.radians(48) + g), 0))
+                q, _ = A.surface_point(body, Vector((0, -0.020, z)), -d, 0.0095)
+            chain.append(Vector((math.copysign(q.x, a), q.y, q.z)))
+        for _ in range(4):                           # niente spigoli dove gira intorno al collo
+            chain[1:-1] = [(p + q * 2 + r) / 4 for p, q, r in zip(chain, chain[1:], chain[2:])]
         A.tube("catenina", chain, 0.00035, gold, res=4)
         A.orbit("ciondolo", pend + Vector((0, -0.001, -0.009)), 0.0085, 0.0052,
                 Matrix.Rotation(math.radians(-18), 4, "Y"), 0.0007, gold, enamel, dot_t=0.62, dot_r=0.0016)
@@ -395,7 +412,7 @@ class Scena:
         paper = A.plain("carta", lin("#f6e4ec"), 0.6)
         edge = A.plain("bordo-prugna", lin("#3a1028"), 0.4)
         for sx in (1, -1):
-            A.aeroplanino(f"orecchino-{'l' if sx > 0 else 'r'}", Vector((sx * 0.086, -0.040, 0.632)), 0.0065,
+            A.aeroplanino(f"orecchino-{'l' if sx > 0 else 'r'}", Vector((sx * 0.073, -0.052, 0.617)), 0.0065,
                           (math.radians(-12), math.radians(sx * 18), math.radians(sx * 10)), paper, edge, gold)
 
         # luce: da sinistra in alto e da dietro, come nei ritratti di studio
@@ -406,8 +423,8 @@ class Scena:
             o = bpy.data.objects.new(name, lt); sc.collection.objects.link(o); o.location = loc
             o.rotation_euler = (target - Vector(loc)).to_track_quat("-Z", "Y").to_euler()
         light("chiave", (-0.7, -0.75, 1.05), 80, 1.0, (1.0, 0.86, 0.74))
-        light("controluce", (0.35, 0.55, 0.95), 70, 0.35, (1.0, 0.62, 0.78))
-        light("controluce2", (-0.4, 0.5, 0.85), 35, 0.35, (1.0, 0.62, 0.78))
+        light("controluce", (0.35, 0.55, 0.95), 26, 0.35, (1.0, 0.66, 0.74))
+        light("controluce2", (-0.4, 0.5, 0.85), 13, 0.35, (1.0, 0.66, 0.74))
         light("riempimento", (0.7, -0.7, 0.62), 1.5, 1.2, (0.95, 0.9, 1.0))
         sc.world = bpy.data.worlds.new("mondo"); sc.world.use_nodes = True
         sc.world.node_tree.nodes["Background"].inputs[0].default_value = lin("#230716")
@@ -419,7 +436,7 @@ class Scena:
         co.rotation_euler = (LOOK - co.location).to_track_quat("-Z", "Y").to_euler()
         cam.dof.use_dof = True
         cam.dof.focus_distance = (co.location - FOCUS).length
-        cam.dof.aperture_fstop = 2.8
+        cam.dof.aperture_fstop = 6.3
 
         sc.render.engine = "CYCLES"
         sc.cycles.device = "CPU"
@@ -449,6 +466,10 @@ class Scena:
             k.value = 0.0
         for k, v in keys.items():
             kb[k].value = v
+        # i denti di sotto e la lingua scendono con la mandibola (chiave mouth-open)
+        a = kb["mouth-open"].value
+        self.arcate[1].location = (0, 0.013 * a, -0.0215 * a)
+        self.lingua.location = (0, 0.010 * a, -0.0170 * a)
         for ob in self.curves:
             bpy.data.objects.remove(ob)
         self.sub.show_viewport = False
@@ -482,6 +503,24 @@ class Scena:
         self.curves = [make_curves("ciglia", strands, 0.00013, 0.00002, self.lash_mat),
                        make_curves("sopracciglia", brow_strands(self.body, self.eyes, P, rng),
                                    0.00006, 0.000012, self.brow_mat)]
+        for ob in self.curves:                       # come i capelli (mostra())
+            ob.visible_camera = self.capelli.visible_camera
+
+    # -- strati
+    BUSTO = ("abito", "cappotto", "risvolto", "catenina", "ciondolo", "sfondo")
+
+    def mostra(self, che):
+        """Che cosa vede la camera: "tutto", "busto" (fondo, abiti e collo) o "testa" (con il
+        fondo trasparente). Il resto non si vede ma fa ancora luce e ombra."""
+        self.body.visible_camera = True              # la pelle si vede sempre (o è tagliata)
+        for o in bpy.data.objects:
+            if o.type not in ("MESH", "CURVES", "CURVE") or o == self.body:
+                continue
+            busto = o.name.startswith(self.BUSTO)
+            o.visible_camera = che == "tutto" or busto == (che == "busto")
+        nt = self.body.data.materials[0].node_tree
+        nt.nodes["taglia-testa"].outputs[0].default_value = 1.0 if che == "busto" else 0.0
+        self.sc.render.film_transparent = che == "testa"
 
     # -- dal mondo all'immagine
     def project(self, p):
