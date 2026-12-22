@@ -200,7 +200,8 @@ class FaceModel:
         if s == "speaking" and vis not in ("", "M"):
             h *= max(.4, min(1.15, self.amp * 1.3))
         self.mouth_w = _approach(self.mouth_w, w, .35, dt)
-        self.mouth_h = _approach(self.mouth_h, h, .35, dt)
+        # m, b, p durano pochissimo: le labbra devono fare in tempo a toccarsi
+        self.mouth_h = _approach(self.mouth_h, h, .5 if vis == "M" else .35, dt)
         self.mouth_round = _approach(self.mouth_round, rnd, .3, dt)
 
     @property

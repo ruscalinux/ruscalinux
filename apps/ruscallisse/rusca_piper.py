@@ -284,6 +284,29 @@ def _rms(samples):
     return math.sqrt(sum(s * s for s in samples) / len(samples)) / 32768.0
 
 
+def sentence_gap(text):
+    """Il silenzio dopo una frase, in secondi, secondo la punteggiatura finale."""
+    end = text.rstrip().rstrip("»\"”')")
+    if end.endswith(("…", "...")):
+        return 0.42
+    return {"?": 0.38, "!": 0.30, ".": 0.28, ";": 0.24, ":": 0.24, ",": 0.14}.get(end[-1:], 0.20)
+
+
+def spread_visemes(levels, visemes):
+    """Un visema per blocco d'audio, per le voci senza allineamenti: la durata
+    si divide fra i fonemi contando solo i blocchi in cui si sente la voce
+    (nei silenzi la bocca è chiusa)."""
+    out = [""] * len(levels)
+    said = [v for v in visemes if v]
+    floor = max(0.005, max(levels, default=0.0) * 0.08)
+    voiced = [i for i, a in enumerate(levels) if a >= floor]
+    if not said or not voiced:
+        return out
+    for j, i in enumerate(voiced):
+        out[i] = said[j * len(said) // len(voiced)]
+    return out
+
+
 class Speaker:
     """Voce caricata e riproduzione. say() mette una frase in coda;
     stop() fa tacere subito; busy dice se sta ancora parlando."""
@@ -370,16 +393,17 @@ class Speaker:
             for v, count in visemes:
                 acc += count
                 bounds.append((acc, v))
-        for b in range(blocks):
-            chunk = samples[b * step:(b + 1) * step]
-            if timed:
-                mid = b * step + step // 2
-                v = next((vv for end, vv in bounds if mid < end), "")
-            else:
-                v = visemes[min(len(visemes) - 1, b * len(visemes) // blocks)] if visemes else ""
-            self.timeline.append((start + PLAY_LATENCY + b * BLOCK, _rms(chunk), v))
-        if gen != self._gen:
-            return
+        levels = [_rms(samples[b * step:(b + 1) * step]) for b in range(blocks)]
+        if timed:
+            shapes = [next((v for end, v in bounds if b * step + step // 2 < end), "")
+                      for b in range(blocks)]
+        else:
+            shapes = spread_visemes(levels, visemes)
+        with self._lock:              # stop() svuota la linea del tempo da un altro thread
+            if gen != self._gen:
+                return
+            self.timeline.extend((start + PLAY_LATENCY + b * BLOCK, levels[b], shapes[b])
+                                 for b in range(blocks))
         try:
             play.stdin.write(data)
             play.stdin.flush()
@@ -409,8 +433,7 @@ class Speaker:
                         self.first_audio = time.monotonic()
                     self._write(pcm, vis, gen)
                 if gen == self._gen:
-                    gap = 0.35 if text.rstrip().endswith("?") else 0.2
-                    self._silence(max(gap, pause or 0.0), gen)
+                    self._silence(max(sentence_gap(text), pause or 0.0), gen)
             except Exception as e:                       # noqa: BLE001
                 self._report("err_voice", f"{type(e).__name__}: {e}")
             finally:
@@ -449,7 +472,8 @@ class Speaker:
 
     def stop(self):
         """Tace subito: scarta la coda e chiude la riproduzione."""
-        self._gen += 1
+        with self._lock:
+            self._gen += 1
         try:
             while True:
                 self._q.get_nowait()
@@ -465,15 +489,16 @@ class Speaker:
                 pass
         with self._lock:
             self._end = 0.0
-        self.timeline.clear()
+            self.timeline.clear()
 
     def level_at(self, t):
         """(ampiezza, visema) da mostrare all'istante t."""
-        tl = self.timeline
-        while len(tl) > 1 and tl[1][0] <= t:
-            tl.popleft()
-        if tl and tl[0][0] <= t < tl[0][0] + BLOCK * 1.5:
-            return tl[0][1], tl[0][2]
+        with self._lock:
+            tl = self.timeline
+            while len(tl) > 1 and tl[1][0] <= t:
+                tl.popleft()
+            if tl and tl[0][0] <= t < tl[0][0] + BLOCK * 1.5:
+                return tl[0][1], tl[0][2]
         return 0.0, ""
 
     def close(self):

@@ -203,6 +203,18 @@ class TestVolto(unittest.TestCase):
             m.step(1 / 60)
         self.assertIsNone(m.emotion)
 
+    def test_le_labbra_si_toccano_sulla_m(self):
+        import face
+        m = face.FaceModel()
+        m.set_state("speaking")
+        m.speech = (0.1, "A")
+        for _ in range(30):
+            m.step(1 / 60)
+        m.speech = (0.05, "M")                          # una m vera: circa 70 ms
+        for _ in range(4):
+            m.step(1 / 60)
+        self.assertLess(m.mouth_h, .1)
+
     def test_emozione_dura_quanto_la_voce(self):
         import face
         m = face.FaceModel(seed=1)
@@ -710,6 +722,22 @@ class TestRuscapiperStream(unittest.TestCase):
         with self.assertRaises(self.rp.PiperError) as e:
             self.rp.Speaker(self.voice, 1.0)
         self.assertEqual(e.exception.key, "err_no_piper")
+
+    def test_pausa_secondo_la_punteggiatura(self):
+        g = self.rp.sentence_gap
+        self.assertGreater(g("E poi…"), g("Come stai?"))
+        self.assertGreater(g("Come stai?"), g("Sto bene."))
+        self.assertGreater(g("Sto bene."), g("Prima la luce,"))
+        self.assertEqual(g("«Come stai?»"), g("Come stai?"))
+        self.assertGreater(g(""), 0)
+
+    def test_visemi_solo_dove_si_sente_la_voce(self):
+        levels = [0, 0, .1, .1, 0, 0, .1, .1, .1, .1, 0]
+        self.assertEqual(self.rp.spread_visemes(levels, ["A", "", "M", "O"]),
+                         ["", "", "A", "A", "", "", "M", "M", "O", "O", ""])
+        self.assertEqual(self.rp.spread_visemes([0, 0], ["A"]), ["", ""])
+        self.assertEqual(self.rp.spread_visemes([.1], []), [""])
+        self.assertEqual(self.rp.spread_visemes([], ["A"]), [])
 
     def test_segmenti(self):
         seg = self.rp.segments([ord("a"), ord("a"), 0, ord("m"), 0, ord("o")], [10, 5, 7, 20])
