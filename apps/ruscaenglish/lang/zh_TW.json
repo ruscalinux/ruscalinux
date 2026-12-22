@@ -224,5 +224,8 @@
   "note_save": "儲存回答",
   "read_scene": "閱讀場景",
   "read_sub": "閱讀對話，找出最後的問題。",
-  "scene_done": "結束場景並回到房間"
+  "scene_done": "結束場景並回到房間",
+  "video": "影片",
+  "show_video": "顯示影片",
+  "show_video_sub": "在句子上方顯示檔案的影片。如果字幕是畫面的一部分，請關閉。"
 }

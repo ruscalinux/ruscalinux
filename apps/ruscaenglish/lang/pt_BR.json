@@ -224,5 +224,8 @@
   "note_save": "Salvar resposta",
   "read_scene": "Ler a cena",
   "read_sub": "Leia o diálogo e encontre a pergunta final.",
-  "scene_done": "Concluir a cena e voltar ao quarto"
+  "scene_done": "Concluir a cena e voltar ao quarto",
+  "video": "Vídeo",
+  "show_video": "Mostrar o vídeo",
+  "show_video_sub": "O vídeo do arquivo acima da frase. Desative-o se as legendas fizerem parte da imagem."
 }

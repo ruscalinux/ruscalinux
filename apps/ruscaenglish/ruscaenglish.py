@@ -84,6 +84,7 @@ THEMES = ("system", "light", "dark")
 DEFAULTS = {
     "whisper_model": "", "whisper_gpu": False, "whisper_device": "",
     "dictation_mode": "free", "speed": 1.0, "autoplay": True, "subtitles": True,
+    "show_video": True,
     "vosk_model": "", "llm_model": "", "llm_gpu": False,
     "width": 760, "height": 760, "maximized": False, "theme": "system",
 }
@@ -325,7 +326,8 @@ class EnglishWindow(Adw.ApplicationWindow):
         self.player_error = ""
         if player is not None:
             try:
-                self.player = player.SentencePlayer(self._on_playing, self._on_player_error)
+                self.player = player.SentencePlayer(self._on_playing, self._on_player_error,
+                                                    self._on_video, self.cfg["show_video"])
             except player.PlayerError as e:
                 self.player_error = _(e.key)
         else:
@@ -492,6 +494,13 @@ class EnglishWindow(Adw.ApplicationWindow):
         for w in (self.counter, self.done_bar, self.done_label):
             top.append(w)
         box.append(top)
+
+        # Il video del file, se ne ha uno (Preferenze, «Mostra il video»).
+        self.video = Gtk.Picture(content_fit=Gtk.ContentFit.CONTAIN, can_shrink=True,
+                                 height_request=240)
+        self.video.update_property([Gtk.AccessibleProperty.LABEL], [_("video")])
+        self.video_frame = Gtk.Frame(child=self.video, visible=False)
+        box.append(self.video_frame)
 
         card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
         card.add_css_class("card")
@@ -1010,6 +1019,9 @@ class EnglishWindow(Adw.ApplicationWindow):
         self.entry.grab_focus()
         if autoplay:
             self.listen()
+        elif self.player is not None and self.player.path == self.media:
+            # Con il video: la prima immagine della frase, ferma.
+            self.player.show_frame(sentence["start"])
 
     def _draw_words(self):
         """La frase: nascosta (un trattino per lettera, come aiuto), scoperta,
@@ -1083,6 +1095,10 @@ class EnglishWindow(Adw.ApplicationWindow):
         self.play_content.set_icon_name("media-playback-stop-symbolic" if playing
                                         else "media-playback-start-symbolic")
         self.play_content.set_label(_("stop") if playing else _("listen"))
+
+    def _on_video(self, paintable, present):
+        self.video.set_paintable(paintable)
+        self.video_frame.set_visible(bool(present))
 
     def _on_player_error(self, error):
         self._show_error(_(error.key), error.detail)
@@ -1495,6 +1511,11 @@ class EnglishWindow(Adw.ApplicationWindow):
                              active=self.cfg["subtitles"])
         subs.connect("notify::active", lambda r, _p: self._set("subtitles", r.get_active()))
         lgroup.add(subs)
+        video = Adw.SwitchRow(title=_("show_video"), subtitle=_("show_video_sub"),
+                              active=self.cfg["show_video"],
+                              sensitive=player is not None and player.video_available())
+        video.connect("notify::active", lambda r, _p: self.set_show_video(r.get_active()))
+        lgroup.add(video)
         page.add(lgroup)
 
         vgroup = Adw.PreferencesGroup(title=_("group_voice"), description=_("voice_hint"))
@@ -1561,6 +1582,19 @@ class EnglishWindow(Adw.ApplicationWindow):
     def _set(self, key, value):
         self.cfg[key] = value
         save_settings(self.cfg)
+
+    def set_show_video(self, show):
+        """Mostra o nasconde il video: il file aperto si riapre (alla stessa
+        frase) perché il lettore decodifichi il video o smetta."""
+        self._set("show_video", show)
+        if self.player is None:
+            return
+        self.player.show_video = show
+        if self.player.path:
+            self._stop_playing()
+            self.player.load(self.player.path)
+            if self.sentences and self.player.path == self.media:
+                self.player.show_frame(self.sentences[self.index]["start"])
 
     def show_log(self):
         view = Gtk.TextView(editable=False, cursor_visible=False, monospace=True,

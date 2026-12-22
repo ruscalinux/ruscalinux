@@ -67,7 +67,8 @@ Everything in RuscaLinux 1.99.3, plus:
   (with RuscaLore and RuscaLLisse),
   trains your ear for spoken English: a video or audio file is split into
   sentences (from its English subtitles if it has them, otherwise with
-  Whisper); you hear one sentence at a time, slowed down if you like, and
+  Whisper); you hear one sentence at a time — and see it, if the file is
+  a video — slowed down if you like, and
   fill it in word by word, in any order, with a first-letter hint when you
   are stuck — or write the whole sentence and see word by word what you
   missed. You can say

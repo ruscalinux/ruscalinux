@@ -224,5 +224,8 @@
   "note_save": "Zapisz odpowiedź",
   "read_scene": "Przeczytaj scenę",
   "read_sub": "Przeczytaj dialog i znajdź pytanie na końcu.",
-  "scene_done": "Zakończ scenę i wróć do pokoju"
+  "scene_done": "Zakończ scenę i wróć do pokoju",
+  "video": "Wideo",
+  "show_video": "Pokazuj wideo",
+  "show_video_sub": "Wideo z pliku nad zdaniem. Wyłącz je, jeśli napisy są częścią obrazu."
 }

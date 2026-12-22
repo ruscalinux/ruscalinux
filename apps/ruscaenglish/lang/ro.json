@@ -224,5 +224,8 @@
   "note_save": "Salvează răspunsul",
   "read_scene": "Citește scena",
   "read_sub": "Citește dialogul și găsește întrebarea de la final.",
-  "scene_done": "Încheie scena și întoarce-te în cameră"
+  "scene_done": "Încheie scena și întoarce-te în cameră",
+  "video": "Video",
+  "show_video": "Arată videoclipul",
+  "show_video_sub": "Videoclipul fișierului deasupra propoziției. Oprește-l dacă subtitrările fac parte din imagine."
 }

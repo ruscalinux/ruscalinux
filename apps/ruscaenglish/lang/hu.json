@@ -224,5 +224,8 @@
   "note_save": "Válasz mentése",
   "read_scene": "A jelenet elolvasása",
   "read_sub": "Olvasd el a párbeszédet, és keresd meg a végén a kérdést.",
-  "scene_done": "A jelenet befejezése és vissza a szobába"
+  "scene_done": "A jelenet befejezése és vissza a szobába",
+  "video": "Videó",
+  "show_video": "Videó megjelenítése",
+  "show_video_sub": "A fájl videója a mondat fölött. Kapcsold ki, ha a feliratok a kép részei."
 }

@@ -224,5 +224,8 @@
   "note_save": "Uložit odpověď",
   "read_scene": "Přečíst scénu",
   "read_sub": "Přečtěte si dialog a najděte otázku na konci.",
-  "scene_done": "Dokončit scénu a vrátit se do pokoje"
+  "scene_done": "Dokončit scénu a vrátit se do pokoje",
+  "video": "Video",
+  "show_video": "Zobrazit video",
+  "show_video_sub": "Video ze souboru nad větou. Vypněte ho, pokud jsou titulky součástí obrazu."
 }

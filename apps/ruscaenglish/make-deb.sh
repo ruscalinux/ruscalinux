@@ -251,6 +251,9 @@ $PKG ($VER) unstable; urgency=medium
     con Vosk e il modello linguistico. Se la sintesi delle voci fallisce,
     la scena si legge. Un'espressione si conta come imparata solo se la
     risposta del quiz è giusta.
+  * Il video del file sopra la frase, fermo sulla prima immagine e in
+    movimento mentre la frase suona (anche rallentata); si spegne nelle
+    Preferenze, per esempio se ha i sottotitoli nell'immagine.
 
  -- $MAINT  $(LC_ALL=C date -Ru -d "@$SOURCE_DATE_EPOCH")
 CHANGELOG
@@ -262,7 +265,7 @@ Section: education
 Priority: optional
 Architecture: $ARCH
 Depends: python3 (>= 3.10), python3-gi, python3-gi-cairo, gir1.2-gtk-4.0 (>= 4.18), gir1.2-adw-1 (>= 1.7), gir1.2-gstreamer-1.0, python3-gst-1.0, gstreamer1.0-plugins-base, gstreamer1.0-plugins-good, ruscawhisper-engine (>= $VER), ffmpeg
-Recommends: gstreamer1.0-libav, gstreamer1.0-pipewire, ruscamodels, ruscavosk-engine, pipewire-bin
+Recommends: gstreamer1.0-libav, gstreamer1.0-pipewire, gstreamer1.0-gtk4, ruscamodels, ruscavosk-engine, pipewire-bin
 Suggests: ruscallama-engine, ruscapiper-engine
 Maintainer: $MAINT
 Homepage: $HOMEPAGE

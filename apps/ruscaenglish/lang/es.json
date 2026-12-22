@@ -224,5 +224,8 @@
   "note_save": "Guardar respuesta",
   "read_scene": "Leer la escena",
   "read_sub": "Lee el diálogo y busca la pregunta final.",
-  "scene_done": "Terminar la escena y volver a la habitación"
+  "scene_done": "Terminar la escena y volver a la habitación",
+  "video": "Vídeo",
+  "show_video": "Mostrar el vídeo",
+  "show_video_sub": "El vídeo del archivo encima de la frase. Desactívalo si los subtítulos forman parte de la imagen."
 }

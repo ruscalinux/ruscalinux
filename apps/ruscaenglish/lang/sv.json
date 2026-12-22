@@ -224,5 +224,8 @@
   "note_save": "Spara svaret",
   "read_scene": "Läs scenen",
   "read_sub": "Läs dialogen och hitta frågan i slutet.",
-  "scene_done": "Avsluta scenen och gå tillbaka till rummet"
+  "scene_done": "Avsluta scenen och gå tillbaka till rummet",
+  "video": "Video",
+  "show_video": "Visa videon",
+  "show_video_sub": "Filens video ovanför meningen. Stäng av den om undertexterna är en del av bilden."
 }

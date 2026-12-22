@@ -38,6 +38,7 @@ Per l'inglese i modelli con **`.en`** nel nome (`ggml-base.en.bin`, `ggml-small.
 1. **Apri** (Ctrl+O) un video o un audio, o trascinalo sulla finestra. La prima volta RuscaEnglish cerca i sottotitoli inglesi (punto 5); se non ci sono, Whisper trascrive il file: la barra mostra l'avanzamento, **Ferma** (Esc) interrompe.
 2. Compare la **frase 1**, nascosta: un trattino per ogni lettera, così vedi quante parole ha e quanto sono lunghe.
 3. **Ascolta** (Ctrl+R) la suona; premuto di nuovo mentre suona, la ferma. Con «Ascolta subito ogni frase nuova» (Preferenze, acceso se non cambiato) la frase parte da sola quando ci arrivi.
+   Se il file è un video, il video si vede sopra la frase: fermo sulla prima immagine della frase, in movimento mentre suona (anche rallentato). Vedere chi parla aiuta a capire. Se i sottotitoli sono dentro l'immagine, e quindi rivelerebbero la frase, spegnilo in Preferenze → **Mostra il video**.
 4. **Velocità**: 0,75×, 0,9× o 1× (Ctrl+1, Ctrl+2, Ctrl+3). Più lenta, la voce resta alla sua altezza. La scelta si ricorda.
 5. Seleziona una modalità e premi **Invio** dopo ogni tentativo. La scelta viene ricordata.
    - **Parole libere** (predefinita). Scrivi una parola o un gruppo consecutivo in qualunque punto della frase. In *I like hot coffee* puoi iniziare con *coffee*. Se sbagli, le altre parole restano coperte.

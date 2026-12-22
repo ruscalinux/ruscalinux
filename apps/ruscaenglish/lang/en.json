@@ -224,5 +224,8 @@
   "note_save": "Save answer",
   "read_scene": "Read the scene",
   "read_sub": "Read the dialogue and find the question at the end.",
-  "scene_done": "Finish scene and return to the room"
+  "scene_done": "Finish scene and return to the room",
+  "video": "Video",
+  "show_video": "Show the Video",
+  "show_video_sub": "The file's video above the sentence. Turn it off if the subtitles are part of the picture."
 }

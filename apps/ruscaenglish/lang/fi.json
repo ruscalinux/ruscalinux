@@ -224,5 +224,8 @@
   "note_save": "Tallenna vastaus",
   "read_scene": "Lue kohtaus",
   "read_sub": "Lue keskustelu ja etsi lopun kysymys.",
-  "scene_done": "Lopeta kohtaus ja palaa huoneeseen"
+  "scene_done": "Lopeta kohtaus ja palaa huoneeseen",
+  "video": "Video",
+  "show_video": "Näytä video",
+  "show_video_sub": "Tiedoston video lauseen yläpuolella. Poista se käytöstä, jos tekstitys on osa kuvaa."
 }

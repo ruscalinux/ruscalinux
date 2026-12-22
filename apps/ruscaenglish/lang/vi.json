@@ -224,5 +224,8 @@
   "note_save": "Lưu câu trả lời",
   "read_scene": "Đọc cảnh",
   "read_sub": "Đọc đoạn hội thoại và tìm câu hỏi ở cuối.",
-  "scene_done": "Kết thúc cảnh và quay lại phòng"
+  "scene_done": "Kết thúc cảnh và quay lại phòng",
+  "video": "Video",
+  "show_video": "Hiện video",
+  "show_video_sub": "Video của tệp phía trên câu. Hãy tắt nếu phụ đề nằm trong hình."
 }

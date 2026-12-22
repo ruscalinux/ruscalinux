@@ -224,5 +224,8 @@
   "note_save": "Enregistrer la réponse",
   "read_scene": "Lire la scène",
   "read_sub": "Lisez le dialogue et trouvez la question finale.",
-  "scene_done": "Terminer la scène et revenir dans la chambre"
+  "scene_done": "Terminer la scène et revenir dans la chambre",
+  "video": "Vidéo",
+  "show_video": "Afficher la vidéo",
+  "show_video_sub": "La vidéo du fichier au-dessus de la phrase. Désactivez-la si les sous-titres font partie de l’image."
 }

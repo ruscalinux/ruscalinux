@@ -224,5 +224,8 @@
   "note_save": "Antwort speichern",
   "read_scene": "Szene lesen",
   "read_sub": "Lesen Sie den Dialog und finden Sie die Frage am Ende.",
-  "scene_done": "Szene beenden und ins Zimmer zurückkehren"
+  "scene_done": "Szene beenden und ins Zimmer zurückkehren",
+  "video": "Video",
+  "show_video": "Video anzeigen",
+  "show_video_sub": "Das Video der Datei über dem Satz. Schalten Sie es aus, wenn die Untertitel Teil des Bildes sind."
 }

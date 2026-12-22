@@ -38,6 +38,7 @@ For English, the models with **`.en`** in the name (`ggml-base.en.bin`, `ggml-sm
 1. **Open** (Ctrl+O) a video or an audio, or drop it on the window. The first time RuscaEnglish looks for English subtitles (point 5); if there are none, Whisper transcribes the file: the bar shows the progress, **Stop** (Esc) interrupts it.
 2. **Sentence 1** appears, hidden: one dash per letter, so you see how many words it has and how long they are.
 3. **Listen** (Ctrl+R) plays it; pressed again while it plays, it stops it. With "Play Each New Sentence" (Preferences, on unless changed) the sentence starts by itself when you reach it.
+   If the file is a video, the video is shown above the sentence: still on the sentence's first frame, moving while it plays (also slowed down). Seeing who speaks helps you understand. If the subtitles are part of the picture, and would give the sentence away, turn it off in Preferences → **Show the Video**.
 4. **Speed**: 0.75×, 0.9× or 1× (Ctrl+1, Ctrl+2, Ctrl+3). Slower, the voice keeps its pitch. The choice is remembered.
 5. Choose a mode and press **Enter** after each attempt. The app remembers your choice.
    - **Words in any order** (default). Enter a word or a consecutive phrase anywhere in the sentence. Wrong guesses leave the missing words hidden.

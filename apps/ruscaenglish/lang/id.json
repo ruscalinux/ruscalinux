@@ -224,5 +224,8 @@
   "note_save": "Simpan jawaban",
   "read_scene": "Baca adegan",
   "read_sub": "Baca dialognya dan temukan pertanyaan di akhir.",
-  "scene_done": "Selesaikan adegan dan kembali ke kamar"
+  "scene_done": "Selesaikan adegan dan kembali ke kamar",
+  "video": "Video",
+  "show_video": "Tampilkan video",
+  "show_video_sub": "Video berkas di atas kalimat. Matikan jika subtitelnya menyatu dengan gambar."
 }

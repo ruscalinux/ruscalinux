@@ -224,5 +224,8 @@
   "note_save": "Antwoord opslaan",
   "read_scene": "De scène lezen",
   "read_sub": "Lees de dialoog en zoek de vraag aan het eind.",
-  "scene_done": "Scène afronden en terug naar de kamer"
+  "scene_done": "Scène afronden en terug naar de kamer",
+  "video": "Video",
+  "show_video": "Video tonen",
+  "show_video_sub": "De video van het bestand boven de zin. Zet hem uit als de ondertitels in het beeld zitten."
 }

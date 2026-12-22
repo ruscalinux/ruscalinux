@@ -224,5 +224,8 @@
   "note_save": "Salva risposta",
   "read_scene": "Leggi la scena",
   "read_sub": "Leggi il dialogo e cerca la domanda finale.",
-  "scene_done": "Concludi la scena e torna nella stanza"
+  "scene_done": "Concludi la scena e torna nella stanza",
+  "video": "Video",
+  "show_video": "Mostra il video",
+  "show_video_sub": "Il video del file sopra la frase. Spegnilo se i sottotitoli sono dentro l'immagine."
 }

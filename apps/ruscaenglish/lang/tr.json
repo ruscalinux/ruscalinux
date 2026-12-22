@@ -224,5 +224,8 @@
   "note_save": "Yanıtı kaydet",
   "read_scene": "Sahneyi oku",
   "read_sub": "Diyaloğu okuyun ve sondaki soruyu bulun.",
-  "scene_done": "Sahneyi bitir ve odaya dön"
+  "scene_done": "Sahneyi bitir ve odaya dön",
+  "video": "Video",
+  "show_video": "Videoyu göster",
+  "show_video_sub": "Dosyanın videosu cümlenin üstünde. Altyazılar görüntünün parçasıysa kapatın."
 }

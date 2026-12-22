@@ -422,6 +422,48 @@ class Player(unittest.TestCase):
                 finally:
                     p.close()
 
+    def test_video(self):
+        """Con show_video il video va all'uscita video (qui un fakesink che
+        tiene l'ultima immagine); on_video dice se il file ne ha uno."""
+        os.environ["RUSCAENGLISH_VIDEO_SINK"] = "fakesink name=video-di-prova sync=true"
+        try:
+            self.assertTrue(P.video_available())
+            for name, path in self.files.items():
+                with self.subTest(file=name):
+                    seen = []
+                    p = P.SentencePlayer(on_video=lambda pt, present: seen.append(present),
+                                         show_video=True)
+                    try:
+                        p.load(path)
+                        self.assertTrue(self.run_loop(lambda: p.ready), "non si apre")
+                        want = name != "audio.ogg"
+                        self.assertEqual(p.has_video, want)
+                        self.assertTrue(self.run_loop(lambda: seen and seen[-1] == want, 3)
+                                        or not want)
+                        sink = p.pipeline.get_by_name("video-di-prova")
+                        if not want:
+                            self.assertIsNone(sink)
+                            continue
+                        # Ferma sulla prima immagine della frase, poi la frase suona.
+                        p.show_frame(2000)
+                        self.assertTrue(self.run_loop(
+                            lambda: sink.get_property("last-sample") is not None, 5))
+                        self.assertAlmostEqual(self.timed(p, 1000, 2000, 0.75), 1.33, delta=0.3)
+                    finally:
+                        p.close()
+                    self.assertEqual(seen[-1], False)          # chiuso: niente video
+            # Senza show_video il video non si decodifica nemmeno.
+            p = P.SentencePlayer(show_video=False)
+            try:
+                p.load(self.files["video.mkv"])
+                self.assertTrue(self.run_loop(lambda: p.ready))
+                self.assertFalse(p.has_video)
+                self.assertIsNone(p.pipeline.get_by_name("video-di-prova"))
+            finally:
+                p.close()
+        finally:
+            os.environ.pop("RUSCAENGLISH_VIDEO_SINK", None)
+
     def test_no_audio(self):
         errors = []
         p = P.SentencePlayer(on_error=errors.append)
@@ -810,6 +852,33 @@ class Window(unittest.TestCase):
         self.assertEqual(_read(self.runs), "x")
         done = L.load_project(self.media)
         self.assertEqual(L.done_count(done), 2)
+
+    def test_video_in_window(self):
+        """Il riquadro del video compare per un file con il video, sparisce
+        per un audio e quando lo si spegne nelle Preferenze."""
+        if FFMPEG is None:
+            self.skipTest("serve ffmpeg")
+        os.environ["RUSCAENGLISH_VIDEO_SINK"] = "fakesink sync=true"
+        try:
+            film = os.path.join(self.tmp.name, "film.mkv")
+            _tone(film, video=True)
+            win = self.win
+            self.assertTrue(win.cfg["show_video"])
+            self.assertFalse(win.video_frame.get_visible())
+            win.player.load(film)
+            self.assertTrue(self.wait(lambda: win.video_frame.get_visible(), 10))
+            win.set_show_video(False)
+            self.assertFalse(win.video_frame.get_visible())
+            self.assertTrue(self.wait(lambda: win.player.ready, 10))
+            self.assertFalse(win.player.has_video)
+            self.assertFalse(ui.load_settings()["show_video"])
+            win.set_show_video(True)
+            self.assertTrue(self.wait(lambda: win.video_frame.get_visible(), 10))
+            win.player.load(self.media)                    # un file senza video
+            self.assertTrue(self.wait(lambda: win.player.ready, 10))
+            self.assertFalse(win.video_frame.get_visible())
+        finally:
+            os.environ.pop("RUSCAENGLISH_VIDEO_SINK", None)
 
     def test_word_guess(self):
         """Parole libere (la modalità predefinita): una parola o un gruppo in
