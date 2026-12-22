@@ -55,10 +55,10 @@ def spalle(V):
     larghissime. Oltre la base del collo si stringono e scendono, come con le braccia lungo
     i fianchi. Coordinate di MakeHuman (decimetri, y in alto); la testa non si tocca."""
     a = np.maximum(0.0, np.abs(V[:, 0]) - 0.80)
-    fuori = 0.78 * (1 - np.exp(-a / 0.78))              # al massimo circa 16 cm dal centro
+    fuori = 1.25 * (1 - np.exp(-a / 1.25))              # sempre meno, quanto più si va in fuori
     sotto = V[:, 1] < 5.8
     V[sotto, 0] = np.where(a > 0, np.sign(V[:, 0]) * (0.80 + fuori), V[:, 0])[sotto]
-    V[sotto, 1] -= (0.30 * np.minimum(a - fuori, 1.2))[sotto]
+    V[sotto, 1] -= (0.40 * np.minimum(a - fuori, 1.2))[sotto]
 
 
 def build_shape():
