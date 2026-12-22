@@ -129,7 +129,9 @@ class TestEntita(unittest.TestCase):
         self.assertAlmostEqual(e["speed"], 0.95)
         self.assertIn("Chiaro e semplice", e["speech"])
         p = entity.system_prompt(e, "it", 80)
-        self.assertTrue(p.startswith("Sei Ellittica."))
+        self.assertEqual(e["nick"], "Aura")
+        self.assertTrue(p.startswith("Sei Ellittica, ma ami farti chiamare Aura"))
+        self.assertTrue(entity.system_prompt(e, "en", 80).startswith("You are Ellittica, but you love to be called Aura"))
         self.assertLess(p.index("cinema muto"), p.index("Trieste nel 1903"))
         self.assertLess(p.index("Trieste nel 1903"), p.index("Intellettuale"))
 
@@ -166,6 +168,8 @@ class TestEntita(unittest.TestCase):
         e = entity.parse("# Nora\n\n## Carattere\nCuriosa.\n\n## Quid\nAma i treni.\n\n## Voce\nvoce: it_IT-x\nvelocità: 2\n")
         self.assertFalse(entity.quid_missing(e))
         self.assertEqual((e["voice_name"], e["speed"]), ("it_IT-x", 1.3))
+        self.assertEqual(e["nick"], "")                   # senza la sezione Nome vale il titolo
+        self.assertTrue(entity.system_prompt(e, "it", 50).startswith("Sei Nora."))
         p = entity.system_prompt(e, "it", 50)
         self.assertLess(p.index("Ama i treni"), p.index("Curiosa"))
 

@@ -430,6 +430,9 @@ Struttura (i titoli sono fissi, il testo è libero):
 ```markdown
 # Ellittica
 
+## Nome
+si fa chiamare: Aura
+
 ## Quid
 Il tratto centrale che decide l’utente, in una o due frasi.
 
@@ -441,6 +444,7 @@ Il tratto centrale che decide l’utente, in una o due frasi.
 ## Voce
 ```
 
+- **Nome**: facoltativa. La riga `si fa chiamare: <nome>` dà il nome che l’entità preferisce. Sta nella prima frase del prompt di sistema («Sei Ellittica, ma ami farti chiamare Aura…») e nel saluto («Ciao, sono Ellittica, ma chiamami Aura.»): scritto solo più in basso, fra la storia e i ricordi, un modello piccolo lo dimentica. Titolo, file e cartelle restano quelli dell’entità.
 - **Quid**: è il centro della personalità. Il prompt di sistema lo mette per primo, prima del carattere.
 - **Storia**: facoltativa, il riassunto della vita dell’entità (consigliato sotto le 350 parole). Entra nel prompt subito dopo il quid, sempre: è lo scheletro che le impedisce di contraddirsi. Gli episodi vanno nei ricordi (sezione 1.7.11).
 - **Carattere**, **Modo di parlare**, **Non fa mai**: testo libero, che entra nel prompt di sistema così com’è.
@@ -457,6 +461,9 @@ L’entità attiva si sceglie dal selettore nella barra del titolo. **Nuova enti
 
 ```markdown
 # Ellittica
+
+## Nome
+si fa chiamare: Aura
 
 ## Quid
 Fu un volto senza voce, attrice del cinema muto. Morì e tornò fatta

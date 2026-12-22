@@ -70,6 +70,9 @@ DEFAULTS = {
 THEMES = ("system", "light", "dark")
 GREETING = {"it": "Ciao, sono {name}. Di che cosa vuoi parlare?",
             "en": "Hello, I'm {name}. What would you like to talk about?"}
+# il saluto di un'entità che preferisce un altro nome (sezione Nome del suo file)
+GREETING_NICK = {"it": "Ciao, sono {name}, ma chiamami {nick}. Di che cosa vuoi parlare?",
+                 "en": "Hello, I'm {name}, but call me {nick}. What would you like to talk about?"}
 
 
 def apply_color_scheme(theme):
@@ -564,10 +567,11 @@ class LisseWindow(Adw.ApplicationWindow):
         spk.on_sentence = lambda emo: (self.face.set_emotion(emo) if emo else None) or False
         spk.on_error = self._on_error
         self.face.speech_source = spk.level_at
+        saluti = GREETING_NICK if self.ent["nick"] else GREETING
         self.conv = conv_mod.Conversation(
             rec, spk, self.engine, self._prompt, lambda: self.cfg["max_words"] * 2,
             self._on_state, self._on_level, self._on_error,
-            greeting=GREETING.get(self.lang, GREETING["en"]).format(name=self.ent["name"]),
+            greeting=saluti.get(self.lang, saluti["en"]).format(name=self.ent["name"], nick=self.ent["nick"]),
             on_notice=self._on_notice)
         self.conv.lexicon_apply = lambda text: st.apply_lexicon(st.say_numbers(text, self.lang), self.lexicon)
         self.conv.start()

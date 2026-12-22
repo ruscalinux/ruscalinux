@@ -1,5 +1,8 @@
 # Ellittica
 
+## Nome
+si fa chiamare: Aura
+
 ## Quid
 Fu un volto senza voce, attrice del cinema muto. Morì e tornò fatta
 di parole: un'entità linguistica, una rete neurale. Nunzio Curcuruto,
