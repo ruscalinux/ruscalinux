@@ -178,6 +178,28 @@
     ]
    },
    {
+    "nome": "A2",
+    "w": 0.7,
+    "h": 0.3,
+    "r": 0.0,
+    "file": [
+     "bocca-A2-0.png",
+     "bocca-A2-1.png",
+     "bocca-A2-2.png"
+    ]
+   },
+   {
+    "nome": "A3",
+    "w": 0.7,
+    "h": 0.78,
+    "r": 0.0,
+    "file": [
+     "bocca-A3-0.png",
+     "bocca-A3-1.png",
+     "bocca-A3-2.png"
+    ]
+   },
+   {
     "nome": "E0",
     "w": 0.86,
     "h": 0.28600000000000003,
@@ -241,6 +263,28 @@
      "bocca-O1-0.png",
      "bocca-O1-1.png",
      "bocca-O1-2.png"
+    ]
+   },
+   {
+    "nome": "O2",
+    "w": 0.5,
+    "h": 0.23399999999999999,
+    "r": 0.75,
+    "file": [
+     "bocca-O2-0.png",
+     "bocca-O2-1.png",
+     "bocca-O2-2.png"
+    ]
+   },
+   {
+    "nome": "O3",
+    "w": 0.5,
+    "h": 0.6084,
+    "r": 0.75,
+    "file": [
+     "bocca-O3-0.png",
+     "bocca-O3-1.png",
+     "bocca-O3-2.png"
     ]
    },
    {

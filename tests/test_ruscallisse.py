@@ -411,6 +411,39 @@ class TestVolto(unittest.TestCase):
         self.assertLess(max(passi), .003)
         self.assertLess(passi[-1], .0002)
 
+    def test_movimento_uguale_con_pochi_fotogrammi(self):
+        """A 15 fotogrammi al secondo la bocca segue la stessa curva che a 60."""
+        import face
+
+        def corsa(fps):
+            m = face.FaceModel(reduce_motion=True)
+            m.set_state("speaking")
+            out = []
+            for v in "AMO":
+                m.speech = (.1, v)
+                for _ in range(fps // 5):
+                    m.step(1 / fps)
+                out.append((m.mouth_h, m.mouth_w))
+            return out
+        for (h1, w1), (h2, w2) in zip(corsa(60), corsa(15)):
+            self.assertAlmostEqual(h1, h2, places=6)
+            self.assertAlmostEqual(w1, w2, places=6)
+
+    def test_angoli_e_misure(self):
+        """Gli angoli sono trasparenti e il centro pieno, a ogni misura e scala."""
+        import face
+        for w, h, dev in ((500, 500, 1), (333, 700, 1), (300, 300, 2)):
+            s = cairo.ImageSurface(cairo.FORMAT_ARGB32, w * dev, h * dev)
+            s.set_device_scale(dev, dev)
+            face.draw(cairo.Context(s), w, h, face.FaceModel())
+            s.flush()
+            d, st, n = s.get_data(), s.get_stride(), min(w, h) * dev
+            x0, y0 = round((w * dev - n) / 2), round((h * dev - n) / 2)
+            self.assertEqual(d[(y0 + 1) * st + (x0 + 1) * 4 + 3], 0)
+            self.assertEqual(d[(y0 + n - 2) * st + (x0 + n - 2) * 4 + 3], 0)
+            for x, y in ((n // 2, 1), (1, n // 2), (n - 2, n // 2), (n // 2, n - 2), (n // 2, n // 2)):
+                self.assertEqual(d[(y0 + y) * st + (x0 + x) * 4 + 3], 255, (w, h, dev, x, y))
+
     def test_tempo_di_disegno(self):
         """Il volto non deve togliere il processore ai motori (sezione 1.7.8)."""
         import time
@@ -790,9 +823,13 @@ class TestRuscapiperStream(unittest.TestCase):
         self.assertGreater(g(""), 0)
 
     def test_visemi_solo_dove_si_sente_la_voce(self):
-        levels = [0, 0, .1, .1, 0, 0, .1, .1, .1, .1, 0]
+        pausa = self.rp.GAP + 1
+        levels = [0, 0, .1, .1] + [0] * pausa + [.1, .1, .1, .1, 0]
         self.assertEqual(self.rp.spread_visemes(levels, ["A", "", "M", "O"]),
-                         ["", "", "A", "A", "", "", "M", "M", "O", "O", ""])
+                         ["", "", "A", "A"] + [""] * pausa + ["M", "M", "O", "O", ""])
+        # uno stacco breve fra due parole non chiude la bocca
+        self.assertEqual(self.rp.spread_visemes([.1, 0, .1, .1], ["A", "", "O"]), ["A", "A", "O", "O"])
+        self.assertEqual(self.rp.bridge(["", "A", "", "M", ""], 5), ["", "A", "A", "M", ""])
         self.assertEqual(self.rp.spread_visemes([0, 0], ["A"]), ["", ""])
         self.assertEqual(self.rp.spread_visemes([.1], []), [""])
         self.assertEqual(self.rp.spread_visemes([], ["A"]), [])
@@ -801,6 +838,9 @@ class TestRuscapiperStream(unittest.TestCase):
         seg = self.rp.segments([ord("a"), ord("a"), 0, ord("m"), 0, ord("o")], [10, 5, 7, 20])
         self.assertEqual(seg, [("A", 15), ("M", 7), ("O", 20)])
         self.assertEqual(self.rp.segments([ord("a"), ord("a")], [1]), [])   # lunghezze sbagliate
+        # l'accento tonico non è un suono: prima chiudeva la bocca su ogni vocale accentata
+        self.assertEqual(self.rp.segments([ord("m"), 0, ord("ˈ"), 0, ord("a"), 0, ord("ː")], [5, 6, 10, 4]),
+                         [("M", 5), ("A", 20)])
 
     def test_frase_detta_con_i_visemi_veri(self):
         self.assertTrue(self.rp.available())

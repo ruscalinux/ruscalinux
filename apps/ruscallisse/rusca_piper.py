@@ -177,7 +177,7 @@ def segments(phonemes, alignments):
     sono gruppi di codepoint ripetuti separati da 0; ogni gruppo di N
     codepoint corrisponde ai prossimi N allineamenti. Se le lunghezze non
     tornano, lista vuota (i visemi si distribuiscono allora in modo uguale)."""
-    out, group, k = [], [], 0
+    out, group, k, stress = [], [], 0, 0
     for cp in list(phonemes) + [0]:
         if cp:
             group.append(cp)
@@ -187,9 +187,16 @@ def segments(phonemes, alignments):
         n = len(group)
         if k + n > len(alignments):
             return []
-        vis = st.visemes([chr(group[0])])
-        out.append((vis[0] if vis else "", sum(max(0, a) for a in alignments[k:k + n])))
+        ch, dur = chr(group[0]), sum(max(0, a) for a in alignments[k:k + n])
         k += n
+        if ch in "ˈˌ":               # l'accento non è un suono: il suo tempo è del fonema che segue
+            stress += dur
+        elif ch in "ːʲ" and out:     # allungamento e palatalizzazione: di quello che precede
+            out[-1] = (out[-1][0], out[-1][1] + dur)
+        else:
+            vis = st.visemes([ch])
+            out.append((vis[0] if vis else "", dur + stress))
+            stress = 0
         group = []
     return out
 
@@ -278,6 +285,9 @@ def available():
     return os.access(STREAM, os.X_OK)
 
 
+GAP = 5              # blocchi (100 ms): un vuoto più breve non chiude la bocca
+
+
 def _rms(samples):
     if not samples:
         return 0.0
@@ -292,14 +302,32 @@ def sentence_gap(text):
     return {"?": 0.38, "!": 0.30, ".": 0.28, ";": 0.24, ":": 0.24, ",": 0.14}.get(end[-1:], 0.20)
 
 
+def bridge(shapes, longest):
+    """Fra due suoni un vuoto breve (al massimo longest blocchi) tiene la forma
+    di prima: è lo stacco fra due parole o una consonante sorda, e chi parla
+    non chiude la bocca. Le pause vere restano a bocca chiusa."""
+    out, i = list(shapes), 0
+    while i < len(out):
+        if out[i]:
+            i += 1
+            continue
+        j = i
+        while j < len(out) and not out[j]:
+            j += 1
+        if 0 < i and j < len(out) and j - i <= longest:
+            out[i:j] = [out[i - 1]] * (j - i)
+        i = j
+    return out
+
+
 def spread_visemes(levels, visemes):
     """Un visema per blocco d'audio, per le voci senza allineamenti: la durata
     si divide fra i fonemi contando solo i blocchi in cui si sente la voce
-    (nei silenzi la bocca è chiusa)."""
+    (nelle pause la bocca è chiusa; i vuoti brevi si saltano, bridge())."""
     out = [""] * len(levels)
     said = [v for v in visemes if v]
     floor = max(0.005, max(levels, default=0.0) * 0.08)
-    voiced = [i for i, a in enumerate(levels) if a >= floor]
+    voiced = [i for i, v in enumerate(bridge([a >= floor for a in levels], GAP)) if v]
     if not said or not voiced:
         return out
     for j, i in enumerate(voiced):
@@ -395,8 +423,8 @@ class Speaker:
                 bounds.append((acc, v))
         levels = [_rms(samples[b * step:(b + 1) * step]) for b in range(blocks)]
         if timed:
-            shapes = [next((v for end, v in bounds if b * step + step // 2 < end), "")
-                      for b in range(blocks)]
+            shapes = bridge([next((v for end, v in bounds if b * step + step // 2 < end), "")
+                             for b in range(blocks)], GAP)
         else:
             shapes = spread_visemes(levels, visemes)
         with self._lock:              # stop() svuota la linea del tempo da un altro thread

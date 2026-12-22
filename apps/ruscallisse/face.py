@@ -130,6 +130,13 @@ class FaceModel:
             else self._rnd.uniform(2.4, 5.2)
 
     def step(self, dt):
+        """Avanza di dt secondi, a passi di un sessantesimo: con pochi fotogrammi
+        al secondo i movimenti hanno lo stesso andamento, senza salti."""
+        n = max(1, math.ceil(dt * 60 - .01))
+        for _ in range(n):
+            self._step(dt / n)
+
+    def _step(self, dt):
         self.t += dt
         if self.appear < 1:
             self.appear = 1.0 if self.reduce_motion else min(1.0, self.appear + dt / APPEAR_TIME)
@@ -297,12 +304,18 @@ def _feather(w, h):
 
 
 def _paint(cr, name, x, y, alpha=1.0):
-    cr.set_source_surface(_img(name), x, y)
-    cr.get_source().set_filter(cairo.FILTER_GOOD)
+    """Uno strato, già ridotto alla misura della finestra (_PX[0]): a ogni
+    fotogramma si copia, non si riscala."""
+    cr.save()
+    cr.translate(x, y)
+    cr.scale(1000 / _PX[0], 1000 / _PX[0])
+    cr.set_source_surface(_scaled(name, _PX[0]), 0, 0)
+    cr.get_source().set_filter(cairo.FILTER_BILINEAR)
     if alpha >= .999:
         cr.paint()
     elif alpha > .001:
         cr.paint_with_alpha(alpha)
+    cr.restore()
 
 
 def _between(levels, v):
@@ -321,16 +334,40 @@ def _series(cr, files, levels, v, x, y):
     _paint(cr, files[i + 1], x, y, f)
 
 
+_FOGLI = {}
+
+
 def _layer(cr, box, body):
-    """Disegna lo strato (body) nel riquadro, poi lo fonde con i bordi sfumati."""
+    """Compone lo strato (body, in coordinate 1000) su un foglio suo, dritto e
+    alla misura della finestra, sfuma i bordi e lo incolla: così a inclinarsi
+    con la testa è un'immagine sola, non una per ogni passo e dissolvenza."""
     x0, y0, x1, y1 = box
+    k = _PX[0] / 1000
+    w, h = max(1, math.ceil((x1 - x0) * k)), max(1, math.ceil((y1 - y0) * k))
+    foglio = _FOGLI.get((w, h))
+    if foglio is None:
+        if len(_FOGLI) > 8:                           # la finestra ha cambiato misura
+            _FOGLI.clear()
+        foglio = _FOGLI[w, h] = cairo.ImageSurface(cairo.FORMAT_ARGB32, w, h)
+    c = cairo.Context(foglio)
+    c.set_operator(cairo.OPERATOR_CLEAR)
+    c.paint()
+    c.set_operator(cairo.OPERATOR_OVER)
+    c.save()
+    c.scale(k, k)
+    c.translate(-x0, -y0)
+    body(c)
+    c.restore()
+    c.set_operator(cairo.OPERATOR_DEST_IN)
+    c.set_source_surface(_feather(w, h), 0, 0)
+    c.paint()
+    foglio.flush()
     cr.save()
-    cr.rectangle(x0, y0, x1 - x0, y1 - y0)         # il gruppo grande solo quanto lo strato
-    cr.clip()
-    cr.push_group()
-    body()
-    cr.pop_group_to_source()
-    cr.mask_surface(_feather(x1 - x0, y1 - y0), x0, y0)
+    cr.translate(x0, y0)
+    cr.scale(1 / k, 1 / k)
+    cr.set_source_surface(foglio, 0, 0)
+    cr.get_source().set_filter(cairo.FILTER_BILINEAR)
+    cr.paint()
     cr.restore()
 
 
@@ -340,7 +377,7 @@ def _occhio(cr, m, lato, s):
     x0, y0 = o["box"][:2]
     lid = m.lid_of(s)
 
-    def body():
+    def body(cr):
         gx, gy = m.gaze
         k = D["sguardo_px"]
         _paint(cr, o["bulbo"], x0 + gx * k, y0 + gy * k)
@@ -358,7 +395,7 @@ def _sopracciglio(cr, m, lato, s):
     o = D["sopracciglia"][lato]
     # con la palpebra strana il sopracciglio dell'altro occhio sale appena
     b = m.brow + (.35 * m.odd if s < 0 else 0.0)
-    _layer(cr, o["box"], lambda: _series(cr, o["file"], o["livelli"], b, *o["box"][:2]))
+    _layer(cr, o["box"], lambda c: _series(c, o["file"], o["livelli"], b, *o["box"][:2]))
 
 
 def _bocca(cr, m):
@@ -370,17 +407,20 @@ def _bocca(cr, m):
                    for f in o["forme"]), key=lambda t: t[0])[:2]
     (da, fa), (db, fb) = near
     wb = da / (da + db) if da + db > 1e-6 else 0.0
+    # la dissolvenza sta solo a metà strada fra le due forme: più lunga, le
+    # labbra e i denti si vedrebbero doppi
+    wb = _smooth((wb - .35) / .3)
     i, fs = _between(o["sorrisi"], m.smile)
 
-    def forma(k):
+    def forma(cr, k):
         _paint(cr, fa["file"][k], x0, y0)
         _paint(cr, fb["file"][k], x0, y0, wb)
 
-    def body():
-        forma(i)
+    def body(cr):
+        forma(cr, i)
         if fs > .001:
             cr.push_group()
-            forma(i + 1)
+            forma(cr, i + 1)
             cr.pop_group_to_source()
             cr.paint_with_alpha(fs)
     _layer(cr, o["box"], body)
@@ -393,38 +433,48 @@ def _luci(cr, m):
     if m.luce < .004:
         return
     cr.save()
-    cr.set_operator(cairo.OPERATOR_SCREEN)
-    g = cairo.RadialGradient(500, 430, 120, 500, 430, 520)
-    g.add_color_stop_rgba(0, *_rgb("#f2a7c8", m.luce))
-    g.add_color_stop_rgba(.35, *_rgb("#f2a7c8", m.luce * .7))
-    g.add_color_stop_rgba(1, *_rgb("#f2a7c8", 0))
-    cr.set_source(g)
-    cr.paint()
+    cr.scale(1000 / _PX[0], 1000 / _PX[0])
+    cr.set_source_surface(_scaled(ALONE, _PX[0]), 0, 0)
+    cr.get_source().set_filter(cairo.FILTER_FAST)
+    cr.paint_with_alpha(min(1.0, m.luce * .85))
     cr.restore()
 
 
-# ── la base e la testa alla dimensione della finestra, in memoria ────────────
+# ── le immagini alla dimensione della finestra, in memoria ───────────────────
 _CACHE = {}
-_MAX = 6
+_PX = [1000]             # il lato del ritratto, in pixel veri, nel fotogramma di adesso
+ALONE = "alone"          # la luce rosa dietro la testa: non è un file, si disegna
 
 
 def _scaled(name, px):
-    """Un'immagine dello spazio 1000 ridotta per una finestra di px pixel."""
-    key = (px, name)
-    surf = _CACHE.pop(key, None)
-    if surf is None:
-        while len(_CACHE) >= _MAX:
-            del _CACHE[next(iter(_CACHE))]
-        b, k = _img(name), px / 1000
-        surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, math.ceil(b.get_width() * k),
-                                  math.ceil(b.get_height() * k))
+    """Un'immagine dello spazio 1000 ridotta per un ritratto di px pixel. Si
+    tiene una misura sola: se la finestra cambia, si ricomincia."""
+    surf = _CACHE.get((px, name))
+    if surf is not None:
+        return surf
+    if _CACHE and next(iter(_CACHE))[0] != px:
+        _CACHE.clear()
+    k = px / 1000
+    if name == ALONE:
+        surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, px, px)
+        c = cairo.Context(surf)
+        c.scale(k, k)
+        g = cairo.RadialGradient(500, 430, 120, 500, 430, 520)
+        g.add_color_stop_rgba(0, *_rgb("#f2a7c8", 1))
+        g.add_color_stop_rgba(.35, *_rgb("#f2a7c8", .7))
+        g.add_color_stop_rgba(1, *_rgb("#f2a7c8", 0))
+        c.set_source(g)
+    else:
+        b = _img(name)
+        fmt = cairo.FORMAT_RGB24 if name == D["base"] else cairo.FORMAT_ARGB32
+        surf = cairo.ImageSurface(fmt, math.ceil(b.get_width() * k), math.ceil(b.get_height() * k))
         c = cairo.Context(surf)
         c.scale(k, k)
         c.set_source_surface(b, 0, 0)
         c.get_source().set_filter(cairo.FILTER_GOOD)
-        c.paint()
-        surf.flush()
-    _CACHE[key] = surf
+    c.paint()
+    surf.flush()
+    _CACHE[px, name] = surf
     return surf
 
 
@@ -435,56 +485,85 @@ def _dev(cr):
         return 1.0
 
 
+RAGGIO = 36                          # gli angoli arrotondati della cornice
+BUSTO = (120, 690, 760, 310)         # x, y, larghezza, altezza: dove si vede il respiro
+
+
+def _angoli(cr):
+    """Toglie i quattro angoli. Un ritaglio arrotondato su tutto il disegno
+    costerebbe molto di più: Cairo passerebbe ogni immagine da una maschera."""
+    r = RAGGIO
+    cr.save()
+    cr.set_operator(cairo.OPERATOR_DEST_OUT)
+    cr.set_source_rgba(0, 0, 0, 1)
+    for x, y, sx, sy in ((0, 0, 1, 1), (1000, 0, -1, 1), (0, 1000, 1, -1), (1000, 1000, -1, -1)):
+        cr.save()
+        cr.translate(x, y)
+        cr.scale(sx, sy)
+        cr.move_to(-2, -2)
+        cr.line_to(r, -2)
+        cr.line_to(r, 0)
+        cr.arc_negative(r, r, r, 1.5 * math.pi, math.pi)
+        cr.line_to(-2, r)
+        cr.close_path()
+        cr.fill()
+        cr.restore()
+    cr.restore()
+
+
 def draw(cr, width, height, m):
     """Disegna il volto al centro di width x height, in una cornice arrotondata."""
     size = min(width, height)
     cr.save()
-    cr.translate((width - size) / 2, (height - size) / 2)
+    dev = _dev(cr)
+    # l'origine su un pixel intero: le immagini si copiano senza ricampionarle
+    cr.translate(round((width - size) / 2 * dev) / dev, round((height - size) / 2 * dev) / dev)
+    px = _PX[0] = max(1, int(round(size * dev)))
     k = size / 1000
+    cr.rectangle(0, 0, size, size)
+    cr.clip()
     cr.scale(k, k)
     cr.set_line_cap(cairo.LINE_CAP_ROUND)
     cr.set_line_join(cairo.LINE_JOIN_ROUND)
     a = m.appear
     reveal = _smooth((a - .3) / .55) if a < 1 else 1.0
     # il respiro: il busto si alza appena, dal basso (mai sotto la misura vera,
-    # così i bordi della cornice restano coperti)
+    # così il bordo in fondo resta coperto)
     br = 1.0 if m.reduce_motion else 1.003 + math.sin(m.t * 1.5) * .003
-
-    # la cornice: un ritratto con gli angoli arrotondati
-    r = 36
-    cr.new_path()
-    cr.arc(r, r, r, math.pi, 1.5 * math.pi)
-    cr.arc(1000 - r, r, r, 1.5 * math.pi, 2 * math.pi)
-    cr.arc(1000 - r, 1000 - r, r, 0, .5 * math.pi)
-    cr.arc(r, 1000 - r, r, .5 * math.pi, math.pi)
-    cr.close_path()
-    cr.clip()
 
     if reveal > 0:
         if reveal < 1:
             cr.push_group()
-        px = max(1, int(round(size * _dev(cr))))
         cr.save()
-        cr.translate(500, 1000)
-        cr.scale(br, br)
-        cr.translate(-500, -1000)
+        cr.scale(1000 / px, 1000 / px)
+        cr.set_source_surface(_scaled(D["base"], px), 0, 0)
+        cr.get_source().set_filter(cairo.FILTER_FAST)
+        cr.paint()
+        cr.restore()
 
-        def ferma(name, x, y):
+        def respiro():
+            cr.translate(500, 1000)
+            cr.scale(br, br)
+            cr.translate(-500, -1000)
+        if br > 1.0:                                 # solo il busto si riscala
             cr.save()
-            cr.translate(x, y)
+            cr.rectangle(*BUSTO)
+            cr.clip()
+            respiro()
             cr.scale(1000 / px, 1000 / px)
-            cr.set_source_surface(_scaled(name, px), 0, 0)
+            cr.set_source_surface(_scaled(D["base"], px), 0, 0)
             cr.get_source().set_filter(cairo.FILTER_BILINEAR)
             cr.paint()
             cr.restore()
-        ferma(D["base"], 0, 0)
         _luci(cr, m)
         # la testa, con le parti vive: si inclina intorno al collo
+        cr.save()
+        respiro()
         px0, py0 = D["testa"]["perno"]
         cr.translate(px0, py0)
         cr.rotate(m.tilt + m.sway)
         cr.translate(-px0, -py0)
-        ferma(D["testa"]["file"], *D["testa"]["box"][:2])
+        _paint(cr, D["testa"]["file"], *D["testa"]["box"][:2])
         for lato, s in LATI:
             _occhio(cr, m, lato, s)
         for lato, s in LATI:
@@ -496,6 +575,7 @@ def draw(cr, width, height, m):
             cr.paint_with_alpha(reveal)
     if a < 1:
         _materialize(cr, a)
+    _angoli(cr)
     cr.restore()
 
 
@@ -591,7 +671,9 @@ if Gtk is not None:
             self.speech_source = None
             self.label_for_state = label_for_state
             self._last = None
-            self.set_draw_func(lambda _w, cr, w, h: draw(cr, w, h, self.model))
+            self._costo = 0.0                # secondi per disegnare un fotogramma (media)
+            self._salta = False
+            self.set_draw_func(self._draw)
             self.add_tick_callback(self._tick)
             if settings is not None:
                 settings.connect("notify::gtk-enable-animations",
@@ -613,6 +695,20 @@ if Gtk is not None:
             self.update_property([Gtk.AccessibleProperty.LABEL],
                                  [self.label_for_state(self.model.state)])
 
+        def _draw(self, _widget, cr, width, height):
+            # il contesto di GTK registra i comandi e li esegue dopo: si disegna su
+            # un'immagine propria, così il costo si misura davvero e GTK copia e basta
+            import time
+            t = time.perf_counter()
+            dev = self.get_scale_factor()
+            foglio = cairo.ImageSurface(cairo.FORMAT_ARGB32, max(1, width * dev), max(1, height * dev))
+            foglio.set_device_scale(dev, dev)
+            draw(cairo.Context(foglio), width, height, self.model)
+            foglio.flush()
+            cr.set_source_surface(foglio, 0, 0)
+            cr.paint()
+            self._costo += (time.perf_counter() - t - self._costo) * .1
+
         def _tick(self, _widget, clock):
             now = clock.get_frame_time() / 1e6
             dt = 0.016 if self._last is None else min(0.1, now - self._last)
@@ -621,5 +717,9 @@ if Gtk is not None:
                 import time
                 self.model.speech = self.speech_source(time.monotonic())
             self.model.step(dt)
-            self.queue_draw()
+            # se il disegno costa (finestra grande), un fotogramma sì e uno no: 30 al
+            # secondo regolari valgono più di 40 a scatti, e i motori hanno il processore
+            self._salta = self._costo > .012 and dt < .022 and not self._salta
+            if not self._salta:
+                self.queue_draw()
             return True

@@ -58,6 +58,9 @@ SORRISI = [-0.3, 0.5, 1.15]
 BOCCA = {"A": (.70, 1.0, 0.0), "E": (.86, .52, 0.0), "I": (.92, .30, 0.0), "O": (.50, .78, .75),
          "U": (.36, .46, 1.0), "F": (.74, .16, 0.0), "C": (.66, .34, 0.0)}
 APERTURE = [0.55, 1.0]                          # le stesse forme, più o meno aperte
+# la a e la o si aprono tanto: servono anche i passi in mezzo, o nella dissolvenza fra due
+# aperture lontane il labbro e i denti di sotto si vedono doppi
+APERTURE_IN_PIU = {"A": [0.30, 0.78], "O": [0.30, 0.78]}
 
 # la testa si inclina da sola, intorno al collo: il riquadro, il perno e la fascia del collo
 # in cui sfuma nel busto (il mento finisce a 662)
@@ -295,7 +298,7 @@ def main():
     # 5. la bocca: ogni forma, più o meno aperta, con tre sorrisi
     forme = [("chiusa", (.64, 0.0, 0.0))]
     for v, (w, h, r) in BOCCA.items():
-        for k, q in enumerate(APERTURE):
+        for k, q in enumerate(APERTURE + APERTURE_IN_PIU.get(v, [])):
             forme.append((f"{v}{k}", (w, h * q, r)))
     for nome_v, (w, h, r) in forme:
         files = []
