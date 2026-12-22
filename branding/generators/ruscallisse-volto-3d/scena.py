@@ -114,7 +114,7 @@ def skin_material(eyes):
     base = mix_color(nt, (brows * (grain * 0.3 + 0.7)).clamp(), base, BROW_COL)
 
     # labbra e interno della bocca dalle maschere UV di MakeHuman
-    lips = image_mask(nt, os.path.join(TEX, "mpfb_lips.jpg")).smooth(0.15, 0.6)
+    lips = image_mask(nt, os.path.join(TEX, "mpfb_lips.jpg")).smooth(0.35, 0.6)
     base = mix_color(nt, lips, base, LIPS)
     inner = image_mask(nt, os.path.join(TEX, "mpfb_inside-mouth.jpg")).smooth(0.2, 0.6)
     base = mix_color(nt, inner, base, (0.10, 0.02, 0.025, 1))
@@ -470,6 +470,12 @@ class Scena:
         a = kb["mouth-open"].value
         self.arcate[1].location = (0, 0.013 * a, -0.0215 * a)
         self.lingua.location = (0, 0.010 * a, -0.0170 * a)
+        # ciglia e sopracciglia dipendono solo da occhi e sopracciglia: se quelle chiavi non
+        # cambiano restano, e Cycles non ricostruisce i peli per ogni forma della bocca
+        occhi = {k: v for k, v in keys.items() if k.startswith(("eye", "palpebra"))}
+        if self.curves and occhi == self._occhi:
+            return
+        self._occhi = occhi
         for ob in self.curves:
             bpy.data.objects.remove(ob)
         self.sub.show_viewport = False

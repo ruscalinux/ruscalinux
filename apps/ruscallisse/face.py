@@ -32,13 +32,13 @@ STATES = ("idle", "listening", "thinking", "speaking", "paused")
 
 # Forma della bocca per visema: (larghezza, apertura, arrotondamento), da 0 a 1.
 MOUTH = {"A": (.70, 1.0, 0.0), "E": (.86, .52, 0.0), "I": (.92, .30, 0.0),
-         "O": (.50, .78, .75), "U": (.36, .46, 1.0), "M": (.62, 0.0, 0.0),
+         "O": (.50, .50, .75), "U": (.36, .24, 1.0), "M": (.62, 0.0, 0.0),
          "F": (.74, .16, 0.0), "C": (.66, .34, 0.0), "": (.64, 0.0, 0.0)}
 # Espressioni: (sopracciglia, occhi socchiusi, sorriso). Sopracciglia e
 # sorriso possono scendere sotto zero: aggrottate, angoli della bocca in giù.
-EMOTION = {"sorride": (.3, .35, 1.0), "pensierosa": (.6, .1, .2), "commossa": (1.0, .25, .5),
+EMOTION = {"sorride": (.3, .35, 1.0), "pensierosa": (.6, .1, .25), "commossa": (1.0, .25, .5),
            "divertita": (.5, .45, 1.3), "perplessa": (.8, 0, 0), "seria": (-.25, .08, 0),
-           "stupita": (1.3, 0, .15), "malinconica": (.55, .22, -.3), "ironica": (.35, .25, .75),
+           "stupita": (1.3, 0, .1), "malinconica": (.55, .22, -.3), "ironica": (.35, .25, .75),
            "curiosa": (.9, .05, .5), "dolce": (.45, .4, .85), "assorta": (.3, .2, .05)}
 # Il resto della posa, facoltativo: sguardo (x, y), inclinazione della testa,
 # la palpebra strana (il gesto di Ellittica), bocca a riposo (come in MOUTH).
@@ -218,7 +218,7 @@ class FaceModel:
         if vis == "" and "mouth" in pose:       # bocca a riposo dell'emozione
             w, h, rnd = pose["mouth"]
         if s == "speaking" and vis not in ("", "M"):
-            h *= max(.4, min(1.15, self.amp * 1.3))
+            h *= max(.4, min(1.0, self.amp * 1.3))
         self.mouth_w = _approach(self.mouth_w, w, .35, dt)
         # m, b, p durano pochissimo: le labbra devono fare in tempo a toccarsi
         self.mouth_h = _approach(self.mouth_h, h, .5 if vis == "M" else .35, dt)
@@ -411,6 +411,7 @@ def _bocca(cr, m):
     # labbra e i denti si vedrebbero doppi
     wb = _smooth((wb - .35) / .3)
     i, fs = _between(o["sorrisi"], m.smile)
+    fs = _smooth((fs - .35) / .3)                       # anche fra due sorrisi
 
     def forma(cr, k):
         _paint(cr, fa["file"][k], x0, y0)

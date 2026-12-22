@@ -140,8 +140,11 @@
   ],
   "sorrisi": [
    -0.3,
+   0.05,
+   0.3,
    0.5,
-   1.15
+   0.75,
+   1.05
   ],
   "forme": [
    {
@@ -152,205 +155,290 @@
     "file": [
      "bocca-chiusa-0.png",
      "bocca-chiusa-1.png",
-     "bocca-chiusa-2.png"
+     "bocca-chiusa-2.png",
+     "bocca-chiusa-3.png",
+     "bocca-chiusa-4.png",
+     "bocca-chiusa-5.png"
     ]
    },
    {
-    "nome": "A0",
-    "w": 0.7,
-    "h": 0.55,
+    "nome": "larga0",
+    "w": 0.9,
+    "h": 0.0,
     "r": 0.0,
     "file": [
-     "bocca-A0-0.png",
-     "bocca-A0-1.png",
-     "bocca-A0-2.png"
+     "bocca-larga0-0.png",
+     "bocca-larga0-1.png",
+     "bocca-larga0-2.png",
+     "bocca-larga0-3.png",
+     "bocca-larga0-4.png",
+     "bocca-larga0-5.png"
     ]
    },
    {
-    "nome": "A1",
-    "w": 0.7,
-    "h": 1.0,
+    "nome": "larga1",
+    "w": 0.9,
+    "h": 0.17,
     "r": 0.0,
     "file": [
-     "bocca-A1-0.png",
-     "bocca-A1-1.png",
-     "bocca-A1-2.png"
+     "bocca-larga1-0.png",
+     "bocca-larga1-1.png",
+     "bocca-larga1-2.png",
+     "bocca-larga1-3.png",
+     "bocca-larga1-4.png",
+     "bocca-larga1-5.png"
     ]
    },
    {
-    "nome": "A2",
-    "w": 0.7,
-    "h": 0.3,
-    "r": 0.0,
-    "file": [
-     "bocca-A2-0.png",
-     "bocca-A2-1.png",
-     "bocca-A2-2.png"
-    ]
-   },
-   {
-    "nome": "A3",
-    "w": 0.7,
-    "h": 0.78,
-    "r": 0.0,
-    "file": [
-     "bocca-A3-0.png",
-     "bocca-A3-1.png",
-     "bocca-A3-2.png"
-    ]
-   },
-   {
-    "nome": "E0",
-    "w": 0.86,
-    "h": 0.28600000000000003,
-    "r": 0.0,
-    "file": [
-     "bocca-E0-0.png",
-     "bocca-E0-1.png",
-     "bocca-E0-2.png"
-    ]
-   },
-   {
-    "nome": "E1",
-    "w": 0.86,
-    "h": 0.52,
-    "r": 0.0,
-    "file": [
-     "bocca-E1-0.png",
-     "bocca-E1-1.png",
-     "bocca-E1-2.png"
-    ]
-   },
-   {
-    "nome": "I0",
-    "w": 0.92,
-    "h": 0.165,
-    "r": 0.0,
-    "file": [
-     "bocca-I0-0.png",
-     "bocca-I0-1.png",
-     "bocca-I0-2.png"
-    ]
-   },
-   {
-    "nome": "I1",
-    "w": 0.92,
-    "h": 0.3,
-    "r": 0.0,
-    "file": [
-     "bocca-I1-0.png",
-     "bocca-I1-1.png",
-     "bocca-I1-2.png"
-    ]
-   },
-   {
-    "nome": "O0",
-    "w": 0.5,
-    "h": 0.42900000000000005,
-    "r": 0.75,
-    "file": [
-     "bocca-O0-0.png",
-     "bocca-O0-1.png",
-     "bocca-O0-2.png"
-    ]
-   },
-   {
-    "nome": "O1",
-    "w": 0.5,
-    "h": 0.78,
-    "r": 0.75,
-    "file": [
-     "bocca-O1-0.png",
-     "bocca-O1-1.png",
-     "bocca-O1-2.png"
-    ]
-   },
-   {
-    "nome": "O2",
-    "w": 0.5,
-    "h": 0.23399999999999999,
-    "r": 0.75,
-    "file": [
-     "bocca-O2-0.png",
-     "bocca-O2-1.png",
-     "bocca-O2-2.png"
-    ]
-   },
-   {
-    "nome": "O3",
-    "w": 0.5,
-    "h": 0.6084,
-    "r": 0.75,
-    "file": [
-     "bocca-O3-0.png",
-     "bocca-O3-1.png",
-     "bocca-O3-2.png"
-    ]
-   },
-   {
-    "nome": "U0",
-    "w": 0.36,
-    "h": 0.25300000000000006,
-    "r": 1.0,
-    "file": [
-     "bocca-U0-0.png",
-     "bocca-U0-1.png",
-     "bocca-U0-2.png"
-    ]
-   },
-   {
-    "nome": "U1",
-    "w": 0.36,
-    "h": 0.46,
-    "r": 1.0,
-    "file": [
-     "bocca-U1-0.png",
-     "bocca-U1-1.png",
-     "bocca-U1-2.png"
-    ]
-   },
-   {
-    "nome": "F0",
-    "w": 0.74,
-    "h": 0.08800000000000001,
-    "r": 0.0,
-    "file": [
-     "bocca-F0-0.png",
-     "bocca-F0-1.png",
-     "bocca-F0-2.png"
-    ]
-   },
-   {
-    "nome": "F1",
-    "w": 0.74,
-    "h": 0.16,
-    "r": 0.0,
-    "file": [
-     "bocca-F1-0.png",
-     "bocca-F1-1.png",
-     "bocca-F1-2.png"
-    ]
-   },
-   {
-    "nome": "C0",
-    "w": 0.66,
-    "h": 0.18700000000000003,
-    "r": 0.0,
-    "file": [
-     "bocca-C0-0.png",
-     "bocca-C0-1.png",
-     "bocca-C0-2.png"
-    ]
-   },
-   {
-    "nome": "C1",
-    "w": 0.66,
+    "nome": "larga2",
+    "w": 0.9,
     "h": 0.34,
     "r": 0.0,
     "file": [
-     "bocca-C1-0.png",
-     "bocca-C1-1.png",
-     "bocca-C1-2.png"
+     "bocca-larga2-0.png",
+     "bocca-larga2-1.png",
+     "bocca-larga2-2.png",
+     "bocca-larga2-3.png",
+     "bocca-larga2-4.png",
+     "bocca-larga2-5.png"
+    ]
+   },
+   {
+    "nome": "larga3",
+    "w": 0.9,
+    "h": 0.52,
+    "r": 0.0,
+    "file": [
+     "bocca-larga3-0.png",
+     "bocca-larga3-1.png",
+     "bocca-larga3-2.png",
+     "bocca-larga3-3.png",
+     "bocca-larga3-4.png",
+     "bocca-larga3-5.png"
+    ]
+   },
+   {
+    "nome": "neutra0",
+    "w": 0.68,
+    "h": 0.16,
+    "r": 0.0,
+    "file": [
+     "bocca-neutra0-0.png",
+     "bocca-neutra0-1.png",
+     "bocca-neutra0-2.png",
+     "bocca-neutra0-3.png",
+     "bocca-neutra0-4.png",
+     "bocca-neutra0-5.png"
+    ]
+   },
+   {
+    "nome": "neutra1",
+    "w": 0.68,
+    "h": 0.34,
+    "r": 0.0,
+    "file": [
+     "bocca-neutra1-0.png",
+     "bocca-neutra1-1.png",
+     "bocca-neutra1-2.png",
+     "bocca-neutra1-3.png",
+     "bocca-neutra1-4.png",
+     "bocca-neutra1-5.png"
+    ]
+   },
+   {
+    "nome": "neutra2",
+    "w": 0.68,
+    "h": 0.5,
+    "r": 0.0,
+    "file": [
+     "bocca-neutra2-0.png",
+     "bocca-neutra2-1.png",
+     "bocca-neutra2-2.png",
+     "bocca-neutra2-3.png",
+     "bocca-neutra2-4.png",
+     "bocca-neutra2-5.png"
+    ]
+   },
+   {
+    "nome": "neutra3",
+    "w": 0.68,
+    "h": 0.67,
+    "r": 0.0,
+    "file": [
+     "bocca-neutra3-0.png",
+     "bocca-neutra3-1.png",
+     "bocca-neutra3-2.png",
+     "bocca-neutra3-3.png",
+     "bocca-neutra3-4.png",
+     "bocca-neutra3-5.png"
+    ]
+   },
+   {
+    "nome": "neutra4",
+    "w": 0.68,
+    "h": 0.84,
+    "r": 0.0,
+    "file": [
+     "bocca-neutra4-0.png",
+     "bocca-neutra4-1.png",
+     "bocca-neutra4-2.png",
+     "bocca-neutra4-3.png",
+     "bocca-neutra4-4.png",
+     "bocca-neutra4-5.png"
+    ]
+   },
+   {
+    "nome": "neutra5",
+    "w": 0.68,
+    "h": 1.0,
+    "r": 0.0,
+    "file": [
+     "bocca-neutra5-0.png",
+     "bocca-neutra5-1.png",
+     "bocca-neutra5-2.png",
+     "bocca-neutra5-3.png",
+     "bocca-neutra5-4.png",
+     "bocca-neutra5-5.png"
+    ]
+   },
+   {
+    "nome": "mezza0",
+    "w": 0.59,
+    "h": 0.1,
+    "r": 0.38,
+    "file": [
+     "bocca-mezza0-0.png",
+     "bocca-mezza0-1.png",
+     "bocca-mezza0-2.png",
+     "bocca-mezza0-3.png",
+     "bocca-mezza0-4.png",
+     "bocca-mezza0-5.png"
+    ]
+   },
+   {
+    "nome": "mezza1",
+    "w": 0.59,
+    "h": 0.28,
+    "r": 0.38,
+    "file": [
+     "bocca-mezza1-0.png",
+     "bocca-mezza1-1.png",
+     "bocca-mezza1-2.png",
+     "bocca-mezza1-3.png",
+     "bocca-mezza1-4.png",
+     "bocca-mezza1-5.png"
+    ]
+   },
+   {
+    "nome": "mezza2",
+    "w": 0.59,
+    "h": 0.46,
+    "r": 0.38,
+    "file": [
+     "bocca-mezza2-0.png",
+     "bocca-mezza2-1.png",
+     "bocca-mezza2-2.png",
+     "bocca-mezza2-3.png",
+     "bocca-mezza2-4.png",
+     "bocca-mezza2-5.png"
+    ]
+   },
+   {
+    "nome": "tonda0",
+    "w": 0.5,
+    "h": 0.12,
+    "r": 0.75,
+    "file": [
+     "bocca-tonda0-0.png",
+     "bocca-tonda0-1.png",
+     "bocca-tonda0-2.png",
+     "bocca-tonda0-3.png",
+     "bocca-tonda0-4.png",
+     "bocca-tonda0-5.png"
+    ]
+   },
+   {
+    "nome": "tonda1",
+    "w": 0.5,
+    "h": 0.25,
+    "r": 0.75,
+    "file": [
+     "bocca-tonda1-0.png",
+     "bocca-tonda1-1.png",
+     "bocca-tonda1-2.png",
+     "bocca-tonda1-3.png",
+     "bocca-tonda1-4.png",
+     "bocca-tonda1-5.png"
+    ]
+   },
+   {
+    "nome": "tonda2",
+    "w": 0.5,
+    "h": 0.38,
+    "r": 0.75,
+    "file": [
+     "bocca-tonda2-0.png",
+     "bocca-tonda2-1.png",
+     "bocca-tonda2-2.png",
+     "bocca-tonda2-3.png",
+     "bocca-tonda2-4.png",
+     "bocca-tonda2-5.png"
+    ]
+   },
+   {
+    "nome": "tonda3",
+    "w": 0.5,
+    "h": 0.5,
+    "r": 0.75,
+    "file": [
+     "bocca-tonda3-0.png",
+     "bocca-tonda3-1.png",
+     "bocca-tonda3-2.png",
+     "bocca-tonda3-3.png",
+     "bocca-tonda3-4.png",
+     "bocca-tonda3-5.png"
+    ]
+   },
+   {
+    "nome": "stretta0",
+    "w": 0.36,
+    "h": 0.06,
+    "r": 1.0,
+    "file": [
+     "bocca-stretta0-0.png",
+     "bocca-stretta0-1.png",
+     "bocca-stretta0-2.png",
+     "bocca-stretta0-3.png",
+     "bocca-stretta0-4.png",
+     "bocca-stretta0-5.png"
+    ]
+   },
+   {
+    "nome": "stretta1",
+    "w": 0.36,
+    "h": 0.15,
+    "r": 1.0,
+    "file": [
+     "bocca-stretta1-0.png",
+     "bocca-stretta1-1.png",
+     "bocca-stretta1-2.png",
+     "bocca-stretta1-3.png",
+     "bocca-stretta1-4.png",
+     "bocca-stretta1-5.png"
+    ]
+   },
+   {
+    "nome": "stretta2",
+    "w": 0.36,
+    "h": 0.24,
+    "r": 1.0,
+    "file": [
+     "bocca-stretta2-0.png",
+     "bocca-stretta2-1.png",
+     "bocca-stretta2-2.png",
+     "bocca-stretta2-3.png",
+     "bocca-stretta2-4.png",
+     "bocca-stretta2-5.png"
     ]
    }
   ]
@@ -374,7 +462,11 @@
  },
  "sagoma": [
   [
-   450.0,
+   445.0,
+   205.0
+  ],
+  [
+   455.0,
    205.0
   ],
   [
@@ -382,23 +474,19 @@
    205.0
   ],
   [
-   470.0,
+   475.0,
    205.0
   ],
   [
-   480.0,
-   205.0
-  ],
-  [
-   445.0,
-   210.0
-  ],
-  [
-   455.0,
+   450.0,
    210.0
   ],
   [
    460.0,
+   210.0
+  ],
+  [
+   480.0,
    210.0
   ],
   [
@@ -418,11 +506,19 @@
    210.0
   ],
   [
+   520.0,
+   215.0
+  ],
+  [
    525.0,
    215.0
   ],
   [
-   530.0,
+   535.0,
+   215.0
+  ],
+  [
+   540.0,
    215.0
   ],
   [
@@ -430,48 +526,44 @@
    220.0
   ],
   [
-   540.0,
-   220.0
-  ],
-  [
    545.0,
    220.0
   ],
   [
-   550.0,
-   220.0
-  ],
-  [
-   565.0,
+   560.0,
    225.0
   ],
   [
-   570.0,
+   405.0,
    230.0
   ],
   [
-   390.0,
-   240.0
+   580.0,
+   235.0
+  ],
+  [
+   385.0,
+   245.0
   ],
   [
    590.0,
    245.0
   ],
   [
-   595.0,
-   245.0
-  ],
-  [
-   375.0,
-   250.0
-  ],
-  [
    380.0,
    250.0
   ],
   [
-   605.0,
+   595.0,
+   250.0
+  ],
+  [
+   600.0,
    255.0
+  ],
+  [
+   605.0,
+   260.0
   ],
   [
    610.0,
@@ -479,10 +571,6 @@
   ],
   [
    360.0,
-   265.0
-  ],
-  [
-   615.0,
    265.0
   ],
   [
@@ -506,7 +594,7 @@
    290.0
   ],
   [
-   345.0,
+   350.0,
    295.0
   ],
   [
@@ -538,7 +626,7 @@
    325.0
   ],
   [
-   330.0,
+   335.0,
    330.0
   ],
   [
@@ -566,7 +654,7 @@
    375.0
   ],
   [
-   330.0,
+   325.0,
    380.0
   ],
   [
@@ -586,7 +674,7 @@
    395.0
   ],
   [
-   665.0,
+   670.0,
    400.0
   ],
   [
@@ -598,7 +686,7 @@
    410.0
   ],
   [
-   320.0,
+   315.0,
    415.0
   ],
   [
@@ -606,7 +694,7 @@
    415.0
   ],
   [
-   315.0,
+   320.0,
    420.0
   ],
   [
@@ -658,7 +746,7 @@
    475.0
   ],
   [
-   670.0,
+   675.0,
    475.0
   ],
   [
@@ -678,7 +766,7 @@
    490.0
   ],
   [
-   310.0,
+   315.0,
    495.0
   ],
   [
@@ -690,7 +778,7 @@
    510.0
   ],
   [
-   680.0,
+   685.0,
    515.0
   ],
   [
@@ -706,7 +794,7 @@
    525.0
   ],
   [
-   320.0,
+   315.0,
    540.0
   ],
   [
@@ -754,11 +842,15 @@
    575.0
   ],
   [
+   615.0,
+   575.0
+  ],
+  [
    665.0,
    575.0
   ],
   [
-   330.0,
+   365.0,
    580.0
   ],
   [
@@ -766,20 +858,24 @@
    580.0
   ],
   [
+   380.0,
+   580.0
+  ],
+  [
+   660.0,
+   580.0
+  ],
+  [
    335.0,
    585.0
   ],
   [
-   365.0,
-   585.0
+   345.0,
+   590.0
   ],
   [
-   610.0,
-   585.0
-  ],
-  [
-   615.0,
-   585.0
+   350.0,
+   590.0
   ],
   [
    360.0,
@@ -790,35 +886,27 @@
    590.0
   ],
   [
-   600.0,
+   605.0,
    590.0
   ],
   [
-   625.0,
+   635.0,
    590.0
   ],
   [
-   630.0,
+   660.0,
    590.0
   ],
   [
-   645.0,
-   590.0
+   355.0,
+   595.0
   ],
   [
    360.0,
    595.0
   ],
   [
-   395.0,
-   595.0
-  ],
-  [
-   600.0,
-   595.0
-  ],
-  [
-   645.0,
+   630.0,
    595.0
   ],
   [
@@ -826,7 +914,11 @@
    600.0
   ],
   [
-   650.0,
+   640.0,
+   615.0
+  ],
+  [
+   645.0,
    615.0
   ],
   [
@@ -838,19 +930,19 @@
    620.0
   ],
   [
-   415.0,
+   580.0,
    625.0
   ],
   [
    415.0,
-   630.0
-  ],
-  [
-   580.0,
    635.0
   ],
   [
-   420.0,
+   575.0,
+   640.0
+  ],
+  [
+   575.0,
    645.0
   ],
   [
@@ -862,36 +954,40 @@
    650.0
   ],
   [
-   420.0,
+   575.0,
    655.0
   ],
   [
-   420.0,
+   575.0,
    660.0
   ],
   [
-   420.0,
+   575.0,
    665.0
   ],
   [
    420.0,
-   670.0
+   680.0
   ],
   [
    580.0,
    680.0
   ],
   [
-   405.0,
+   410.0,
    685.0
   ],
   [
-   415.0,
+   585.0,
    685.0
   ],
   [
-   590.0,
-   685.0
+   380.0,
+   690.0
+  ],
+  [
+   385.0,
+   690.0
   ],
   [
    390.0,
@@ -906,11 +1002,7 @@
    690.0
   ],
   [
-   600.0,
-   690.0
-  ],
-  [
-   605.0,
+   610.0,
    690.0
   ],
   [
@@ -922,7 +1014,7 @@
    695.0
   ],
   [
-   375.0,
+   620.0,
    700.0
   ],
   [
@@ -930,15 +1022,15 @@
    705.0
   ],
   [
-   625.0,
-   705.0
+   370.0,
+   710.0
   ],
   [
    625.0,
    710.0
   ],
   [
-   365.0,
+   630.0,
    715.0
   ],
   [
@@ -946,24 +1038,16 @@
    720.0
   ],
   [
-   635.0,
-   720.0
+   355.0,
+   725.0
   ],
   [
-   640.0,
+   635.0,
    725.0
   ],
   [
    350.0,
    730.0
-  ],
-  [
-   645.0,
-   730.0
-  ],
-  [
-   660.0,
-   740.0
   ],
   [
    325.0,
@@ -974,15 +1058,19 @@
    745.0
   ],
   [
-   665.0,
+   335.0,
    745.0
   ],
   [
-   315.0,
-   750.0
+   660.0,
+   745.0
   ],
   [
-   680.0,
+   670.0,
+   745.0
+  ],
+  [
+   675.0,
    750.0
   ],
   [
@@ -994,12 +1082,16 @@
    755.0
   ],
   [
-   690.0,
+   685.0,
    755.0
   ],
   [
-   280.0,
-   760.0
+   695.0,
+   755.0
+  ],
+  [
+   700.0,
+   755.0
   ],
   [
    285.0,
@@ -1014,23 +1106,23 @@
    760.0
   ],
   [
-   700.0,
+   705.0,
    760.0
   ],
   [
-   705.0,
-   760.0
+   280.0,
+   765.0
   ],
   [
    720.0,
    765.0
   ],
   [
-   730.0,
-   765.0
+   265.0,
+   770.0
   ],
   [
-   265.0,
+   735.0,
    770.0
   ],
   [
@@ -1042,11 +1134,7 @@
    775.0
   ],
   [
-   260.0,
-   780.0
-  ],
-  [
-   740.0,
+   255.0,
    785.0
   ],
   [
@@ -1062,8 +1150,8 @@
    795.0
   ],
   [
-   765.0,
-   800.0
+   220.0,
+   805.0
   ],
   [
    220.0,
@@ -1098,7 +1186,7 @@
    840.0
   ],
   [
-   195.0,
+   200.0,
    845.0
   ],
   [
@@ -1182,7 +1270,7 @@
    930.0
   ],
   [
-   160.0,
+   165.0,
    935.0
   ],
   [
@@ -1190,7 +1278,7 @@
    935.0
   ],
   [
-   160.0,
+   165.0,
    940.0
   ],
   [
@@ -1234,7 +1322,7 @@
    965.0
   ],
   [
-   150.0,
+   155.0,
    980.0
   ],
   [

@@ -53,14 +53,21 @@ PALPEBRE = [0.0, 0.25, 0.5, 0.75, 1.0]          # chiusura (battito di ciglia, o
 STRANA = [0.33, 0.66, 1.0]                      # la palpebra strana, da 0 a 1
 ODD_LID = 0.62                                  # chiave «palpebra-strana.L» con la palpebra tutta giù
 SOPRACCIGLIA = [-0.3, 0.0, 0.35, 0.7, 1.0, 1.35]
-SORRISI = [-0.3, 0.5, 1.15]
-# forme della bocca (larghezza, apertura, arrotondamento), come MOUTH di face.py
-BOCCA = {"A": (.70, 1.0, 0.0), "E": (.86, .52, 0.0), "I": (.92, .30, 0.0), "O": (.50, .78, .75),
-         "U": (.36, .46, 1.0), "F": (.74, .16, 0.0), "C": (.66, .34, 0.0)}
-APERTURE = [0.55, 1.0]                          # le stesse forme, più o meno aperte
-# la a e la o si aprono tanto: servono anche i passi in mezzo, o nella dissolvenza fra due
-# aperture lontane il labbro e i denti di sotto si vedono doppi
-APERTURE_IN_PIU = {"A": [0.30, 0.78], "O": [0.30, 0.78]}
+# I sorrisi sono i valori che FaceModel tiene più a lungo (EMOTION e gli stati in face.py): a
+# riposo si vede un'immagine sola. Fra due passi vicini gli angoli della bocca si spostano di
+# 3 o 4 pixel: con passi più lontani, nella dissolvenza le labbra si vedono doppie.
+SORRISI = [-0.3, 0.05, 0.3, 0.5, 0.75, 1.05]
+# forme della bocca, come MOUTH di face.py: (larghezza, arrotondamento) e le aperture. Le
+# famiglie: larga (e, i), neutra (a, f, socchiusa e la bocca chiusa), mezza tonda (il passaggio
+# fra la neutra e la o), tonda (o), stretta (u)
+BOCCA = {"larga": (.90, 0.0, [0.0, .17, .34, .52]),
+         "neutra": (.68, 0.0, [.16, .34, .50, .67, .84, 1.0]),
+         "mezza": (.59, .38, [.10, .28, .46]),
+         "tonda": (.50, .75, [.12, .25, .38, .50]),
+         "stretta": (.36, 1.0, [.06, .15, .24])}
+# quanto scende la mandibola con apertura 1: circa un centimetro fra i denti, come in una «a»
+# detta parlando (con 0.75 erano 13 mm: la bocca di chi canta)
+MANDIBOLA = 0.52
 
 # la testa si inclina da sola, intorno al collo: il riquadro, il perno e la fascia del collo
 # in cui sfuma nel busto (il mento finisce a 662)
@@ -74,7 +81,7 @@ LATI = {"sx": ("r", "right", -1), "dx": ("l", "left", 1)}
 
 
 def chiavi_bocca(w, h, r, sorriso):
-    k = {"mouth-open": h * 0.75, "mouth-parling": min(1.0, h * 0.6), "mouth-protusion": r * 0.3}
+    k = {"mouth-open": h * MANDIBOLA, "mouth-parling": min(1.0, h * 0.6), "mouth-protusion": r * 0.3}
     pursing = r * 0.7
     wd = w - 0.64
     if wd > 0:
@@ -295,11 +302,12 @@ def main():
                 render(sc, man["sopracciglia"][lato]["box"], p)
                 print(nome_f, flush=True)
 
-    # 5. la bocca: ogni forma, più o meno aperta, con tre sorrisi
+    # 5. la bocca: ogni forma, più o meno aperta, con ogni sorriso
     forme = [("chiusa", (.64, 0.0, 0.0))]
-    for v, (w, h, r) in BOCCA.items():
-        for k, q in enumerate(APERTURE + APERTURE_IN_PIU.get(v, [])):
-            forme.append((f"{v}{k}", (w, h * q, r)))
+    for v, (w, r, aperture) in BOCCA.items():
+        forme += [(f"{v}{k}", (w, h, r)) for k, h in enumerate(aperture)]
+    # sono tante (126): bastano meno campioni, la differenza dopo il denoise non si vede
+    sc.sc.cycles.samples = min(opt["campioni"], 40)
     for nome_v, (w, h, r) in forme:
         files = []
         for k, s in enumerate(SORRISI):

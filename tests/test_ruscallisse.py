@@ -415,6 +415,39 @@ class TestVolto(unittest.TestCase):
         self.assertLess(max(passi), .003)
         self.assertLess(passi[-1], .0002)
 
+    def test_a_riposo_una_bocca_sola(self):
+        """I sorrisi tenuti a lungo (stati ed emozioni) cadono vicino a un passo:
+        a metà fra due, gli angoli della bocca e il rossetto si vedono doppi."""
+        import face
+        passi = face.D["bocca"]["sorrisi"]
+        for st in face.STATES:
+            for emo in [None] + list(face.EMOTION):
+                m = face.FaceModel(reduce_motion=True, seed=1)
+                m.set_state(st)
+                if emo:
+                    m.set_emotion(emo, 99)
+                for _ in range(240):
+                    m.step(1 / 60)
+                _i, f = face._between(passi, m.smile)
+                f = face._smooth((f - .35) / .3)
+                self.assertTrue(f < .02 or f > .98, f"{st} {emo}: sorriso {m.smile:.2f}, dissolvenza {f:.2f}")
+        # e due passi vicini non sono mai troppo lontani
+        self.assertLessEqual(max(b - a for a, b in zip(passi, passi[1:])), .36)
+
+    def test_apertura_da_conversazione(self):
+        import face
+        self.assertLessEqual(face.MOUTH["O"][1], .55)
+        self.assertLessEqual(face.MOUTH["U"][1], .30)
+        m = face.FaceModel()
+        m.set_state("speaking")
+        m.speech = (1.0, "A")                           # anche una voce fortissima
+        for _ in range(120):
+            m.step(1 / 60)
+        self.assertLessEqual(m.mouth_h, 1.001)
+        aperture = [f["h"] for f in face.D["bocca"]["forme"]]
+        for v, (_w, h, _r) in face.MOUTH.items():
+            self.assertLess(min(abs(h - a) for a in aperture), .09, v)
+
     def test_movimento_uguale_con_pochi_fotogrammi(self):
         """A 15 fotogrammi al secondo la bocca segue la stessa curva che a 60."""
         import face
