@@ -81,6 +81,8 @@ COMPONENTS = (
 MEDIA_PATTERNS = ("mp4", "mkv", "webm", "mov", "avi", "m4v", "mpg", "mpeg", "ts", "ogv",
                   "mp3", "m4a", "aac", "ogg", "oga", "opus", "flac", "wav")
 THEMES = ("system", "light", "dark")
+VIDEO_CSS = (".rusca-video { background-color: #000000; border: none; border-radius: 12px; }\n"
+             ".rusca-video > picture { background-color: #000000; }\n")
 DEFAULTS = {
     "whisper_model": "", "whisper_gpu": False, "whisper_device": "",
     "dictation_mode": "free", "speed": 1.0, "autoplay": True, "subtitles": True,
@@ -499,7 +501,9 @@ class EnglishWindow(Adw.ApplicationWindow):
         self.video = Gtk.Picture(content_fit=Gtk.ContentFit.CONTAIN, can_shrink=True,
                                  height_request=240)
         self.video.update_property([Gtk.AccessibleProperty.LABEL], [_("video")])
-        self.video_frame = Gtk.Frame(child=self.video, visible=False)
+        self.video_frame = Gtk.Frame(child=self.video, visible=False,
+                                     overflow=Gtk.Overflow.HIDDEN)
+        self.video_frame.add_css_class("rusca-video")
         box.append(self.video_frame)
 
         card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
@@ -1711,6 +1715,16 @@ class EnglishApp(Adw.Application):
             provider.load_from_path(STYLE_SRC)
             Gtk.StyleContext.add_provider_for_display(
                 Gdk.Display.get_default(), provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+        # Lo sfondo nero dietro il video, come in un lettore (anche con il tema
+        # chiaro: niente fasce bianche ai lati). Qui e non in style.css, che è
+        # una copia identica per tutte le app.
+        video_css = Gtk.CssProvider()
+        if hasattr(video_css, "load_from_string"):          # GTK 4.12 e successivi
+            video_css.load_from_string(VIDEO_CSS)
+        else:
+            video_css.load_from_data(VIDEO_CSS, -1)
+        Gtk.StyleContext.add_provider_for_display(
+            Gdk.Display.get_default(), video_css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
         apply_color_scheme(load_settings().get("theme", "system"))
         Adw.StyleManager.get_default().connect("notify::dark", lambda *_a: self.update_theme())
         self.connect("window-added", lambda *_a: self.update_theme())
