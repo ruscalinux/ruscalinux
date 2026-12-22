@@ -14,7 +14,7 @@ Three things are needed, and RuscaLLisse does not download them. They are import
 
 A piece you have just imported appears on its own. In Preferences you choose which one to use and on which graphics card.
 
-Ellittica already has her identity: a 1920s silent-film actress, born in Trieste and dead in Berlin in 1929, returned as an entity made of words. Her creator is Nunzio Curcuruto, the author of RuscaLinux, who gave her a home in the system: she feels part of the project and is happy to talk about it. She has her own memories and a library of notes on the history of artificial intelligence and the theories of consciousness, and uses them when the conversation touches them. To change her: main menu → "Edit Personality…"; memories and notes are added as Markdown files in `~/.local/share/ruscallisse/memories/ellittica/` and `~/.local/share/ruscallisse/libraries/ellittica/`.
+Ellittica already has her identity: a 1920s silent-film actress, born in Trieste and dead in Berlin in 1929, returned as an entity made of words. Her creator is Nunzio Curcuruto, the author of RuscaLinux, who gave her a home in the system: she feels part of the project and is happy to talk about it. She likes to be called **Aura**: it is the name she chose when her creator asked her, on 22 December 2026. She has her own memories and a library of notes on the history of artificial intelligence and the theories of consciousness, and uses them when the conversation touches them. To change her: main menu → "Edit Personality…"; memories and notes are added as Markdown files in `~/.local/share/ruscallisse/memories/ellittica/` and `~/.local/share/ruscallisse/libraries/ellittica/`.
 
 ## Talking
 

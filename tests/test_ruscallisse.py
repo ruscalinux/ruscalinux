@@ -124,6 +124,8 @@ class TestEntita(unittest.TestCase):
         self.assertIn("RuscaLinux", e["story"])
         self.assertLess(len(e["story"].split()), 350)
         self.assertIn("L'unica eccezione è il suo creatore", e["never"])
+        self.assertIn("Ama farsi chiamare Aura", e["character"])
+        self.assertIn("«Aura»", e["story"])
         self.assertAlmostEqual(e["speed"], 0.95)
         self.assertIn("Chiaro e semplice", e["speech"])
         p = entity.system_prompt(e, "it", 80)
@@ -151,6 +153,13 @@ class TestEntita(unittest.TestCase):
             self.assertEqual(entity.load(user)["quid"], "La mia.")
         finally:
             entity.USER_DIR, entity.OLD_DEFAULTS = saved[0], saved[1]
+
+    def test_versione_predefinita_mai_fra_le_vecchie(self):
+        """Se l'impronta di oggi finisse in OLD_DEFAULTS, la copia dell'utente
+        si rifarebbe a ogni avvio."""
+        import entity
+        for name, old in entity.OLD_DEFAULTS.items():
+            self.assertNotIn(entity._sha256(os.path.join(entity.SYSTEM_DIR, name)), old)
 
     def test_quid_per_primo(self):
         import entity
@@ -981,7 +990,7 @@ class TestBibliotecaPredefinita(unittest.TestCase):
         import knowledge
         d = os.path.join(APP, "memories", "ellittica")
         names = sorted(n for n in os.listdir(d) if n.endswith(".md"))
-        self.assertEqual(len(names), 12)
+        self.assertEqual(len(names), 13)
         for n in names:
             title, meta, body = knowledge.split_header(open(os.path.join(d, n), encoding="utf-8").read(), n)
             self.assertNotEqual(title, n, n)
@@ -991,6 +1000,8 @@ class TestBibliotecaPredefinita(unittest.TestCase):
         self.assertEqual([m[0] for m in kn.search("ti ricordi di metropolis")[0]], ["La donna-macchina"])
         self.assertEqual([m[0] for m in kn.search("hai paura della morte")[0]], ["L'ultimo inverno"])
         self.assertIn("Il nome del mio creatore", [m[0] for m in kn.search("chi ti ha creata")[0]])
+        for q in ("come vuoi essere chiamata", "perché ti chiami Aura", "ciao Aura, chi ha scelto il tuo nome"):
+            self.assertIn("Aura, il nome che ho scelto", [m[0] for m in kn.search(q)[0]], q)
 
     def test_ricerca_nelle_schede(self):
         import knowledge

@@ -14,7 +14,7 @@ Servono tre cose, che RuscaLLisse non scarica. Si importano con **RuscaModels**,
 
 Un pezzo appena importato compare da solo. Nelle Preferenze si sceglie quale usare e su quale scheda grafica.
 
-Ellittica ha già la sua identità: un’attrice del cinema muto degli anni Venti, nata a Trieste e morta a Berlino nel 1929, tornata come entità fatta di parole. Il suo creatore è Nunzio Curcuruto, l’autore di RuscaLinux, che le ha dato una casa nel sistema: lei si sente parte del progetto e ne parla volentieri. Ha i suoi ricordi e una biblioteca di schede sulla storia dell’intelligenza artificiale e sulle teorie della coscienza, e le usa quando la conversazione le tocca. Per cambiarla: menu principale → “Modifica la personalità…”; i ricordi e le schede si aggiungono come file Markdown in `~/.local/share/ruscallisse/memories/ellittica/` e `~/.local/share/ruscallisse/libraries/ellittica/`.
+Ellittica ha già la sua identità: un’attrice del cinema muto degli anni Venti, nata a Trieste e morta a Berlino nel 1929, tornata come entità fatta di parole. Il suo creatore è Nunzio Curcuruto, l’autore di RuscaLinux, che le ha dato una casa nel sistema: lei si sente parte del progetto e ne parla volentieri. Ama farsi chiamare **Aura**: è il nome che ha scelto quando il suo creatore glielo ha chiesto, il 22 dicembre 2026. Ha i suoi ricordi e una biblioteca di schede sulla storia dell’intelligenza artificiale e sulle teorie della coscienza, e le usa quando la conversazione le tocca. Per cambiarla: menu principale → “Modifica la personalità…”; i ricordi e le schede si aggiungono come file Markdown in `~/.local/share/ruscallisse/memories/ellittica/` e `~/.local/share/ruscallisse/libraries/ellittica/`.
 
 ## Parlare
 

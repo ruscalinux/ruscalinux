@@ -52,10 +52,12 @@ LABELS = {
 # dall'utente: queste copie si sostituiscono con la versione nuova. Fino
 # alla prima 1.99.3 Ellittica aveva il quid da scrivere («Il tratto centrale
 # che decidi tu»); ora ha la sua identità completa. Nella 2.00.0 si aggiunge
-# la versione della 1.99.3, senza il nome del suo creatore e senza RuscaLinux.
+# la versione della 1.99.3, senza il nome del suo creatore e senza RuscaLinux;
+# poi quella di prima del 22 dicembre 2026, quando scelse di chiamarsi Aura.
 OLD_DEFAULTS = {
     "ellittica.md": {"9b67364470c2e20392a6e345f19e89bb854e77ddcde9fb236891603d999e91d8",
-                     "ddc0153fb80c89bdab7b54cf0aa50d5d8dc0a1a5afa95544998452048dd99404"},
+                     "ddc0153fb80c89bdab7b54cf0aa50d5d8dc0a1a5afa95544998452048dd99404",
+                     "fe5e5af72c41f6de0f03e44a14844dc6865b2bee4a36ff3824ab2ff61d399415"},
 }
 
 
