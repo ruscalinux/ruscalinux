@@ -192,6 +192,21 @@ class AmethystTableTest(unittest.TestCase):
             for px in T.LANE_POSTS:
                 self.assertFalse(abs(x - px) < 10 and T.TOP_LANE_Y[0] - 8 < y, (x, y))
 
+    def test_warp_hole_leaves_the_letters_free(self):
+        """I tiri dai due flipper verso ogni lettera non passano sulla buca."""
+        hx, hy = T.WARP_IN
+        x1 = T.RUSCA_X - 12
+        for pivot, side in ((T.FLIP_L, 1), (T.FLIP_R, -1)):
+            for along in range(20, T.FLIP_LEN + 1, 5):
+                x0, y0 = pivot[0] + side * along, pivot[1] - 20
+                for y in T.RUSCA_Y:
+                    for y1 in (y, y + T.RUSCA_LEN):
+                        dx, dy = x1 - x0, y1 - y0
+                        t = ((hx - x0) * dx + (hy - y0) * dy) / (dx * dx + dy * dy)
+                        t = max(0.0, min(1.0, t))
+                        d = math.hypot(x0 + dx * t - hx, y0 + dy * t - hy)
+                        self.assertGreater(d, T.WARP_CATCH, (pivot, along, y1))
+
     def test_bonus_lamps(self):
         self.assertEqual(T.bonus_lamps_on(0), (0, 0))
         self.assertEqual(T.bonus_lamps_on(7), (7, 0))

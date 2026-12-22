@@ -75,8 +75,9 @@ SPIN_Y = 210
 SPINNER_POINTS = 750
 
 # Buche Warp: la pallina entra a destra, passa sotto il tavolo ed esce a
-# sinistra, verso i bumper.
-WARP_IN, WARP_OUT = (350, 405), (122, 300)
+# sinistra, verso i bumper. L'entrata sta sopra le lettere R-U-S-C-A, fuori
+# dai tiri dei flipper verso i loro bersagli.
+WARP_IN, WARP_OUT = (365, 240), (122, 300)
 WARP_CATCH = 14                  # raggio di cattura
 WARP_TIME = 0.72                 # secondi sotto il tavolo
 WARP_KICK = (505.0, -460.0)      # velocità all'uscita

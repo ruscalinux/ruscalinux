@@ -38,7 +38,7 @@ Opzioni: `--fullscreen` (schermo intero), `--version`.
 - **Lettere R-U-S-C-A** (a destra): 1.000 punti ciascuna; restano accese da una pallina all’altra. Completate: 15.000 punti e una pallina extra.
 - **Anello del bonus** (al centro): corsie, bersagli e lettere accendono le lampade 1–9 e 10, 20, 30, fino a 39. A fine pallina le lampade si spengono una alla volta, 1.000 punti ciascuna, per il moltiplicatore.
 - **Tunnel** (in alto a sinistra): si infila da tutti e due i lati; la paletta gira e dà 750 punti a ogni passaggio.
-- **Buche Warp**: la buca di destra, sotto le lettere R-U-S-C-A (le frecce la indicano), dà 1.500 punti; la pallina passa sotto il tavolo ed esce dalla buca di sinistra, verso i bumper.
+- **Buche Warp**: la buca di destra, sopra le lettere R-U-S-C-A (le frecce la indicano), dà 1.500 punti; la pallina passa sotto il tavolo ed esce dalla buca di sinistra, verso i bumper.
 - **Paper Flight**: abbattuti i tre bersagli di sinistra, un aeroplanino di carta vola sul tavolo per 30 secondi. Colpiscilo quattro volte: la pallina lo attraversa senza deviare, e durante la capriola non conta. I primi tre colpi danno 2.000, 5.000 e 10.000 punti; il quarto fa partire il **multiball**. In alto a sinistra ci sono i secondi che mancano e i colpi riusciti.
 - **Multiball**: due palline in gioco. Il bonus si conta quando perdi anche l’ultima.
 - **SPECIAL**: con il bonus a 39 si accende la lampada SPECIAL; allora la trappola del bonus dà 25.000 punti e una pallina extra.
