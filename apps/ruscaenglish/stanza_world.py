@@ -153,8 +153,8 @@ def mark_done(state, step):
         night["done"].append(step)
 
 
-def night_complete(state):
-    return all(s in tonight(state)["done"] for s in STEPS)
+def night_complete(state, require_voice=True):
+    return all(s in tonight(state)["done"] for s in STEPS if require_voice or s != "voice")
 
 
 def next_night(state):
@@ -223,3 +223,21 @@ _WORD = re.compile(r"[A-Za-z][A-Za-z']*")
 
 def words(text):
     return [w.lower().strip("'") for w in _WORD.findall(text)]
+
+
+def local_scene(plan, exprs):
+    """Una scena breve e un giro di esempi dalle espressioni del quiz."""
+    scenes = _load("scene.json")
+    lines = list(scenes.get(str(plan["n"]), scenes["free"]))
+    question = lines.pop()[1]
+    lead = plan["lead"]
+    lines.append([lead, "Before you answer, let's practise a few everyday expressions."])
+    for speaker, expr in zip(("organizer", "programmer", "professor"), exprs):
+        lines.append([speaker, expr["examples"][0]])
+    lines.append([lead, question])
+    return lines
+
+
+def voice_enabled(reqs):
+    available = dict(reqs)
+    return available["need_llm"] and available["need_vosk"]

@@ -1,0 +1,49 @@
+{
+  "1": [
+    ["organizer", "Welcome! I'm Isla. I was about to offer you some tea."],
+    ["programmer", "I'm Abe. That cup was here when I arrived. It's stone cold."],
+    ["professor", "Professor Hale. Three strangers, one cup, and no memory of getting here."],
+    ["organizer", "Someone left in a hurry. What would you look for first?"]
+  ],
+  "2": [
+    ["programmer", "The terminal just woke up. There's a patch waiting for review."],
+    ["organizer", "A patch? Are we fixing a hole in the roof?"],
+    ["professor", "In this case it's a small change to a program."],
+    ["programmer", "Look under the keyboard. What do you think M. R. stands for?"]
+  ],
+  "3": [
+    ["professor", "Someone wrote in the margins of my book. In Italian, I believe."],
+    ["programmer", "Can you give us the short version?"],
+    ["organizer", "I can read one word. Casa. It means house, or home."],
+    ["professor", "What makes a house feel like home to you?"]
+  ],
+  "4": [
+    ["organizer", "This badge is from my conference. The name has faded."],
+    ["professor", "How do you greet someone whose name you can't remember?"],
+    ["programmer", "I'd say, 'Good to see you again! How have you been?'"],
+    ["organizer", "Let's try it. What brings you to the conference?"]
+  ],
+  "5": [
+    ["programmer", "Dear maintainers. That's how the email starts. It was never sent."],
+    ["professor", "It says the program crashes. When, exactly?"],
+    ["organizer", "Every time I open the attachment. Is that specific enough?"],
+    ["programmer", "Much better. How would you ask the team for help?"]
+  ],
+  "6": [
+    ["professor", "The recording says, 'Questions and answers. Do not delete.'"],
+    ["organizer", "Play the last part. I recognise that voice."],
+    ["programmer", "Someone asks whether a machine can miss a person."],
+    ["professor", "If the speaker were here, what would you ask them?"]
+  ],
+  "7": [
+    ["organizer", "If you are reading this, the room is... That's where the note ends."],
+    ["programmer", "The initials on the keyboard match the ones on the email."],
+    ["professor", "Perhaps the writer wanted us to finish the sentence."],
+    ["organizer", "How would you finish it?"]
+  ],
+  "free": [
+    ["organizer", "We have the whole evening to ourselves."],
+    ["programmer", "Let's teach each other something we learned this week."],
+    ["professor", "What did you learn, and who taught you?"]
+  ]
+}

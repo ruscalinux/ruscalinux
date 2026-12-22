@@ -67,15 +67,18 @@ Everything in RuscaLinux 1.99.3, plus:
   (with RuscaLore and RuscaLLisse),
   trains your ear for spoken English: a video or audio file is split into
   sentences (from its English subtitles if it has them, otherwise with
-  Whisper); you hear one sentence at a time, slowed down if you like, write
-  what you understood and see word by word what you missed. You can say
+  Whisper); you hear one sentence at a time, slowed down if you like, and
+  fill it in word by word, in any order, with a first-letter hint when you
+  are stuck — or write the whole sentence and see word by word what you
+  missed. You can say
   the sentence aloud and have Vosk check it, have a local language model
   translate it and explain the idioms, and keep the words you missed with
   the real audio clip to review later. And there is a story: in a room of
   an isolated house (your computer), three characters who once were alive
   appear every night and speak only English; you listen to their scene,
   learn the everyday expressions they use, answer their notes in writing
-  and their questions aloud.
+  and their questions aloud. The room works even before you download any
+  model: the scenes of the first nights are included, to read.
 - **Boot sticks made in RuscaLinux.** RuscaFlash, in RuscaTools, writes
   the RuscaLinux ISO, or any .iso or .img image (also .xz or .gz), to a
   USB stick or SD card. It only shows removable sticks and cards, never

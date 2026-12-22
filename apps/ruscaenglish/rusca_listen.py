@@ -281,7 +281,7 @@ def compare(expected, typed):
             st = CLOSE
             close += 1
         result.append((w, st))
-    score = (ok + close * 0.5) / total if total else 0.0
+    score = (ok + close * 0.5) / (total + used.count(False)) if total else 0.0
     return {"words": result, "ok": ok, "close": close, "total": total,
             "score": round(score, 3), "extra": used.count(False)}
 
@@ -317,7 +317,11 @@ def _path(key, base=None):
 def new_project(media):
     return {"version": 1, "media": os.path.realpath(media),
             "title": os.path.basename(media), "key": media_key(media),
-            "transcripts": {}, "model": "", "pos": 0, "results": {}, "updated": 0}
+            "transcripts": {}, "model": "", "pos": 0, "results": {},
+            # guesses: le parole trovate per frase e modalità (guess_key());
+            # history: risultati e posizione di ogni trascrizione messa da
+            # parte, per ritrovarli se torna (set_transcript()).
+            "guesses": {}, "history": {}, "updated": 0}
 
 
 def load_project(media, base=None):
@@ -363,12 +367,23 @@ def forget_project(project, base=None):
         pass
 
 
+def transcript_id(rows):
+    return hashlib.sha256(json.dumps(rows).encode()).hexdigest()
+
+
 def set_transcript(project, model, segments, key=None):
     """Salva le righe (di Whisper o dei sottotitoli) e le rende quelle in
     uso. key: la chiave da usare al posto di quella del modello (per i
     sottotitoli, subtitle_key())."""
     key = key or model_key(model)
-    project["transcripts"][key] = [[int(s[0]), int(s[1]), str(s[2])] for s in segments]
+    rows = [[int(s[0]), int(s[1]), str(s[2])] for s in segments]
+    previous = transcript(project)
+    if rows != previous:
+        history = project.setdefault("history", {})
+        if previous is not None:
+            history[transcript_id(previous)] = [project["results"], project["pos"]]
+        project["results"], project["pos"] = history.pop(transcript_id(rows), [{}, 0])
+    project["transcripts"][key] = rows
     project["model"] = key
 
 
@@ -604,3 +619,74 @@ def remove_card(cards, card_id, clips=None):
         else:
             keep.append(c)
     return keep
+
+
+class WordGuess:
+    """Una casella per parola scritta. Le contrazioni si confrontano per intero."""
+
+    def __init__(self, text, saved=None):
+        self.words = text.split()
+        self.parts = {i: tokens for i, w in enumerate(self.words) if (tokens := _tokens(w))}
+        saved = saved if isinstance(saved, dict) else {}
+        for key in ("found", "hints", "given"):
+            values = saved.get(key, [])
+            valid = {i for i in values if type(i) is int and i in self.parts} \
+                if isinstance(values, list) else set()
+            setattr(self, key, valid)
+        self.given &= self.found
+        self.hints -= self.given
+
+    @property
+    def remaining(self):
+        return [i for i in self.parts if i not in self.found]
+
+    def guess(self, answer, ordered=False):
+        want = [t for w in answer.split() for t in _tokens(w)]
+        if not want or not self.remaining:
+            return False
+        # Un gruppo deve essere contiguo. Una ripetizione sblocca una sola
+        # occorrenza. Un gruppo può comprendere parole già indovinate.
+        indices = list(self.parts)
+        first = self.remaining[0]
+        for offset in range(len(indices)):
+            tokens, matched = [], []
+            for i in indices[offset:]:
+                matched.append(i)
+                tokens.extend(self.parts[i])
+                if tokens != want[:len(tokens)]:
+                    break
+                if tokens == want:
+                    if (not ordered or first in matched) and any(j not in self.found for j in matched):
+                        self.found.update(matched)
+                        return True
+                    break
+        return False
+
+    def help_next(self, reveal=False):
+        if self.remaining:
+            i = self.remaining[0]
+            if reveal:
+                self.found.add(i)
+                self.given.add(i)
+                self.hints.discard(i)
+            else:
+                self.hints.add(i)
+
+    def display(self):
+        for i, word in enumerate(self.words):
+            if i not in self.parts:
+                yield word, None
+            elif i in self.found:
+                yield word, "assisted" if i in self.given or i in self.hints else OK
+            else:
+                clean = word.strip(".,;:!?\"“”()")
+                size = max(1, min(len(clean), 12))
+                yield (clean[:1] + "‒" * (size - 1) if i in self.hints else "‒" * size), "hidden"
+
+    def snapshot(self):
+        return {key: sorted(getattr(self, key)) for key in ("found", "given", "hints")}
+
+
+def guess_key(sentence, mode):
+    data = [sentence["start"], sentence["end"], sentence["text"], mode]
+    return hashlib.sha256(json.dumps(data).encode()).hexdigest()

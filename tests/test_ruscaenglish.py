@@ -756,6 +756,8 @@ class Window(unittest.TestCase):
         self.assertFalse(win.banner.get_revealed())
         self.assertFalse(self.enabled("listen"))
         win.cfg["autoplay"] = False
+        win.mode.set_selected(win.modes.index("full"))      # il dettato completo
+        self.assertEqual(win.cfg["dictation_mode"], "full")
         win.open_path(self.media)
         self.assertEqual(win.stack.get_visible_child_name(), "work")
         self.assertTrue(self.wait(lambda: win.stack.get_visible_child_name() == "listen"),
@@ -808,6 +810,55 @@ class Window(unittest.TestCase):
         self.assertEqual(_read(self.runs), "x")
         done = L.load_project(self.media)
         self.assertEqual(L.done_count(done), 2)
+
+    def test_word_guess(self):
+        """Parole libere (la modalità predefinita): una parola o un gruppo in
+        qualunque punto; gli errori non scoprono niente; gli aiuti segnano
+        le parole in arancione; quello che si è trovato resta salvato."""
+        win = self.win
+        win.cfg["autoplay"] = False
+        self.assertEqual(win.modes[win.mode.get_selected()], "free")
+        win.open_path(self.media)
+        self.assertTrue(self.wait(lambda: win.stack.get_visible_child_name() == "listen"),
+                        self.errors)
+        self.assertTrue(win.helpers.get_visible())
+        self.assertEqual(win.entry.get_placeholder_text(), ui._("guess_free"))
+        # «So, what are you gonna do about it?»: prima la fine, poi un gruppo.
+        win.entry.set_text("about it")
+        win.lookup_action("check").activate(None)
+        words = self.labels()
+        self.assertEqual(words[-2:], [("about", ["success"]), ("it?", ["success"])])
+        self.assertTrue(all(set(t) == {"‒"} for t, _c in words[:-2]))
+        win.entry.set_text("walk")                         # sbagliata: niente si scopre
+        win.lookup_action("check").activate(None)
+        self.assertEqual(win.result_label.get_label(), ui._("guess_miss"))
+        self.assertEqual(sum(c == ["success"] for _t, c in self.labels()), 2)
+        win.entry.set_text("what are you going to do")    # «gonna» = «going to»
+        win.lookup_action("check").activate(None)
+        win._guess_action("initial")                       # «So»: la prima lettera
+        self.assertEqual(self.labels()[0], ("S‒", ["dim-label"]))
+        win._guess_action("give")                          # e poi la parola
+        words = self.labels()
+        self.assertEqual(words[0], ("So,", ["warning"]))
+        self.assertTrue(all(c in (["success"], ["warning"]) for _t, c in words))
+        self.assertIn(ui._("guess_done"), win.hint.get_label())
+        # Frase completata: conta come lavorata, e le parole restano.
+        self.assertEqual(L.done_count(L.load_project(self.media)), 1)
+        win.lookup_action("next").activate(None)
+        win.lookup_action("previous").activate(None)
+        self.assertEqual(self.labels()[0], ("So,", ["warning"]))
+        # Ricomincia: la frase si copre di nuovo, il risultato storico resta.
+        win._guess_action("restart")
+        self.assertTrue(all(c == ["dim-label"] for _t, c in self.labels()))
+        self.assertEqual(L.done_count(L.load_project(self.media)), 1)
+        # Parole in sequenza: solo dalla prima casella vuota.
+        win.mode.set_selected(win.modes.index("ordered"))
+        win.entry.set_text("about")
+        win.lookup_action("check").activate(None)
+        self.assertEqual(win.result_label.get_label(), ui._("guess_miss"))
+        win.entry.set_text("so what")
+        win.lookup_action("check").activate(None)
+        self.assertEqual([c for _t, c in self.labels()][:2], [["success"], ["success"]])
 
     def test_no_model(self):
         shutil.rmtree(ui.whisper.MODEL_DIRS[0])

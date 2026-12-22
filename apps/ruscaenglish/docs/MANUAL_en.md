@@ -39,7 +39,11 @@ For English, the models with **`.en`** in the name (`ggml-base.en.bin`, `ggml-sm
 2. **Sentence 1** appears, hidden: one dash per letter, so you see how many words it has and how long they are.
 3. **Listen** (Ctrl+R) plays it; pressed again while it plays, it stops it. With "Play Each New Sentence" (Preferences, on unless changed) the sentence starts by itself when you reach it.
 4. **Speed**: 0.75×, 0.9× or 1× (Ctrl+1, Ctrl+2, Ctrl+3). Slower, the voice keeps its pitch. The choice is remembered.
-5. Write what you heard and press **Enter** or **Check**. The sentence is revealed in colours:
+5. Choose a mode and press **Enter** after each attempt. The app remembers your choice.
+   - **Words in any order** (default). Enter a word or a consecutive phrase anywhere in the sentence. Wrong guesses leave the missing words hidden.
+   - **Words in sequence**. Start at the first blank. Enter repeated words once per occurrence.
+   - **First letter** and **Reveal word** help with the first blank. Assisted words turn orange. Progress is saved separately for each mode. **Try again** resets this attempt and preserves historical results.
+   - **Full dictation**. Enter the whole sentence. Extra words reduce the score. The feedback uses these colours.
    - **green**: word heard;
    - **orange**: almost (a typo, a word that sounds the same such as *there/their* or *its/it's*, or only a part);
    - **red and underlined**: missed.
@@ -103,7 +107,7 @@ An isolated country house: it is your computer, which is not connected to anythi
 
 **You are the landlord.** The names are provisional; the characters are original and do not portray real people.
 
-**Lighting the room.** While something is missing the room is dark, and the page says what to import with RuscaModels:
+**The room is always available.** Enter your name. Without models you can read the included scenes, take the quiz and save a written answer without feedback. Piper enables audio. Confirm completion after reading or on the last audio sentence. The speaking step is required only when both Vosk and a language model are available. Optional components:
 
 - a GGUF language model, chosen in Preferences → Translation (it writes the nights);
 - English Piper voices (`ruscapiper-engine`; for example `en_US-ryan`, `en_GB-alan`, `en_GB-alba`);
@@ -111,7 +115,7 @@ An isolated country house: it is your computer, which is not connected to anythi
 
 Then they ask your name.
 
-**What to download.** Voices and models are not in the ISO: you download them by hand and import them with RuscaModels (for voices, the two files `.onnx` and `.onnx.json` in the same folder). The dark room shows the same suggestions.
+**What to download.** Voices and models are not in the ISO: you download them by hand and import them with RuscaModels (for voices, the two files `.onnx` and `.onnx.json` in the same folder). The room shows the same suggestions.
 
 | What | Suggested | Where | License |
 |---|---|---|---|
@@ -123,14 +127,14 @@ Then they ask your name.
 
 If a suggested voice is missing, the character uses another English voice you have; with a single voice, they all speak with it.
 
-**A night** has four steps:
+With all models available, **a night** has four steps.
 
 1. **Listen to the Scene.** The model writes a scene among the three, with three everyday expressions from a curated list; Piper reads it with one voice per character. The scene opens in the listening page: sentence by sentence, slowed down, with dictation, Repeat Aloud, Translate and the review, like a video.
 2. **What Does It Really Mean?** For each expression of the night, choose between the real meaning and the literal trap (*I'm good* = no thanks, not "I am a good person"). Each expression you understand lights a neuron; if you get it wrong, it also goes into the review.
 3. **The Note on the Desk.** A character leaves you a note: answer in writing. They give back the corrections, explained in your language, and reply. The correct forms go into the review.
 4. **Answer Aloud.** The character asks the question the scene ended with (**Hear the Question**); answer aloud. They reply, recasting what was wrong as a teacher does, and say it with their own voice.
 
-When the four steps are done, **the night ends** and you go on to the next one. The first seven nights have a written plot, with a clue in the room each night; then the nights become free. The story never fully says who lived in the room. The characters remember a few facts you said or wrote (your work, for example) and come back to them in later nights.
+When the available steps are done, **the night ends** and you go on to the next one. The first seven nights have a written plot, with a clue in the room each night; then the nights become free. The story never fully says who lived in the room. The characters remember a few facts you said or wrote (your work, for example) and come back to them in later nights.
 
 The drawing of the room shows the universe growing: one neuron lit for each expression understood and each word in the review.
 

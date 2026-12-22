@@ -83,7 +83,7 @@ MEDIA_PATTERNS = ("mp4", "mkv", "webm", "mov", "avi", "m4v", "mpg", "mpeg", "ts"
 THEMES = ("system", "light", "dark")
 DEFAULTS = {
     "whisper_model": "", "whisper_gpu": False, "whisper_device": "",
-    "speed": 1.0, "autoplay": True, "subtitles": True,
+    "dictation_mode": "free", "speed": 1.0, "autoplay": True, "subtitles": True,
     "vosk_model": "", "llm_model": "", "llm_gpu": False,
     "width": 760, "height": 760, "maximized": False, "theme": "system",
 }
@@ -544,6 +544,24 @@ class EnglishWindow(Adw.ApplicationWindow):
         speed_row.append(speeds)
         box.append(speed_row)
 
+        self.modes = ("free", "ordered", "full")
+        self.mode = Gtk.DropDown.new_from_strings([_("mode_" + m) for m in self.modes])
+        current = self.cfg["dictation_mode"]
+        self.mode.set_selected(self.modes.index(current) if current in self.modes else 0)
+        self.mode.update_property([Gtk.AccessibleProperty.LABEL], [_("mode_label")])
+        self.mode.connect("notify::selected", self._change_mode)
+        box.append(self.mode)
+        self.helpers = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE,
+                                   column_spacing=6, max_children_per_line=3)
+        for action in ("initial", "give", "restart"):
+            button = Gtk.Button(label=_("guess_" + action))
+            button.connect("clicked", lambda _b, a=action: self._guess_action(a))
+            self.helpers.append(button)
+        box.append(self.helpers)
+        self.scene_done = Gtk.Button(label=_("scene_done"), halign=Gtk.Align.CENTER)
+        self.scene_done.connect("clicked", lambda _b: self.room.complete_audio())
+        box.append(self.scene_done)
+
         write = Gtk.Box(spacing=6)
         self.entry = Gtk.Entry(hexpand=True, placeholder_text=_("dictation_placeholder"))
         self.entry.update_property([Gtk.AccessibleProperty.LABEL], [_("dictation_placeholder")])
@@ -663,6 +681,8 @@ class EnglishWindow(Adw.ApplicationWindow):
                 self.cfg["whisper_model"] = chosen
                 save_settings(self.cfg)
         self._refresh_banner()
+        if self.stack.get_visible_child_name() == "room":
+            self.room.refresh()
 
     def _refresh_banner(self):
         if not whisper.find_binary():
@@ -877,7 +897,6 @@ class EnglishWindow(Adw.ApplicationWindow):
         if self.media and not self._busy():
             self._stop_playing()
             self.repeater.cancel()
-            self.project["transcripts"].pop(listen.model_key(self.cfg["whisper_model"]), None)
             self._transcribe()
 
     def forget(self):
@@ -921,7 +940,58 @@ class EnglishWindow(Adw.ApplicationWindow):
                      stop=True, save_sentence=True, review=True, room=True)
         self._show_sentence(autoplay=self.cfg["autoplay"])
 
+    def _change_mode(self, dropdown, _prop):
+        self.cfg["dictation_mode"] = self.modes[dropdown.get_selected()]
+        save_settings(self.cfg)
+        if self.sentences:
+            self._show_sentence()
+
+    def _guess_action(self, action, typed=""):
+        if not self.guess:
+            return
+        g = self.guess
+        self.revealed = False
+        self.result = self.heard = None
+        self.heard_label.set_visible(False)
+        accepted = True
+        if action == "restart":
+            self.project["guesses"].pop(self.guess_id, None)
+            self._save_project()
+            self._show_sentence()
+            return
+        if action == "try":
+            accepted = g.guess(typed, self.cfg["dictation_mode"] == "ordered")
+        else:
+            g.help_next(reveal=action == "give")
+        self.entry.set_text("")
+        self.entry.grab_focus()
+        self.result_label.set_label("" if accepted or not g.remaining else _("guess_miss"))
+        if accepted:
+            self.project["guesses"][self.guess_id] = g.snapshot()
+            if g.parts and not g.remaining:
+                listen.record(self.project, self.index, shown=True)
+                self._update_done()
+            self._save_project()
+        self._draw_words()
+
+    def _update_done(self):
+        n = len(self.sentences)
+        done = listen.done_count(self.project)
+        self.done_bar.set_fraction(done / n if n else 0)
+        self.done_label.set_label(_("progress_done", done=done, n=n))
+
     def _show_sentence(self, autoplay=False):
+        sentence = self.sentences[self.index]
+        mode = self.modes[self.mode.get_selected()]
+        self.guess_id = listen.guess_key(sentence, mode)
+        self.guess = None if mode == "full" else listen.WordGuess(
+            sentence["text"], self.project["guesses"].get(self.guess_id))
+        self.helpers.set_visible(bool(self.guess))
+        prompt = _("dictation_placeholder" if not self.guess else "guess_" + mode)
+        self.entry.set_placeholder_text(prompt)
+        self.entry.update_property([Gtk.AccessibleProperty.LABEL], [prompt])
+        self.scene_done.set_visible(self.index == len(self.sentences) - 1 and
+                                    self.room.is_current_audio())
         n = len(self.sentences)
         self.revealed = False
         self.result = None
@@ -930,12 +1000,10 @@ class EnglishWindow(Adw.ApplicationWindow):
         self.result_label.set_label("")
         self.heard_label.set_label("")
         self.heard_label.set_visible(False)
-        self._show_translation(self._saved_translation())
+        self._show_translation(None if self.guess else self._saved_translation())
         self.counter.set_label(_("counter", i=self.index + 1, n=n))
-        done = listen.done_count(self.project)
-        self.done_bar.set_fraction(done / n if n else 0)
-        self.done_label.set_label(_("progress_done", done=done, n=n))
-        self._enable(previous=self.index > 0, next=self.index < n - 1,
+        self._update_done()
+        self._enable(check=True, reveal=True, previous=self.index > 0, next=self.index < n - 1,
                      listen=self.player is not None and not self.player_error)
         self._enable_tools()
         self._draw_words()
@@ -957,11 +1025,13 @@ class EnglishWindow(Adw.ApplicationWindow):
             items = shown["words"]
         elif self.revealed:
             items = [(w, None) for w in text.split()]
+        elif self.guess:
+            items = list(self.guess.display())
         else:
             items = [("‒" * max(1, min(len(w.strip(".,;:!?\"“”")), 12)), "hidden")
                      for w in text.split()]
         css = {listen.OK: "success", listen.CLOSE: "warning", listen.MISSED: "error",
-               "hidden": "dim-label"}
+               "hidden": "dim-label", "assisted": "warning"}
         tips = {listen.OK: _("state_ok"), listen.CLOSE: _("state_close"),
                 listen.MISSED: _("state_missed")}
         for word, state in items:
@@ -972,7 +1042,7 @@ class EnglishWindow(Adw.ApplicationWindow):
             if state == listen.MISSED:
                 # Non solo il colore: le parole perse sono anche sottolineate.
                 label.set_markup(f"<u>{GLib.markup_escape_text(word)}</u>")
-            if state == "hidden":
+            if state == "hidden" or not listen._tokens(word):
                 self.words.append(label)
                 continue
             # Una parola scoperta si tocca e va nel ripasso, con la frase.
@@ -987,6 +1057,11 @@ class EnglishWindow(Adw.ApplicationWindow):
             self.words.append(button)
         hidden = shown is None and not self.revealed
         self.hint.set_label(_("hidden_hint", n=len(text.split())) if hidden else "")
+        if hidden and self.guess:
+            g = self.guess
+            self.hint.set_label(_("guess_progress", n=len(g.found), total=len(g.parts),
+                                   help=len(g.given | g.hints)) +
+                                (" · " + _("guess_done") if not g.remaining else ""))
         self.hint.set_visible(hidden)
         self.legend.set_visible(shown is not None)
         self.reveal_btn.set_label(_("hide") if not hidden else _("reveal"))
@@ -1033,6 +1108,7 @@ class EnglishWindow(Adw.ApplicationWindow):
         else:
             self.revealed = True
             listen.record(self.project, self.index, shown=True)
+            self._update_done()
             self._save_project()
         self._draw_words()
 
@@ -1043,23 +1119,25 @@ class EnglishWindow(Adw.ApplicationWindow):
         if not typed:
             self.entry.grab_focus()
             return
+        if self.guess:
+            self._guess_action("try", typed)
+            return
         self.heard = None
         self.result = listen.compare(self.sentences[self.index]["text"], typed)
         listen.record(self.project, self.index, score=self.result["score"])
         self._save_project()
         r = self.result
-        if r["total"] and r["ok"] == r["total"]:
+        if r["total"] and r["ok"] == r["total"] and not r["extra"]:
             text = _("perfect")
         else:
             text = _("result", ok=r["ok"], total=r["total"])
             if r["close"]:
                 text += " · " + _("result_close", n=r["close"])
+        if r["extra"]:
+            text += " · " + _("guess_extra", n=r["extra"])
         self.result_label.set_label(text)
         self._draw_words()
-        n = len(self.sentences)
-        done = listen.done_count(self.project)
-        self.done_bar.set_fraction(done / n if n else 0)
-        self.done_label.set_label(_("progress_done", done=done, n=n))
+        self._update_done()
 
     def _on_speed(self, action, value):
         action.set_state(value)
@@ -1128,15 +1206,12 @@ class EnglishWindow(Adw.ApplicationWindow):
         listen.record_spoken(self.project, self.index, self.heard["score"])
         self._save_project()
         h = self.heard
-        verdict = _("spoken_perfect") if h["total"] and h["ok"] == h["total"] else \
+        verdict = _("spoken_perfect") if h["total"] and h["ok"] == h["total"] and not h["extra"] else \
             _("spoken_result", ok=h["ok"], total=h["total"])
         self.heard_label.set_label(_("heard", text=text) + "\n" + verdict)
         self.result_label.set_label("")
         self._draw_words()
-        n = len(self.sentences)
-        done = listen.done_count(self.project)
-        self.done_bar.set_fraction(done / n if n else 0)
-        self.done_label.set_label(_("progress_done", done=done, n=n))
+        self._update_done()
 
     # ── traduzione ────────────────────────────────────────────────────────
     def _translation_key(self):
@@ -1450,6 +1525,8 @@ class EnglishWindow(Adw.ApplicationWindow):
             chosen = self.llm_models[i - 1] if 1 <= i <= len(self.llm_models) else ""
             if chosen != self.cfg["llm_model"]:
                 self._set("llm_model", chosen)
+                if self.stack.get_visible_child_name() == "room":
+                    self.room.refresh()
                 if not chosen:
                     self.translator.close()      # «Nessun modello»: il server si ferma
                 if self.sentences and not self.aside:

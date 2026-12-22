@@ -481,6 +481,46 @@ class Room(base.Window):
         win.lookup_action("back").activate(None)
         self.assertEqual(win.stack.get_visible_child_name(), "empty")
 
+    def test_room_without_models(self):
+        """Senza modello linguistico né Vosk la stanza si usa lo stesso:
+        scena inclusa, quiz, risposta scritta salvata; la tappa a voce non
+        serve per finire la notte."""
+        win = self.win
+        room = win.room
+        win.cfg["autoplay"] = False
+        win.show_room()
+        self.assertTrue(room.dark.get_visible())                 # funzioni facoltative
+        self.assertTrue(room.who.get_visible())
+        room.set_name("Nunzio")
+        self.assertTrue(room.steps.get_visible())
+        self.assertFalse(room.step_rows["voice"][0].get_sensitive())
+        room.open_step("scene")
+        self.assertTrue(self.wait(lambda: W.load_state()["nights"]["1"]["script"], 40),
+                        self.errors)
+        night = W.load_state()["nights"]["1"]
+        self.assertEqual(night["script"], W.local_scene(W.night_plan(1),
+                                                        W.pick_expressions(room.state,
+                                                                           room.exprs)))
+        self.assertTrue(night["question"].endswith("?"))
+        self.assertFalse(os.path.exists(self.requests) and _read_lines(self.requests))
+        room.state = W.load_state()
+        W.mark_done(room.state, "scene")
+        W.mark_done(room.state, "meaning")
+        room.save()
+        win.show_room()
+        # Il biglietto: la domanda della scena, la risposta si salva com'è.
+        room.open_step("note")
+        self.assertTrue(self.wait(lambda: room.dialog is not None, 5))
+        view = _find(room.dialog.get_child(), Gtk.TextView)
+        view.get_buffer().set_text("I would look for the owner.")
+        save = next(b for b in self.dialog_buttons() if _label(b) == ui._("note_save"))
+        save.emit("clicked")
+        st = W.load_state()
+        self.assertEqual(st["nights"]["1"]["local_answer"], "I would look for the owner.")
+        self.assertIn("note", st["nights"]["1"]["done"])
+        self.assertTrue(self.wait(lambda: room.dialog is None, 5))
+        self.assertTrue(room.end_btn.get_visible())             # senza la tappa a voce
+
     def test_a_whole_night(self):
         win = self.win
         room = win.room
@@ -513,8 +553,16 @@ class Room(base.Window):
         self.assertEqual(L.load_project(path)["model"], "scena|1")
         self.assertIn("Notte 1" if ui.LANG.startswith("it") else "1", win.title.get_subtitle())
         self.assertEqual(len(_read_lines(self.requests)), 1)    # nessuna nuova versione
+        # La tappa è fatta solo quando la si conclude, dall'ultima frase.
+        self.assertNotIn("scene", W.load_state()["nights"]["1"]["done"])
+        self.assertFalse(win.scene_done.get_visible())
+        while win.index < len(win.sentences) - 1:
+            win.lookup_action("next").activate(None)
+        self.assertTrue(win.scene_done.get_visible())
+        win.scene_done.emit("clicked")
+        self.assertEqual(win.stack.get_visible_child_name(), "room")
+        self.assertIn("scene", W.load_state()["nights"]["1"]["done"])
         # Riaperta: niente nuove richieste né nuove voci.
-        win.show_room()
         room.open_step("scene")
         self.assertEqual(win.stack.get_visible_child_name(), "listen")
         self.assertEqual(len(_read_lines(self.requests)), 1)
@@ -535,7 +583,9 @@ class Room(base.Window):
         self.assertTrue(self.wait(lambda: room.dialog is None, 5))
         st = W.load_state()
         self.assertIn("meaning", st["nights"]["1"]["done"])
-        self.assertEqual(sorted(st["learned"]), sorted(e["id"] for e in exprs))
+        # Imparate solo quelle con la risposta giusta.
+        self.assertEqual(sorted(st["learned"]),
+                         sorted(e["id"] for i, e in enumerate(exprs) if i != 1))
         self.assertEqual([c["word"] for c in L.load_review()], [exprs[1]["text"]])
 
         # 3. Il biglietto: scritto da Isla, risposta, correzioni vere soltanto.
@@ -575,7 +625,7 @@ class Room(base.Window):
         self.assertEqual(st["night"], 2)
         self.assertTrue(os.path.isfile(path))                   # la scena resta
         self.assertFalse(room.end_btn.get_visible())
-        self.assertGreaterEqual(W.neurons(st), 3)
+        self.assertGreaterEqual(W.neurons(st), 2)             # le due giuste
         kinds = [r.split(".")[0] for r in _read_lines(self.requests)]
         self.assertEqual(len(kinds), 4)                          # scena, biglietto, correzione, voce
 

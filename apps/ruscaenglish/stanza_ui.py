@@ -4,7 +4,7 @@
 # «La stanza»: la pagina della serie nella finestra di RuscaEnglish.
 #
 #   * il disegno della stanza e dell'universo neuronale (Cairo): buia finché
-#     mancano i modelli; un neurone acceso per ogni espressione capita e per
+#     manca il nome; un neurone acceso per ogni espressione capita e per
 #     ogni parola del ripasso;
 #   * la prima scena è quella che manca: che cosa importare per accendere
 #     la stanza, e il nome del padrone di casa;
@@ -185,7 +185,6 @@ class RoomPage(Gtk.ScrolledWindow):
         self.dark = Adw.PreferencesGroup(title=_("room_dark_title"),
                                          description=_("room_dark_desc"))
         self._dark_rows = []
-        box.append(self.dark)
 
         self.who = Adw.PreferencesGroup(title=_("room_who_title"),
                                         description=_("room_who_desc"))
@@ -222,6 +221,7 @@ class RoomPage(Gtk.ScrolledWindow):
         self.end_btn.add_css_class("suggested-action")
         self.end_btn.connect("clicked", lambda _b: self.finish_night())
         box.append(self.end_btn)
+        box.append(self.dark)
 
         clamp = Adw.Clamp(maximum_size=720, child=box, margin_top=18, margin_bottom=24,
                           margin_start=12, margin_end=12)
@@ -242,7 +242,8 @@ class RoomPage(Gtk.ScrolledWindow):
     def refresh(self):
         _ = self._
         reqs = self.requirements()
-        awake = world.lit(reqs)
+        equipped = world.lit(reqs)
+        awake = bool(self.state["name"])
         plan = world.night_plan(self.state["night"])
         night = world.tonight(self.state)
         n = world.neurons(self.state, self.win.review)
@@ -274,18 +275,27 @@ class RoomPage(Gtk.ScrolledWindow):
             row.add_suffix(btn)
             self.dark.add(row)
             self._dark_rows.append(row)
-        self.dark.set_visible(not awake)
-        self.who.set_visible(awake and not self.state["name"])
-        named = awake and bool(self.state["name"])
+        self.dark.set_visible(not equipped)
+        self.who.set_visible(not awake)
+        named = awake
         self.steps.set_visible(named)
         for step, (row, mark) in self.step_rows.items():
             done = step in night["done"]
             mark.set_visible(done)
             ready = not self.busy and (step in ("scene", "meaning") or bool(night["script"]))
+            if step == "voice":
+                ready = ready and world.voice_enabled(reqs)
+            if step == "scene":
+                cached = night.get("audio") and os.path.isfile(scene_path(self.state["night"]))
+                can_play = self.win.player is not None and (cached or dict(reqs)["need_piper"])
+                row.set_title(_("step_scene" if can_play else "read_scene"))
+                row.set_subtitle(_("step_scene_sub" if can_play else "read_sub"))
+            if step == "note":
+                row.set_subtitle(_("step_note_sub" if dict(reqs)["need_llm"] else "note_local"))
             row.set_sensitive(ready)
         self.status.set_visible(bool(self.busy))
         self.status_label.set_label(self.busy)
-        complete = named and world.night_complete(self.state)
+        complete = named and world.night_complete(self.state, world.voice_enabled(reqs))
         self.end_btn.set_visible(complete and not self.busy)
         self.end_btn.set_label(_("room_next_night", n=self.state["night"] + 1))
 
@@ -328,15 +338,21 @@ class RoomPage(Gtk.ScrolledWindow):
     def scene(self):
         night = world.tonight(self.state)
         path = scene_path(self.state["night"])
-        if night["script"] and night.get("audio") and os.path.isfile(path):
+        if self.win.player is not None and night.get("audio") and os.path.isfile(path):
             self._open_scene(path, night["audio"])
             return
         if night["script"]:
-            self._render(night["script"])
+            self._present_scene(night["script"])
             return
         plan = world.night_plan(self.state["night"])
         exprs = world.pick_expressions(self.state, self.exprs)
         self.save()
+        if not dict(self.requirements())["need_llm"]:
+            night["script"] = world.local_scene(plan, exprs)
+            night["question"] = night["script"][-1][1]
+            self.save()
+            self._present_scene(night["script"])
+            return
         body = script.scene_request(plan, self.chars, exprs, self.state)
         if self._llm(body, lambda e, t: self._on_scene(e, t, body, plan, exprs, True)):
             self._set_busy(self._("room_writing"))
@@ -362,7 +378,45 @@ class RoomPage(Gtk.ScrolledWindow):
         night["script"] = [[who, said] for who, said in lines]
         night["question"] = script.final_question(lines, plan["lead"])
         self.save()
-        self._render(night["script"])
+        self._present_scene(night["script"])
+
+    def _audio_available(self):
+        return self.win.player is not None and dict(self.requirements())["need_piper"]
+
+    def _present_scene(self, lines):
+        if self._audio_available():
+            self._render(lines)
+        else:
+            self._set_busy("")
+            self._read_scene(lines)
+
+    def _read_scene(self, lines):
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12,
+                      margin_top=16, margin_bottom=24, margin_start=24, margin_end=24)
+        for who, text in lines:
+            name = Gtk.Label(label=world.character(self.chars, who)["name"], xalign=0)
+            name.add_css_class("heading")
+            box.append(name)
+            box.append(Gtk.Label(label=text, xalign=0, wrap=True, selectable=True))
+        done = Gtk.Button(label=self._("scene_done"), halign=Gtk.Align.END)
+        done.add_css_class("suggested-action")
+        done.connect("clicked", lambda _b: self._finish_reading())
+        box.append(done)
+        self._dialog(self._("read_scene"), box)
+
+    def _finish_reading(self):
+        world.mark_done(self.state, "scene")
+        self.save()
+        self.close_dialog()
+
+    def is_current_audio(self):
+        return self.win.media == scene_path(self.state["night"])
+
+    def complete_audio(self):
+        if self.is_current_audio():
+            world.mark_done(self.state, "scene")
+            self.save()
+            self.win.show_room()
 
     def _render(self, lines):
         voices = svoice.assign(self.chars, svoice.english_voices())
@@ -380,7 +434,9 @@ class RoomPage(Gtk.ScrolledWindow):
             if error.key == "cancelled":
                 self._set_busy("")
                 return
-            self._fail(self._("room_scene_failed"), error)
+            self._set_busy("")
+            self.win.toasts.add_toast(Adw.Toast(title=self._("audio_fallback"), timeout=6))
+            self._read_scene(world.tonight(self.state)["script"])
             return
         night = world.tonight(self.state)
         night["audio"] = [list(s) for s in segments]
@@ -389,8 +445,6 @@ class RoomPage(Gtk.ScrolledWindow):
         self._open_scene(scene_path(self.state["night"]), night["audio"])
 
     def _open_scene(self, path, segments):
-        world.mark_done(self.state, "scene")
-        self.save()
         plan = world.night_plan(self.state["night"])
         self.win.open_scene(path, segments, scene_key(self.state["night"]),
                             self._("room_night", n=plan["n"],
@@ -450,8 +504,8 @@ class RoomPage(Gtk.ScrolledWindow):
             answer.set_label(f"{verdict}\n{self._('meaning_is', meaning=meaning)}\n"
                              f"{self._('register_' + e['register'])} · "
                              f"{self._('variety_' + e['variety'])}\n«{e['examples'][1]}»")
-            world.learn(self.state, e["id"])
             if right:
+                world.learn(self.state, e["id"])
                 quiz["right"] += 1
             else:
                 # Sbagliata: va anche nel ripasso, con la sua frase d'esempio.
@@ -506,6 +560,9 @@ class RoomPage(Gtk.ScrolledWindow):
         plan = world.night_plan(self.state["night"])
         lead = world.character(self.chars, plan["lead"])
         night = world.tonight(self.state)
+        if not dict(self.requirements())["need_llm"]:
+            self._note_dialog(lead, night["note"] or night["question"] or self._("room_default_question"))
+            return
         if night["note"]:
             self._note_dialog(lead, night["note"])
             return
@@ -542,11 +599,22 @@ class RoomPage(Gtk.ScrolledWindow):
         for w in (frm, text, hint, reply, send, result):
             box.append(w)
 
+        local = not dict(self.requirements())["need_llm"]
+        if local:
+            send.set_label(self._("note_save"))
+            reply.get_buffer().set_text(world.tonight(self.state).get("local_answer", ""))
+
         def deliver(_b):
             buf = reply.get_buffer()
             answer = buf.get_text(buf.get_start_iter(), buf.get_end_iter(), False).strip()
             if not answer:
                 reply.grab_focus()
+                return
+            if local:
+                world.tonight(self.state)["local_answer"] = answer
+                world.mark_done(self.state, "note")
+                self.save()
+                self.close_dialog()
                 return
             body = script.correct_request(lead, note, answer, self.lang, self.state)
             if self._llm(body, lambda e, t: corrected(e, t, answer)):
@@ -604,6 +672,7 @@ class RoomPage(Gtk.ScrolledWindow):
         speak.set_child(self.speak_content)
         speak.add_css_class("pill")
         speak.add_css_class("suggested-action")
+        hear.set_visible(self._audio_available())
         buttons.append(hear)
         buttons.append(speak)
         self.voice_heard = Gtk.Label(xalign=0, wrap=True, selectable=True)
@@ -671,7 +740,7 @@ class RoomPage(Gtk.ScrolledWindow):
     def say(self, c, texts, name):
         """Un personaggio dice qualcosa con la sua voce (Piper), qui nella
         stanza: si scrive un WAV breve e si suona."""
-        if self.renderer.running or player is None:
+        if self.renderer.running or player is None or not self._audio_available():
             return
         voices = svoice.assign(self.chars, svoice.english_voices())
         out = os.path.join(world.state_dir(), "notti", f"{name}-{self.state['night']}.wav")
@@ -697,7 +766,7 @@ class RoomPage(Gtk.ScrolledWindow):
 
     # ── fine della notte ─────────────────────────────────────────────────
     def finish_night(self):
-        if not world.night_complete(self.state):
+        if not world.night_complete(self.state, world.voice_enabled(self.requirements())):
             return
         # La scena della notte passata resta: si può riascoltare dai Recenti.
         world.next_night(self.state)

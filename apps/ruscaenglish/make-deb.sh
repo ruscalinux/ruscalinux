@@ -239,6 +239,18 @@ $PKG ($VER) unstable; urgency=medium
   * Lavoro salvato per ogni file: trascrizione, frase a cui si era
     arrivati, risultati. Nessuna rete.
   * Interfaccia nelle 26 lingue; icona e icona simbolica.
+  * Dettato in tre modalità: parole libere (predefinita: una parola o un
+    gruppo in qualunque punto della frase), parole in sequenza, dettato
+    completo. Aiuti «Prima lettera» e «Scopri parola», «Ricomincia»; le
+    parole trovate restano salvate per frase e modalità. Nel dettato
+    completo le parole in più abbassano il punteggio.
+  * Cambiando trascrizione i risultati di quella vecchia si mettono da
+    parte e tornano se la si riprende.
+  * La stanza si usa anche senza modelli: scene incluse da leggere, quiz,
+    risposta scritta salvata senza correzione; la tappa a voce serve solo
+    con Vosk e il modello linguistico. Se la sintesi delle voci fallisce,
+    la scena si legge. Un'espressione si conta come imparata solo se la
+    risposta del quiz è giusta.
 
  -- $MAINT  $(LC_ALL=C date -Ru -d "@$SOURCE_DATE_EPOCH")
 CHANGELOG

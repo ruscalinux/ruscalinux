@@ -39,7 +39,11 @@ Per l'inglese i modelli con **`.en`** nel nome (`ggml-base.en.bin`, `ggml-small.
 2. Compare la **frase 1**, nascosta: un trattino per ogni lettera, così vedi quante parole ha e quanto sono lunghe.
 3. **Ascolta** (Ctrl+R) la suona; premuto di nuovo mentre suona, la ferma. Con «Ascolta subito ogni frase nuova» (Preferenze, acceso se non cambiato) la frase parte da sola quando ci arrivi.
 4. **Velocità**: 0,75×, 0,9× o 1× (Ctrl+1, Ctrl+2, Ctrl+3). Più lenta, la voce resta alla sua altezza. La scelta si ricorda.
-5. Scrivi quello che hai sentito e premi **Invio** o **Controlla**. La frase si scopre con i colori:
+5. Seleziona una modalità e premi **Invio** dopo ogni tentativo. La scelta viene ricordata.
+   - **Parole libere** (predefinita). Scrivi una parola o un gruppo consecutivo in qualunque punto della frase. In *I like hot coffee* puoi iniziare con *coffee*. Se sbagli, le altre parole restano coperte.
+   - **Parole in sequenza**. Parti dalla prima casella ancora vuota. Una parola ripetuta si inserisce una volta per ogni occorrenza.
+   - **Prima lettera** e **Scopri parola** aiutano sulla prima casella vuota. Le parole aiutate sono arancioni. I progressi si salvano separatamente per modalità. **Ricomincia** azzera il tentativo sulla frase attuale e conserva i risultati storici.
+   - **Dettato completo**. Scrivi la frase intera e premi Invio. Le parole in più riducono il punteggio. I colori della verifica sono i seguenti.
    - **verde**: parola sentita;
    - **arancio**: quasi (un errore di battitura, una parola che suona uguale come *there/their* o *its/it's*, o solo una parte);
    - **rossa e sottolineata**: persa.
@@ -103,7 +107,7 @@ Una casa di campagna isolata: è il tuo computer, che non è collegato a niente.
 
 Il **padrone di casa sei tu**. I nomi sono provvisori; i personaggi sono originali e non ritraggono persone reali.
 
-**Accendere la stanza.** Finché manca qualcosa la stanza è buia, e la pagina dice che cosa importare con RuscaModels:
+**La stanza è sempre accessibile.** Inserisci il nome. Anche senza modelli puoi leggere le scene incluse, fare il quiz e salvare una risposta scritta senza correzione. Con Piper puoi ascoltare i dialoghi. Conferma la fine della scena dal testo o dall’ultima frase audio. La risposta a voce è richiesta solo se sono disponibili Vosk e il modello linguistico. Le funzioni aggiuntive usano questi componenti:
 
 - un modello linguistico GGUF, scelto in Preferenze → Traduzione (scrive le notti);
 - voci Piper inglesi (`ruscapiper-engine`; per esempio `en_US-ryan`, `en_GB-alan`, `en_GB-alba`);
@@ -111,7 +115,7 @@ Il **padrone di casa sei tu**. I nomi sono provvisori; i personaggi sono origina
 
 Poi ti chiedono come ti chiami.
 
-**Che cosa scaricare.** Voci e modelli non sono nella ISO: si scaricano a mano e si importano con RuscaModels (per le voci, i due file `.onnx` e `.onnx.json` nella stessa cartella). La stanza buia mostra gli stessi consigli.
+**Che cosa scaricare.** Voci e modelli non sono nella ISO: si scaricano a mano e si importano con RuscaModels (per le voci, i due file `.onnx` e `.onnx.json` nella stessa cartella). La stanza mostra gli stessi consigli.
 
 | Che cosa | Consigliato | Dove | Licenza |
 |---|---|---|---|
@@ -123,14 +127,14 @@ Poi ti chiedono come ti chiami.
 
 Se una voce consigliata manca, il personaggio usa un'altra voce inglese che hai; con una voce sola, parlano tutti con quella.
 
-**Una notte** ha quattro tappe:
+Con tutti i modelli, **una notte** comprende quattro tappe.
 
 1. **Ascolta la scena.** Il modello scrive una scena fra i tre, con tre espressioni di tutti i giorni prese da un elenco curato; Piper la legge con una voce per personaggio. La scena si apre nella pagina dell'ascolto: frase per frase, rallentata, con il dettato, Ripeti a voce, Traduci e il ripasso, come un video.
 2. **Che cosa vuol dire davvero?** Per ogni espressione della notte scegli fra il significato vero e la trappola letterale (*I'm good* = no grazie, non «sono buono»). Ogni espressione capita accende un neurone; se sbagli, va anche nel ripasso.
 3. **Il biglietto sulla scrivania.** Un personaggio ti lascia un biglietto: rispondi per iscritto. Ti restituisce le correzioni, con la spiegazione nella tua lingua, e ti risponde. Le forme corrette vanno nel ripasso.
 4. **Rispondi a voce.** Il personaggio ti fa la domanda con cui finiva la scena (**Ascolta la domanda**); rispondi a voce. Ti risponde riformulando le parti sbagliate, come fa un insegnante, e lo dice con la sua voce.
 
-Fatte le quattro tappe, **la notte finisce** e si passa alla successiva. Le prime sette notti hanno una trama scritta, con un indizio nella stanza ogni notte; poi le notti diventano libere. Chi viveva nella stanza la storia non lo dice mai del tutto. I personaggi ricordano qualche fatto che hai detto o scritto (per esempio il tuo lavoro) e lo riprendono nelle notti dopo.
+Completate le tappe disponibili, **la notte finisce** e si passa alla successiva. Le prime sette notti hanno una trama scritta, con un indizio nella stanza ogni notte; poi le notti diventano libere. Chi viveva nella stanza la storia non lo dice mai del tutto. I personaggi ricordano qualche fatto che hai detto o scritto (per esempio il tuo lavoro) e lo riprendono nelle notti dopo.
 
 Il disegno della stanza mostra l'universo che cresce: un neurone acceso per ogni espressione capita e per ogni parola del ripasso.
 
