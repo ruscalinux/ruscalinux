@@ -51,5 +51,10 @@
  "msg_special": "SPECIAL!",
  "marquee": "オリジナルの台、グラフィック、サウンド",
  "msg_power": "稲妻！15 秒間バンパー得点 2 倍",
- "msg_inlanes": "インレーン！倍率 {n}×"
+ "msg_inlanes": "インレーン！倍率 {n}×",
+ "msg_flight": "Paper Flight！紙飛行機に{n}回当てろ！",
+ "msg_flight_hit": "紙飛行機 {n}！{points}",
+ "msg_multiball": "マルチボール！",
+ "msg_spinner": "トンネル！{points}",
+ "msg_warp": "Warp ホール！{points}"
 }

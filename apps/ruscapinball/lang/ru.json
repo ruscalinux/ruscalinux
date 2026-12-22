@@ -51,5 +51,10 @@
  "msg_special": "SPECIAL!",
  "marquee": "ОРИГИНАЛЬНЫЕ СТОЛ, ГРАФИКА И ЗВУКИ",
  "msg_power": "Молния! Двойные бамперы на 15 секунд",
- "msg_inlanes": "Внутренние дорожки! Множитель {n}×"
+ "msg_inlanes": "Внутренние дорожки! Множитель {n}×",
+ "msg_flight": "Paper Flight! Попадите в бумажный самолётик {n} раза",
+ "msg_flight_hit": "Бумажный самолётик {n}! {points}",
+ "msg_multiball": "Мультибол!",
+ "msg_spinner": "Туннель! {points}",
+ "msg_warp": "Лунка Warp! {points}"
 }

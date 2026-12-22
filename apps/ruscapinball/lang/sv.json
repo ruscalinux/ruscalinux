@@ -51,5 +51,10 @@
  "msg_special": "SPECIAL!",
  "marquee": "EGET BORD, EGEN GRAFIK OCH EGNA LJUD",
  "msg_power": "Blixt! Dubbla bumpers i 15 sekunder",
- "msg_inlanes": "Innerbanor! Multiplikator {n}×"
+ "msg_inlanes": "Innerbanor! Multiplikator {n}×",
+ "msg_flight": "Paper Flight! Träffa pappersflygplanet {n} gånger",
+ "msg_flight_hit": "Pappersflygplan {n}! {points}",
+ "msg_multiball": "Multiball!",
+ "msg_spinner": "Tunnel! {points}",
+ "msg_warp": "Warp-hål! {points}"
 }

@@ -93,8 +93,10 @@ Everything in RuscaLinux 1.99.3, plus:
   perspective like the 1980s home computer pinball games: mushroom
   bumpers, a centre target that lights double bumpers, a dome kicker, the
   bonus trap, a ring of bonus lamps that counts down at the
-  end of each ball, the SPECIAL for an extra ball and the R-U-S-C-A
-  letters. Original table, graphics and sounds; keyboard or gamepad. It is
+  end of each ball, the SPECIAL for an extra ball, the R-U-S-C-A
+  letters, a tunnel with a spinner, two Warp holes joined under the table
+  and Paper Flight: hit the paper plane four times and a second ball
+  joins in. Original table, graphics and sounds; keyboard or gamepad. It is
   in the RuscaTools folder and in the Games category.
 
 ## The image

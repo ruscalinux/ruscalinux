@@ -37,7 +37,8 @@ install -d "$PKGDIR/DEBIAN" "$PKGDIR/usr/games" "$SHARE/$PKG/lang" \
 
 echo "== File del programma"
 install -m 0755 ruscapinball.py "$SHARE/$PKG/ruscapinball.py"
-install -m 0644 rp_physics.py rp_table.py rp_view.py rp_sound.py ruscapinball.svg "$SHARE/$PKG/"
+install -m 0644 rp_physics.py rp_table.py rp_view.py rp_sound.py Syne-ExtraBold.ttf \
+    ruscapinball.svg "$SHARE/$PKG/"
 install -m 0644 lang/*.json "$SHARE/$PKG/lang/"
 ln -s "../share/$PKG/ruscapinball.py" "$PKGDIR/usr/games/$PKG"   # Debian Policy 11.11: i giochi in /usr/games
 install -m 0644 ruscapinball.svg "$SHARE/icons/hicolor/scalable/apps/$APP_ID.svg"
@@ -133,7 +134,17 @@ License: GPL-3.0-or-later
  .
  On Debian systems, the complete text of the GNU General Public License
  version 3 can be found in "/usr/share/common-licenses/GPL-3".
+
+Files: Syne-ExtraBold.ttf
+Copyright: 2017 The Syne Project Authors
+License: OFL-1.1
+Comment: External component, used only for the "ruscalinux" wordmark.
+
+License: OFL-1.1
+ SIL Open Font License, Version 1.1. The complete text is in
+ /usr/share/doc/ruscapinball/OFL-Syne.txt
 EOF
+install -m 0644 OFL-Syne.txt "$SHARE/doc/$PKG/"
 for m in docs/MANUAL_it.md docs/MANUAL_en.md; do
     [ -f "$m" ] && gzip -9n -c "$m" > "$SHARE/doc/$PKG/$(basename "$m").gz"
 done

@@ -107,6 +107,21 @@ class PhysicsTest(unittest.TestCase):
                 break
         self.assertGreater(ball.y, T.DRAIN_Y)
 
+    def test_two_balls_collide(self):
+        table = T.Table()
+        a, b = Ball(200, 440, 200), Ball(217, 440, -200)
+        table.world.step_balls([a, b], DT, 5)
+        self.assertLess(a.vx, 0)
+        self.assertGreater(b.vx, 0)
+        self.assertGreaterEqual(math.dist((a.x, a.y), (b.x, b.y)), a.r + b.r - 0.5)
+
+    def test_flippers_move_once_with_two_balls(self):
+        one, two = T.Table(), T.Table()
+        one.left.pressed = two.left.pressed = True
+        one.world.step(Ball(200, 440), DT, 5)
+        two.world.step_balls([Ball(200, 440), Ball(300, 440)], DT, 5)
+        self.assertEqual(one.left.angle, two.left.angle)
+
     def test_flipper_shoots_ball_up(self):
         table = T.Table()
         ball = Ball(195, 640, 0, 0)       # pallina ferma sul flipper sinistro
@@ -217,7 +232,8 @@ class ViewTest(unittest.TestCase):
         """Il rettangolo di un elemento acceso non deve accendere i vicini."""
         V = self.V
         fonts = {k: V.font(n) for k, n in (("table_title", 34), ("table_small", 13),
-                                           ("lamp", 13), ("lamp_small", 11), ("letter", 15))}
+                                           ("lamp", 13), ("lamp_small", 11), ("letter", 15),
+                                           ("brand", 15))}
         layers = V.StaticLayers(fonts)
         base, lit = pygame.PixelArray(layers.base), pygame.PixelArray(layers.lit)
         keys = list(layers.rects)
@@ -233,6 +249,16 @@ class ViewTest(unittest.TestCase):
                     for y in range(clip.top, clip.bottom):
                         self.assertEqual(base[x, y], lit[x, y], f"{a} e {b} si toccano")
         del base, lit
+
+    def test_front_guides_cover_only_the_guides(self):
+        V = self.V
+        s = pygame.Surface((800, 600))
+        V.draw_front_guides(s)
+        lit = [(x, y) for x in range(0, 800, 2) for y in range(0, 600, 2)
+               if s.get_at((x, y))[:3] != (0, 0, 0)]
+        self.assertTrue(lit)
+        top = V.project(T.LEFT, 540, V.RAIL_Z)[1] - 6
+        self.assertTrue(all(y >= top for _x, y in lit))
 
     def test_text_colors_contrast(self):
         """Testi dell'HUD sul bordo dello schermo: almeno 4,5:1 (specifiche, 3.11)."""
@@ -334,6 +360,162 @@ class GameTest(unittest.TestCase):
             g.nudge()
         self.assertTrue(g.tilt)
         self.assertEqual(g.bonus, 0)
+
+    # ── tunnel, buche Warp, Paper Flight e multiball ──
+    def play_ball(self, *ball):
+        g = self.g
+        g.launched = True
+        g.ball = Ball(*ball)
+        return g
+
+    def bank(self):
+        for i in range(3):
+            self.g.on_hit(("drop", i))
+
+    def test_spinner_counts_both_ways(self):
+        for direction in (1, -1):
+            g = self.play_ball(85, T.SPIN_Y - direction * 3, 0, direction * 700)
+            g.passage.reset()
+            before = g.score
+            g.tick(1 / 120)
+            self.assertEqual(g.score - before, T.SPINNER_POINTS)
+            self.assertGreater(direction * g.passage.speed, 0)
+            for _ in range(10):
+                g.tick(1 / 120)
+            self.assertEqual(g.score - before, T.SPINNER_POINTS, "un passaggio, un premio")
+
+    def test_warp_carries_the_ball(self):
+        g = self.play_ball(*T.WARP_IN)
+        g.tick(1 / 120)
+        self.assertIs(g.passage.hidden, g.ball)
+        self.assertEqual(g.score, T.WARP_POINTS)
+        g.paused = True
+        g.update(0.04)
+        self.assertEqual(g.passage.remaining, T.WARP_TIME)
+        g.paused = False
+        for _ in range(int(T.WARP_TIME * 120) + 1):
+            g.draw()
+            g.tick(1 / 120)
+        self.assertIsNone(g.passage.hidden)
+        self.assertLess(math.dist((g.ball.x, g.ball.y), T.WARP_OUT), 15)
+        self.assertLess(g.ball.vy, 0)
+
+    def test_warp_waits_for_a_free_exit(self):
+        g = self.play_ball(*T.WARP_OUT)
+        g.second = Ball(*T.WARP_IN)
+        g.tick(1 / 120)
+        self.assertIs(g.passage.hidden, g.second)
+        g.ball = Ball(*T.WARP_OUT)
+        g.passage.remaining = 0.001
+        g.tick(1 / 120)
+        self.assertIs(g.passage.hidden, g.second)
+        under = g.second
+        g.ball.y = T.DRAIN_Y + 1        # cade quella in campo: resta quella sotto
+        g.tick(1 / 120)
+        self.assertIs(g.ball, under)
+        self.assertIsNone(g.second)
+        self.assertIsNone(g.counting)
+
+    def test_tilt_closes_warp_and_flight(self):
+        g = self.play_ball(200, 400)
+        self.bank()
+        self.assertIsNotNone(g.flight)
+        for _ in range(3):
+            g.nudge()
+        self.assertIsNone(g.flight)
+        score = g.score
+        g.ball = Ball(*T.WARP_IN)
+        g.tick(1 / 120)
+        self.assertIsNone(g.passage.hidden)
+        self.assertEqual(g.score, score)
+
+    def test_paper_flight_ends_in_multiball(self):
+        g = self.play_ball(200, 400)
+        self.bank()
+        f, dt = g.flight, 1 / 120
+        g.paused = True
+        g.update(0.04)
+        self.assertEqual(f.age, 0)
+        g.paused = False
+        for hit in range(1, f.HITS + 1):
+            before = g.score
+            g.ball.x, g.ball.y = f.position(f.age + dt)
+            g.update_flight(dt)
+            self.assertEqual(f.hits, hit)
+            g.draw()
+            if hit == f.HITS:
+                break
+            self.assertEqual(g.score - before, f.PRIZES[hit - 1])
+            for _ in range(90):         # restare sopra non conta due volte
+                g.ball.x, g.ball.y = f.position(f.age + dt)
+                g.update_flight(dt)
+            self.assertEqual(f.hits, hit)
+            g.ball.x, g.ball.y = 40, 640
+            g.update_flight(dt)
+        self.assertIsNone(g.flight)
+        g.ball = Ball(200, 400)
+        for _ in range(150):
+            g.tick(dt)
+            if g.second and g.second.x < T.LANE_X0 - 4:
+                break
+        self.assertLess(g.second.x, T.LANE_X0, "la seconda pallina deve entrare in campo")
+        g.draw()
+
+    def test_paper_flight_expires(self):
+        g = self.play_ball(200, 400)
+        self.bank()
+        g.flight.age = g.flight.DURATION
+        g.tick(1 / 120)
+        self.assertIsNone(g.flight)
+
+    def test_multiball_drain(self):
+        g = self.play_ball(200, T.DRAIN_Y + 5)
+        live = g.second = Ball(200, 400)
+        g.advance_bonus(5)
+        g.tick(1 / 120)
+        self.assertIs(g.ball, live)
+        self.assertIsNone(g.second)
+        self.assertIsNone(g.counting)
+        self.assertEqual(g.bonus, 5)
+        g.second = Ball(260, T.DRAIN_Y + 5)
+        g.ball.y = T.DRAIN_Y + 5
+        g.tick(1 / 120)
+        self.assertIsNotNone(g.counting, "cadute tutte e due, si conta il bonus")
+
+    def test_multiball_trap_holds_one_ball(self):
+        g = self.play_ball(200, 400)
+        other, g.second = g.ball, Ball(*T.TRAP)
+        g.tick(1 / 120)
+        self.assertTrue(g.trapped)
+        self.assertIs(g.second, other)
+        y = other.y
+        g.tick(1 / 120)
+        self.assertGreater(other.y, y, "l'altra pallina continua a giocare")
+
+    def test_plunger_launches_the_second_ball_too(self):
+        g = self.play_ball(200, 400)
+        g.second = Ball(*T.BALL_START)
+        g.pull = 1.0
+        g.release_plunger()
+        self.assertLess(g.second.vy, -1000)
+        self.assertEqual(g.ball.vy, 0)
+
+    def test_two_balls_never_escape_or_jam(self):
+        for seed in range(8):
+            random.seed(seed)
+            g = self.play_ball(200, 400)
+            g.table = T.Table()
+            g.second = Ball(260, 420)
+            g.counting, g.tilt, g.trapped = None, False, 0.0
+            g.passage.reset()
+            g.stuck = g.second_stuck = 0.0
+            for _ in range(120 * 20):
+                g.tick(1 / 120)
+                if g.second is None:
+                    break
+                for b in (g.ball, g.second):
+                    self.assertTrue(T.LEFT - 2 < b.x < T.LANE_X1 + 2 and b.y > 0, (seed, b.x, b.y))
+            self.assertIsNone(g.second, f"seed {seed}: senza flipper una pallina deve cadere")
 
     def test_draw_every_state(self):
         g = self.g

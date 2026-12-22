@@ -51,5 +51,10 @@
  "msg_special": "SPECIAL!",
  "marquee": "ОРИГІНАЛЬНІ СТІЛ, ГРАФІКА ТА ЗВУКИ",
  "msg_power": "Блискавка! Подвійні бампери на 15 секунд",
- "msg_inlanes": "Внутрішні доріжки! Множник {n}×"
+ "msg_inlanes": "Внутрішні доріжки! Множник {n}×",
+ "msg_flight": "Paper Flight! Влучте в паперовий літачок {n} рази",
+ "msg_flight_hit": "Паперовий літачок {n}! {points}",
+ "msg_multiball": "Мультибол!",
+ "msg_spinner": "Тунель! {points}",
+ "msg_warp": "Лунка Warp! {points}"
 }

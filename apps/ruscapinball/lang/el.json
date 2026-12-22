@@ -51,5 +51,10 @@
  "msg_special": "SPECIAL!",
  "marquee": "ΠΡΩΤΟΤΥΠΟ ΤΡΑΠΕΖΙ, ΓΡΑΦΙΚΑ ΚΑΙ ΗΧΟΙ",
  "msg_power": "Κεραυνός! Διπλά μπάμπερ για 15 δευτερόλεπτα",
- "msg_inlanes": "Εσωτερικοί διάδρομοι! Πολλαπλασιαστής {n}×"
+ "msg_inlanes": "Εσωτερικοί διάδρομοι! Πολλαπλασιαστής {n}×",
+ "msg_flight": "Paper Flight! Χτυπήστε το χάρτινο αεροπλάνο {n} φορές",
+ "msg_flight_hit": "Χάρτινο αεροπλάνο {n}! {points}",
+ "msg_multiball": "Multiball!",
+ "msg_spinner": "Σήραγγα! {points}",
+ "msg_warp": "Τρύπα Warp! {points}"
 }

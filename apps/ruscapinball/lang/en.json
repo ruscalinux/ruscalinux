@@ -51,5 +51,10 @@
  "msg_special": "SPECIAL!",
  "marquee": "ORIGINAL TABLE, GRAPHICS AND SOUNDS",
  "msg_power": "Lightning! Double bumpers for 15 seconds",
- "msg_inlanes": "Inlanes! Multiplier {n}×"
+ "msg_inlanes": "Inlanes! Multiplier {n}×",
+ "msg_flight": "Paper Flight! Hit the paper plane {n} times",
+ "msg_flight_hit": "Paper plane {n}! {points}",
+ "msg_multiball": "Multiball!",
+ "msg_spinner": "Tunnel! {points}",
+ "msg_warp": "Warp hole! {points}"
 }

@@ -51,5 +51,10 @@
  "msg_special": "SPECIAL!",
  "marquee": "原创球台、图形和音效",
  "msg_power": "闪电！弹跳柱双倍 15 秒",
- "msg_inlanes": "内通道！倍数 {n}×"
+ "msg_inlanes": "内通道！倍数 {n}×",
+ "msg_flight": "Paper Flight！击中纸飞机 {n} 次",
+ "msg_flight_hit": "纸飞机 {n}！{points}",
+ "msg_multiball": "多球！",
+ "msg_spinner": "隧道！{points}",
+ "msg_warp": "Warp 洞！{points}"
 }

@@ -41,6 +41,7 @@ ROSA_200 = (0xF8, 0xD7, 0xE6)
 CREMA = (0xFF, 0xF7, 0xF0)
 ARGENTO = (0xD9, 0xD2, 0xD6)
 AMETISTA_700 = (0x4E, 0x23, 0x6B)    # ombre del legno, frontale
+BUCO = (13, 3, 21)               # il fondo delle buche Warp e del tunnel
 AMETISTA_500 = (0x8E, 0x55, 0xB8)    # cassa del flipper
 AMETISTA_300 = (0xCB, 0xA6, 0xEC)    # spigoli in luce, testo sul fondo scuro
 
@@ -369,11 +370,6 @@ def draw_canvas(fonts, lit):
     # frecce delle corsie interne
     for x, y, d in ((70, 585, 1), (380, 585, -1)):
         _poly(s, PRUGNA_600, [(x, y), (x + 14 * d, y + 12), (x, y + 24)])
-    # slingshot: accesi quando scattano
-    for pts in (T.SLING_L, T.SLING_R):
-        _poly(s, PRUGNA_500 if lit else AMETISTA_700, pts)
-        _poly(s, AMETISTA_300, pts, 3)
-        _line(s, CREMA if lit else ROSA_200, pts[0], pts[2], 7)
     # bersagli abbattibili: nella versione accesa sono giù
     for y0_, y1_ in T.DROP_TARGETS:
         if lit:
@@ -399,7 +395,10 @@ def draw_labels(surf, fonts, lit):
         surf.blit(img, img.get_rect(center=(round(p[0]), round(p[1]))))
 
     on, off = PRUGNA_900, ROSA_300
-    label(fonts["table_small"], "RUSCALINUX · 2026", AMETISTA_300, project(225, T.TITLE_Y + 24))
+    # il marchio: sempre in Syne ExtraBold, minuscolo (specifiche, 3.5)
+    logo = fonts["brand"].render("ruscalinux", True, AMETISTA_300)
+    x, y = project(225, T.TITLE_Y + 27)
+    surf.blit(logo, logo.get_rect(center=(round(x), round(y))))
     label(fonts["lamp_small"], "BONUS", AMETISTA_300, project(225, T.RING_C[1] - 36))
     for n, p in enumerate(T.BONUS_LAMPS, 1):
         label(fonts["lamp"], str(n), on if lit else off, project(*p))
@@ -464,6 +463,27 @@ def draw_cabinet(surf):
     pygame.draw.line(surf, AMETISTA_700, (bl[0], bl[1] + FACE), (br[0], br[1] + FACE), 2)
 
 
+def draw_slings(surf, lit):
+    """Slingshot in rilievo, alti come le guide; accesi quando scattano."""
+    for pts in (T.SLING_L, T.SLING_R):
+        base = [project(*p) for p in pts]
+        top = [project(*p, RAIL_Z) for p in pts]
+        for i in range(3):
+            pygame.draw.polygon(surf, PRUGNA_750,
+                                [base[i - 1], base[i], top[i], top[i - 1]])
+        pygame.draw.polygon(surf, PRUGNA_500 if lit else AMETISTA_700, top)
+        pygame.draw.polygon(surf, AMETISTA_300, top, 2)
+        pygame.draw.line(surf, CREMA if lit else ROSA_200, top[0], top[2], 5)
+
+
+def draw_front_guides(surf):
+    """Le due guide verso i flipper, ridisegnate davanti alle palline."""
+    for x, pivot in ((T.LEFT, T.FLIP_L), (T.RIGHT, T.FLIP_R)):
+        start = (x, 540)
+        _rail(surf, start, T.guide_end(x, pivot), RAIL_Z, AMETISTA_700, AMETISTA_300)
+        pygame.draw.ellipse(surf, AMETISTA_300, ellipse_rect(*start, 5, RAIL_Z))
+
+
 def draw_rails(surf):
     """Sponde, paletti delle corsie e cancelletto, in rilievo."""
     walls = T.wall_list()
@@ -493,6 +513,7 @@ class StaticLayers:
         surf.fill(BORDER)
         warp(draw_canvas(fonts, lit), surf)
         draw_cabinet(surf)
+        draw_slings(surf, lit)
         draw_rails(surf)
         draw_labels(surf, fonts, lit)
         return surf
@@ -532,7 +553,7 @@ def element_rects():
         rects[("rusca", i)] = project_rect(T.RUSCA_X - 30, y - 3, T.RUSCA_X + 6, y + T.RUSCA_LEN + 3)
     for i, pts in enumerate((T.SLING_L, T.SLING_R)):
         xs, ys = [p[0] for p in pts], [p[1] for p in pts]
-        rects[("sling", i)] = project_rect(min(xs) - 4, min(ys) - 4, max(xs) + 4, max(ys) + 4)
+        rects[("sling", i)] = project_rect(min(xs) - 4, min(ys) - 4, max(xs) + 4, max(ys) + 4, RAIL_Z)
     return rects
 
 
@@ -637,3 +658,106 @@ def contrast(c1, c2):
         return 0.2126 * r + 0.7152 * g + 0.0722 * b
     a, b = sorted((lum(c1), lum(c2)), reverse=True)
     return (a + 0.05) / (b + 0.05)
+
+
+def draw_plane(surf, flight):
+    """L'aeroplanino di carta, con la scia, l'ombra e una capriola a ogni colpo."""
+    t = flight.age
+    x, y = flight.x, flight.y
+    ahead = flight.position(t + 0.01)
+    angle = math.atan2(ahead[1] - y, ahead[0] - x)
+    ca, sa = math.cos(angle), math.sin(angle)
+    roll = 0.32 * math.sin(t * 2.48) + math.tau * flight.roll / flight.ROLL
+    cr, sr = math.cos(roll), math.sin(roll)
+
+    def point(u, v, h=0, shadow=False):
+        wing = v * cr - h * sr
+        z = 0 if shadow else 15 + v * sr + h * cr
+        px, py = project(x + ca * u - sa * wing, y + sa * u + ca * wing, z)
+        return round(px), round(py)
+
+    for i in range(1, 8, 2):         # la scia, tratteggiata
+        if t < (i + 1) * 0.035:
+            break
+        a, b = (project(*flight.position(t - j * 0.035), 12) for j in (i, i + 1))
+        pygame.draw.line(surf, AMETISTA_300, a, b, 2)
+    nose, tail = (30, 0, 0), (-17, 0, -6)
+    wings = [(-24, side * 20, 2) for side in (-1, 1)]
+    pygame.draw.polygon(surf, PRUGNA_900,
+                        [point(*v, shadow=True) for v in (nose, wings[0], tail, wings[1])])
+    for side in sorted((-1, 1), key=lambda s: s * sr):
+        wing = wings[(side + 1) // 2]
+        fold = (-12, side * 3, 0)
+        for end, color in ((tail, AMETISTA_500), (wing, CREMA if side < 0 else ROSA_250)):
+            pts = [point(*v) for v in (nose, fold, end)]
+            pygame.draw.polygon(surf, color, pts)
+            pygame.draw.polygon(surf, PRUGNA_900, pts, 1)
+        pygame.draw.line(surf, CREMA, point(*nose), point(*wing))
+    if flight.roll > 0.27:           # coriandoli
+        for i in range(6):
+            a = i * math.pi / 3 + t
+            r = 30 + (flight.ROLL - flight.roll) * 65
+            pygame.draw.rect(surf, ROSA_200, (*point(r * math.cos(a), r * math.sin(a)), 3, 3))
+
+
+def draw_passage_floor(surf, passage):
+    """Le due buche Warp, le luci del passaggio sotterraneo e il fondo del tunnel."""
+    active = passage.hidden is not None
+    done = 1 - passage.remaining / T.WARP_TIME if active else 0.0
+    for i, pos in enumerate((T.WARP_IN, T.WARP_OUT)):
+        rim = CREMA if active and (done > 0.5) == bool(i) else ROSA_300
+        for radius, color in ((21, AMETISTA_700), (18, rim), (15, PRUGNA_900),
+                              (12, BUCO)):
+            pygame.draw.ellipse(surf, color, ellipse_rect(*pos, radius))
+        x, y = project(*pos)
+        for offset in (0, 6):        # frecce: verso l'entrata, via dall'uscita
+            cx = round(x) + (21 + offset) * (1 if i else -1)
+            cy = round(y) - offset // 2
+            pygame.draw.lines(surf, rim, False, [(cx - 3, cy - 4), (cx + 2, cy), (cx - 3, cy + 4)], 2)
+        if active:                   # la pallina che scende e che risale
+            r = (done - 0.8) * 5 if i else 1 - done * 5
+            if r > 0:
+                pygame.draw.circle(surf, ARGENTO, (round(x), round(y)), max(1, round(r * 8)))
+    if active:
+        for j, color in enumerate((CREMA, ROSA_300, AMETISTA_500)):
+            u = done - j * 0.055
+            if 0.09 < u < 0.9:
+                x = T.WARP_IN[0] + u * (T.WARP_OUT[0] - T.WARP_IN[0])
+                y = (T.WARP_IN[1] + u * (T.WARP_OUT[1] - T.WARP_IN[1])
+                     + 58 * math.sin(math.pi * u))
+                pygame.draw.circle(surf, color, project(x, y), 2)
+    (a, b), (c, d) = T.TUNNEL
+    pygame.draw.polygon(surf, BUCO, [project(*p) for p in (a, c, d, b)])
+
+
+def draw_tunnel(surf, passage):
+    """La volta del tunnel e la paletta, sopra la pallina che ci passa."""
+    for a, b in T.TUNNEL:
+        _rail(surf, a, b, 15, AMETISTA_700, AMETISTA_300, 3)
+
+    def across(y, z):
+        return [project(x, y, z) for x in T.tunnel_edges(y)]
+
+    ribs = [(155, 16), (162, 19), (169, 20), (176, 19), (183, 18)]
+    colors = (AMETISTA_500, AMETISTA_300, AMETISTA_500, AMETISTA_700)
+    for start, end, color in zip(ribs, ribs[1:], colors):
+        pygame.draw.polygon(surf, color, across(*start) + across(*end)[::-1])
+    for side in (0, 1):
+        pygame.draw.lines(surf, ROSA_250, False, [across(*rib)[side] for rib in ribs], 2)
+    pygame.draw.line(surf, CREMA, *across(*ribs[0]), 2)
+    pygame.draw.line(surf, ROSA_300, *across(*ribs[-1]), 2)
+    left, right = T.tunnel_edges(T.SPIN_Y)
+    angle = passage.angle
+
+    def edge(r):
+        return [project(x, T.SPIN_Y + r * math.sin(angle), 14 - r * math.cos(angle))
+                for x in (left + 5, right - 5)]
+
+    pygame.draw.polygon(surf, ROSA_300 if math.cos(angle) > 0 else AMETISTA_500,
+                        edge(-10) + edge(10)[::-1])
+    pygame.draw.line(surf, CREMA, *edge(10), 2)
+    axle = across(T.SPIN_Y, 14)
+    pygame.draw.line(surf, PRUGNA_900, *axle, 2)
+    for pt in axle:
+        pygame.draw.circle(surf, AMETISTA_500, pt, 4)
+        pygame.draw.circle(surf, CREMA, pt, 2)

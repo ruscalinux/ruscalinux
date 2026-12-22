@@ -51,5 +51,10 @@
  "msg_special": "SPECIAL!",
  "marquee": "मौलिक टेबल, ग्राफ़िक्स और ध्वनियाँ",
  "msg_power": "बिजली! 15 सेकंड तक बंपर दोगुने",
- "msg_inlanes": "इनलेन! गुणक {n}×"
+ "msg_inlanes": "इनलेन! गुणक {n}×",
+ "msg_flight": "Paper Flight! काग़ज़ के हवाई जहाज़ को {n} बार मारें",
+ "msg_flight_hit": "काग़ज़ का हवाई जहाज़ {n}! {points}",
+ "msg_multiball": "मल्टीबॉल!",
+ "msg_spinner": "सुरंग! {points}",
+ "msg_warp": "Warp छेद! {points}"
 }

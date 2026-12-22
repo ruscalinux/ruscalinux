@@ -198,6 +198,18 @@ def fit(fonts, keys, s, width):
     return fonts[keys[-1]]
 
 
+def brand_font(size):
+    """Syne ExtraBold, il carattere del marchio; se manca, quello del tavolo."""
+    try:
+        return pygame.font.Font(os.path.join(BASE_DIR, "Syne-ExtraBold.ttf"), size)
+    except (OSError, pygame.error):
+        return V.font(size)
+
+
+def points_text(points):
+    return f"{points:,}".replace(",", ".")
+
+
 def make_icon(size=64):
     """Icona della finestra, disegnata (stessa idea dell'SVG)."""
     s = pygame.Surface((size, size), pygame.SRCALPHA)
@@ -248,7 +260,7 @@ class Game:
         F = V.font
         self.fonts = {
             # fondo del tavolo e HUD: caratteri a blocchi, senza sfumature
-            "table_title": F(34), "table_small": F(13), "lamp": F(13),
+            "table_title": F(34), "lamp": F(13),
             "lamp_small": F(11), "letter": F(15),
             "hud_big": F(30), "hud": F(18), "hud_small": F(14), "hud_tiny": F(12),
             "bumper": F(11),
@@ -257,12 +269,15 @@ class Game:
             "text": F(16, bold=False, mono=False), "small": F(14, bold=False, mono=False),
             "tiny": F(10, mono=False), "score": F(28),
             "row": F(16),
+            # solo per il marchio «ruscalinux» (specifiche, 3.5)
+            "brand": brand_font(15), "brand_small": brand_font(14),
         }
         self.layers = V.StaticLayers(self.fonts)
         self.world_surf = pygame.Surface((SCREEN_W, SCREEN_H))
         self.scan = make_scanlines()
         self.table = T.Table()
         self.auto = AutoPlayer()
+        self.passage = T.Passage()
         self.bumper_labels = {}
         self.acc = 0.0
         self.clock_t = 0.0
@@ -287,7 +302,11 @@ class Game:
         self.shake = 0.0
 
     def new_ball(self):
+        self.passage.reset()
         self.ball = Ball(*T.BALL_START)
+        self.second = None       # la seconda pallina del multiball
+        self.flight = None       # la missione «Paper Flight» in corso
+        self.second_stuck = 0.0
         self.pull = 0.0
         self.table.set_plunger(0.0)
         self.mult = 1
@@ -370,10 +389,14 @@ class Game:
             return
         self.ball.vx += random.uniform(-90, 90)
         self.ball.vy -= random.uniform(60, 140)
+        if self.second:
+            self.second.vx += random.uniform(-90, 90)
+            self.second.vy -= random.uniform(60, 140)
         self.shake = 0.18
         self.tilt_meter += 1.0
         if self.tilt_meter >= 3.0:
             self.tilt = True
+            self.flight = None
             self.bonus = 0
             self.special = False
             self.snd.play("tilt")
@@ -383,12 +406,12 @@ class Game:
             self.say(self.t("msg_warning"), 1.0)
 
     def release_plunger(self):
-        ball = self.ball
-        if self.pull > 0.05 and T.Table.on_plunger(ball) and not self.counting:
-            ball.y = min(ball.y, T.LANE_FLOOR - ball.r - 1)
-            ball.vy = -(LAUNCH_MIN + LAUNCH_RANGE * self.pull)
-            ball.vx = 0.0
-            self.snd.play("launch")
+        for ball in (self.ball, self.second):
+            if ball and self.pull > 0.05 and T.Table.on_plunger(ball) and not self.counting:
+                ball.y = min(ball.y, T.LANE_FLOOR - ball.r - 1)
+                ball.vy = -(LAUNCH_MIN + LAUNCH_RANGE * self.pull)
+                ball.vx = 0.0
+                self.snd.play("launch")
         self.pull = 0.0
         self.table.set_plunger(0.0)
 
@@ -552,43 +575,65 @@ class Game:
             self.count_bonus(dt)
             return
 
-        # pallina nella trappola: aspetta e poi la ributta in campo
-        if self.trapped:
-            table.world.step(None, dt, SUBSTEPS)
+        if self.passage.advance(dt, (ball, self.second)):
+            self.snd.play("kick")
+
+        # pallina nella trappola: aspetta e poi la ributta in campo. È sempre
+        # self.ball; nel multiball l'altra continua a giocare
+        held = bool(self.trapped)
+        if held:
             self.trapped = max(0.0, self.trapped - dt)
             if not self.trapped:
                 T.Table.kick_from_trap(ball, random.uniform(-60, 60))
                 self.trap_cool = 0.6
                 self.snd.play("kick")
-            return
-        self.trap_cool = max(0.0, self.trap_cool - dt)
+            if not self.second:
+                table.world.step(None, dt, SUBSTEPS)
+                return
+        else:
+            self.trap_cool = max(0.0, self.trap_cool - dt)
 
-        for tag, speed in table.world.step(ball, dt, SUBSTEPS):
+        moving = [] if held else [ball]
+        if self.second:
+            moving.append(self.second)
+        if self.passage.hidden is not None:
+            moving.remove(self.passage.hidden)
+        previous = [b.y for b in moving]
+        for tag, speed in table.world.step_balls(moving, dt, SUBSTEPS):
             self.on_hit(tag)
 
-        if not self.trap_cool and not self.tilt and T.Table.in_trap(ball):
-            self.on_trap()
+        if not self.tilt:
+            for candidate, prev_y in zip(moving, previous):
+                hit = self.passage.detect(candidate, prev_y)
+                if hit:
+                    points = T.SPINNER_POINTS if hit == "spinner" else T.WARP_POINTS
+                    self.add(points)
+                    self.snd.play(hit)
+                    if self.state == "play":
+                        self.say(self.t("msg_" + hit, points=points_text(points)), 1.0)
+            if self.passage.hidden in moving:
+                moving.remove(self.passage.hidden)
+        if not moving:
             return
 
-        # pulsante del bonus e corsie interne (a filo del tavolo)
+        if not self.trap_cool and not self.tilt and not held:
+            for candidate in moving:
+                if T.Table.in_trap(candidate):
+                    if candidate is self.second:
+                        self.swap_balls()
+                    self.on_trap()
+                    moving.remove(candidate)
+                    break
+            if not moving:
+                return
+
         self.rollover_cool = max(0.0, self.rollover_cool - dt)
-        if not self.rollover_cool and T.Table.on_rollover(ball):
-            self.rollover_cool = 0.5
-            self.on_rollover()
         self.inlane_cool = max(0.0, self.inlane_cool - dt)
-        side = T.Table.on_inlane(ball)
-        if side is not None and not self.inlane_cool:
-            self.inlane_cool = 0.5
-            self.on_inlane(side)
-
-        # corsie in alto
-        for i, x in enumerate(T.TOP_LANES):
+        for i in range(len(self.lane_cool)):
             self.lane_cool[i] = max(0.0, self.lane_cool[i] - dt)
-            if abs(ball.x - x) < 18 and 84 < ball.y < 104 and ball.vy > 0 \
-                    and self.lane_cool[i] == 0.0:
-                self.lane_cool[i] = 0.6
-                self.on_lane(i)
-
+        for candidate in moving:
+            self.sensors(candidate)
+        ball = self.ball
         # salvataggio della pallina appena lanciata
         if not self.launched and ball.x < T.LANE_X0 - 4:
             self.launched = True
@@ -603,19 +648,74 @@ class Game:
             self.letters_reset = 0.0
             self.letters = [False] * 5
 
-        # pallina ferma in un angolo: la si sblocca
-        if ball.speed < 6 and not T.Table.in_lane(ball) and not (table.left.pressed or
-                                                              table.right.pressed):
-            self.stuck += dt
-            if self.stuck > 3.0:
-                self.stuck = 0.0
-                ball.vy = -random.uniform(300, 450)
-                ball.vx = random.uniform(-150, 150)
-        else:
-            self.stuck = 0.0
-
-        if ball.y > T.DRAIN_Y:
+        if self.flight and self.launched and self.ball is not self.passage.hidden:
+            self.update_flight(dt)
+        if not self.trapped and ball is not self.passage.hidden:
+            self.stuck = self.unstick(ball, dt, self.stuck)
+        if self.second:
+            if self.second is not self.passage.hidden:
+                self.second_stuck = self.unstick(self.second, dt, self.second_stuck)
+            if ball.y > T.DRAIN_Y:
+                self.swap_balls()
+            if self.second.y > T.DRAIN_Y:
+                self.second = None
+                self.second_stuck = 0.0
+        if self.ball.y > T.DRAIN_Y:
             self.on_drain()
+
+    def swap_balls(self):
+        """Scambia le due palline: self.ball è sempre quella che resta."""
+        self.ball, self.second = self.second, self.ball
+        self.stuck, self.second_stuck = self.second_stuck, self.stuck
+
+    def unstick(self, ball, dt, elapsed):
+        """Pallina ferma in un angolo: la si sblocca. Restituisce da quanto è ferma."""
+        table = self.table
+        if ball.speed >= 6 or T.Table.in_lane(ball) or table.left.pressed or table.right.pressed:
+            return 0.0
+        elapsed += dt
+        # due palline affiancate possono incastrarsi nelle corsie interne
+        if elapsed > (1.0 if self.second else 3.0):
+            ball.vy = -random.uniform(300, 450)
+            ball.vx = random.uniform(-150, 150)
+            return 0.0
+        return elapsed
+
+    def update_flight(self, dt):
+        """Missione «Paper Flight»: quattro colpi, poi il multiball."""
+        flight = self.flight
+        if flight.step(dt, self.ball):
+            if flight.hits < flight.HITS:
+                points = flight.PRIZES[flight.hits - 1]
+                self.add(points)
+                self.say(self.t("msg_flight_hit", n=f"{flight.hits}/{flight.HITS}",
+                                points=points_text(points)), 1.2)
+                self.snd.play("paper")
+            else:
+                self.flight = None
+                self.second = Ball(*T.BALL_START, vy=-1950)
+                self.second_stuck = 0.0
+                self.say(self.t("msg_multiball"), 2.5)
+                self.snd.play("extra")
+        if flight.age >= flight.DURATION:
+            self.flight = None
+
+    def sensors(self, ball):
+        """Pulsante del bonus e corsie, a filo del tavolo."""
+        if not self.rollover_cool and T.Table.on_rollover(ball):
+            self.rollover_cool = 0.5
+            self.on_rollover()
+        side = T.Table.on_inlane(ball)
+        if side is not None and not self.inlane_cool:
+            self.inlane_cool = 0.5
+            self.on_inlane(side)
+
+        # corsie in alto
+        for i, x in enumerate(T.TOP_LANES):
+            if abs(ball.x - x) < 18 and 84 < ball.y < 104 and ball.vy > 0 \
+                    and self.lane_cool[i] == 0.0:
+                self.lane_cool[i] = 0.6
+                self.on_lane(i)
 
     def on_trap(self):
         ball = self.ball
@@ -685,6 +785,11 @@ class Game:
                     self.say(self.t("msg_bank", n=self.mult))
                     self.snd.play("complete")
                     self.drop_reset = self.clock_t + 1.5
+                    if (self.state == "play" and not self.tilt
+                            and not self.flight and not self.second):
+                        self.flight = T.PaperFlight()
+                        self.say(self.t("msg_bank", n=self.mult) + "  "
+                                 + self.t("msg_flight", n=T.PaperFlight.HITS), 4.0)
         elif kind == "rusca":
             self.flash[("rusca", idx)] = 0.15
             if self.letters_reset:
@@ -757,6 +862,7 @@ class Game:
             self.ball = Ball(*T.BALL_START)
             self.launched = False
             return
+        self.flight = None
         self.snd.play("drain")
         if self.tilt:
             self.bonus = 0
@@ -862,12 +968,16 @@ class Game:
             L.blit_on(f, key)
         if self.state in ("play", "attract"):
             V.draw_plunger(f, self.pull)
+        V.draw_passage_floor(f, self.passage)
         # bumper e pallina in ordine di distanza: ciò che è davanti copre
         ball_visible = self.state in ("play", "attract") and self.counting is None
         items = [(y, "bumper", i) for i, (x, y) in enumerate(T.BUMPERS)]
         items += [(T.CENTER_TARGET[1], "center", 0), (T.DISH[0][1], "dish", 0)]
         if ball_visible:
-            items.append((self.ball.y, "ball", 0))
+            if self.ball is not self.passage.hidden:
+                items.append((self.ball.y, "ball", 0))
+            if self.second and self.second is not self.passage.hidden:
+                items.append((self.second.y, "ball", 1))
         label = self.bumper_label()
         for _y, kind, i in sorted(items):
             if kind == "bumper":
@@ -878,7 +988,16 @@ class Game:
             elif kind == "dish":
                 V.draw_dish(f, self.lit(("dish", 0)))
             else:
+                V.draw_ball(f, self.second if i else self.ball, sunk=not i and bool(self.trapped))
+        V.draw_tunnel(f, self.passage)
+        if self.flight and self.launched:
+            V.draw_plane(f, self.flight)
+            if self.ball is not self.passage.hidden and math.hypot(
+                    self.ball.x - self.flight.x, self.ball.y - self.flight.y) < 70:
+                # la pallina resta visibile mentre attraversa l'aeroplanino
                 V.draw_ball(f, self.ball, sunk=bool(self.trapped))
+        if ball_visible and (self.ball.y > 510 or (self.second and self.second.y > 510)):
+            V.draw_front_guides(f)
         for fl in (self.table.left, self.table.right):
             V.draw_flipper(f, fl)
 
@@ -915,7 +1034,22 @@ class Game:
         # in alto a sinistra: il nome del tavolo
         text(s, F["hud_small"], "PINBALL", AMETISTA_300, False, topleft=(16, 16))
         text(s, F["hud_big"], "AMETHYST", ROSA_250, False, topleft=(14, 32))
-        text(s, F["hud_tiny"], "RUSCALINUX", AMETISTA_300, False, topleft=(16, 70))
+        text(s, F["brand_small"], "ruscalinux", AMETISTA_300, topleft=(16, 66))
+        # sotto: la missione in corso
+        if self.flight or self.second:
+            text(s, F["hud_small"], "PAPER FLIGHT", CREMA, False, center=(84, 166))
+            if self.flight:
+                left = max(0, math.ceil(self.flight.DURATION - self.flight.age))
+                value = f"{left:02d}"
+                for i in range(self.flight.HITS):
+                    centre = (51 + 22 * i, 221)
+                    on = i < self.flight.hits
+                    pygame.draw.circle(s, CREMA if on else PRUGNA_750, centre, 6)
+                    pygame.draw.circle(s, CREMA if on else AMETISTA_500, centre, 6, 1)
+            else:
+                value = t("msg_multiball")
+            text(s, fit(F, ("hud", "hud_small", "hud_tiny"), value, 125), value, ROSA_300,
+                 False, max_w=125, center=(84, 193))
         # in alto a destra: il record
         best = self.scores.table[0][1] if self.scores.table else 0
         top_label = t("top_label")
@@ -964,7 +1098,7 @@ class Game:
         pygame.draw.rect(s, CREMA if on else AMETISTA_500, box, 2)
         if on:
             text(s, F["hud_tiny"], "EB", PRUGNA_900, False, center=box.center)
-        # in basso: messaggi, oppure la scritta che scorre
+        # in basso: messaggi; nella vetrina la scritta che scorre
         self.draw_messages()
 
     def draw_messages(self):
@@ -980,7 +1114,9 @@ class Game:
             fnt = fit(self.fonts, ("hud", "hud_small", "hud_tiny"), msg, SCREEN_W - 40)
             text(s, fnt, msg, CREMA, False, max_w=SCREEN_W - 40, center=(SCREEN_W // 2, y))
             return
-        marquee = "   ·   ".join(("PINBALL AMETHYST", "RUSCALINUX 2026", self.t("marquee"),
+        if self.state != "attract":
+            return   # in partita niente che si muova fuori dal tavolo
+        marquee = "   ·   ".join(("PINBALL AMETHYST", self.t("marquee"),
                                   "WWW.RUSCALINUX.ORG")) + "   ·   "
         fnt = self.fonts["hud_small"]
         img = fnt.render(marquee, False, ROSA_300)

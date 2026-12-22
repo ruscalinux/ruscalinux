@@ -51,5 +51,10 @@
  "msg_special": "SPECIAL!",
  "marquee": "طاولة ورسوم وأصوات أصلية",
  "msg_power": "برق! مصدّات مضاعفة لمدة 15 ثانية",
- "msg_inlanes": "الممرات الداخلية! المضاعِف {n}×"
+ "msg_inlanes": "الممرات الداخلية! المضاعِف {n}×",
+ "msg_flight": "Paper Flight! أصب الطائرة الورقية {n} مرات",
+ "msg_flight_hit": "الطائرة الورقية {n}! {points}",
+ "msg_multiball": "كرات متعددة!",
+ "msg_spinner": "النفق! {points}",
+ "msg_warp": "حفرة Warp! {points}"
 }

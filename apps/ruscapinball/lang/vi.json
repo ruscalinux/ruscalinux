@@ -51,5 +51,10 @@
  "msg_special": "SPECIAL!",
  "marquee": "BÀN, ĐỒ HỌA VÀ ÂM THANH NGUYÊN BẢN",
  "msg_power": "Tia chớp! Bumper nhân đôi trong 15 giây",
- "msg_inlanes": "Làn trong! Hệ số {n}×"
+ "msg_inlanes": "Làn trong! Hệ số {n}×",
+ "msg_flight": "Paper Flight! Bắn trúng máy bay giấy {n} lần",
+ "msg_flight_hit": "Máy bay giấy {n}! {points}",
+ "msg_multiball": "Multiball!",
+ "msg_spinner": "Đường hầm! {points}",
+ "msg_warp": "Hố Warp! {points}"
 }

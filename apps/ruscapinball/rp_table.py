@@ -68,6 +68,20 @@ TRAP_HOLD = 1.2                  # secondi di attesa prima del calcio
 TRAP_KICK = (430.0, -160.0)      # velocità del calcio, verso i bumper
 TRAP_ARROW = (80, 284)           # freccia che indica la trappola
 
+# Tunnel obliquo in alto a sinistra: due guide e, in mezzo, una paletta che
+# gira quando la pallina passa.
+TUNNEL = (((73, 155), (49, 225)), ((121, 155), (97, 225)))
+SPIN_Y = 210
+SPINNER_POINTS = 750
+
+# Buche Warp: la pallina entra a destra, passa sotto il tavolo ed esce a
+# sinistra, verso i bumper.
+WARP_IN, WARP_OUT = (350, 405), (122, 300)
+WARP_CATCH = 14                  # raggio di cattura
+WARP_TIME = 0.72                 # secondi sotto il tavolo
+WARP_KICK = (505.0, -460.0)      # velocità all'uscita
+WARP_POINTS = 1500
+
 # Anello del bonus: nove lampade (1-9) attorno alle decine (10, 20, 30) e
 # alla lampada SPECIAL, come nei tavoli elettromeccanici.
 RING_C = (225, 495)
@@ -132,6 +146,11 @@ def bonus_lamps_on(bonus):
     return bonus % 10, bonus // 10
 
 
+def tunnel_edges(y):
+    """Le due x delle guide del tunnel alla quota y."""
+    return tuple(a[0] + (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) for a, b in TUNNEL)
+
+
 def wall_list():
     """Pareti fisse (a, b) da disegnare in rilievo: arco, pareti, guide."""
     pts = arc_points()
@@ -174,6 +193,9 @@ class Table:
         # paletti delle corsie in alto
         for x in LANE_POSTS:
             wall((x, TOP_LANE_Y[0]), (x, TOP_LANE_Y[1]), thick=4, e=0.5)
+        # guide del tunnel
+        for a, b in TUNNEL:
+            wall(a, b, thick=3, e=0.42)
         # slingshot: due lati fermi e il lato che scatta
         self.slings = []
         for (a, b, c), tag in ((SLING_L, ("sling", 0)), (SLING_R, ("sling", 1))):
@@ -237,3 +259,91 @@ class Table:
         ball.x, ball.y = float(TRAP[0]), float(TRAP[1])
         ball.vx = TRAP_KICK[0] + jitter
         ball.vy = TRAP_KICK[1] - abs(jitter) * 0.3
+
+
+class PaperFlight:
+    """Missione «Paper Flight»: un aeroplanino di carta che vola sul tavolo e
+    si colpisce passandoci attraverso. Il tempo avanza solo in gioco."""
+
+    DURATION = 30.0                  # secondi
+    PRIZES = (2000, 5000, 10000)     # il colpo dopo l'ultimo premio dà il multiball
+    HITS = len(PRIZES) + 1
+    RADIUS = 20.0
+    ROLL = 0.65                      # secondi di capriola: intanto non si colpisce
+
+    def __init__(self):
+        self.age = self.roll = 0.0
+        self.hits = 0
+        self.touching = False
+        self.x, self.y = self.position(0.0)
+
+    @staticmethod
+    def position(t):
+        """Un otto inclinato fra le due sponde, lontano dai flipper."""
+        a = t * 1.24
+        return (225 - 142 * math.cos(a),
+                367 - 74 * math.sin(2 * a) - 30 * math.sin(a))
+
+    def step(self, dt, ball):
+        """Avanza di dt; vero se la pallina ha colpito l'aeroplanino."""
+        self.age += dt
+        self.roll = max(0.0, self.roll - dt)
+        self.x, self.y = self.position(self.age)
+        inside = math.hypot(ball.x - self.x, ball.y - self.y) <= self.RADIUS + ball.r
+        hit = inside and not self.touching and not self.roll
+        self.touching = inside
+        if hit:
+            self.hits += 1
+            self.roll = self.ROLL
+        return hit
+
+
+class Passage:
+    """La paletta del tunnel e il passaggio sotterraneo fra le due buche."""
+
+    def __init__(self):
+        self.reset()
+
+    def reset(self):
+        self.angle = self.speed = 0.0    # paletta: radianti, rad/s
+        self.lock = 0.0                  # secondi prima che la paletta riconti
+        self.remaining = 0.0             # secondi che mancano all'uscita
+        self.hidden = None               # la pallina sotto il tavolo
+
+    def advance(self, dt, balls):
+        """Avanza di dt; vero quando la pallina esce dalla buca di sinistra."""
+        self.lock = max(0.0, self.lock - dt)
+        # gravità e attrito riportano la paletta in verticale
+        self.speed -= (19 * math.sin(self.angle) + 2.7 * self.speed) * dt
+        self.angle = math.remainder(self.angle + dt * self.speed, math.tau)
+        if self.hidden is None:
+            return False
+        self.remaining = max(0.0, self.remaining - dt)
+        if self.remaining:
+            return False
+        for other in balls:              # l'uscita dev'essere libera
+            if other is not None and other is not self.hidden \
+                    and math.dist((other.x, other.y), WARP_OUT) < 2 * BALL_R + 3:
+                return False
+        ball, self.hidden = self.hidden, None
+        ball.x, ball.y = map(float, WARP_OUT)
+        ball.vx, ball.vy = WARP_KICK
+        return True
+
+    def detect(self, ball, prev_y):
+        """"warp" se la pallina cade nella buca, "spinner" se attraversa la
+        paletta (prev_y è la quota prima del passo), altrimenti None."""
+        if self.hidden is None and math.dist((ball.x, ball.y), WARP_IN) <= WARP_CATCH:
+            self.hidden = ball
+            self.remaining = WARP_TIME
+            ball.x, ball.y = map(float, WARP_IN)
+            ball.vx = ball.vy = 0.0
+            return "warp"
+        if not self.lock and (prev_y < SPIN_Y <= ball.y or ball.y <= SPIN_Y < prev_y):
+            left, right = tunnel_edges(SPIN_Y)
+            if left < ball.x < right:
+                self.speed = math.copysign(min(42.0, 15 + abs(ball.vy) * 0.024), ball.vy)
+                self.lock = 0.14
+                ball.vy *= 0.9
+                return "spinner"
+        return None

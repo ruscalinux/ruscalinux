@@ -37,6 +37,10 @@ Options: `--fullscreen`, `--version`.
 - **Drop targets** (left): 500 points each; all down: 2,500 points and bonus multiplier (up to 5×, shown at the right; the inlanes raise it too).
 - **R-U-S-C-A letters** (right): 1,000 points each; they stay lit between balls. Completed: 15,000 points and an extra ball.
 - **Bonus ring** (centre): lanes, targets and letters light the lamps 1–9 and 10, 20, 30, up to 39. At the end of each ball the lamps go out one by one, 1,000 points each, times the multiplier.
+- **Tunnel** (top left): shoot it from either side; the spinner turns and awards 750 points per pass.
+- **Warp holes**: the right hole, below the R-U-S-C-A letters (arrows point to it), awards 1,500 points; the ball travels under the table and comes out of the left hole, towards the bumpers.
+- **Paper Flight**: knock down the three targets on the left and a paper plane flies over the table for 30 seconds. Hit it four times: the ball passes through it without changing direction, and hits do not count while it rolls. The first three hits award 2,000, 5,000 and 10,000 points; the fourth starts **multiball**. The seconds left and your hits are shown at the top left.
+- **Multiball**: two balls in play. The bonus is counted when you lose the last one.
 - **SPECIAL**: with the bonus at 39 the SPECIAL lamp lights up; the bonus trap then gives 25,000 points and an extra ball.
 - Extra balls: at most two per game and one per ball. The **EXTRA BALL** lamp at the left stays lit until you play it.
 - **Tilt**: nudging helps, but three quick nudges switch the flippers off and the bonus is lost.

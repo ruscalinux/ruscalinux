@@ -51,5 +51,10 @@
  "msg_special": "SPECIAL!",
  "marquee": "TABLE, GRAPHISMES ET SONS ORIGINAUX",
  "msg_power": "Éclair ! Bumpers doublés pendant 15 secondes",
- "msg_inlanes": "Couloirs intérieurs ! Multiplicateur {n}×"
+ "msg_inlanes": "Couloirs intérieurs ! Multiplicateur {n}×",
+ "msg_flight": "Paper Flight ! Touchez l’avion en papier {n} fois",
+ "msg_flight_hit": "Avion en papier {n} ! {points}",
+ "msg_multiball": "Multiball !",
+ "msg_spinner": "Tunnel ! {points}",
+ "msg_warp": "Trou Warp ! {points}"
 }

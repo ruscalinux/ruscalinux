@@ -51,5 +51,10 @@
  "msg_special": "SPECIAL!",
  "marquee": "ORYGINALNY STÓŁ, GRAFIKA I DŹWIĘKI",
  "msg_power": "Błyskawica! Podwójne bumpery przez 15 sekund",
- "msg_inlanes": "Tory wewnętrzne! Mnożnik {n}×"
+ "msg_inlanes": "Tory wewnętrzne! Mnożnik {n}×",
+ "msg_flight": "Paper Flight! Traf papierowy samolot {n} razy",
+ "msg_flight_hit": "Papierowy samolot {n}! {points}",
+ "msg_multiball": "Multiball!",
+ "msg_spinner": "Tunel! {points}",
+ "msg_warp": "Dziura Warp! {points}"
 }

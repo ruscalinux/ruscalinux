@@ -51,5 +51,10 @@
  "msg_special": "SPECIAL!",
  "marquee": "EIGEN TAFEL, GRAPHICS EN GELUIDEN",
  "msg_power": "Bliksem! Dubbele bumpers voor 15 seconden",
- "msg_inlanes": "Binnenbanen! Vermenigvuldiger {n}×"
+ "msg_inlanes": "Binnenbanen! Vermenigvuldiger {n}×",
+ "msg_flight": "Paper Flight! Raak het papieren vliegtuigje {n} keer",
+ "msg_flight_hit": "Papieren vliegtuigje {n}! {points}",
+ "msg_multiball": "Multiball!",
+ "msg_spinner": "Tunnel! {points}",
+ "msg_warp": "Warp-gat! {points}"
 }

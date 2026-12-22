@@ -217,28 +217,54 @@ class World:
 
     def step(self, ball, dt, substeps=10):
         """Avanza di dt secondi; restituisce i colpi [(tag, velocità)]."""
+        return self.step_balls(() if ball is None else (ball,), dt, substeps)
+
+    def step_balls(self, balls, dt, substeps=10):
+        """Come step(), con una o due palline: i flipper avanzano una volta sola
+        per sottopasso."""
         events = []
         h = dt / substeps
         damp = 1.0 - DAMPING * h
         for _ in range(substeps):
             for f in self.flippers:
                 f.update(h)
-            if ball is None:
-                continue
-            ball.vy += GRAVITY * h
-            ball.vx *= damp
-            ball.vy *= damp
-            sp = ball.vx * ball.vx + ball.vy * ball.vy
-            if sp > MAX_SPEED * MAX_SPEED:
-                k = MAX_SPEED / math.sqrt(sp)
-                ball.vx *= k
-                ball.vy *= k
-            ball.x += ball.vx * h
-            ball.y += ball.vy * h
-            for seg in self.segments:
-                seg.collide(ball, events)
-            for cir in self.circles:
-                cir.collide(ball, events)
-            for f in self.flippers:
-                f.collide(ball, events)
+            for ball in balls:
+                ball.vy += GRAVITY * h
+                ball.vx *= damp
+                ball.vy *= damp
+                sp = ball.vx * ball.vx + ball.vy * ball.vy
+                if sp > MAX_SPEED * MAX_SPEED:
+                    k = MAX_SPEED / math.sqrt(sp)
+                    ball.vx *= k
+                    ball.vy *= k
+                ball.x += ball.vx * h
+                ball.y += ball.vy * h
+                for seg in self.segments:
+                    seg.collide(ball, events)
+                for cir in self.circles:
+                    cir.collide(ball, events)
+                for f in self.flippers:
+                    f.collide(ball, events)
+            if len(balls) == 2:
+                self._pair(*balls)
         return events
+
+    @staticmethod
+    def _pair(a, b):
+        """Urto fra due palline di massa uguale."""
+        dx, dy = b.x - a.x, b.y - a.y
+        d = math.hypot(dx, dy)
+        if d >= a.r + b.r:
+            return
+        nx, ny = (dx / d, dy / d) if d else (1.0, 0.0)
+        overlap = (a.r + b.r - d) / 2
+        a.x -= nx * overlap
+        a.y -= ny * overlap
+        b.x += nx * overlap
+        b.y += ny * overlap
+        # restituzione 0,9; nessun impulso se si stanno già allontanando
+        impulse = 0.95 * max(0.0, (a.vx - b.vx) * nx + (a.vy - b.vy) * ny)
+        a.vx -= impulse * nx
+        a.vy -= impulse * ny
+        b.vx += impulse * nx
+        b.vy += impulse * ny

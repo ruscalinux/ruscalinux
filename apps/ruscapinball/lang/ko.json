@@ -51,5 +51,10 @@
  "msg_special": "SPECIAL!",
  "marquee": "오리지널 테이블, 그래픽, 사운드",
  "msg_power": "번개! 15초 동안 범퍼 점수 두 배",
- "msg_inlanes": "인레인! 배수 {n}×"
+ "msg_inlanes": "인레인! 배수 {n}×",
+ "msg_flight": "Paper Flight! 종이비행기를 {n}번 맞혀라!",
+ "msg_flight_hit": "종이비행기 {n}! {points}",
+ "msg_multiball": "멀티볼!",
+ "msg_spinner": "터널! {points}",
+ "msg_warp": "Warp 구멍! {points}"
 }
