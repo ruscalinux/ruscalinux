@@ -426,7 +426,7 @@ concentrazione (F9), impostazione pagina e il menu di esportazione.
 F9 nasconde temporaneamente entrambi i pannelli. Premilo ancora per tornare
 alla disposizione iniziale. F11 controlla separatamente lo schermo intero.
 
-## Prova della revisione 2.00.0-0.3
+## Carte e sezioni dell’edizione
 
 Premi Ctrl+Maiusc+F9 per confrontare le cinque carte. Il modo chiaro o scuro si regola separatamente. La carta riguarda lo schermo e non cambia lo sfondo del libro esportato.
 
@@ -434,7 +434,7 @@ Apri Sezioni editoriali. In Opera compila titolo e autore. In Copertina scegli l
 
 Per i documenti installa fonts-freefont-ttf. FreeSerif, FreeSans e FreeMono sono disponibili come alternative. Ricontrolla le interruzioni di pagina nei progetti convertiti e i simboli poco comuni. Il lettore EPUB può usare caratteri propri.
 
-## Seguire la revisione del manoscritto (2.00.0-0.4)
+## Seguire la revisione del manoscritto
 
 Seleziona un capitolo. Sotto l’elenco, apri il pulsante che mostra il suo stato. Scegli Bozza, Da rivedere o Pronto. È una valutazione dell’autore. Modificare il testo non cambia automaticamente lo stato. I vecchi progetti partono da Bozza. Salva il file .rwr per mantenere le scelte. Usa una copia con le versioni precedenti, che potrebbero scartare gli stati.
 
@@ -442,11 +442,11 @@ La barra Pronti conta i capitoli completati. Il pulsante Da rivedere passa al pr
 
 Sopra il foglio trovi le scorciatoie per carte e sezioni editoriali. La scrivania compare con spazio sufficiente. L’anteprima è una vista di lettura, la paginazione definitiva va verificata sul PDF. La durata di lettura è stimata a 200 parole al minuto sui capitoli, inclusi eventuali segni Markdown conteggiati come parole.
 
-## Leggibilità (2.00.0-0.6)
+## Leggibilità
 
-Apri Visualizza → Caratteri con Ctrl+Maiusc+K. La prima scelta regola il carattere a schermo e mostra un esempio alla dimensione corrente. La seconda riguarda il PDF. Il carattere di scrittura predefinito è Courier Prime. Le preferenze confermate in Caratteri hanno precedenza per tutti i progetti. Per ripristinare il monospaziato originale scegli Courier Prime. La dimensione salvata nel progetto viene rispettata. I pannelli della finestra principale seguono ora la carta. Ametista conserva il prugna di RuscaLinux.
+Apri Visualizza → Caratteri con Ctrl+Maiusc+K. La prima scelta regola il carattere a schermo e mostra un esempio alla dimensione corrente. La seconda riguarda il PDF. Il carattere di scrittura predefinito è Courier Prime. Le preferenze confermate in Caratteri hanno precedenza per tutti i progetti. Per ripristinare il monospaziato originale scegli Courier Prime. La dimensione salvata nel progetto viene rispettata. Barre e pannelli della finestra principale prendono la tinta della carta. Ametista, il tema predefinito nel chiaro e nello scuro, usa i colori comuni di RuscaLinux.
 
-## Scrivania 2.00.0-0.7
+## Scrivania
 
 L’area di scrittura parte in Courier Prime a 14 pt se non sono presenti preferenze o valori salvati. Il menu Libro raccoglie Sezioni editoriali, Impostazione pagina ed Esporta. Per regolare il corpo del PDF entra in Libro → Sezioni editoriali → Edizione e seleziona Personalizzato. Il valore iniziale è 14 pt. Nei progetti precedenti viene recuperato il corpo salvato. I profili come Romanzo continuano a usare la propria misura. Modificare la dimensione a schermo non cambia il corpo del PDF.
 
@@ -454,7 +454,7 @@ Il riepilogo di avanzamento appare da due capitoli in poi. Il pulsante di stato 
 
 Le Note mostrano il titolo del capitolo corrente. La guida in grigio scompare quando inizi a lavorare e non viene salvata. Prossima nota passa al successivo capitolo annotato e torna al primo dopo l’ultimo. Il pulsante compare solo se esiste un altro capitolo con appunti. Salva il progetto per conservare le note.
 
-## Tipografia originale (2.00.0-0.8)
+## Tipografia originale
 
 Premi Ctrl+Maiusc+K. Cerca Courier Prime nella prima tendina ed EB Garamond nella seconda. I caratteri inclusi sono nelle quattro varianti originali e i testi OFL sono nella cartella assets. A schermo il corpo iniziale è 14 pt. Le preferenze esplicite restano valide. Le impostazioni GNU implicite delle precedenti prove tornano a Courier Prime.
 
@@ -468,7 +468,7 @@ Le tendine cercano le famiglie TrueType installate con stile normale. La scelta 
 
 Apri direttamente il file .rwr. Il programma legge i capitoli e le note numerati anche se usano estensioni diverse (.md e .txt). Al salvataggio li registra nel formato corrente. Se trova testi in conflitto per lo stesso capitolo o metadati illeggibili, interrompe l’apertura. Conserva l’originale per il recupero.
 
-Alla prima sovrascrittura dopo l’apertura viene creata una copia accanto al progetto, per esempio Libro.rwr.bak. Se esiste già, vengono usati .bak.1, .bak.2 e così via. Se la copia fallisce la sovrascrittura si interrompe. Per recuperare una versione, duplicala con un nome nuovo come Libro-recuperato.rwr e aprila. Le copie occupano spazio e contengono il manoscritto completo. Una vecchia versione del programma potrebbe perdere i campi più recenti se salva di nuovo il progetto.
+Alla prima sovrascrittura dopo l’apertura viene creata una copia accanto al progetto, per esempio Libro.rwr.bak. Se esiste già, vengono usati .bak.1, .bak.2 e così via: il numero più alto è la copia più recente. Si tengono le ultime 5 copie, le più vecchie si eliminano a salvataggio riuscito. Se la copia fallisce la sovrascrittura si interrompe. Per recuperare una versione, duplicala con un nome nuovo come Libro-recuperato.rwr e aprila. Le copie occupano spazio e contengono il manoscritto completo. Una vecchia versione del programma potrebbe perdere i campi più recenti se salva di nuovo il progetto.
 
 ### Finestra e lettura
 
@@ -507,9 +507,9 @@ Per provare il kit chiudi RuscaWriter e avvia `bash PROVA.sh --editor` nella car
 
 Narrativa cerca incoerenze di voce, tempo e punto di vista. Saggistica cerca passaggi logici e affermazioni da documentare. Il modello non consulta fonti. I brani vengono letti separatamente, quindi le contraddizioni tra blocchi possono sfuggire.
 
-Il programma divide il Markdown in blocchi fino a 3600 caratteri, verifica le citazioni letterali univoche nel blocco e scarta le riscritture riconoscibili. Per ogni blocco con candidati validi chiede allo stesso modello un secondo giudizio. È un filtro, non una conferma indipendente. Sono visibili fino a quattro note per blocco e 60 in tutto. I blocchi con risposta non interpretabile sono indicati separatamente. Ferma annulla il lavoro in corso. Se modifichi il capitolo durante la lettura, ripeti l’analisi.
+Il programma divide il Markdown in blocchi fino a 3600 caratteri, verifica le citazioni letterali univoche nel blocco e scarta le riscritture riconoscibili. Con Saggistica, il profilo iniziale, ogni blocco è letto come nelle Note dell’editor: la Revisione sceglie prima le regole e gli esempi da dare al modello, e non c’è un secondo giudizio. Con Correzione di bozze e Narrativa il programma chiede allo stesso modello un secondo giudizio sui candidati validi: è un filtro, non una conferma indipendente, e lascia fino a quattro note per blocco. Le note sono al massimo 60 in tutto. I blocchi con risposta non interpretabile sono indicati separatamente. Ferma annulla il lavoro in corso. Se modifichi il capitolo durante la lettura, ripeti l’analisi.
 
-Il modello locale riceve solo il brano in esame, le istruzioni e, al secondo passaggio, le segnalazioni candidate. Il Markdown può contenere note a piè di pagina o commenti in linea. Le note del pannello laterale e le versioni precedenti non vengono inviate. Le osservazioni conservate sono incluse nel file .rwr e nei backup.
+Il modello locale riceve il brano in esame, le istruzioni e, al secondo passaggio, le segnalazioni candidate. Con Saggistica riceve anche il titolo, la tesi, il lettore e lo scopo della parte. Il Markdown può contenere note a piè di pagina o commenti in linea. Le note del pannello laterale e le versioni precedenti non vengono inviate. Le osservazioni conservate sono incluse nel file .rwr e nei backup.
 
 ## Aggiornamento 0.14
 

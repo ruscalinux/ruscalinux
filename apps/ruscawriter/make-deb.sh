@@ -13,7 +13,6 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 VER="2.00.0"
-PKGVER="${VER}-0.15"
 PKG="ruscawriter"
 NAME="RuscaWriter"
 APP_ID="org.ruscalinux.RuscaWriter"
@@ -275,7 +274,9 @@ License: Expat
 COPYRIGHT
 
 cat <<CHANGELOG | gzip -9n > "$DOC/changelog.gz"
-$PKG ($PKGVER) unstable; urgency=medium
+$PKG ($VER) unstable; urgency=medium
+
+  * Ametista predefinito, barre e pannelli nella tinta del tema, ultime 5 copie di sicurezza.
   * Salva con nome, guida compatta e ripartizione degli obiettivi del saggio.
   * Cornici tipografiche, immagini obbligatorie e ritaglio per le copertine illustrate.
   * Copertine variabili per opera e stile solo testo.
@@ -283,7 +284,6 @@ $PKG ($PKGVER) unstable; urgency=medium
   * Revisione guidata con modello locale, profili e controllo dei rilievi.
   * Versioni ripristinabili e osservazioni editoriali per capitolo.
   * Backup automatico dei progetti, note storiche e pannelli adattivi.
-
   * Menu Libro, note contestuali e corpo PDF indipendente dallo schermo.
   * Courier Prime a schermo, EB Garamond per i libri, scelta dei TTF locali.
   * Stato dei capitoli, navigazione tra le revisioni e stima di lettura.
@@ -298,7 +298,7 @@ CHANGELOG
 
 cat > "$ROOT/DEBIAN/control" <<CONTROL
 Package: $PKG
-Version: $PKGVER
+Version: $VER
 Section: editors
 Priority: optional
 Architecture: $ARCH
@@ -322,7 +322,7 @@ Description: write a book and typeset it, in one program
 CONTROL
 find "$ROOT" -type d -exec chmod 755 {} +
 
-DEB="${PKG}-ruscalinux_${PKGVER}_${ARCH}.deb"
+DEB="${PKG}-ruscalinux_${VER}_${ARCH}.deb"
 dpkg-deb --root-owner-group --build "$ROOT" "$OUT/$DEB" >/dev/null
 ( cd "$OUT" && sha256sum "$DEB" > SHA256SUMS )
 echo "Pronto: $OUT/$DEB"

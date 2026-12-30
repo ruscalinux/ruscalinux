@@ -311,7 +311,7 @@ class ReviewMixin:
             pin = Gtk.Button.new_from_icon_name("bookmark-new-symbolic")
             pin.set_valign(Gtk.Align.CENTER)
             pin.add_css_class("flat")
-            pin.set_tooltip_text("Conserva nelle osservazioni" if self.lang=="it" else "Save to comments")
+            pin.set_tooltip_text(self.t("st_save_comment"))
             def keep(*_):
                 from . import history
                 if ch not in self.project.chapters:
@@ -323,7 +323,7 @@ class ReviewMixin:
                     return
                 if added:
                     self._mark_dirty()
-                self.toast("Osservazione conservata" if self.lang=="it" else "Comment saved")
+                self.toast(self.t("st_comment_saved"))
             excerpt = ch.text[f["start"]:f["end"]] if f.get("start") is not None and f.get("end") is not None else ""
             pin.connect("clicked",keep)
             row.add_suffix(pin)

@@ -92,6 +92,33 @@ class OldBook(unittest.TestCase):
         self.assertIsNone(p.last_backup)
         self.assertEqual(len(list(self.root.glob("*.bak*"))),2)
 
+    def test_backup_limit(self):
+        # le copie non crescono senza fine, e resta sempre la più recente
+        self.write({"01.txt":"A"})
+        for n in range(m.MAX_BACKUPS + 4):
+            p=m.Project()
+            p.load(self.path)
+            p.chapters[1].text=str(n)
+            p.save()
+        rows=m._backups(self.path)
+        self.assertEqual(len(rows),m.MAX_BACKUPS)
+        back=m.Project()
+        back.load(rows[-1][1])
+        self.assertEqual(back.chapters[1].text,str(n-1))
+        self.assertEqual(rows[-1][1],p.last_backup)
+
+    def test_backup_many(self):
+        # più di mille copie lasciate da una prova precedente
+        self.write({"01.txt":"A"})
+        for n in range(1100):
+            Path(f"{self.path}.bak.{n+1}").write_bytes(b"x")
+        other=Path(str(self.path)+".bak.vecchia")
+        other.write_bytes(b"mia")
+        self.p.load(self.path)
+        self.p.save()
+        self.assertEqual(len(m._backups(self.path)),m.MAX_BACKUPS)
+        self.assertEqual(other.read_bytes(),b"mia")
+
     def test_backup_failure(self):
         self.write({"01.md":"A"})
         raw=self.path.read_bytes()
@@ -103,8 +130,8 @@ class OldBook(unittest.TestCase):
         self.assertFalse(list(self.root.glob("*.tmp")))
 
     def test_old_themes(self):
-        self.assertEqual(m.preferred_theme({},False),"avorio")
-        self.assertEqual(m.preferred_theme({},True),"mezzanotte")
+        self.assertEqual(m.preferred_theme({},False),"ametista")
+        self.assertEqual(m.preferred_theme({},True),"ametista")
         self.assertEqual(m.preferred_theme({"theme_family":"grafite"},True),"classico")
         self.assertEqual(m.preferred_theme({"theme_family":"pergamena"},False),"avorio")
         self.assertEqual(m.preferred_theme({"paper_light":"salvia","paper_dark":"ametista"},True),"ametista")

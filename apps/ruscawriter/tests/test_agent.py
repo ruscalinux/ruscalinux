@@ -58,6 +58,21 @@ class TestAgent(unittest.TestCase):
         report={}
         self.assertEqual(agent.review(Cancel(),"Le porte era aperte."*800,"fiction","it",stop,lambda *_:None,report)[0],[])
         self.assertEqual(report["processed"],0)
+    def test_essay_guided(self):
+        # la saggistica usa regole ed esempi, blocco per blocco, senza secondo passaggio
+        text="Inizio del discorso.\n\n"*250+"Le porte era aperte."
+        spans=list(agent.chunks(text))
+        self.engine=Engine(*[{"notes":[]} for _ in spans[:-1]],{"notes":[note()]})
+        report={}
+        rows,_=agent.review(self.engine,text,"essay","it",threading.Event(),lambda *_:None,report,7,
+                            {"thesis":"La tesi","title":"T","reader":"general","purpose":""})
+        self.assertEqual(len(self.engine.calls),len(spans))
+        self.assertEqual(rows[0]["start"],text.index("Le porte")+7)
+        first=self.engine.calls[0]["messages"]
+        self.assertGreater(len(first),2)
+        self.assertIn(agent.editor_guide.load_guide("it")["intro_rules"],first[0]["content"])
+        self.assertIn("La tesi",first[-1]["content"])
+        self.assertEqual(list(agent.PROFILES)[0],"essay")
     def test_profiles(self):
         self.assertEqual(len({agent.instruction(k,"it") for k in agent.PROFILES}),3)
         self.assertIn("sources",agent.instruction("essay","en"))

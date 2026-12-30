@@ -89,12 +89,12 @@ def run_checks(win):
     print("\n== Temi ==")
     check("un tema vecchio salvato (giada) diventa Classico",
           win.theme_family == rw_model.THEME_CLASSICO)
-    check("due temi nel menu", len(rw_model.THEMES) == 2)
+    check("cinque temi nel menu", len(rw_model.THEMES) == 5)
     for code in rw_model.THEMES:
         win.on_theme_family(code)
         check(f"{code}: tema applicato e ricordato",
               win.theme_family == code
-              and win.settings["theme_family"] == code)
+              and win.settings["paper_dark" if win.dark_mode else "paper_light"] == code)
 
     print("\n== Aspetto ==")
     win.on_appearance("dark")

@@ -1356,6 +1356,7 @@ Regole:
 2. Le uniche classi personalizzate ammesse sono quelle con prefisso `rusca-`.
 3. La modalità chiara/scura segue il sistema per impostazione predefinita. Ogni tool offre nelle preferenze la riga “Tema” (`Adw.ComboRow`: “Segui il sistema”, “Chiaro”, “Scuro”), salvata in `~/.config/ruscafoo/`; la scelta si applica con `Adw.StyleManager.set_color_scheme()` all’avvio, prima di mostrare la finestra. Le classi `rusca-light`/`rusca-dark` seguono `Adw.StyleManager:dark`, quindi valgono anche per il tema scelto.
 4. Se `style.css` manca, il programma deve partire comunque, con i colori standard di GNOME.
+5. **RuscaWriter: i temi colorano tutta la finestra principale.** Ametista, il predefinito nel chiaro e nello scuro, usa i colori di `style.css` senza ricalcolarli. In Classico, Avorio, Salvia e Mezzanotte barre e pannelli prendono la tinta della carta (`workspace_colors()` in `model.py`), più tenue del foglio. Cambiano solo le variabili di colore di libadwaita, dentro la classe `.rw-workspace`, mai la forma dei widget; il testo ha un contrasto di almeno 7:1 su ogni superficie (`apps/ruscawriter/tests/test_legibility.py`).
 
 ### 4.6 Caricamento del tema e struttura minima dell’app
 
@@ -1535,6 +1536,7 @@ Componenti esterni in uso:
 | Componente | Versione | Licenza | Dove | Usato da |
 |---|---|---|---|---|
 | EB Garamond e Courier Prime (caratteri tipografici) | inclusi nei sorgenti | SIL Open Font License 1.1 | `apps/ruscawriter/assets/`, installati in `/usr/share/ruscawriter/assets/` con il testo della licenza | RuscaWriter |
+| GNU FreeFont (FreeSerif, FreeSans, FreeMono) | quella di Debian | GPL-3+ con eccezione per i caratteri incorporati nei documenti | pacchetto `fonts-freefont-ttf` (Depends) | RuscaWriter |
 | Syne ExtraBold (carattere del marchio, © The Syne Project Authors) | 2.200, lo stesso file di `branding/fonts/DM_Sans,Syne.zip` | SIL Open Font License 1.1 | `apps/ruscapinball/`, installato in `/usr/share/ruscapinball/`; licenza in `/usr/share/doc/ruscapinball/OFL-Syne.txt` | RuscaPinball |
 | Literata (carattere tipografico, © The Literata Project Authors) | 3.103, file statici non modificati (commit `0c2761b` di googlefonts/literata) | SIL Open Font License 1.1 | `apps/ruscamark/fonts/`, installati in `/usr/share/ruscamark/fonts/` con il testo della licenza e la provenienza (`README.md`) | RuscaMark |
 | llama.cpp (con ggml e le librerie che include: nlohmann/json e cpp-httplib MIT, xxHash BSD-2-Clause, stb, miniaudio, sha1 e sha256 di pubblico dominio; dalla 1.2.0 Wuffs, per leggere le immagini, MIT o Apache-2.0, e nel backend Vulkan Shaderc e SPIRV-Tools, Apache-2.0, glslang, BSD-3-Clause, BSD-2-Clause, MIT e Apache-2.0, SPIRV-Headers, MIT) | ultima release stabile al momento della build (1.99.2: 0.9.0; 1.99.3: 1.0.0), scritta nella descrizione del pacchetto e in `/usr/share/doc/ruscallama-engine/README.md.gz` | MIT | Compilato nel pacchetto `ruscallama-engine`, in `/usr/lib/ruscallama-engine/` | RuscaLLama, RuscaTranslator, RuscaVox e RuscaDubbing (`llama-tts`) |
@@ -2002,7 +2004,7 @@ Un tool è pronto quando:
 1. Gira su Debian Stable con Python >= 3.10, GTK >= 4.18 e libadwaita >= 1.7.
 2. Usa `Adw.Application`, `Adw.ApplicationWindow`, `Adw.ToolbarView` e `Adw.HeaderBar`.
 3. Non ha barra dei menu classica; il menu principale contiene Scorciatoie, Informazioni ed eventualmente Preferenze.
-4. Carica `style.css` RuscaLinux, applica `rusca-light`/`rusca-dark` alle finestre e non contiene altro CSS che modifichi i widget standard.
+4. Carica `style.css` RuscaLinux, applica `rusca-light`/`rusca-dark` alle finestre e non contiene altro CSS che modifichi i widget standard (per i colori dei temi di RuscaWriter vedi la sezione 4.5).
 5. È leggibile in modalità chiara, scura e a contrasto elevato, e ha la riga “Tema” nelle preferenze (sezione 4.5, regola 3).
 6. Usa il gradiente solo dove ammesso dalla sezione 4.3.
 7. Funziona a 360 × 294 px e da sola tastiera.
@@ -2120,6 +2122,9 @@ Scrittura e impaginazione di libri.
 4. Impostare formato e margini dal menu principale → Impostazione pagina.
 5. **Fonti**: nella colonna di destra, pagina **Fonti**, **+** aggiunge una fonte (autori come «Cognome, Nome; Cognome, Nome»). Per citarla: menu **Formato → Cita una fonte…** (Ctrl+Maiusc+C), con le pagine se servono. Nel testo resta scritto `[@chiave, 12]`; nell’anteprima e negli export diventa una nota a piè di pagina (completa la prima volta, breve poi) o un riferimento autore-anno, a scelta, con la bibliografia in fondo.
 6. Esportare dal menu principale → Esporta: PDF, EPUB, AZW3, ODT, DOCX, HTML, Markdown o testo. In ogni formato il capitolo, le sezioni e le sottosezioni hanno gli stili di titolo veri.
+
+7. **Versioni e osservazioni** (menu **Libro**): «Crea versione» conserva testo e note del capitolo, «Ripristina» li rimette e tiene anche lo stato di prima; le osservazioni sono promemoria legati a un passo. Stanno nel file `.rwr`: prima di condividerlo, ricordarsi che contiene anche le stesure scartate.
+8. **Copie di sicurezza**: al primo salvataggio dopo l'apertura la versione di prima resta accanto al progetto (`Libro.rwr.bak`, `.bak.1`…; il numero più alto è la più recente). Si tengono le ultime 5.
 
 Saggio breve (articolo divulgativo, saggio, recensione):
 
@@ -2403,6 +2408,9 @@ Writing and typesetting books.
 4. Set format and margins from the main menu → Page setup.
 5. **Sources**: in the right column, **Sources** page, **+** adds a source (authors as "Surname, Name; Surname, Name"). To cite it: **Format → Cite a source…** (Ctrl+Shift+C), with the pages if needed. The text keeps `[@key, 12]`; in the preview and the exports it becomes a footnote (in full the first time, short afterwards) or an author-year reference, as you choose, with the bibliography at the end.
 6. Export from the main menu → Export: PDF, EPUB, AZW3, ODT, DOCX, HTML, Markdown or text. In every format chapters, sections and subsections use real heading styles.
+
+7. **Versions and comments** (**Book** menu): "Capture" keeps the chapter's text and notes, "Restore" brings them back and also keeps the state before; comments are reminders tied to a passage. They live in the `.rwr` file: before sharing it, remember that it also holds discarded drafts.
+8. **Backup copies**: at the first save after opening, the previous version stays next to the project (`Book.rwr.bak`, `.bak.1`…; the highest number is the latest). The last 5 are kept.
 
 Short essay (popular article, essay, review):
 

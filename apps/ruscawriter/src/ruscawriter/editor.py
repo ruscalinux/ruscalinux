@@ -174,7 +174,7 @@ from .model import (book_blocks, chapter_blocks, highlight_spans,
                     fmt_toggle_inline, fmt_set_block, fmt_insert_footnote,
                     fmt_insert_break, leading_title, rename_written_title)
 from .i18n import apply_toolkit_language
-from .i18n import (Translator, LANGUAGES, LOCALE_ALIASES, available_languages,
+from .i18n import (Translator, guide_texts, LANGUAGES, LOCALE_ALIASES, available_languages,
                    spell_locale_for,
                    RTL_LANGUAGES, COMPLETE_LANGUAGES, ASSETS_DIR)
 # EN/IT: the MDict reader. Like model.py it never imports GTK and uses only
@@ -1036,7 +1036,7 @@ class RuscaWriterWindow(EssayMixin, OutlineMixin, SourcesMixin, ReviewMixin,
                 whole = getattr(self, "_preview_whole", False)
                 subtitle = self.t("mi_preview_all" if whole else "mi_preview")
             if self._dirty:
-                subtitle = "Modifiche non salvate" if self.lang == "it" else "Unsaved changes"
+                subtitle = self.t("st_unsaved")
                 if getattr(self, "_preview_mode", False):
                     subtitle = self.t("mi_preview_all" if whole else "mi_preview") + " · " + subtitle
             self.window_title.set_subtitle(subtitle)
@@ -1163,6 +1163,10 @@ class RuscaWriterWindow(EssayMixin, OutlineMixin, SourcesMixin, ReviewMixin,
         coerenti fra loro."""
         return theme_palette(getattr(self, "theme_family", DEFAULT_THEME),
                              getattr(self, "dark_mode", False))
+
+    def theme_name(self, code):
+        """Il nome del tema, tradotto, senza pallino."""
+        return model_theme_label(code, translate=self._t_or)
 
     def theme_label(self, code):
         """Nome da mostrare nel menu, tradotto.
@@ -1336,7 +1340,7 @@ class RuscaWriterWindow(EssayMixin, OutlineMixin, SourcesMixin, ReviewMixin,
         self._update_reading_margins()
 
     def on_theme_family(self, code):
-        """Cambia tema (Ametista / Classico) senza toccare la
+        """Cambia tema senza toccare la
         preferenza chiaro-scuro, che resta com'era."""
         if (code not in pw_model.THEMES
                 or code == getattr(self, "theme_family", None)):
@@ -1357,7 +1361,7 @@ class RuscaWriterWindow(EssayMixin, OutlineMixin, SourcesMixin, ReviewMixin,
                     Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
         css = build_css(dark=getattr(self, "dark_mode", False),
                         theme=getattr(self, "theme_family", DEFAULT_THEME))
-        css += pw_model.workspace_css(self.palette(), self.dark_mode)
+        css += pw_model.workspace_css(self.theme_family, self.dark_mode)
         try:
             self._theme_provider.load_from_data(css.encode("utf-8"))
         except Exception:
@@ -2331,8 +2335,8 @@ class RuscaWriterWindow(EssayMixin, OutlineMixin, SourcesMixin, ReviewMixin,
         book.append_submenu(self.t("menu_edit"), m_chapter)
         book.append_submenu(self._t_or("menu_format", "Formato"), self._build_format_menu())
         book.append(self.t("mi_sections"), "win.sections")
-        book.append("Versioni del capitolo…" if self.lang == "it" else "Chapter versions…", "win.versions")
-        book.append("Osservazioni editoriali…" if self.lang == "it" else "Editorial comments…", "win.comments")
+        book.append(self.t("st_versions") + "…", "win.versions")
+        book.append(self.t("st_comments") + "…", "win.comments")
         book.append(self._t_or("mi_page_setup", "Impostazione pagina\u2026"), "win.page_setup")
         book.append(self.t("mi_goal"), "win.goal")
         menu.append_section(None, book)
@@ -2395,14 +2399,14 @@ class RuscaWriterWindow(EssayMixin, OutlineMixin, SourcesMixin, ReviewMixin,
             it = Gio.MenuItem.new(model_theme_label(code, translate=self._t_or), None)
             it.set_action_and_target_value("win.theme_family", GLib.Variant("s", code))
             themes.append_item(it)
-        m_look.append("Carte di scrittura…" if self.lang == "it" else "Writing papers…",
+        m_look.append(self.t("st_papers") + "…",
                       "win.paper_gallery")
         m_look.append_section(self._t_or("mi_theme", "Tema"), themes)
         view.append_submenu(self._t_or("mi_appearance", "Aspetto"), m_look)
         menu.append_section(None, view)
 
         app = Gio.Menu()
-        app.append("Dal testo al libro" if self.lang == "it" else "From draft to book", "win.book_guide")
+        app.append(self.t("st_book_guide"), "win.book_guide")
         app.append(self.t("mi_prefs"), "win.preferences")
         app.append(self._t_or("mi_md_help", "Guida ai comandi Markdown"), "win.md_help")
         app.append(self.t("shortcuts"), "win.shortcuts")
@@ -2422,13 +2426,13 @@ class RuscaWriterWindow(EssayMixin, OutlineMixin, SourcesMixin, ReviewMixin,
         self._sync_focus_control()
         menu = Gio.Menu()
         menu.append(self.t("mi_sections"), "win.sections")
-        menu.append("Versioni del capitolo…" if self.lang == "it" else "Chapter versions…", "win.versions")
-        menu.append("Osservazioni editoriali…" if self.lang == "it" else "Editorial comments…", "win.comments")
+        menu.append(self.t("st_versions") + "…", "win.versions")
+        menu.append(self.t("st_comments") + "…", "win.comments")
         menu.append(self.t("mi_page_setup"), "win.page_setup")
         menu.append_submenu(self.t("mi_export_sub"), self._publication_menu())
-        self.publish_menu.set_label("Libro" if self.lang == "it" else "Book")
+        self.publish_menu.set_label(self.t("kind_book"))
         self.publish_menu.set_menu_model(menu)
-        tip = "Carte di scrittura" if self.lang == "it" else "Writing papers"
+        tip = self.t("st_papers")
         self.paper_control.set_tooltip_text(tip + " (Ctrl+Shift+F9)")
         self.paper_control.update_property([Gtk.AccessibleProperty.LABEL], [tip])
         stages = Gio.Menu()
@@ -2439,10 +2443,8 @@ class RuscaWriterWindow(EssayMixin, OutlineMixin, SourcesMixin, ReviewMixin,
         moves.append(self.t("mi_down"), "win.down")
         stages.append_section(None, moves)
         self.stage_button.set_menu_model(stages)
-        self.stage_button.set_tooltip_text("Stato del capitolo selezionato" if self.lang == "it"
-                                           else "Selected chapter status")
-        self.publish_menu.set_tooltip_text("Sezioni, pagina ed esportazione" if self.lang == "it"
-                                           else "Sections, page setup and export")
+        self.stage_button.set_tooltip_text(self.t("st_stage_tip"))
+        self.publish_menu.set_tooltip_text(self.t("st_publish_tip"))
 
     def _sync_format_button(self):
         tip = self._t_or("menu_format", "Formato")
@@ -2947,7 +2949,7 @@ class RuscaWriterWindow(EssayMixin, OutlineMixin, SourcesMixin, ReviewMixin,
             bars.pop(pos, None)
 
     def _stage_label(self, code):
-        return pw_model.CHAPTER_STAGES[code][0 if self.lang == "it" else 1]
+        return self.t("st_stage_" + code)
 
     def _change_stage(self, action, param):
         stage = param.get_string()
@@ -2981,12 +2983,11 @@ class RuscaWriterWindow(EssayMixin, OutlineMixin, SourcesMixin, ReviewMixin,
         pending = sum(c.stage == "review" for c in items)
         self.next_review.set_visible(pending > 0)
         if pending:
-            title = f"Da rivedere ({pending}) →" if self.lang == "it" else f"Review ({pending}) →"
+            title = self.t("st_to_review", n=pending)
             if self.next_review.get_label() != title:
                 self.next_review.set_label(title)
-                self.next_review.set_tooltip_text("Vai al prossimo capitolo da rivedere"
-                                                  if self.lang == "it" else "Next chapter to review")
-        label = (("Pronte" if self.project.is_essay() else "Pronti") if self.lang=="it" else "Ready")+f"  {ready} / {n}"
+                self.next_review.set_tooltip_text(self.t("st_to_review_tip"))
+        label = self.t("st_ready_count", ready=ready, n=n)
         self.stage_summary.set_visible(n > 1)
         self.stage_button.set_visible(n > 0)
         if label != self.ready_label.get_text():
@@ -3104,8 +3105,7 @@ class RuscaWriterWindow(EssayMixin, OutlineMixin, SourcesMixin, ReviewMixin,
         minutes = pw_model.reading_minutes(total)
         detail = f"≈ {minutes} min   ·   " + detail
         self.detail_label.set_text(detail)
-        note = ("Lettura del manoscritto a 200 parole/min. Stima di 250 parole per pagina."
-                if self.lang == "it" else "Manuscript at 200 words/min. Estimated 250 words per page.")
+        note = (self.t("st_reading_tip"))
         self.detail_label.set_tooltip_text(detail + "\n" + note)
         self._sync_stages()
         self._sync_note_context()
@@ -3516,7 +3516,6 @@ class RuscaWriterWindow(EssayMixin, OutlineMixin, SourcesMixin, ReviewMixin,
 
     def _sync_note_context(self):
         active = self.current is not None and not self.current.is_cover
-        it = self.lang == "it"
         chapter = self._chapter_title(self.current) if active else ""
         if self.note_title.get_text() != chapter:
             self.note_title.set_text(chapter)
@@ -3525,15 +3524,14 @@ class RuscaWriterWindow(EssayMixin, OutlineMixin, SourcesMixin, ReviewMixin,
         empty = self.note_buffer.get_char_count() == 0
         self.note_hint.set_visible(empty and not self.note_view.has_focus())
         if empty:
-            hint = (("Annota una fonte, un dubbio o un passaggio da rivedere."
-                     if it else "Jot down a source, a question or a passage to review.")
-                    if active else ("Seleziona un capitolo." if it else "Select a chapter."))
+            hint = ((self.t("st_note_hint"))
+                    if active else (self.t("st_pick_chapter")))
             if self.note_hint.get_text() != hint:
                 self.note_hint.set_text(hint)
         available = any(c is not self.current and not c.is_cover and c.note.strip()
                         for c in self.project.chapters)
         self.next_note.set_visible(available)
-        title = "Prossima nota →" if it else "Next note →"
+        title = self.t("st_next_note")
         if self.next_note.get_label() != title:
             self.next_note.set_label(title)
 
@@ -3862,7 +3860,7 @@ class RuscaWriterWindow(EssayMixin, OutlineMixin, SourcesMixin, ReviewMixin,
 
     def _do_save_as(self, path, announce=True, then=None):
         if not path:
-            self._error("Scegli una cartella locale." if self.lang=="it" else "Choose a local folder.")
+            self._error(self.t("st_local_folder"))
             return
         dest = path if path.lower().endswith(".rwr") else path + ".rwr"
         def proceed(choice=0):
@@ -3871,8 +3869,7 @@ class RuscaWriterWindow(EssayMixin, OutlineMixin, SourcesMixin, ReviewMixin,
                 self._do_save(dest, announce=announce, then=then)
         # The file chooser checked the typed name, not the extension we added.
         if dest != path and os.path.exists(dest):
-            prompt = ("Sostituire il progetto esistente?" if self.lang=="it" else
-                      "Replace the existing project?")
+            prompt = (self.t("st_replace_project"))
             self._confirm(prompt, dest, [self.t("mi_save"),self.t("cancel")],1,1,proceed)
         else:
             proceed()
@@ -3885,8 +3882,8 @@ class RuscaWriterWindow(EssayMixin, OutlineMixin, SourcesMixin, ReviewMixin,
             previous = self._autosave_path()
             self.project.save(path)
             if self.project.last_backup:
-                self.toast(("Copia di sicurezza: " if self.lang == "it" else "Backup: ")
-                           + os.path.basename(self.project.last_backup))
+                self.toast(self.t("st_backup_made",
+                                  name=os.path.basename(self.project.last_backup)))
             self._refresh_chapter_list(max(0, self._current_index()))
             self._mark_clean()
             if previous == self._autosave_path():
@@ -3954,7 +3951,7 @@ class RuscaWriterWindow(EssayMixin, OutlineMixin, SourcesMixin, ReviewMixin,
             self._mark_dirty()
 
         self._confirm(self.t("del_title"),
-                      self.t("del_body", t=self._chapter_title(ch)) + (("\nSi eliminano anche le versioni e le osservazioni." if self.lang=="it" else "\nVersions and comments will also be deleted.") if "rw_chapter_id" in ch.extra_part_fields else ""),
+                      self.t("del_body", t=self._chapter_title(ch)) + ("\n" + self.t("st_del_history") if "rw_chapter_id" in ch.extra_part_fields else ""),
                       [self.t("ok"), self.t("cancel")],
                       default_idx=0, cancel_idx=1, on_choice=choice)
 
@@ -5560,8 +5557,7 @@ class RuscaWriterWindow(EssayMixin, OutlineMixin, SourcesMixin, ReviewMixin,
             if t_schermo.get_selected() >= len(voci):
                 return
             family = GLib.markup_escape_text(voci[t_schermo.get_selected()][1])
-            phrase = ("Era il 1926. L’aria era fredda e il cielo già chiaro."
-                      if self.lang == "it" else "It was 1926. The air was cold and the sky already clear.")
+            phrase = guide_texts(self.lang)["font_sample"]
             sample.set_markup(f'<span font_desc="{family} {self.font_size}">{phrase}</span>')
 
         t_schermo.connect("notify::selected", refresh_sample)
@@ -5904,7 +5900,7 @@ class RuscaWriterWindow(EssayMixin, OutlineMixin, SourcesMixin, ReviewMixin,
         feedback=Gtk.Label(wrap=True,xalign=0)
         feedback.add_css_class("caption")
         prev_box.append(feedback)
-        mini=Gtk.CheckButton(label="Miniatura" if it else "Thumbnail")
+        mini=Gtk.CheckButton(label=self.t("st_thumbnail"))
         def shrink(check):
             small=check.get_active()
             preview.set_vexpand(not small)
@@ -5941,20 +5937,20 @@ class RuscaWriterWindow(EssayMixin, OutlineMixin, SourcesMixin, ReviewMixin,
             pending_refresh[0] = 0
             if st["style"]!="type" and not st["image"]:
                 preview.set_paintable(None)
-                feedback.set_text("Scegli un’immagine per questo stile." if it else "Choose an image for this style.")
+                feedback.set_text(self.t("st_pick_image"))
                 return
             info={}
             data=render(pw_model.COVER_PREVIEW_DPI,info)
             warnings=[]
             if "ppi" in info:
-                warnings.append(("Immagine" if it else "Image")+f" · {info['ppi']} ppi")
+                warnings.append((self.t("st_image"))+f" · {info['ppi']} ppi")
                 if info["ppi"]<300:
-                    warnings.append("Sotto 300 ppi per la stampa" if it else "Below 300 ppi for print")
+                    warnings.append(self.t("st_low_ppi"))
             if info.get("contrast",5)<4.5:
-                warnings.append("Contrasto basso" if it else "Low contrast")
+                warnings.append(self.t("st_low_contrast"))
             feedback.set_text(" · ".join(warnings))
             if not data or GdkPixbuf is None:
-                feedback.set_text("Anteprima non disponibile" if it else "Preview unavailable")
+                feedback.set_text(self.t("st_no_preview"))
                 preview.set_paintable(None)
                 return
             try:
@@ -5968,14 +5964,13 @@ class RuscaWriterWindow(EssayMixin, OutlineMixin, SourcesMixin, ReviewMixin,
             except Exception:
                 preview.set_paintable(None)
 
-        it = self.lang == "it"
-        ctrl.append(_label("Stile" if it else "Style",bold=True))
+        ctrl.append(_label(self.t("src_style"),bold=True))
         styles = Gtk.ComboBoxText()
-        for key, name in (("type","Solo testo" if it else "Type only"),
-                          ("classic","Classica" if it else "Classic"),
-                          ("editorial","Editoriale" if it else "Editorial"),
-                          ("modern","Contemporanea" if it else "Contemporary"),
-                          ("photo","Fotografica" if it else "Photographic")):
+        for key, name in (("type",self.t("st_cov_type")),
+                          ("classic",self.t("st_cov_classic")),
+                          ("editorial",self.t("st_cov_editorial")),
+                          ("modern",self.t("st_cov_modern")),
+                          ("photo",self.t("st_cov_photo"))):
             styles.append(key,name)
         styles.set_active_id(st["style"])
         def style_changed(cb):
@@ -5985,17 +5980,17 @@ class RuscaWriterWindow(EssayMixin, OutlineMixin, SourcesMixin, ReviewMixin,
         styles.connect("changed",style_changed)
         ctrl.append(styles)
         frames=Gtk.ComboBoxText()
-        for code,caption in (("single","Essenziale" if it else "Single"),
-                             ("double","Doppia" if it else "Double"),
-                             ("literary","Letteraria" if it else "Literary"),
-                             ("none","Nessuna" if it else "None")):
+        for code,caption in (("single",self.t("st_frame_single")),
+                             ("double",self.t("st_frame_double")),
+                             ("literary",self.t("st_frame_literary")),
+                             ("none",self.t("st_frame_none"))):
             frames.append(code,caption)
         frames.set_active_id("single")
         def frame_changed(combo):
             st["frame"]=combo.get_active_id()
             refresh()
         frames.connect("changed",frame_changed)
-        frame_label=_label("Cornice" if it else "Frame",True)
+        frame_label=_label(self.t("st_frame"),True)
         ctrl.append(frame_label)
         ctrl.append(frames)
         def sync_art():
@@ -6025,7 +6020,7 @@ class RuscaWriterWindow(EssayMixin, OutlineMixin, SourcesMixin, ReviewMixin,
 
         text_field("cover_gen_author", "Autore", "author")
         text_field("cover_gen_book_title", "Titolo", "title")
-        text_field("fld_subtitle","Sottotitolo" if it else "Subtitle","subtitle")
+        text_field("fld_subtitle",self.t("fld_subtitle"),"subtitle")
         text_field("cover_gen_publisher", "Casa editrice", "publisher")
 
         # --- immagine facoltativa ---
@@ -6082,10 +6077,10 @@ class RuscaWriterWindow(EssayMixin, OutlineMixin, SourcesMixin, ReviewMixin,
             scales.append((slider,slider.get_value()))
             crop.append(slider)
         adjust("zoom","Zoom (%)",100,400)
-        adjust("pan_x","Orizzontale" if it else "Horizontal",0,100)
-        adjust("pan_y","Verticale" if it else "Vertical",0,100)
-        adjust("brightness","Luminosità (%)" if it else "Brightness (%)",30,170)
-        reset=Gtk.Button(label="Ripristina immagine" if it else "Reset image")
+        adjust("pan_x",self.t("st_horizontal"),0,100)
+        adjust("pan_y",self.t("st_vertical"),0,100)
+        adjust("brightness",self.t("st_brightness"),30,170)
+        reset=Gtk.Button(label=self.t("st_reset_image"))
         def reset_photo(*_):
             for slider,value in scales:
                 slider.set_value(value)
@@ -6160,7 +6155,7 @@ class RuscaWriterWindow(EssayMixin, OutlineMixin, SourcesMixin, ReviewMixin,
         # --- colore del testo ---
         ctrl.append(_label(self._t_or("cover_gen_text_color", "Testo"), bold=True))
         txt_combo = Gtk.ComboBoxText()
-        txt_combo.append_text("Contrasto automatico" if it else "Automatic contrast")
+        txt_combo.append_text(self.t("st_auto_contrast"))
         txt_combo.append_text(self._t_or("cover_gen_text_dark", "Testo nero"))
         txt_combo.append_text(self._t_or("cover_gen_text_light", "Testo bianco"))
         txt_combo.set_active(0)
@@ -6211,7 +6206,7 @@ class RuscaWriterWindow(EssayMixin, OutlineMixin, SourcesMixin, ReviewMixin,
         from .publication_ui import Edition
         dialog, outer = self._dialog_shell(self.t("sections_title"), size=(720, 690), margin=14)
         edition = Edition(self, outer)
-        identity = edition.page("identity", edition.tr("Opera", "Book"))
+        identity = edition.page("identity", self.t("st_tab_work"))
         body = edition.page("cover", self.t("sec_cover"))
 
         # stato locale modificabile prima del salvataggio
@@ -6596,8 +6591,7 @@ class RuscaWriterWindow(EssayMixin, OutlineMixin, SourcesMixin, ReviewMixin,
         family = family or SERIF_FAMILY
         files = pw_model.BOOK_FONTS.get(family) or font_files_for_family(family)
         if not pw_model.printable_family(files):
-            msg = ("Carattere assente o non incorporabile. Scegli un altro font PDF con Ctrl+Maiusc+K."
-                   if self.lang == "it" else "Missing or unsupported PDF font. Choose another with Ctrl+Shift+K.")
+            msg = (self.t("st_pdf_font_bad"))
             raise RuntimeError(f"{family} · {msg}")
         return dict(files)
 
@@ -6613,12 +6607,10 @@ class RuscaWriterWindow(EssayMixin, OutlineMixin, SourcesMixin, ReviewMixin,
         if not missing:
             proceed()
             return
-        it = self.lang == "it"
         self._confirm("PDF",
-                      ("Alcuni caratteri potrebbero mancare nel PDF. Controlla la prova prima di stampare. "
-                       if it else "Some characters may be missing in the PDF. Check your proof before printing. ")
+                      self.t("st_pdf_glyphs") + " "
                       + " ".join(f"U+{ord(ch):04X}" for ch in missing[:10]),
-                      [self.t("cancel"), "Continua" if it else "Continue"], 0, 0,
+                      [self.t("cancel"), self.t("st_continue")], 0, 0,
                       lambda index: proceed() if index == 1 else None)
 
     def _do_export_pdf_typeset(self, path):

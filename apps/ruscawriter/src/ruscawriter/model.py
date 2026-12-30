@@ -3852,7 +3852,7 @@ THEME_AMETISTA = "ametista"
 THEME_CLASSICO = "classico"
 BUILTIN_THEMES = (THEME_AMETISTA, THEME_CLASSICO, *pub.PAPERS)
 THEMES = BUILTIN_THEMES
-DEFAULT_THEME = "avorio"
+DEFAULT_THEME = THEME_AMETISTA
 # nomi storici, tenuti perche' il codice esterno continui a funzionare
 THEME_RUSCA, THEME_STANDARD = THEME_AMETISTA, THEME_CLASSICO
 
@@ -3885,6 +3885,7 @@ STANDARD_HUES = THEME_HUES      # nome storico
 THEME_LABEL_KEYS = {
     THEME_AMETISTA: "theme_ametista",
     THEME_CLASSICO: "theme_classico",
+    **{code: "theme_" + code for code in pub.PAPERS},
 }
 
 # EN/IT: a coloured dot beside each name in the menu, painted with the
@@ -3957,7 +3958,7 @@ def theme_label(theme, translate=None):
 def preferred_theme(settings, dark):
     key = "paper_dark" if dark else "paper_light"
     saved = settings.get(key) or settings.get("theme_family")
-    return resolve_theme(saved) if isinstance(saved, str) else ("mezzanotte" if dark else DEFAULT_THEME)
+    return resolve_theme(saved) if isinstance(saved, str) else DEFAULT_THEME
 
 
 def resolve_theme(code):
@@ -4069,7 +4070,7 @@ def _standard_palette(hues, dark):
 
 # Paper, heading, body. Saturation is concentrated in headings and fine details.
 NIGHT_PAPERS = {
-    "ametista":    ("#302B31", "#E1BDD2", "#F5F0EC"),
+    "ametista":    ("#3B1D2F", "#F2BDD4", "#F3E6E6"),
     "classico":    ("#2C2E30", "#BCCEDD", "#F4F2ED"),
     "avorio":      ("#302D28", "#E1CDA7", "#F6F1E6"),
     "salvia":      ("#272F2D", "#B6D7C4", "#EFF5ED"),
@@ -4102,7 +4103,7 @@ def theme_palette(theme=DEFAULT_THEME, dark=False):
                  wrapmark=_mix_hex(paper, accent, 0.10))
     _desk(p, dark)
     if theme == "ametista" and not dark:
-        p["desk_bg"] = "#EEE9EF"
+        p["desk_bg"] = "#F4E6ED"
     return p
 
 
@@ -4355,31 +4356,54 @@ def printable_family(files):
     return "regular" in files and all(pdf_ttf_allowed(v) for v in files.values())
 
 
-def workspace_css(p, dark):
-    """Override only the main writing window, leaving other Rusca apps alone."""
-    paper, ink = p["editor_bg"], p["editor_fg"]
-    base = _mix_hex(paper, "#17191D" if dark else "#F2F1EE", 0.42 if dark else 0.80)
-    surface = _mix_hex(base, paper, 0.45)
-    header = _mix_hex(base, "#FFFFFF", 0.02 if dark else 0.46)
-    accent = p["head"]
-    on_accent = "#161619" if dark else "#FFFFFF"
-    style = []
-    for key, bg in (("window", base), ("sidebar", base), ("headerbar", header),
-                    ("view", paper), ("card", surface), ("dialog", surface),
-                    ("popover", surface), ("accent", accent)):
-        style.append(f"--{key}-bg-color: {bg};")
-        style.append(f"--{key}-fg-color: {on_accent if key == 'accent' else ink};")
-    style.append(f"--accent-color: {accent};")
-    return (".rw-workspace.rusca-light, .rw-workspace.rusca-dark {" + "".join(style) + "}"
-            + f".rw-workspace headerbar {{background-color: {header};}}"
-            + f".rw-workspace textview.notes-editor, .rw-workspace textview.notes-editor text "
-              f"{{background-color: {surface};}}")
+def workspace_colors(theme, dark):
+    """I colori di barre e pannelli per un tema, {ruolo: (sfondo, testo)}.
+
+    Ametista restituisce un dizionario vuoto: la finestra usa i colori comuni
+    delle RuscaLinux OS Apps (assets/style.css), senza ricalcolarli. Negli
+    altri temi barre e pannelli prendono la tinta della loro carta, sempre
+    più tenue del foglio, che resta la superficie più chiara (o, nello
+    scuro, quella più in rilievo)."""
+    theme = resolve_theme(theme)
+    if theme == THEME_AMETISTA:
+        return {}
+    p = theme_palette(theme, dark)
+    paper, ink, accent = p["editor_bg"], p["editor_fg"], p["head"]
+    if dark:
+        def tone(depth, tint):
+            return _mix_hex(_mix_hex(paper, "#000000", depth), accent, tint)
+        bar, side, window = tone(0.20, 0.07), tone(0.34, 0.05), tone(0.28, 0.05)
+        view, card = tone(0.30, 0.03), tone(0.06, 0.06)
+        dialog = popover = tone(0.12, 0.06)
+    else:
+        band = theme_hues(theme)["chrome_b"]
+        bar, window = _mix_hex(paper, band, 0.80), _mix_hex(paper, band, 0.34)
+        side = _mix_hex(paper, band, 0.62)
+        dialog = window
+        view = card = popover = _mix_hex(paper, "#FFFFFF", 0.55)
+    out = {"window": window, "sidebar": side, "headerbar": bar, "view": view,
+           "card": card, "dialog": dialog, "popover": popover}
+    out = {role: (bg, ink) for role, bg in out.items()}
+    out["accent"] = (accent, "#161619" if dark else "#FFFFFF")
+    return out
+
+
+def workspace_css(theme, dark):
+    """Solo colori, e solo nella finestra di RuscaWriter: la forma di barre,
+    menu e pulsanti resta quella di libadwaita."""
+    colors = workspace_colors(theme, dark)
+    if not colors:
+        return ""
+    style = [f"--{role}-bg-color: {bg}; --{role}-fg-color: {fg};"
+             for role, (bg, fg) in colors.items()]
+    style.append(f"--accent-color: {colors['accent'][0]};")
+    return ".rw-workspace.rusca-light, .rw-workspace.rusca-dark {" + " ".join(style) + "}\n"
 
 
 def build_css(dark=False, theme=DEFAULT_THEME):
     """Foglio di stile della PAGINA: area di scrittura, anteprima e note.
 
-    La finestra principale aggiunge workspace_css per le superfici Adwaita.
+    La finestra principale aggiunge workspace_css per barre e pannelli.
     """
     p = theme_palette(theme, dark)
     samples = []
@@ -5209,13 +5233,32 @@ class Chapter:
         return self.title_with_fallback()
 
 
+MAX_BACKUPS = 5        # copie .bak tenute accanto a un progetto
+
+
+def _backups(path):
+    """Le copie di sicurezza di un progetto, [(numero, percorso)], dalla più
+    vecchia: Libro.rwr.bak, Libro.rwr.bak.1, Libro.rwr.bak.2…"""
+    folder, name = os.path.split(os.path.abspath(os.fspath(path)))
+    found = []
+    for entry in os.listdir(folder):
+        m = re.fullmatch(re.escape(name) + r"\.bak(?:\.([1-9][0-9]*))?", entry)
+        full = os.path.join(folder, entry)
+        if m and os.path.isfile(full) and not os.path.islink(full):
+            found.append((int(m.group(1) or 0), full))
+    return sorted(found)
+
+
 def _backup_project(path):
     """Make an independent copy without replacing any previous backup."""
-    for counter in range(1000):
-        target = os.fspath(path) + ".bak" + (f".{counter}" if counter else "")
+    old = _backups(path)
+    number = old[-1][0] + 1 if old else 0
+    while True:
+        target = os.fspath(path) + ".bak" + (f".{number}" if number else "")
         try:
             fd = os.open(target, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
         except FileExistsError:
+            number += 1
             continue
         try:
             with os.fdopen(fd, "wb") as out, open(path, "rb") as source:
@@ -5226,7 +5269,16 @@ def _backup_project(path):
         except Exception:
             os.unlink(target)
             raise
-    raise FileExistsError("Troppe copie di sicurezza per " + str(path))
+
+
+def _prune_backups(path, keep=MAX_BACKUPS):
+    """Tiene le ultime copie. Si chiama solo a salvataggio riuscito; una
+    copia che non si può togliere non è un errore per chi scrive."""
+    try:
+        for _number, old in _backups(path)[:-keep]:
+            os.remove(old)
+    except OSError:
+        pass
 
 
 def _project_object(raw, name):
@@ -5942,6 +5994,8 @@ class Project:
                     self.last_backup = _backup_project(dest)
             os.replace(tmp, dest)
             if update_path:
+                if self.last_backup:
+                    _prune_backups(dest)
                 self._written_path = os.path.abspath(dest)
                 if path:
                     self.path = dest

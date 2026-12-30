@@ -166,17 +166,16 @@ class AiEditorMixin:
         hint.add_css_class("caption")
         page.append(hint)
         self.ed_buttons = {}
-        it = self.lang == "it"
         self.ed_profile = Gtk.ComboBoxText()
         for key,label in zip(editorial_agent.PROFILES,
-                ("Correzione di bozze","Narrativa","Saggistica") if it else ("Proofreading","Fiction","Non-fiction")):
+                (self.t("st_prof_essay"),self.t("st_prof_proof"),self.t("st_prof_fiction"))):
             self.ed_profile.append(key,label)
         self.ed_profile.set_active(0)
-        self.ed_profile.update_property([Gtk.AccessibleProperty.LABEL], ["Profilo editoriale" if it else "Editorial profile"])
+        self.ed_profile.update_property([Gtk.AccessibleProperty.LABEL], [self.t("st_profile")])
         page.append(self.ed_profile)
-        self.ed_selection = Gtk.CheckButton(label="Solo selezione" if it else "Selection only")
+        self.ed_selection = Gtk.CheckButton(label=self.t("st_sel_only"))
         page.append(self.ed_selection)
-        run = Gtk.Button(label="Revisione guidata" if it else "Guided review")
+        run = Gtk.Button(label=self.t("st_guided"))
         run.add_css_class("suggested-action")
         run.connect("clicked",lambda *_: self._ed_ask("agent"))
         page.append(run)
@@ -313,13 +312,15 @@ class AiEditorMixin:
         paras = []
         guided = kind == "agent"
         report = {}
+        context = {k: args[k] for k in ("thesis", "title", "reader")}
+        context["purpose"] = getattr(ch, "purpose", "") or ""
         if guided:
             kind = "notes"
             profile = self.ed_profile.get_active_id()
             selected = self.ed_selection.get_active()
             bounds = self.text_buffer.get_selection_bounds() if selected else None
             if selected and not bounds:
-                self._ed_show_status("Seleziona prima un brano." if self.lang=="it" else "Select a passage first.",False)
+                self._ed_show_status(self.t("st_select_first"),False)
                 return
             a,b = (tuple(x.get_offset() for x in bounds) if bounds else (0,len(ch.text)))
             passage = ch.text[a:b]
@@ -358,13 +359,12 @@ class AiEditorMixin:
         source_snapshot = ch.text
         self._ed_clear()
         self._ed_rows = []
-        invalid = ("Risposta incompleta o non valida. Ripeti la lettura." if self.lang == "it"
-                   else "Incomplete or invalid response. Run the review again.")
+        invalid = (self.t("st_invalid_reply"))
 
         def progress(i,total):
             def update():
                 if self._ed_stop_event is stop and not stop.is_set():
-                    msg = ("Blocco" if self.lang=="it" else "Block") + f" {i}/{total}"
+                    msg = self.t("st_block", a=i, b=total)
                     self._ed_show_status(msg,True)
                 return False
             GLib.idle_add(update)
@@ -375,7 +375,7 @@ class AiEditorMixin:
                     raise RuntimeError(self.t("ed_failed"))
                 if guided:
                     result = ("ok", editorial_agent.review(engine,passage,profile,args["lang"],
-                                                           stop,progress,report,offset=a))
+                                                           stop,progress,report,offset=a,context=context))
                 else:
                     result = ("ok", ae.ask(engine, kind, stop=stop, **args))
             except ae.InvalidEditorResponse:
@@ -395,26 +395,22 @@ class AiEditorMixin:
                 self._commit_current()
                 if (ci >= len(self.project.chapters) or self.project.chapters[ci] is not ch
                         or ch.text != source_snapshot):
-                    result = ("error", "Il testo è cambiato. Ripeti la lettura."
-                              if self.lang == "it" else "Text changed. Run the review again.")
+                    result = ("error", self.t("st_text_changed"))
             self._ed_done(kind, ci, paras, source_snapshot, result)
             if guided and result[0]=="ok":
-                it = self.lang=="it"
-                label = (("Selezione" if selected else "Capitolo") if it else ("Selection" if selected else "Chapter"))
-                msg = label + " · " + ("Blocchi valutati" if it else "Blocks reviewed")
-                msg += f" {report['processed']}/{report['total']}"
-                msg += (" · Note " if it else " · Notes ") + str(len(result[1][0]))
+                bits = [self.t("st_selection" if selected else "menu_edit"),
+                        self.t("st_blocks_done", a=report["processed"], b=report["total"]),
+                        self.t("st_notes_n", n=len(result[1][0]))]
                 if report["failed"]:
-                    msg += (" · Risposte non valide " if it else " · Invalid replies ") + str(report["failed"])
+                    bits.append(self.t("st_invalid_n", n=report["failed"]))
                 if report["hidden"]:
-                    msg += (" · Note oltre il limite " if it else " · Additional notes ") + str(report["hidden"])
+                    bits.append(self.t("st_more_notes_n", n=report["hidden"]))
+                msg = " · ".join(str(bit) for bit in bits)
                 self._ed_show_status(msg,False)
             if result[0] == "ok" and (coverage.get("limited") or coverage.get("clipped")):
-                msg = ("Lettura parziale. La parte finale è esclusa."
-                       if self.lang == "it" else "Partial review. The end was omitted.")
+                msg = (self.t("st_partial"))
                 if coverage.get("clipped") and not coverage.get("limited"):
-                    msg += " " + str(coverage["sent"]) + " / " + str(coverage["total"])
-                    msg += " caratteri." if self.lang == "it" else " characters."
+                    msg += f" {coverage['sent']} / {coverage['total']}"
                 self._ed_show_status(msg, False)
             return False
 
@@ -456,8 +452,7 @@ class AiEditorMixin:
         if kind in ("notes", "assessment"):
             payload, dropped = payload
         if kind == "notes" and not payload and dropped:
-            self._ed_show_status("Nessuna nota verificabile. Ripeti la lettura."
-                                 if self.lang == "it" else "No verifiable notes. Retry.", False)
+            self._ed_show_status(self.t("st_no_valid_notes"), False)
         elif kind == "notes" and not payload:
             self._ed_show_status(self.t("ed_no_notes"), False)
         elif kind == "assessment" and not (payload["priorities"] or payload["strengths"]
@@ -565,7 +560,7 @@ class AiEditorMixin:
         def checked():
             self._commit_current()
             if chapter not in self.project.chapters or chapter.text != original:
-                self.toast("Testo cambiato. Ripeti la lettura." if self.lang=="it" else "Text changed. Review again.")
+                self.toast(self.t("st_text_changed"))
                 return False
             return True
 
@@ -584,10 +579,10 @@ class AiEditorMixin:
                 return
             self._mark_dirty()
             button.set_sensitive(False)
-            self.toast("Conservata in Libro → Osservazioni editoriali" if self.lang=="it" else "Saved to Book → Editorial comments")
+            self.toast(self.t("st_comment_saved"))
 
         pin = Gtk.Button.new_from_icon_name("bookmark-new-symbolic")
-        pin.set_tooltip_text("Conserva nelle osservazioni" if self.lang=="it" else "Save to comments")
+        pin.set_tooltip_text(self.t("st_save_comment"))
         pin.add_css_class("flat")
         pin.connect("clicked",remember)
         top.append(pin)

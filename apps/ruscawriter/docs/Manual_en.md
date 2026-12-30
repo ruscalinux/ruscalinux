@@ -416,7 +416,7 @@ including Markdown. Hover for the full title. Use F9 to hide the side
 panes and press F9 again to restore them. The toolbar beside the chapter
 title includes focus, page setup and export. F11 controls fullscreen separately.
 
-## Testing revision 2.00.0-0.3
+## Papers and edition sections
 
 Use Ctrl+Shift+F9 to preview the five papers. Set light or dark mode separately. Paper colours affect the screen only.
 
@@ -424,29 +424,29 @@ In the editorial dialog, enter the title and author, check the cover, then expan
 
 Install fonts-freefont-ttf for FreeSerif, FreeSans and FreeMono. Check page breaks in older projects and verify uncommon symbols. EPUB readers can use their own fonts.
 
-## Manuscript progress (2.00.0-0.4)
+## Manuscript progress
 
 Select a chapter and use the status button beneath the list to mark it Draft, To review or Ready. Status is manual and saved with the project. Older projects start as Draft. Use copies with older versions. The Review button cycles through flagged chapters independently of F7. Use the buttons above the sheet for papers and publication options. Reading time assumes 200 words per minute. Preview is a reading view. Check final pagination in the PDF.
 
-## Legibility (2.00.0-0.6)
+## Legibility
 
 Use Ctrl+Shift+K to preview the screen family. Courier Prime is the screen default. An explicit choice applies across projects, including older ones. Choose FreeMono again if preferred. The second selector controls PDF typography. The main window follows the chosen paper.
 
-## Writing desk 2.00.0-0.7
+## Writing desk
 
 The default screen size is 14 pt. Existing project and user settings are respected. Book groups sections, page setup and export. Under Edition, choose Custom to set PDF type size separately from screen size. New projects use 14 pt for custom PDF output. Older projects retain their saved value.
 
 Progress appears from two chapters onwards. Use the status menu to reorder chapters. Next note cycles through chapters with notes and appears only if another annotated chapter exists.
 
-## Original typography (2.00.0-0.8)
+## Original typography
 
 Ctrl+Shift+K opens searchable selectors. Courier Prime is the screen default. EB Garamond is used in book profiles except Manual (FreeSans). Use Custom to select the PDF font. Screen and print sizes remain independent. EPUB readers can replace the suggested family. The PDF selector filters static TrueType outlines and checks OS/2 fsType for zero. Verify system font licences and check page breaks before publishing.
 
 ## Update 0.9
 
-Open previous .rwr files directly. Numbered chapters and notes can mix .md and .txt. Saving uses the current format. Conflicting texts or unreadable metadata stop loading. The first overwrite after opening creates a sibling .rwr.bak file, adding .1, .2 and so on if needed. If backup fails, saving stops. To restore, copy a backup to a new name ending in .rwr. Backups contain the entire manuscript. Older releases may discard newer fields when saving.
+Open previous .rwr files directly. Numbered chapters and notes can mix .md and .txt. Saving uses the current format. Conflicting texts or unreadable metadata stop loading. The first overwrite after opening creates a sibling .rwr.bak file, adding .1, .2 and so on if needed: the highest number is the latest copy. The last 5 copies are kept; older ones are deleted after a successful save. If backup fails, saving stops. To restore, copy a backup to a new name ending in .rwr. Backups contain the entire manuscript. Older releases may discard newer fields when saving.
 
-Both panels fit at 1200 logical pixels and above. From 800 to 1199 switch between panels. Below 800 they overlay the sheet. Below 960 language and size move to a bottom menu. Avorio and Mezzanotte are the new light and dark defaults. Pergamena maps to Avorio and Grafite to Classico. The initial screen size is 14 pt.
+Both panels fit at 1200 logical pixels and above. From 800 to 1199 switch between panels. Below 800 they overlay the sheet. Below 960 language and size move to a bottom menu. Amethyst, with the common RuscaLinux colours, is the default in light and dark. In the other themes bars and panels take the tint of the paper. Pergamena maps to Ivory and Grafite to Classic. The initial screen size is 14 pt.
 
 ## Update 0.10
 

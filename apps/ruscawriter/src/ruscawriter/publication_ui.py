@@ -2,11 +2,11 @@
 """Native controls shared by the publication dialog and paper gallery."""
 from gi.repository import Adw, Gtk, GLib
 from . import model, publication as pub
+from .i18n import guide_texts
 
 
 def gallery(win):
-    it = win.lang == "it"
-    title = "Carte di scrittura" if it else "Writing papers"
+    title = win.t("st_papers")
     dlg = Adw.Dialog(title=title, content_width=560, content_height=640)
     view = Adw.ToolbarView()
     view.add_top_bar(Adw.HeaderBar())
@@ -16,25 +16,22 @@ def gallery(win):
     body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12,
                    margin_start=18, margin_end=18, margin_bottom=18)
     area.set_child(body)
-    body.append(Gtk.Label(wrap=True, xalign=0, label=(
-        "Carta e pannelli cambiano insieme. Il libro esportato resta invariato."
-        if it else "Paper and panels change together. Exported books stay unchanged.")))
+    body.append(Gtk.Label(wrap=True, xalign=0, label=win.t("st_papers_hint")))
     for code in model.THEMES:
         button = Gtk.Button()
         button.add_css_class("card")
-        button.update_property([Gtk.AccessibleProperty.LABEL], [model.theme_label(code)])
+        button.update_property([Gtk.AccessibleProperty.LABEL], [win.theme_name(code)])
         row = Gtk.Box(spacing=8, homogeneous=True, orientation=(Gtk.Orientation.VERTICAL if win.get_width() < 480 else Gtk.Orientation.HORIZONTAL))
         for dark in (False, True):
-            colors = model.theme_palette(code, dark)
             sample = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
             sample.add_css_class("rw-sample-" + code + str(int(dark)))
-            name = model.theme_label(code)
+            name = win.theme_name(code)
             if code == win.theme_family:
                 name = "✓  " + name
             label = Gtk.Label(xalign=0, label=name)
             label.add_css_class("heading")
             sample.append(label)
-            example = Gtk.Label(xalign=0, wrap=True, label="Il mare di sera" if it else "The evening sea")
+            example = Gtk.Label(xalign=0, wrap=True, label=guide_texts(win.lang)["paper_sample"])
             example.add_css_class("rw-paper-example")
             sample.append(example)
             row.append(sample)
@@ -50,15 +47,14 @@ def gallery(win):
 
 class Edition:
     def __init__(self, win, outer):
-        self.it = win.lang == "it"
+        self.t = win.t
         self.project = win.project
         self.saved = pub.settings(self.project)
         self.stack = Gtk.Stack(vexpand=True, vhomogeneous=False, hhomogeneous=False,
                                transition_type=Gtk.StackTransitionType.CROSSFADE)
         if 1 < win.get_width() < 540:
             selector = Gtk.DropDown.new_from_strings(
-                ["Opera", "Copertina", "Sezioni", "Edizione"] if self.it else
-                ["Book", "Cover", "Sections", "Edition"])
+                [win.t(k) for k in ("st_tab_work", "cover_label", "st_tab_sections", "st_tab_edition")])
             selector.connect("notify::selected", lambda dd, *_:
                              self.stack.set_visible_child_name(
                                  ("identity","cover","parts","edition")[dd.get_selected()]))
@@ -74,9 +70,6 @@ class Edition:
         outer.append(self.warning)
         self.destinations = {}
         self.extra = {}
-
-    def tr(self, it, en):
-        return it if self.it else en
 
     def page(self, name, title):
         scroll = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True,
@@ -98,33 +91,29 @@ class Edition:
         self.destinations[name] = flags
 
     def build(self, win):
-        tr = self.tr
-        parts = self.page("parts", tr("Sezioni", "Sections"))
-        standard = Adw.PreferencesGroup(title=tr("Pagine dell’edizione", "Edition pages"),
-            description=tr("Per la stampa dei soli interni togli la spunta alla copertina PDF. L’EPUB mantiene la copertina.",
-                           "Clear PDF cover for print interiors. EPUB keeps its cover."))
+        parts = self.page("parts", win.t("st_tab_sections"))
+        standard = Adw.PreferencesGroup(title=win.t("st_pages_title"),
+            description=win.t("st_pages_hint"))
         parts.append(standard)
         for key, label in (("cover", "sec_cover"), ("front", "sec_front"), ("colophon", "sec_colophon")):
             row = Adw.ActionRow(title=GLib.markup_escape_text(win.t(label)))
             self.flags(key, row)
             standard.add(row)
-        for side, title in (("before", tr("Prima dei capitoli", "Before chapters")),
-                            ("after", tr("Dopo i capitoli", "After chapters"))):
-            group = Adw.PreferencesGroup(title=title, description=tr(
-                "Le sezioni con testo entrano nell’indice dei formati selezionati.",
-                "Sections with text appear in the contents of the selected formats."))
+        for side, title in (("before", win.t("st_before_chapters")),
+                            ("after", win.t("st_after_chapters"))):
+            group = Adw.PreferencesGroup(title=title, description=win.t("st_sections_hint"))
             parts.append(group)
-            for key, it, en, position in pub.SECTIONS:
+            for key, _it, _en, position in pub.SECTIONS:
                 if position != side:
                     continue
                 stored = self.saved.get(key)
                 stored = stored if isinstance(stored, dict) else {}
-                row = Adw.ExpanderRow(title=tr(it, en))
+                row = Adw.ExpanderRow(title=win.t("st_sec_" + key))
                 group.add(row)
-                flags = Adw.ActionRow(title=tr("Includi in", "Include in"))
+                flags = Adw.ActionRow(title=win.t("st_include_in"))
                 self.flags(key, flags)
                 row.add_row(flags)
-                entry = Adw.EntryRow(title=tr("Titolo facoltativo", "Optional heading"))
+                entry = Adw.EntryRow(title=win.t("st_opt_heading"))
                 entry.set_text(str(stored.get("title") or ""))
                 row.add_row(entry)
                 box = Gtk.TextView(wrap_mode=Gtk.WrapMode.WORD_CHAR, top_margin=12,
@@ -136,20 +125,20 @@ class Edition:
                 row.add_row(scroll)
                 self.extra[key] = (entry, box.get_buffer())
 
-        out = self.page("edition", tr("Edizione", "Edition"))
-        g = Adw.PreferencesGroup(title=tr("Composizione del PDF", "PDF typography"),
-            description=tr("Il profilo modifica carattere e corpo dei due PDF. Formato e margini si scelgono in Impostazione pagina.",
-                           "Sets typeface and size in both PDFs. Choose size and margins in Page Setup."))
+        out = self.page("edition", win.t("st_tab_edition"))
+        g = Adw.PreferencesGroup(title=win.t("st_pdf_type"),
+            description=win.t("st_pdf_type_hint"))
         out.append(g)
         self.styles = list(pub.STYLES)
-        labels = [v[0 if self.it else 1] + (f"  ·  {v[2]} {v[3]} pt" if v[2] else "")
-                  for v in pub.STYLES.values()]
-        self.profile = Adw.ComboRow(title=tr("Stile", "Style"), model=Gtk.StringList.new(labels))
+        labels = [win.t("st_essay" if k == "essay" else "st_sty_" + k)
+                  + (f"  ·  {v[2]} {v[3]} pt" if v[2] else "")
+                  for k, v in pub.STYLES.items()]
+        self.profile = Adw.ComboRow(title=win.t("src_style"), model=Gtk.StringList.new(labels))
         code = self.saved.get("style")
         self.profile.set_selected(self.styles.index(code) if code in self.styles else 0)
         g.add(self.profile)
         self.pdf_size = Adw.SpinRow.new_with_range(8, 48, 1)
-        self.pdf_size.set_title(tr("Corpo PDF (pt)", "PDF size (pt)"))
+        self.pdf_size.set_title(win.t("st_pdf_size"))
         self.pdf_size.set_value(pub.custom_size(self.project))
         g.add(self.pdf_size)
 
@@ -158,14 +147,13 @@ class Edition:
 
         self.profile.connect("notify::selected", sync_size)
         sync_size()
-        g = Adw.PreferencesGroup(title=tr("Dati dell’opera", "Book details"),
-            description=tr("Lingua del libro, indipendente dalla lingua dell’interfaccia. Inserisci un codice come it, en o pt-BR.",
-                           "Book language is independent of the interface. Use a code such as it, en or pt-BR."))
+        g = Adw.PreferencesGroup(title=win.t("st_work_data"),
+            description=win.t("st_book_lang_hint"))
         out.append(g)
         self.entries = {}
-        for k, label in (("language", tr("Lingua", "Language")), ("isbn_epub", "ISBN · EPUB"),
-                         ("keywords", tr("Parole chiave separate da virgole", "Comma-separated keywords")),
-                         ("description", tr("Descrizione dell’ebook", "Ebook description"))):
+        for k, label in (("language", win.t("lang_label").rstrip(": ：")), ("isbn_epub", "ISBN · EPUB"),
+                         ("keywords", win.t("st_keywords")),
+                         ("description", win.t("st_ebook_desc"))):
             entry = Adw.EntryRow(title=label)
             entry.set_text(pub.book_language(self.project) if k == "language"
                            else str(self.saved.get(k) or ""))
@@ -177,8 +165,7 @@ class Edition:
         values["language"] = pub.language(values["language"])
         if not values["language"]:
             self.stack.set_visible_child_name("edition")
-            self.warning.set_text(self.tr("Controlla il codice della lingua, ad esempio it o en-GB.",
-                                          "Check language code, e.g. it or en-GB."))
+            self.warning.set_text(self.t("st_lang_check"))
             self.warning.set_visible(True)
             self.entries["language"].grab_focus()
             return None

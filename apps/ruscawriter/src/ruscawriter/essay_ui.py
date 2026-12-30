@@ -211,11 +211,10 @@ class EssayMixin:
                                         ESSAY_REGISTERS, "register")
         self.sheet_target = spin_row(gr, "essay_target",
                                      lambda v: self._on_sheet_value("target_words", v))
-        self.budget_row=Adw.ActionRow(title="Piano delle parti" if self.lang=="it" else "Part targets")
-        self.allocate_button=Gtk.Button(label="Ripartisci" if self.lang=="it" else "Allocate",
+        self.budget_row=Adw.ActionRow(title=self.t("st_plan"))
+        self.allocate_button=Gtk.Button(label=self.t("st_split"),
                                         valign=Gtk.Align.CENTER)
-        self.allocate_button.set_tooltip_text("Distribuisci le parole libere fra le parti senza obiettivo"
-                                             if self.lang=="it" else "Split remaining words across untargeted parts")
+        self.allocate_button.set_tooltip_text(self.t("st_split_tip"))
         self.allocate_button.connect("clicked",self._allocate_targets)
         self.budget_row.add_suffix(self.allocate_button)
         gr.add(self.budget_row)
@@ -325,16 +324,14 @@ class EssayMixin:
         self.budget_row.set_visible(bool(target))
         if not target:
             return
-        it=self.lang=="it"
         assigned=sum(c.target_words for c in self.project.chapters if not c.is_cover)
-        self.budget_row.set_title((f"Assegnate {assigned} di {target}" if it else
-                                   f"Allocated {assigned} of {target}"))
+        self.budget_row.set_title(self.t("st_assigned", a=assigned, b=target))
         delta=target-total
-        status=(f"{delta} parole da scrivere" if it else f"{delta} words left") if delta>0 else (
-            (f"{-delta} parole oltre l’obiettivo" if it else f"{-delta} words over target")
-            if delta<0 else ("Obiettivo raggiunto" if it else "Target reached"))
+        status=self.t("st_words_left", n=delta) if delta>0 else (
+            self.t("st_words_over", n=-delta)
+            if delta<0 else (self.t("st_target_reached")))
         if assigned>target:
-            status+=(" · Obiettivi eccessivi" if it else " · Overallocated")
+            status+=" · "+self.t("st_overallocated")
         self.budget_row.set_subtitle(status)
         self.allocate_button.set_visible(bool(remaining_targets(self.project.chapters,target)))
 
@@ -351,19 +348,18 @@ class EssayMixin:
             self._essay_part_load()
             self._refresh_chapter_list(max(1,self._current_index()))
         self._confirm(self.t("essay_target"),
-            ("Dividere in parti uguali le parole ancora da assegnare? Gli obiettivi già inseriti resteranno invariati."
-             if self.lang=="it" else "Divide unallocated words equally? Existing targets will stay unchanged."),
+            (self.t("st_split_ask")),
             [self.t("ok"),self.t("cancel")],0,1,choose)
 
     def _build_essay_strip(self):
         """One line above the text. Details stay accessible during drafting."""
-        box = Gtk.Box(spacing=6, margin_start=12, margin_end=6, margin_bottom=4)
+        box = Gtk.Box(spacing=6, margin_start=12, margin_end=6, margin_top=4, margin_bottom=4)
         box.add_css_class("essay-strip")
         col = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=5, hexpand=True,
                       margin_start=16,margin_top=6,margin_bottom=6)
         self.strip_summary=Gtk.Label(xalign=0,hexpand=True,ellipsize=Pango.EllipsizeMode.END)
         self.strip_summary.add_css_class("heading")
-        self.strip_expander=Gtk.Expander(hexpand=True,label_widget=self.strip_summary,child=col)
+        self.strip_expander=Gtk.Expander(hexpand=True,margin_top=7,margin_bottom=7,label_widget=self.strip_summary,child=col)
         self.strip_thesis=Gtk.Label(xalign=0,wrap=True,lines=3,ellipsize=Pango.EllipsizeMode.END)
         self.strip_question=Gtk.Label(xalign=0,wrap=True,lines=2,ellipsize=Pango.EllipsizeMode.END)
         self.strip_purpose=Gtk.Label(xalign=0,wrap=True,lines=2,ellipsize=Pango.EllipsizeMode.END)
@@ -408,7 +404,7 @@ class EssayMixin:
         self.strip_purpose.set_text(self.t("strip_purpose", t=purpose) if purpose else "")
         self.strip_purpose.set_visible(bool(purpose))
         questions = ""
-        guide="Guida" if self.lang=="it" else "Guide"
+        guide=self.t("st_guide")
         summary=purpose or thesis or question or self._chapter_title(self.current)
         self.strip_summary.set_text(guide+" · "+summary)
         self.strip_summary.set_tooltip_text(summary)
@@ -427,8 +423,8 @@ class EssayMixin:
         dopo Nuovo, Apri e cambio di lingua."""
         essay = self.project.is_essay()
         if hasattr(self,"publish_menu"):
-            self.publish_menu.set_label(("Saggio" if self.lang=="it" else "Essay") if essay else
-                                        ("Libro" if self.lang=="it" else "Book"))
+            self.publish_menu.set_label((self.t("st_essay")) if essay else
+                                        (self.t("kind_book")))
         if hasattr(self, "right_switcher"):
             # la Scheda c'è solo nel saggio; Fonti e Note sempre
             self.right_switcher.set_visible(True)

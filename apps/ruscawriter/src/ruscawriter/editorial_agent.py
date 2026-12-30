@@ -1,16 +1,16 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Bounded local review. Takes a string, never a project or a writable buffer."""
 import json
-from . import ai_editor as ae
+from . import ai_editor as ae, editor_guide
 
 SIZE = 3600
 PROFILES = {
+    "essay": ("Cerca salti logici, termini ambigui e affermazioni prive di sostegno. Non inventare fonti, né dichiarare verificati i fatti.",
+              "Check reasoning, unclear terms and unsupported claims. Never invent sources or claim to have checked facts."),
     "proof": ("Cerca refusi, concordanze, sintassi e punteggiatura. Rispetta dialetto, dialoghi e scelte intenzionali.",
               "Look for typos, agreement, syntax and punctuation. Respect dialect, dialogue and deliberate choices."),
     "fiction": ("Verifica punti di vista, referenti, tempi, continuità delle azioni e voci nei dialoghi. Rispetta la voce narrativa e le ambiguità intenzionali.",
-                "Check viewpoint, references, tense, continuity and dialogue speakers. Respect voice and intentional ambiguity."),
-    "essay": ("Cerca salti logici, termini ambigui e affermazioni prive di sostegno. Non inventare fonti, né dichiarare verificati i fatti.",
-              "Check reasoning, unclear terms and unsupported claims. Never invent sources or claim to have checked facts.")
+                "Check viewpoint, references, tense, continuity and dialogue speakers. Respect voice and intentional ambiguity.")
 }
 
 
@@ -81,7 +81,20 @@ def analyse(engine, source, profile, lang, stop):
     return kept,len(raw)-len(kept)
 
 
-def review(engine, source, profile, lang, stop, progress, report, offset=0):
+def guided(engine, source, lang, stop, context):
+    """Saggistica: la lettura misurata con il banco di prova. Per ogni blocco
+    la Revisione (senza modello) sceglie regole ed esempi da editor; niente
+    secondo passaggio, che toglierebbe anche le note giuste."""
+    text = ae.part_plain(source)
+    if not text:
+        return [], 0
+    reader = context.get("reader", "general")
+    found = editor_guide.findings_for_text(source, lang, reader)
+    return ae.ask(engine, "notes", lang, text=text, source=source, stop=stop,
+                  guide=editor_guide.build(lang, found), **context)
+
+
+def review(engine, source, profile, lang, stop, progress, report, offset=0, context=None):
     spans=list(chunks(source))
     report.update(total=len(spans),processed=0,failed=0,hidden=0)
     out=[]
@@ -91,7 +104,10 @@ def review(engine, source, profile, lang, stop, progress, report, offset=0):
             break
         progress(i,len(spans))
         try:
-            rows,discard=analyse(engine,source[a:b],profile,lang,stop)
+            if profile=="essay":
+                rows,discard=guided(engine,source[a:b],lang,stop,context or {})
+            else:
+                rows,discard=analyse(engine,source[a:b],profile,lang,stop)
         except ae.InvalidEditorResponse:
             report["failed"]+=1
             continue

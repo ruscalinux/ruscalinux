@@ -201,12 +201,13 @@ def _contrasto(a, b):
 
 
 def test_theme_families():
-    print("i due temi: Ametista, Classico")
+    print("i cinque temi")
     check("cinque temi", len(pw_model.THEMES) == 5)
     check("nell'ordine Ametista, Classico",
           pw_model.THEMES == ("ametista", "classico", "avorio", "salvia", "mezzanotte"))
-    check("il predefinito e' Avorio",
-          pw_model.DEFAULT_THEME == "avorio")
+    check("il predefinito e' Ametista, chiaro e scuro",
+          pw_model.DEFAULT_THEME == "ametista"
+          and pw_model.preferred_theme({}, False) == pw_model.preferred_theme({}, True) == "ametista")
 
     css = {(f, d): build_css(dark=d, theme=f)
            for f in pw_model.THEMES for d in (False, True)}

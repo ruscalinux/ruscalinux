@@ -34,8 +34,17 @@ class Screen(unittest.TestCase):
                 p = m.theme_palette(theme, dark)
                 self.assertGreater(m._contrast(p["editor_bg"], p["editor_fg"]), 12)
                 self.assertGreater(m._contrast(p["head"], "#161619" if dark else "#FFFFFF"), 7)
-                sheet = m.workspace_css(p,dark)
-                self.assertIn("--accent-bg-color: " + p["head"],sheet)
+                sheet = m.workspace_css(theme,dark)
+                colors = m.workspace_colors(theme,dark)
+                if theme == "ametista":
+                    self.assertEqual((sheet,colors),("",{}))   # il tema comune, intatto
+                else:
+                    self.assertIn("--accent-bg-color: " + p["head"],sheet)
+                    self.assertNotEqual(colors["headerbar"][0],colors["window"][0])
+                for role,(bg,fg) in colors.items():
+                    self.assertGreaterEqual(m._contrast(bg,fg),7,(theme,dark,role))
+                    if role != "accent":
+                        self.assertGreaterEqual(m._contrast(p["head"],bg),4.5,(theme,dark,role))
                 provider = e.Gtk.CssProvider()
                 errors = []
                 provider.connect("parsing-error",lambda _,loc,err: errors.append(err))
