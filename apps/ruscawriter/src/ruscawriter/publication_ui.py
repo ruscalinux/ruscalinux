@@ -75,7 +75,7 @@ class Edition:
         scroll = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True,
                                     min_content_height=290)
         col = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12,
-                      margin_start=6, margin_end=6, margin_top=10, margin_bottom=12)
+                      margin_start=6, margin_end=pub.SCROLLBAR_GAP, margin_top=10, margin_bottom=12)
         scroll.set_child(col)
         self.stack.add_titled(scroll, name, title)
         return col

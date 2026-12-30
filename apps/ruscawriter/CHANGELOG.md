@@ -13,6 +13,8 @@ One line per change.
   the tint of the paper; the dark Amethyst page is plum instead of grey
 - **Changed** — the last 5 backup copies of a project are kept; before, one was
   added at every opening, and after a thousand the project could not be saved
+- **Fixed** — the scroll bar no longer covers the fields in *Generate cover*,
+  *Editorial sections* and the Markdown guide
 - **Improved** — *Guided review* starts from Non-fiction and reads with the
   editor's rules and examples, block by block
 - **Added** — the new windows are translated into the 26 languages; the guide

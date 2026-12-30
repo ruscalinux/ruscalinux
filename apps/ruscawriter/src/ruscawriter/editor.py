@@ -312,6 +312,10 @@ def show_about_dialog(parent, tr, app_id, app_name, version, description, has_ic
     Adw.Dialog(title=app_name, content_width=420, child=nav).present(parent)
 
 
+# posto per la barra di scorrimento di GTK, che si allarga sopra il contenuto
+SCROLLBAR_GAP = pub.SCROLLBAR_GAP
+
+
 class RuscaDialog(Adw.Dialog):
     """Dialogo GNOME (Adw.Dialog con barra del titolo) che offre i metodi di
     Gtk.Window usati dai dialoghi di RuscaWriter: set_child, present,
@@ -5870,8 +5874,10 @@ class RuscaWriterWindow(EssayMixin, OutlineMixin, SourcesMixin, ReviewMixin,
         ctrl_scroll = Gtk.ScrolledWindow()
         ctrl_scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
         ctrl_scroll.set_vexpand(True)
-        ctrl_scroll.set_size_request(220 if compact_cover else 320, 175 if compact_cover else -1)
-        ctrl = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+        ctrl_scroll.set_size_request(220 if compact_cover else 338, 175 if compact_cover else -1)
+        # la barra di scorrimento sta nel margine, non sopra i campi
+        ctrl = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10,
+                       margin_end=SCROLLBAR_GAP, margin_bottom=6)
         ctrl_scroll.set_child(ctrl)
         outer.append(ctrl_scroll)
 
@@ -6547,6 +6553,7 @@ class RuscaWriterWindow(EssayMixin, OutlineMixin, SourcesMixin, ReviewMixin,
         scroller = Gtk.ScrolledWindow()
         scroller.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
         scroller.set_vexpand(True)
+        grid.set_margin_end(SCROLLBAR_GAP)
         scroller.set_child(grid)
         box.append(scroller)
 

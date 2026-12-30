@@ -111,6 +111,35 @@ def run_checks(win):
           win._appearance_action.get_state().get_string() == "auto")
     win.on_appearance("light")
 
+    print("\n== Barra di scorrimento dei dialoghi ==")
+
+    def scrollers(widget):
+        if isinstance(widget, Gtk.ScrolledWindow):
+            yield widget
+        child = widget.get_first_child()
+        while child is not None:
+            yield from scrollers(child)
+            child = child.get_next_sibling()
+
+    def content_gap(scroller):
+        """Spazio fra il contenuto e il bordo destro dell'area che scorre."""
+        content = scroller.get_child()
+        if isinstance(content, Gtk.Viewport):
+            content = content.get_child()
+        ok, r = content.compute_bounds(scroller)
+        return scroller.get_width() - (r.get_x() + r.get_width()) if ok else -1
+
+    win._cover_generator_dialog(lambda *_a: None)
+    pump(600)
+    cover = win.get_visible_dialog()
+    # la prima area con la sola barra verticale è la colonna dei campi; le
+    # altre sono le tendine dei menu
+    gap = next((content_gap(s) for s in scrollers(cover)
+                if s.get_policy()[0] == Gtk.PolicyType.NEVER), -1)
+    check(f"copertina: la barra non copre i campi ({gap:.0f} px)", gap >= 16)
+    cover.force_close()
+    pump(300)
+
     print("\n== Impostazione pagina ==")
     win._page_setup_dialog(for_export=False)
     pump()

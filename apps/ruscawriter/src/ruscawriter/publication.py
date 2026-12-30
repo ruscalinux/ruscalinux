@@ -2,6 +2,8 @@
 """Project-level book design. No GTK dependencies."""
 import re
 
+SCROLLBAR_GAP = 18      # margine a destra del contenuto che scorre nei dialoghi
+
 PAPERS = {
     # display, sheet, desk, ink, headings, night sheet, night accent
     "avorio": ("Avorio", "#FFFBF0", "#E6DFD1", "#271C12", "#794820", "#2B241D", "#F5CB96"),
