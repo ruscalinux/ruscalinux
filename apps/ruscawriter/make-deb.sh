@@ -13,6 +13,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 VER="2.00.0"
+PKGVER="${VER}-0.15"
 PKG="ruscawriter"
 NAME="RuscaWriter"
 APP_ID="org.ruscalinux.RuscaWriter"
@@ -274,18 +275,22 @@ License: Expat
 COPYRIGHT
 
 cat <<CHANGELOG | gzip -9n > "$DOC/changelog.gz"
-$PKG ($VER) unstable; urgency=medium
+$PKG ($PKGVER) unstable; urgency=medium
+  * Salva con nome, guida compatta e ripartizione degli obiettivi del saggio.
+  * Cornici tipografiche, immagini obbligatorie e ritaglio per le copertine illustrate.
+  * Copertine variabili per opera e stile solo testo.
+  * Maiuscole accentate e tre stili per le copertine con sottotitolo.
+  * Revisione guidata con modello locale, profili e controllo dei rilievi.
+  * Versioni ripristinabili e osservazioni editoriali per capitolo.
+  * Backup automatico dei progetti, note storiche e pannelli adattivi.
 
-  * RuscaWriter entra nelle RuscaLinux OS Apps: interfaccia libadwaita con
-    il tema comune, menu principale al posto della barra dei menu, dialoghi
-    GNOME, finestra Informazioni comune con i componenti esterni.
-  * Temi Ametista (palette ufficiale), Classico e Semplice limitati alla
-    pagina di scrittura, con contrasti verificati.
-  * Lingua dell'interfaccia dal sistema; versione senza data.
-  * Sito, sorgenti e segnalazioni di RuscaLinux; tolti i file del progetto
-    separato. Pacchetto ruscawriter (Architecture: all), sostituisce
-    ruscawriter-ruscalinux.
-  * Icona nuova con versione simbolica; tipo di file per i progetti .rwr.
+  * Menu Libro, note contestuali e corpo PDF indipendente dallo schermo.
+  * Courier Prime a schermo, EB Garamond per i libri, scelta dei TTF locali.
+  * Stato dei capitoli, navigazione tra le revisioni e stima di lettura.
+  * Margini adattivi e accesso diretto a carte e sezioni.
+  * Cinque carte di scrittura con anteprime chiare e scure.
+  * Sezioni editoriali distinte per PDF ed EPUB e profili tipografici.
+  * Metadati EPUB e caratteri GNU FreeFont da fonts-freefont-ttf.
   * Elenco completo delle modifiche: CHANGELOG.md.gz.
 
  -- $MAINT  $(LC_ALL=C date -Ru -d "@$SOURCE_DATE_EPOCH")
@@ -293,11 +298,11 @@ CHANGELOG
 
 cat > "$ROOT/DEBIAN/control" <<CONTROL
 Package: $PKG
-Version: $VER
+Version: $PKGVER
 Section: editors
 Priority: optional
 Architecture: $ARCH
-Depends: python3 (>= 3.10), python3-gi, gir1.2-gtk-4.0 (>= 4.18), gir1.2-adw-1 (>= 1.7), librsvg2-common, python3-markdown-it (>= 3.0), python3-mdit-py-plugins (>= 0.4), python3-linkify-it (>= 2.0)
+Depends: fonts-freefont-ttf, python3 (>= 3.10), python3-gi, gir1.2-gtk-4.0 (>= 4.18), gir1.2-adw-1 (>= 1.7), librsvg2-common, python3-markdown-it (>= 3.0), python3-mdit-py-plugins (>= 0.4), python3-linkify-it (>= 2.0)
 Recommends: gir1.2-gtksource-5, gir1.2-spelling-1, python3-pyphen, libstemmer0d, hunspell-en-gb, hyphen-en-gb, python3-pil, texlive-luatex, texlive-latex-recommended
 Suggests: ruscallama-engine, ruscamodels, calibre, hyphen-it, hyphen-en-us, hunspell-it, hunspell-en-us, fonts-noto-core, fonts-noto-cjk
 Replaces: $OLD_PKG
@@ -317,7 +322,7 @@ Description: write a book and typeset it, in one program
 CONTROL
 find "$ROOT" -type d -exec chmod 755 {} +
 
-DEB="${PKG}-ruscalinux_${VER}_${ARCH}.deb"
+DEB="${PKG}-ruscalinux_${PKGVER}_${ARCH}.deb"
 dpkg-deb --root-owner-group --build "$ROOT" "$OUT/$DEB" >/dev/null
 ( cd "$OUT" && sha256sum "$DEB" > SHA256SUMS )
 echo "Pronto: $OUT/$DEB"

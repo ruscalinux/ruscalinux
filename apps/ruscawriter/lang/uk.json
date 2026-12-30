@@ -59,6 +59,7 @@
   "menu_help": "Довідка",
   "mi_new": "Новий проєкт",
   "mi_open": "Відкрити…",
+  "mi_save_as": "Зберегти як…",
   "mi_save": "Зберегти",
   "mi_import": "Імпортувати текст або Markdown…",
   "dlg_import_title": "Імпорт текстового файлу або Markdown",

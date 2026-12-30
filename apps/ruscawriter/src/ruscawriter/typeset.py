@@ -101,29 +101,10 @@ BABEL_NAMES = {
 }
 RTL_LANGS = {"ar"}
 CJK_LANGS = {"ja", "zh", "zh_CN", "zh_TW"}
-NOTO = "/usr/share/fonts/truetype/noto/"
-NOTO_CJK = "/usr/share/fonts/opentype/noto/"
-# Caratteri per le scritture che EB Garamond non ha (fonts-noto-core e
-# fonts-noto-cjk, già in RuscaLinux): (file del tondo, del neretto, indice
-# nella raccolta .ttc).
-SCRIPT_FONTS = {
-    "ar": (NOTO + "NotoNaskhArabic-Regular.ttf", NOTO + "NotoNaskhArabic-Bold.ttf", None),
-    "hi": (NOTO + "NotoSerifDevanagari-Regular.ttf", NOTO + "NotoSerifDevanagari-Bold.ttf", None),
-    "ja": (NOTO_CJK + "NotoSerifCJK-Regular.ttc", NOTO_CJK + "NotoSerifCJK-Bold.ttc", 0),
-    "ko": (NOTO_CJK + "NotoSerifCJK-Regular.ttc", NOTO_CJK + "NotoSerifCJK-Bold.ttc", 1),
-    "zh_CN": (NOTO_CJK + "NotoSerifCJK-Regular.ttc", NOTO_CJK + "NotoSerifCJK-Bold.ttc", 2),
-    "zh_TW": (NOTO_CJK + "NotoSerifCJK-Regular.ttc", NOTO_CJK + "NotoSerifCJK-Bold.ttc", 3),
-}
-# Ripieghi per i glifi che il carattere del libro non ha (simboli delle
-# formule, frecce, caselle ☐ ☑…), nell'ordine.
-FALLBACK_FONTS = (
-    "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
-    NOTO + "NotoSansMath-Regular.ttf",
-    NOTO + "NotoSansSymbols2-Regular.ttf",
-    NOTO + "NotoSansSymbols-Regular.ttf",
-)
-MONO_FONTS = ("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf",
-              "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf")
+# Bundled OFL fonts plus GNU FreeFont from Debian.
+SCRIPT_FONTS = {}
+FALLBACK_FONTS = tuple(v["regular"] for v in _m.BOOK_FONTS.values())
+MONO_FONTS = (_m.TYPEWRITER_FILES["regular"], _m.TYPEWRITER_FILES["bold"])
 
 
 def lang_key(lang):
@@ -600,7 +581,8 @@ def build_document(book, workdir):
            r"\renewcommand*{\chapterpagestyle}{empty}"]
     essay = bool(book.get("essay"))
     if not essay:
-        doc += _cover_tex(book, workdir, pw, ph)
+        if book.get("print_cover", True):
+            doc += _cover_tex(book, workdir, pw, ph)
         doc += _front_tex(book.get("front_lines") or [], book.get("colophon_lines") or [])
     chapters = book.get("chapters") or []
     if chapters and not essay:

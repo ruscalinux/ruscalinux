@@ -59,6 +59,7 @@
   "menu_help": "Ajuda",
   "mi_new": "Novo projeto",
   "mi_open": "Abrir…",
+  "mi_save_as": "Salvar como…",
   "mi_save": "Salvar",
   "mi_import": "Importar texto ou Markdown…",
   "dlg_import_title": "Importar arquivo de texto ou Markdown",

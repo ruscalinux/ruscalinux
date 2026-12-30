@@ -59,6 +59,7 @@
   "menu_help": "Справка",
   "mi_new": "Новый проект",
   "mi_open": "Открыть…",
+  "mi_save_as": "Сохранить как…",
   "mi_save": "Сохранить",
   "mi_import": "Импорт текста или Markdown…",
   "dlg_import_title": "Импорт текстового файла или Markdown",

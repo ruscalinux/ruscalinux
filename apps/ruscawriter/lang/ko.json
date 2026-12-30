@@ -59,6 +59,7 @@
   "menu_help": "도움말",
   "mi_new": "새 프로젝트",
   "mi_open": "열기…",
+  "mi_save_as": "다른 이름으로 저장…",
   "mi_save": "저장",
   "mi_import": "텍스트 또는 Markdown 가져오기…",
   "dlg_import_title": "텍스트 또는 Markdown 파일 가져오기",

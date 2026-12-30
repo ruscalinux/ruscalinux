@@ -59,6 +59,7 @@
   "menu_help": "ヘルプ",
   "mi_new": "新規プロジェクト",
   "mi_open": "開く…",
+  "mi_save_as": "名前を付けて保存…",
   "mi_save": "保存",
   "mi_import": "テキストまたは Markdown を読み込み…",
   "dlg_import_title": "テキストまたは Markdown ファイルを読み込み",

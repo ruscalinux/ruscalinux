@@ -151,8 +151,9 @@ def run_checks(win, app):
 
     win.text_buffer.set_text("Guardiamo il cielo a mezzogiorno.")
     pump(30)
-    check("scrivendo, le domande guida spariscono",
-          not win.strip_questions.get_visible())
+    check("guida compatta",not win.strip_expander.get_expanded())
+    win.strip_expander.set_expanded(True)
+    check("domande consultabili anche durante la stesura",win.strip_questions.get_visible())
 
     win.sheet_purpose.set_text("Dire perché il cielo non è viola")
     pump(30)

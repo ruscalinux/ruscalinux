@@ -59,6 +59,7 @@
   "menu_help": "求助",
   "mi_new": "新建專案",
   "mi_open": "開啟…",
+  "mi_save_as": "另存新檔…",
   "mi_save": "儲存",
   "mi_import": "匯入文字或 Markdown…",
   "dlg_import_title": "匯入文字或 Markdown 檔案",

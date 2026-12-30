@@ -5,7 +5,68 @@ in the `git log` of the RuscaLinux repository.
 
 One line per change.
 
+## 2.00.0-0.15
+
+- Add Save As and a collapsible essay guide. Allocate remaining target words on request.
+
+## 2.00.0-0.14
+
+- Add optional frames and image-only graphic layouts with crop, brightness and print resolution checks.
+
+## 2.00.0-0.13
+
+- Generate book-specific numbered artwork or choose type only.
+
+## 2.00.0-0.12
+
+- Handle accented initials in GTK. Add three cover styles, subtitle, automatic contrast and 300 dpi PNG metadata.
+
+## 2.00.0-0.11
+
+- Review a chapter or selection in blocks. Filter local model findings and bookmark them without changing the manuscript.
+
+## 2.00.0-0.10
+
+- Capture and restore text and notes. Save review findings or comments per chapter.
+
+## 2.00.0-0.9
+
+- Read mixed legacy notes and chapters. Keep the current book on load errors. Back up existing files before replacement.
+- Adapt panels and status controls to window width. Use five paper families and 14 pt for new screen settings.
+
 ---
+
+## [2.00.0-0.8]
+
+- Restored Courier Prime and EB Garamond from the original project, including OFL notices.
+- Added searchable system TrueType choices and PDF embedding checks.
+- Kept independent screen and print sizing and GNU alternatives.
+
+## [2.00.0-0.7]
+
+- FreeSerif at 15 pt by default, independent PDF sizing for custom profiles.
+- Compact chapter navigation, Book menu and contextual notes with next-note navigation.
+- Softer side panels on light papers and deeper desk background in dark mode.
+
+## [2.00.0-0.6]
+
+- FreeSerif default for writing, wider sheets independent of glyph metrics, softer night palettes and subtle navigation accents.
+
+## [2.00.0-0.5]
+
+- FreeSans on screen, live type sample, coordinated Adwaita surfaces and stronger text contrast.
+
+## [2.00.0-0.4]
+
+- Chapter status, progress summary and navigation to the next chapter awaiting review.
+- Shared paper margins for preview and writing, unsaved indicator and reading time.
+- Prevent editing with no chapter selected.
+
+## [2.00.0-0.3]
+
+- Added a seven-paper gallery with light and dark previews.
+- Added per-format editorial sections, book language, EPUB metadata and PDF profiles.
+- Switched document fonts to GNU FreeFont from Debian fonts-freefont-ttf.
 
 ## [Unreleased]
 

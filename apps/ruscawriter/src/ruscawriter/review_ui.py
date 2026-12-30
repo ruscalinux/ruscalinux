@@ -106,8 +106,7 @@ class ReviewMixin:
         if on:
             self._review_prev_page = self.right_stack.get_visible_child_name()
             self.right_stack.set_visible_child_name("review")
-            if not self.right_visible and hasattr(self, "on_toggle_right"):
-                self.on_toggle_right()
+            self._ensure_right()
             self._commit_current()
             self._run_review()
         else:
@@ -306,6 +305,28 @@ class ReviewMixin:
         ign = Gtk.Button(label=self.t("review_ignore"), valign=Gtk.Align.CENTER)
         ign.add_css_class("flat")
         ign.connect("clicked", lambda _b, fid=f["id"]: self._review_ignore(fid))
+        ci = f["ci"]
+        if ci is not None and 0 < ci < len(self.project.chapters):
+            ch = self.project.chapters[ci]
+            pin = Gtk.Button.new_from_icon_name("bookmark-new-symbolic")
+            pin.set_valign(Gtk.Align.CENTER)
+            pin.add_css_class("flat")
+            pin.set_tooltip_text("Conserva nelle osservazioni" if self.lang=="it" else "Save to comments")
+            def keep(*_):
+                from . import history
+                if ch not in self.project.chapters:
+                    return
+                try:
+                    added = history.annotate(self.project,ch,msg,excerpt)
+                except ValueError as exc:
+                    self._error(str(exc))
+                    return
+                if added:
+                    self._mark_dirty()
+                self.toast("Osservazione conservata" if self.lang=="it" else "Comment saved")
+            excerpt = ch.text[f["start"]:f["end"]] if f.get("start") is not None and f.get("end") is not None else ""
+            pin.connect("clicked",keep)
+            row.add_suffix(pin)
         row.add_suffix(ign)
         row.connect("activated", lambda _r, ff=f: self._review_goto(ff))
         row._rw_finding = f
