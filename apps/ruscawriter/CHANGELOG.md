@@ -15,6 +15,8 @@ One line per change.
   added at every opening, and after a thousand the project could not be saved
 - **Fixed** — the scroll bar no longer covers the fields in *Generate cover*,
   *Editorial sections* and the Markdown guide
+- **Improved** — the header bar shows the tint of the theme; in dark Amethyst the
+  desk beside the sheet is deep plum; the notes sheet has clean round corners
 - **Improved** — *Guided review* starts from Non-fiction and reads with the
   editor's rules and examples, block by block
 - **Added** — the new windows are translated into the 26 languages; the guide

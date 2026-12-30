@@ -4102,8 +4102,9 @@ def theme_palette(theme=DEFAULT_THEME, dark=False):
                  sel_bg=_mix_hex(paper, accent, 0.21), sel_fg="#FFFCF6",
                  wrapmark=_mix_hex(paper, accent, 0.10))
     _desk(p, dark)
-    if theme == "ametista" and not dark:
-        p["desk_bg"] = "#F4E6ED"
+    if theme == THEME_AMETISTA:
+        # la scrivania resta nella famiglia prugna e rosa, senza virare al grigio
+        p["desk_bg"] = "#210615" if dark else "#F4E6ED"
     return p
 
 
@@ -4388,16 +4389,22 @@ def workspace_colors(theme, dark):
     return out
 
 
+# Dentro Adw.ToolbarView la barra del titolo prende il colore della finestra:
+# qui torna al suo, quello comune (Ametista) o quello del tema.
+HEADERBAR_CSS = ("headerbar.rw-bar {background-color: var(--headerbar-bg-color); "
+                 "color: var(--headerbar-fg-color);}\n")
+
+
 def workspace_css(theme, dark):
     """Solo colori, e solo nella finestra di RuscaWriter: la forma di barre,
     menu e pulsanti resta quella di libadwaita."""
     colors = workspace_colors(theme, dark)
     if not colors:
-        return ""
+        return HEADERBAR_CSS
     style = [f"--{role}-bg-color: {bg}; --{role}-fg-color: {fg};"
              for role, (bg, fg) in colors.items()]
     style.append(f"--accent-color: {colors['accent'][0]};")
-    return ".rw-workspace.rusca-light, .rw-workspace.rusca-dark {" + " ".join(style) + "}\n"
+    return ".rw-workspace.rusca-light, .rw-workspace.rusca-dark {" + " ".join(style) + "}\n" + HEADERBAR_CSS
 
 
 def build_css(dark=False, theme=DEFAULT_THEME):

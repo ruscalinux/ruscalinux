@@ -28,6 +28,14 @@ class Screen(unittest.TestCase):
         w.reading_width = "wide"
         self.assertLess(desk._page_margin(1032, desk._reading_max_px(w)), side)
 
+    def test_amethyst_desk(self):
+        # la scrivania è prugna (rosso sopra il blu, verde in fondo) e più scura del foglio
+        p = m.theme_palette("ametista", True)
+        r, g, b = (int(p["desk_bg"][i:i+2], 16) for i in (1, 3, 5))
+        self.assertTrue(r > b > g)
+        self.assertGreater(m._lum(p["editor_bg"]), m._lum(p["desk_bg"]))
+        self.assertIn("headerbar.rw-bar", m.workspace_css("ametista", True))
+
     def test_styles(self):
         for theme in m.THEMES:
             for dark in (True, False):
@@ -37,7 +45,7 @@ class Screen(unittest.TestCase):
                 sheet = m.workspace_css(theme,dark)
                 colors = m.workspace_colors(theme,dark)
                 if theme == "ametista":
-                    self.assertEqual((sheet,colors),("",{}))   # il tema comune, intatto
+                    self.assertEqual((sheet,colors),(m.HEADERBAR_CSS,{}))   # il tema comune, intatto
                 else:
                     self.assertIn("--accent-bg-color: " + p["head"],sheet)
                     self.assertNotEqual(colors["headerbar"][0],colors["window"][0])

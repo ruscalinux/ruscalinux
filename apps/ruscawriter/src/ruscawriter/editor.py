@@ -2461,6 +2461,7 @@ class RuscaWriterWindow(EssayMixin, OutlineMixin, SourcesMixin, ReviewMixin,
         # capitolo; al centro il titolo del progetto; a destra menu
         # principale, Salva, anteprima e pannello delle note.
         header = Adw.HeaderBar()
+        header.add_css_class("rw-bar")
         self.window_title = Adw.WindowTitle(title=APP_NAME)
         header.set_title_widget(self.window_title)
         self._header_buttons = []
@@ -2781,6 +2782,7 @@ class RuscaWriterWindow(EssayMixin, OutlineMixin, SourcesMixin, ReviewMixin,
         overlay = Gtk.Overlay(vexpand=True)
         overlay.set_child(sw_right)
         overlay.add_css_class("rw-notepad")
+        overlay.set_overflow(Gtk.Overflow.HIDDEN)     # gli angoli tondi tagliano il foglio
         self.note_hint = Gtk.Label(xalign=0, valign=Gtk.Align.START, can_target=False,
                                    margin_top=12, margin_start=12, margin_end=12,
                                    wrap=True, wrap_mode=Pango.WrapMode.WORD_CHAR)
