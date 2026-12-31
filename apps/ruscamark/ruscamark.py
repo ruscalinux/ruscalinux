@@ -3501,7 +3501,11 @@ class RuscaWindow(Adw.ApplicationWindow):
     def _apply_spacing(self):
         """Interlinea come line-height in CSS: lo spazio oltre quello naturale
         del font (~1,2 volte il corpo) va metà sopra e metà sotto ogni riga
-        del documento, e per intero fra le righe che vanno a capo."""
+        dell'anteprima, e per intero fra le righe che vanno a capo.
+        Nell'editor va tutto sopra: la resa live nasconde i marcatori, e GTK
+        chiude il programma («Byte index … is off the end of the line») se
+        gli si chiede che cosa c'è nello spazio sotto una riga con del testo
+        nascosto. Vale anche per i tag: con «hide», niente spazio sotto."""
         factor = LINE_SPACING.get(self.cfg.get("line_spacing", "normal"), LINE_SPACING["normal"])
         px = float(self.cfg.get("font_size", 13)) * 96.0 / 72.0
         extra = max(0, int(round(px * (factor - 1.2))))
@@ -3509,8 +3513,9 @@ class RuscaWindow(Adw.ApplicationWindow):
             if view is None:
                 continue
             view.set_pixels_inside_wrap(extra)
-            view.set_pixels_above_lines(extra // 2)
-            view.set_pixels_below_lines(extra - extra // 2)
+            below = 0 if view is getattr(self, "view", None) else extra - extra // 2
+            view.set_pixels_above_lines(extra - below)
+            view.set_pixels_below_lines(below)
 
     def _apply_theme(self):
         dark = self._is_dark()
@@ -4386,7 +4391,7 @@ class RuscaWindow(Adw.ApplicationWindow):
         mk("setext", foreground=c["subtle"])
         mk("hide", invisible=True)
         # Blocchi di codice e tabelle: interlinea minima (righe compatte).
-        mk("block", pixels_above_lines=1, pixels_below_lines=1, pixels_inside_wrap=1)
+        mk("block", pixels_above_lines=2, pixels_below_lines=0, pixels_inside_wrap=1)
         self._live_tag_names = ["lv-" + n for n in self.lv]
 
     def _schedule_live(self, *_):
