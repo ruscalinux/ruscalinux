@@ -69,10 +69,11 @@ def controlla():
 
 
 def esegui(a):
+    # rusca_engine si importa da qui, sia per cercare il modello sia per usarlo
+    sys.path.insert(0, os.path.join(bench.APP, "src", "ruscawriter"))
     modello = a.modello or bench.scegli_modello()
     if not modello:
         raise SystemExit("Nessun modello trovato: installane uno con RuscaModels.")
-    sys.path.insert(0, os.path.join(bench.APP, "src", "ruscawriter"))
     motore = bench.MotoreVero(modello, a.gpu, a.thread)
     righe = []
     try:
