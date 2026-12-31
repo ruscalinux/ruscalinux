@@ -81,6 +81,7 @@ Un progetto è un file `.rwr`: un archivio `tar.gz` che contiene un file Markdow
 | Nuovo progetto | Menu principale → Nuovo progetto | Ctrl+N |
 | Apri | Menu principale → Apri | Ctrl+O |
 | Salva | Pulsante Salva nella barra del titolo | Ctrl+S |
+| Salva con nome… | Menu principale → Salva con nome… | Ctrl+Maiusc+S |
 | Importa capitoli da file .md/.txt | Menu principale → Importa come capitoli | Ctrl+Maiusc+O |
 | Sezioni editoriali (frontespizio, colophon, copertina) | Menu principale → Sezioni editoriali | — |
 | Esci | — | Ctrl+Q |
@@ -146,7 +147,7 @@ Barrato ed evidenziato non ci sono: i formati del libro (PDF, EPUB, ODT, DOCX) n
 «Crea nuovo» chiede il **tipo**: Libro o **Saggio breve**. Per il saggio si sceglie uno **schema** (Spiegazione, Argomentativo, Espositivo, Comparativo, Recensione o analisi, Libero), che crea le **parti** nella colonna di sinistra, ognuna con il suo scopo.
 
 - A destra, la **Scheda**: titolo, autore, data, la domanda a cui risponde il saggio, la **tesi** in una o due frasi, il lettore (pubblico generale, lettori informati, specialisti), il registro, la lunghezza obiettivo e i titoli delle parti sì o no. Più sotto, lo scopo e le parole obiettivo della parte aperta.
-- Sopra il testo restano tesi e scopo della parte; finché la parte è vuota compaiono anche le **domande guida** dello schema. Non entrano mai nel testo; la crocetta le nasconde.
+- Apri la riga Guida per consultare domanda, tesi, scopo e domande guida anche durante la stesura. La crocetta nasconde la riga. Puoi riattivarla nella Scheda.
 - La barra in basso conta le parole della parte e del saggio rispetto agli obiettivi.
 - Gli export stampano un testo solo: titolo, autore e data, le parti come sezioni, senza copertina, indice né pagine nuove.
 
@@ -185,7 +186,7 @@ Un modello linguistico che gira **su questo computer** può leggere il testo com
    - **Obiezione più forte** (solo saggi).
 4. Il motore parte alla prima richiesta (la prima volta può volerci qualche minuto) e si ferma quando chiudi la finestra o cambi modello. **Ferma** interrompe la lettura in corso.
 
-Prima di leggere, l'Editor passa al modello ciò che la **Revisione** ha già trovato nella parte (dati senza fonte, frasi lunghe, paragrafi senza legame…), alcune **regole da editor** per la divulgazione e qualche nota d'esempio scelta in base a quei problemi. Il modello non deve scoprire tutto da solo: spiega perché quei punti pesano sul lettore, dice come intervenire e aggiunge ciò che solo un lettore vede (un passaggio logico che manca, un esempio che arriva tardi). Due note sullo stesso punto diventano una, e non ci sono più di due note dello stesso tipo.
+Per le Note dell’editor e il Giudizio sulla parte, l’Editor passa al modello ciò che la **Revisione** ha già trovato nella parte (dati senza fonte, frasi lunghe, paragrafi senza legame…), alcune **regole da editor** per la divulgazione e qualche nota d'esempio scelta in base a quei problemi. Il modello non deve scoprire tutto da solo: spiega perché quei punti pesano sul lettore, dice come intervenire e aggiunge ciò che solo un lettore vede (un passaggio logico che manca, un esempio che arriva tardi). Due note sullo stesso punto diventano una, e non ci sono più di due note dello stesso tipo.
 
 **Ricuci i paragrafi** (menu principale) unisce le righe spezzate a mano, per esempio nei testi incollati da un PDF.
 
@@ -206,18 +207,19 @@ Quando l'area di scrittura è più larga della colonna di lettura, il testo sta 
 | Passa da chiaro a scuro | Ctrl+Maiusc+D |
 | Scorciatoie da tastiera | Ctrl+? |
 
-Dal sottomenu Visualizza si sceglie anche il carattere di scrittura (Caratteri…) e la **larghezza della colonna**: *Normale* (68 caratteri per riga, la misura dei libri, predefinita) o *Larga* (80). La colonna resta della stessa larghezza quando sposti o nascondi le colonne laterali e quando ridimensioni la finestra: si ricentra soltanto. Se lo spazio è minore, il testo occupa tutto lo spazio disponibile.
+In Visualizza → Larghezza della colonna scegli Normale (testo fino a 760 pixel logici) o Larga (fino a 920). Su finestre strette il foglio si adatta. Cambiare font o corpo non ne altera la larghezza.
 
 **Aspetto.** Il sottomenu Aspetto offre tre scelte. *Automatico* segue la modalità chiara o scura di GNOME (Impostazioni → Aspetto) e cambia insieme al sistema, anche mentre scrivi. *Chiaro* e *Scuro* fissano la scelta. Ctrl+Maiusc+D passa dall'uno all'altro. Barre, menu e dialoghi seguono il tema comune delle RuscaLinux OS Apps.
 
-**Temi della pagina.** Nello stesso sottomenu si sceglie il colore della pagina di scrittura, dell'anteprima e delle note. Sono due, ciascuno in versione chiara e scura:
+**Temi della pagina.** Nello stesso sottomenu si sceglie il colore della pagina di scrittura, dell'anteprima e delle note. Sono cinque, ciascuno in versione chiara e scura:
 
 | Tema | Carattere |
 |---|---|
-| Ametista | I colori ufficiali di RuscaLinux: pagina bianca con un soffio di rosa, titoli e codice prugna; nello scuro pagina prugna e titoli rosa. È il predefinito. |
+| Ametista | I colori ufficiali di RuscaLinux: pagina bianca con un soffio di rosa, titoli e codice prugna; nello scuro pagina prugna e titoli rosa. |
 | Classico | Lo stile di uno studio di scrittura professionale: pagina bianca nitida, inchiostro quasi nero, grigi freddi e titoli, codice e selezione in blu; nello scuro pagina carbone con testo grigio chiaro e blu smorzato. |
+| Avorio · Salvia · Mezzanotte | Ctrl+Shift+F9 |
 
-In entrambi il testo da scrivere sta intorno a 11:1, titoli, codice e note ad almeno 7:1 e i segni del Markdown (`**`, `#`, `` ` ``) ad almeno 4,5:1: smorzati, ma sempre leggibili.
+In tutti i temi il testo da scrivere sta intorno a 11:1, titoli, codice e note ad almeno 7:1 e i segni del Markdown (`**`, `#`, `` ` ``) ad almeno 4,5:1: smorzati, ma sempre leggibili.
 
 ---
 
@@ -290,10 +292,10 @@ Menu principale → Esporta → *Esporta in PDF tipografico (LuaLaTeX)…* compo
 
 - **a capo sull'intero paragrafo**: TeX sceglie i punti a capo guardando tutto il paragrafo, così nel testo giustificato non ci sono righe troppo larghe o troppo strette;
 - **microtipografia**: la punteggiatura sporge appena oltre il margine e le lettere si allargano o si stringono in modo impercettibile, per colonne più regolari;
-- **crenatura e legature** (fi, fl) del carattere, e tutte le scritture: greco, cirillico, arabo (da destra a sinistra), devanagari, cinese, giapponese e coreano (con i caratteri Noto di RuscaLinux);
+- crenatura e legature di EB Garamond. Verifica i glifi delle scritture non latine nella prova di stampa.
 - **struttura da libro**: copertina a pagina piena, frontespizio, colophon sul retro, indice con i numeri di pagina, capitoli che iniziano su pagina dispari, testatine (titolo del libro sulle pagine pari, capitolo sulle dispari), nessuna riga vedova od orfana.
 
-Formato e margini sono quelli dell'impostazione pagina, che si apre prima della scelta del file. Giustificazione e sillabazione partono attive e il PDF tipografico le ricorda a parte, senza cambiare quelle del PDF normale. La sillabazione c'è per le lingue che hanno un dizionario `hyphen-<lingua>`: in RuscaLinux tutte quelle che si dividono in sillabe, tranne finlandese e turco, che in Debian non ce l'hanno. Il carattere è quello del libro (EB Garamond, di solito); i simboli che non ha arrivano da DejaVu Sans e Noto. Come nel PDF normale, ogni a capo del testo inizia un capoverso con il rientro della prima riga, e una riga vuota lascia mezzo rigo di spazio.
+Formato e margini sono quelli dell'impostazione pagina, che si apre prima della scelta del file. Giustificazione e sillabazione partono attive e il PDF tipografico le ricorda a parte, senza cambiare quelle del PDF normale. La sillabazione c'è per le lingue che hanno un dizionario `hyphen-<lingua>`: in RuscaLinux tutte quelle che si dividono in sillabe, tranne finlandese e turco, che in Debian non ce l'hanno. Il carattere è quello del libro (EB Garamond, di solito); i simboli che non ha arrivano da GNU FreeFont. Come nel PDF normale, ogni a capo del testo inizia un capoverso con il rientro della prima riga, e una riga vuota lascia mezzo rigo di spazio.
 
 La composizione dura da qualche secondo a un minuto, secondo la lunghezza del libro, e avviene in un'altra attività: si può continuare a scrivere. La sillabazione è quella di Pyphen, la stessa del PDF normale. Tutto avviene sul computer, in una cartella temporanea che poi si cancella; il testo del libro non può mai diventare un comando di TeX.
 
@@ -387,8 +389,6 @@ Il codice è distribuito con licenza GPL-3.0 o successiva: https://www.gnu.org/l
 
 | Componente | Licenza | Percorso |
 |---|---|---|
-| EB Garamond (font) | SIL OFL 1.1 | `assets/EBGaramond-*.ttf`, `assets/EBGaramond-OFL.txt` |
-| Courier Prime (font) | SIL OFL 1.1 | `assets/CourierPrime-*.ttf`, `assets/CourierPrime-OFL.txt` |
 | Regola dell'evidenziato `==testo==` (porting di markdown-it-mark, struttura da markdown-it-py) | MIT | `src/ruscawriter/markdown_it_mark.py` |
 
 Il lettore MDict, i decompressori e i cifrari sono scritti da zero per questo progetto e ricadono sotto la GPL-3.0.
@@ -398,3 +398,148 @@ Il lettore MDict, i decompressori e i cifrari sono scritti da zero per questo pr
 ## 14. Nota IA
 
 La nota sull'uso di strumenti di intelligenza artificiale è nella finestra Informazioni del programma e nel file `NOTA-IA.md` del repository di RuscaLinux.
+
+## 15. Dal testo al libro (F1)
+
+Apri **Dal testo al libro** dal menu principale o premi F1. Ogni riga con una freccia
+apre lo strumento indicato. Chiudi la guida per riprendere da dove eri rimasto.
+
+1. **Scrivi**. Organizza il lavoro nella scaletta. Salva il progetto .rwr e
+   conserva una copia prima delle revisioni importanti.
+2. **Rivedi**. F7 apre i controlli a regole. Se scegli un modello locale nelle
+   preferenze, puoi chiedere anche le note dell’Editor. Una lettura parziale non
+   copre tutto il testo. Se il testo cambia durante la lettura, ripeti l’analisi.
+3. **Impagina**. Compila il frontespizio e scegli il formato finito e i margini.
+   L’anteprima del testo non simula i salti di pagina del PDF.
+4. **Esporta**. Le segnalazioni della guida sono indicative e si aggiornano
+   alla riapertura. Controlla l’EPUB su un lettore e prova a cambiare il corpo
+   del testo. Per la stampa esamina il PDF a pagine affiancate e stampa una
+   prova senza ridimensionamento. Il PDF tipografico richiede LuaLaTeX.
+   Chiedi allo stampatore i requisiti per abbondanze, colore e formato PDF.
+
+## 16. Il tavolo di scrittura
+
+La colonna di sinistra mostra il numero e le parole di ogni capitolo. Il
+conteggio è indicativo e include il testo Markdown. Per leggere un titolo
+abbreviato, lascia il puntatore sulla riga. Accanto al titolo centrale trovi
+concentrazione (F9), impostazione pagina e il menu di esportazione.
+F9 nasconde temporaneamente entrambi i pannelli. Premilo ancora per tornare
+alla disposizione iniziale. F11 controlla separatamente lo schermo intero.
+
+## Carte e sezioni dell’edizione
+
+Premi Ctrl+Maiusc+F9 per confrontare le cinque carte. Il modo chiaro o scuro si regola separatamente. La carta riguarda lo schermo e non cambia lo sfondo del libro esportato.
+
+Apri Sezioni editoriali. In Opera compila titolo e autore. In Copertina scegli l'immagine e verifica la destinazione PDF. In Sezioni espandi una voce, inserisci il testo e scegli PDF, EPUB o entrambi. Le sezioni vuote vengono ignorate. L'ordine è prestabilito. In Edizione imposta lingua, dati dell'ebook e profilo tipografico. Il profilo regola famiglia e corpo per i PDF. Per formato e margini usa Impostazione pagina. Salva il progetto prima di chiudere.
+
+Per i documenti installa fonts-freefont-ttf. FreeSerif, FreeSans e FreeMono sono disponibili come alternative. Ricontrolla le interruzioni di pagina nei progetti convertiti e i simboli poco comuni. Il lettore EPUB può usare caratteri propri.
+
+## Seguire la revisione del manoscritto
+
+Seleziona un capitolo. Sotto l’elenco, apri il pulsante che mostra il suo stato. Scegli Bozza, Da rivedere o Pronto. È una valutazione dell’autore. Modificare il testo non cambia automaticamente lo stato. I vecchi progetti partono da Bozza. Salva il file .rwr per mantenere le scelte. Usa una copia con le versioni precedenti, che potrebbero scartare gli stati.
+
+La barra Pronti conta i capitoli completati. Il pulsante Da rivedere passa al prossimo capitolo segnalato e riparte dall’inizio dopo l’ultimo. È visibile se almeno un capitolo richiede attenzione. Il controllo è indipendente dai suggerimenti di revisione F7.
+
+Sopra il foglio trovi le scorciatoie per carte e sezioni editoriali. La scrivania compare con spazio sufficiente. L’anteprima è una vista di lettura, la paginazione definitiva va verificata sul PDF. La durata di lettura è stimata a 200 parole al minuto sui capitoli, inclusi eventuali segni Markdown conteggiati come parole.
+
+## Leggibilità
+
+Apri Visualizza → Caratteri con Ctrl+Maiusc+K. La prima scelta regola il carattere a schermo e mostra un esempio alla dimensione corrente. La seconda riguarda il PDF. Il carattere di scrittura predefinito è Courier Prime. Le preferenze confermate in Caratteri hanno precedenza per tutti i progetti. Per ripristinare il monospaziato originale scegli Courier Prime. La dimensione salvata nel progetto viene rispettata. Barre e pannelli della finestra principale prendono la tinta della carta. Ametista, il tema predefinito nel chiaro e nello scuro, usa i colori comuni di RuscaLinux.
+
+## Scrivania
+
+L’area di scrittura parte in Courier Prime a 14 pt se non sono presenti preferenze o valori salvati. Il menu Libro raccoglie Sezioni editoriali, Impostazione pagina ed Esporta. Per regolare il corpo del PDF entra in Libro → Sezioni editoriali → Edizione e seleziona Personalizzato. Il valore iniziale è 14 pt. Nei progetti precedenti viene recuperato il corpo salvato. I profili come Romanzo continuano a usare la propria misura. Modificare la dimensione a schermo non cambia il corpo del PDF.
+
+Il riepilogo di avanzamento appare da due capitoli in poi. Il pulsante di stato sotto l’elenco offre anche i comandi di spostamento. Puoi usare Ctrl+Maiusc+Freccia su o giù.
+
+Le Note mostrano il titolo del capitolo corrente. La guida in grigio scompare quando inizi a lavorare e non viene salvata. Prossima nota passa al successivo capitolo annotato e torna al primo dopo l’ultimo. Il pulsante compare solo se esiste un altro capitolo con appunti. Salva il progetto per conservare le note.
+
+## Tipografia originale
+
+Premi Ctrl+Maiusc+K. Cerca Courier Prime nella prima tendina ed EB Garamond nella seconda. I caratteri inclusi sono nelle quattro varianti originali e i testi OFL sono nella cartella assets. A schermo il corpo iniziale è 14 pt. Le preferenze esplicite restano valide. Le impostazioni GNU implicite delle precedenti prove tornano a Courier Prime.
+
+In Libro → Sezioni editoriali → Edizione, i profili Romanzo, Saggio, Tascabile e Poesia usano EB Garamond. Manuale usa FreeSans. Personalizzato usa la seconda tendina e il corpo PDF scelto in Edizione. Verifica le interruzioni di pagina dei vecchi libri. L’EPUB suggerisce EB Garamond e il lettore può sostituirlo.
+
+Le tendine cercano le famiglie TrueType installate con stile normale. La scelta PDF richiede contorni statici e flag OS/2 fsType pari a zero per le varianti rilevate. Verifica la licenza e la disponibilità degli stili prima della pubblicazione. I font locali non sono aggiunti al progetto o al pacchetto del programma.
+
+## Aggiornamento 0.9
+
+### Progetti precedenti
+
+Apri direttamente il file .rwr. Il programma legge i capitoli e le note numerati anche se usano estensioni diverse (.md e .txt). Al salvataggio li registra nel formato corrente. Se trova testi in conflitto per lo stesso capitolo o metadati illeggibili, interrompe l’apertura. Conserva l’originale per il recupero.
+
+Alla prima sovrascrittura dopo l’apertura viene creata una copia accanto al progetto, per esempio Libro.rwr.bak. Se esiste già, vengono usati .bak.1, .bak.2 e così via: il numero più alto è la copia più recente. Si tengono le ultime 5 copie, le più vecchie si eliminano a salvataggio riuscito. Se la copia fallisce la sovrascrittura si interrompe. Per recuperare una versione, duplicala con un nome nuovo come Libro-recuperato.rwr e aprila. Le copie occupano spazio e contengono il manoscritto completo. Una vecchia versione del programma potrebbe perdere i campi più recenti se salva di nuovo il progetto.
+
+### Finestra e lettura
+
+Da 1200 pixel logici puoi tenere aperti Capitoli e Note insieme. Fra 800 e 1199 puoi alternarli. Sotto 800 si aprono sopra al testo. Sotto 960 trovi lingua e corpo nel menu della barra inferiore. Ridimensiona la finestra e verifica che le preferenze della vista ampia rimangano disponibili.
+
+Le cinque carte sono Ametista, Classico, Avorio, Salvia e Mezzanotte. Ognuna ha una variante chiara e una scura. Le preferenze Pergamena e Grafite passano rispettivamente ad Avorio e Classico. In assenza di preferenze si parte da Avorio in chiaro e Mezzanotte in scuro. Il corpo iniziale di Courier Prime è 14 pt. Il corpo di lettura è indipendente dal PDF.
+
+## Aggiornamento 0.10
+
+### Versioni del capitolo
+
+Apri La banchina nel libro Maree. In Libro → Versioni del capitolo seleziona la prima stesura e leggi l’anteprima. Ripristina solo dopo aver verificato testo e note. Prima del ripristino il programma conserva la versione corrente. Puoi così tornare sui tuoi passi. Per creare una versione a mano scegli un nome e premi Crea versione. Salva il progetto con Ctrl+S.
+
+Le versioni riguardano il testo Markdown e le note del capitolo. Titoli personalizzati, stato, immagini e impaginazione restano quelli del progetto corrente. Usa una copia completa per conservare anche questi elementi. Le versioni occupano spazio fino a quando le elimini con il cestino. Eliminando il capitolo elimini anche le sue versioni e osservazioni.
+
+### Osservazioni editoriali
+
+Seleziona un brano, poi apri Libro → Osservazioni editoriali. Scrivi un promemoria e scegli Aggiungi. Puoi anche usare il segnalibro di una segnalazione riferita a un capitolo nel pannello Revisione. La citazione conserva i primi 500 caratteri del brano al momento della creazione. Rimane invariata se modifichi il testo. Segna l’osservazione come risolta oppure riaprila. Salva con Ctrl+S. Ogni correzione al manoscritto rimane a tua discrezione.
+
+### Compatibilità e riservatezza
+
+Il contenitore resta TAR.GZ. Le voci facoltative revisions.json ed editorial.json hanno un identificatore di formato interno e usano rw_chapter_id in meta.json → parts per seguire i capitoli spostati. Gli archivi senza queste funzioni continuano a usare la struttura precedente. Stili e pagina restano nei metadati esistenti.
+
+Il file .rwr e i suoi backup possono contenere stesure scartate e osservazioni private. Prima di condividerli controlla il contenuto. Per la sola lettura invia il PDF o l’EPUB. Per le versioni precedenti del programma usa una copia: leggono il testo corrente, ma al salvataggio possono scartare versioni e osservazioni.
+
+## Aggiornamento 0.11
+
+### Revisione guidata con modello locale
+
+Per provare il kit chiudi RuscaWriter e avvia `bash PROVA.sh --editor` nella cartella kit. Il programma apre un esempio con errori intenzionali. Servono ruscallama-engine e un modello GGUF già importato con RuscaModels. Il kit usa preferenze proprie e, in questa modalità, registra i percorsi locali dei modelli nella nuova cartella di prova. Il modello non è incluso.
+
+1. Premi Ctrl+, e scegli il modello in Preferenze → Editor. Apri la scheda Editor nel pannello destro.
+2. Scegli Correzione di bozze e premi Revisione guidata. Nell’esempio verifica se rileva il disaccordo in «Le finestre era aperte». Non tutti i modelli rilevano gli stessi problemi.
+3. Usa Vai al passo per verificare la citazione. Il segnalibro conserva il rilievo in Libro → Osservazioni editoriali. Salva con Ctrl+S. Fatto attenua temporaneamente la scheda. Solo l’autore interviene sul testo.
+4. Per esaminare un singolo passaggio selezionalo e attiva Solo selezione. Se manca la selezione, il comando si ferma. Il profilo e la casella valgono solo per Revisione guidata.
+
+Narrativa cerca incoerenze di voce, tempo e punto di vista. Saggistica cerca passaggi logici e affermazioni da documentare. Il modello non consulta fonti. I brani vengono letti separatamente, quindi le contraddizioni tra blocchi possono sfuggire.
+
+Il programma divide il Markdown in blocchi fino a 3600 caratteri, verifica le citazioni letterali univoche nel blocco e scarta le riscritture riconoscibili. Con Saggistica, il profilo iniziale, ogni blocco è letto come nelle Note dell’editor: la Revisione sceglie prima le regole e gli esempi da dare al modello, e non c’è un secondo giudizio. Con Correzione di bozze e Narrativa il programma chiede allo stesso modello un secondo giudizio sui candidati validi: è un filtro, non una conferma indipendente, e lascia fino a quattro note per blocco. Le note sono al massimo 60 in tutto. I blocchi con risposta non interpretabile sono indicati separatamente. Ferma annulla il lavoro in corso. Se modifichi il capitolo durante la lettura, ripeti l’analisi.
+
+Il modello locale riceve il brano in esame, le istruzioni e, al secondo passaggio, le segnalazioni candidate. Con Saggistica riceve anche il titolo, la tesi, il lettore e lo scopo della parte. Il Markdown può contenere note a piè di pagina o commenti in linea. Le note del pannello laterale e le versioni precedenti non vengono inviate. Le osservazioni conservate sono incluse nel file .rwr e nei backup.
+
+### Coerenza del saggio
+
+Nei saggi, con un modello scelto in Preferenze → Editor, la pagina Editor ha anche **Coerenza del saggio**. Legge tutte le parti e controlla due cose: se uno stesso termine è definito in due modi in parti diverse, e se l’ultima parte risponde alla domanda e alla tesi della Scheda o sostiene il contrario. Non cerca le altre contraddizioni fra le parti (date, quantità, conclusioni troppo larghe): nelle prove il modello sbagliava troppo spesso. Rileggile tu. Per un passo solo resta la Revisione guidata.
+
+1. Scrivi almeno due parti. Domanda e tesi nella Scheda non sono obbligatorie, ma senza non si possono confrontare.
+2. Premi Coerenza del saggio. L’avanzamento conta prima le letture, poi i confronti. Un saggio lungo richiede diversi minuti. Ferma interrompe.
+3. Ogni rilievo mostra i due passi. Vai al passo li seleziona nel testo, il segnalibro conserva il rilievo in Libro o Saggio → Osservazioni editoriali, Ignora lo toglie dalla pagina.
+4. Se cambi il testo, la Scheda o l’ordine delle parti, i rilievi restano leggibili ma i collegamenti si spengono. Ripeti la verifica: finché il programma resta aperto rilegge solo le parti cambiate.
+
+Il programma tiene solo i passi che ritrova nel testo e scarta i rilievi che non indicano due parti diverse. I rilievi restano domande: il modello può sbagliare, e «nessun contrasto trovato» non dimostra che il saggio sia coerente. Le parti che non è riuscito a leggere sono elencate. Le note private, le versioni e le osservazioni non vengono lette. Il modello non controlla le fonti.
+
+## Aggiornamento 0.14
+
+Dopo un punto e uno spazio, digitando «è» ottieni «È». Le frasi incollate restano invariate.
+
+### Genera la prima di copertina
+
+Scegli Libro → Sezioni editoriali → Copertina → Genera. Serve python3-pil. Per una copertina già completa usa invece Allega nella scheda Copertina.
+
+Solo testo propone una cornice Essenziale. Scegli Doppia, Letteraria con fregi, oppure Nessuna. I quattro stili illustrati richiedono un’immagine PNG, JPEG o WebP. Classica la incornicia sopra il titolo. Editoriale la dispone nella metà inferiore. Contemporanea usa fasce per il testo su una foto a tutta pagina. Fotografica sovrappone i testi alla foto con una sfumatura per la leggibilità.
+
+Con Scegli carica una tua immagine. Regola zoom, posizione orizzontale e verticale e luminosità guardando l’anteprima. Puoi muovere la fotografia lungo gli assi dove c’è spazio di ritaglio. Aumenta lo zoom per creare più spazio. Ripristina immagine riporta i cursori ai valori iniziali. Togli disabilita la conferma finché non scegli una nuova foto o torni a Solo testo.
+
+Miniatura mostra la resa a dimensioni ridotte. Per la stampa controlla l’avviso sotto 300 ppi effettivi dopo il ritaglio. Per i fondi uniformi compare anche un avviso se il contrasto è inferiore a 4,5 a 1. Verifica visivamente il testo sulle fotografie. Usa come copertina trasferisce il risultato alle sezioni editoriali. Conferma le sezioni e salva con Ctrl+S.
+
+Il progetto conserva il PNG finale RGB a 300 DPI. Conserva a parte la foto originale. Il generatore produce solo la prima di copertina, senza dorso, retro o abbondanze. Le immagini già salvate nei progetti precedenti restano invariate fino alla sostituzione.
+
+## Aggiornamento 0.15
+
+Menu principale → Salva con nome… (Ctrl+Maiusc+S) apre il selettore anche se il progetto è già su disco. Scegli un nome diverso o un’altra cartella. L’estensione .rwr è automatica. Da quel momento Ctrl+S e il salvataggio automatico seguono la nuova copia. L’originale resta invariato se la destinazione è diversa. Il titolo nella Scheda del saggio rimane indipendente dal nome del file. Passa il puntatore sul titolo della finestra per leggere il percorso.
+
+Nel saggio breve fai clic su Guida per aprire o richiudere i suggerimenti. F9 richiude i dettagli. Nella Scheda imposta la lunghezza totale. Ripartisci propone di dividere le parole ancora da assegnare tra le parti con obiettivo zero. Le quantità già impostate restano invariate. Se la somma supera il totale compare un avviso. Il numero di parole ancora da scrivere si basa sul testo effettivo. Il menu Saggio contiene le azioni editoriali del menu Libro.

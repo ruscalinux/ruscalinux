@@ -89,12 +89,12 @@ def run_checks(win):
     print("\n== Temi ==")
     check("un tema vecchio salvato (giada) diventa Classico",
           win.theme_family == rw_model.THEME_CLASSICO)
-    check("due temi nel menu", len(rw_model.THEMES) == 2)
+    check("cinque temi nel menu", len(rw_model.THEMES) == 5)
     for code in rw_model.THEMES:
         win.on_theme_family(code)
         check(f"{code}: tema applicato e ricordato",
               win.theme_family == code
-              and win.settings["theme_family"] == code)
+              and win.settings["paper_dark" if win.dark_mode else "paper_light"] == code)
 
     print("\n== Aspetto ==")
     win.on_appearance("dark")
@@ -110,6 +110,35 @@ def run_checks(win):
     check("l'azione del menu mostra l'aspetto scelto",
           win._appearance_action.get_state().get_string() == "auto")
     win.on_appearance("light")
+
+    print("\n== Barra di scorrimento dei dialoghi ==")
+
+    def scrollers(widget):
+        if isinstance(widget, Gtk.ScrolledWindow):
+            yield widget
+        child = widget.get_first_child()
+        while child is not None:
+            yield from scrollers(child)
+            child = child.get_next_sibling()
+
+    def content_gap(scroller):
+        """Spazio fra il contenuto e il bordo destro dell'area che scorre."""
+        content = scroller.get_child()
+        if isinstance(content, Gtk.Viewport):
+            content = content.get_child()
+        ok, r = content.compute_bounds(scroller)
+        return scroller.get_width() - (r.get_x() + r.get_width()) if ok else -1
+
+    win._cover_generator_dialog(lambda *_a: None)
+    pump(600)
+    cover = win.get_visible_dialog()
+    # la prima area con la sola barra verticale è la colonna dei campi; le
+    # altre sono le tendine dei menu
+    gap = next((content_gap(s) for s in scrollers(cover)
+                if s.get_policy()[0] == Gtk.PolicyType.NEVER), -1)
+    check(f"copertina: la barra non copre i campi ({gap:.0f} px)", gap >= 16)
+    cover.force_close()
+    pump(300)
 
     print("\n== Impostazione pagina ==")
     win._page_setup_dialog(for_export=False)

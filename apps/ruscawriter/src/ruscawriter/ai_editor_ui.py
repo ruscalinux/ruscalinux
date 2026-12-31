@@ -50,6 +50,7 @@ gi.require_version("Adw", "1")
 from gi.repository import Adw, GLib, Gtk, Pango  # noqa: E402
 
 from . import ai_editor as ae
+from . import editorial_agent, history
 from . import editor_guide  # noqa: E402
 from .model import block_start_line  # noqa: E402
 
@@ -157,6 +158,7 @@ class AiEditorMixin:
         self._ed_engine = None
         self._ed_stop_event = None
         self._ed_busy = False
+        self._coh_reset()
         page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12,
                        margin_start=12, margin_end=12, margin_top=12,
                        margin_bottom=12)
@@ -165,7 +167,23 @@ class AiEditorMixin:
         hint.add_css_class("caption")
         page.append(hint)
         self.ed_buttons = {}
-        for kind, label, sub in ACTIONS:
+        self.ed_profile = Gtk.ComboBoxText()
+        for key,label in zip(editorial_agent.PROFILES,
+                (self.t("st_prof_essay"),self.t("st_prof_proof"),self.t("st_prof_fiction"))):
+            self.ed_profile.append(key,label)
+        self.ed_profile.set_active(0)
+        self.ed_profile.update_property([Gtk.AccessibleProperty.LABEL], [self.t("st_profile")])
+        page.append(self.ed_profile)
+        self.ed_selection = Gtk.CheckButton(label=self.t("st_sel_only"))
+        page.append(self.ed_selection)
+        run = Gtk.Button(label=self.t("st_guided"))
+        run.add_css_class("suggested-action")
+        run.connect("clicked",lambda *_: self._ed_ask("agent"))
+        page.append(run)
+        self.ed_buttons["agent"] = run
+        page.append(Gtk.Separator())
+
+        def action_button(kind, label, sub, action):
             b = Gtk.Button()
             box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
             t = Gtk.Label(label=self.t(label), xalign=0, wrap=True)
@@ -177,9 +195,13 @@ class AiEditorMixin:
             box.append(s)
             b.set_child(box)
             b.update_property([Gtk.AccessibleProperty.LABEL], [self.t(label)])
-            b.connect("clicked", lambda _b, k=kind: self._ed_ask(k))
+            b.connect("clicked", lambda _b: action())
             page.append(b)
             self.ed_buttons[kind] = b
+        # tutto il saggio; le altre domande guardano una parte alla volta
+        action_button("coherence", "coh_title", "coh_sub", self._ed_coherence)
+        for kind, label, sub in ACTIONS:
+            action_button(kind, label, sub, lambda k=kind: self._ed_ask(k))
         status = Gtk.Box(spacing=8)
         self.ed_spinner = Gtk.Spinner()
         status.append(self.ed_spinner)
@@ -209,6 +231,11 @@ class AiEditorMixin:
         if not on and self.right_stack.get_visible_child_name() == "editor_ai":
             self.right_stack.set_visible_child_name("notes")
         self.ed_buttons["objection"].set_visible(self.project.is_essay())
+        self.ed_buttons["coherence"].set_visible(self.project.is_essay())
+        if self._coh_signature is not None:
+            # altro progetto (o altra lingua): i rilievi di prima non valgono
+            self._ed_clear()
+            self._ed_show_status("", False)
 
     # ---- motore -----------------------------------------------------------------
     def _ed_engine_new(self):
@@ -291,15 +318,36 @@ class AiEditorMixin:
                 "thesis": sheet["thesis"] if essay else "",
                 "title": self.project.essay_title() if essay else self._chapter_title(ch),
                 "reader": sheet["reader"] if essay else "general"}
+        coverage = {}
+        args["coverage"] = coverage
         paras = []
-        if kind == "summaries":
-            paras = ae.paragraphs(ch.text)
+        guided = kind == "agent"
+        report = {}
+        context = {k: args[k] for k in ("thesis", "title", "reader")}
+        context["purpose"] = getattr(ch, "purpose", "") or ""
+        if guided:
+            kind = "notes"
+            profile = self.ed_profile.get_active_id()
+            selected = self.ed_selection.get_active()
+            bounds = self.text_buffer.get_selection_bounds() if selected else None
+            if selected and not bounds:
+                self._ed_show_status(self.t("st_select_first"),False)
+                return
+            a,b = (tuple(x.get_offset() for x in bounds) if bounds else (0,len(ch.text)))
+            passage = ch.text[a:b]
+            if not passage.strip():
+                self._ed_show_status(self.t("ed_empty"),False)
+                return
+        elif kind == "summaries":
+            all_paras = ae.paragraphs(ch.text, limit=None)
+            paras = all_paras[:ae.MAX_PARAGRAPHS]
+            coverage["limited"] = len(all_paras) > len(paras)
             if not paras:
                 self._ed_show_status(self.t("ed_empty"), False)
                 return
             args["paras"] = [p for _b, p in paras]
         elif kind in ("notes", "assessment"):
-            args["text"] = ae.part_plain(ch.text)
+            args["text"] = "\n\n".join(p for _,p in ae.paragraphs(ch.text,limit=None))
             if not args["text"].strip():
                 self._ed_show_status(self.t("ed_empty"), False)
                 return
@@ -320,13 +368,29 @@ class AiEditorMixin:
         self._ed_stop_event = stop
         engine = self._ed_engine
         source_snapshot = ch.text
+        self._ed_clear()
+        self._ed_rows = []
+        invalid = (self.t("st_invalid_reply"))
+
+        def progress(i,total):
+            def update():
+                if self._ed_stop_event is stop and not stop.is_set():
+                    msg = self.t("st_block", a=i, b=total)
+                    self._ed_show_status(msg,True)
+                return False
+            GLib.idle_add(update)
 
         def work():
             try:
                 if not engine.wait_ready(stop):
                     raise RuntimeError(self.t("ed_failed"))
-                GLib.idle_add(self._ed_show_status, self.t("ed_reading"), True)
-                result = ("ok", ae.ask(engine, kind, stop=stop, **args))
+                if guided:
+                    result = ("ok", editorial_agent.review(engine,passage,profile,args["lang"],
+                                                           stop,progress,report,offset=a,context=context))
+                else:
+                    result = ("ok", ae.ask(engine, kind, stop=stop, **args))
+            except ae.InvalidEditorResponse:
+                result = ("error", invalid)
             except Exception as err:
                 result = ("error", self._ed_error_text(err))
             if stop.is_set():
@@ -334,7 +398,31 @@ class AiEditorMixin:
             return result
 
         def finish(result):
+            if self._ed_stop_event is not stop:
+                return False
+            if stop.is_set():
+                result = ("stopped",None)
+            if result[0] == "ok":
+                self._commit_current()
+                if (ci >= len(self.project.chapters) or self.project.chapters[ci] is not ch
+                        or ch.text != source_snapshot):
+                    result = ("error", self.t("st_text_changed"))
             self._ed_done(kind, ci, paras, source_snapshot, result)
+            if guided and result[0]=="ok":
+                bits = [self.t("st_selection" if selected else "menu_edit"),
+                        self.t("st_blocks_done", a=report["processed"], b=report["total"]),
+                        self.t("st_notes_n", n=len(result[1][0]))]
+                if report["failed"]:
+                    bits.append(self.t("st_invalid_n", n=report["failed"]))
+                if report["hidden"]:
+                    bits.append(self.t("st_more_notes_n", n=report["hidden"]))
+                msg = " · ".join(str(bit) for bit in bits)
+                self._ed_show_status(msg,False)
+            if result[0] == "ok" and (coverage.get("limited") or coverage.get("clipped")):
+                msg = (self.t("st_partial"))
+                if coverage.get("clipped") and not coverage.get("limited"):
+                    msg += f" {coverage['sent']} / {coverage['total']}"
+                self._ed_show_status(msg, False)
             return False
 
         if getattr(self, "_ed_sync", False):
@@ -345,6 +433,8 @@ class AiEditorMixin:
 
     def _ed_set_busy(self, busy):
         self._ed_busy = busy
+        self.ed_profile.set_sensitive(not busy)
+        self.ed_selection.set_sensitive(not busy)
         for b in self.ed_buttons.values():
             b.set_sensitive(not busy)
         self.ed_stop_button.set_visible(busy)
@@ -372,7 +462,9 @@ class AiEditorMixin:
         dropped = 0
         if kind in ("notes", "assessment"):
             payload, dropped = payload
-        if kind == "notes" and not payload:
+        if kind == "notes" and not payload and dropped:
+            self._ed_show_status(self.t("st_no_valid_notes"), False)
+        elif kind == "notes" and not payload:
             self._ed_show_status(self.t("ed_no_notes"), False)
         elif kind == "assessment" and not (payload["priorities"] or payload["strengths"]
                                            or payload["verdict"]):
@@ -383,6 +475,7 @@ class AiEditorMixin:
 
     # ---- risultati ---------------------------------------------------------------
     def _ed_clear(self):
+        self._coh_reset()
         child = self.ed_results.get_first_child()
         while child is not None:
             nxt = child.get_next_sibling()
@@ -474,10 +567,41 @@ class AiEditorMixin:
                                wrap_mode=Pango.WrapMode.WORD_CHAR)
             advice.add_css_class("rw-advice")
             card.append(advice)
+        chapter = self.project.chapters[ci]
+        original = chapter.text
+        def checked():
+            self._commit_current()
+            if chapter not in self.project.chapters or chapter.text != original:
+                self.toast(self.t("st_text_changed"))
+                return False
+            return True
+
+        def visit():
+            if checked():
+                self._ed_goto_note(self.project.chapters.index(chapter), n)
+
+        def remember(button):
+            if not checked():
+                return
+            message = n["question"] + (" — " + n["advice"] if n.get("advice") else "")
+            try:
+                history.annotate(self.project,chapter,message,original[n["start"]:n["end"]])
+            except ValueError as exc:
+                self._error(str(exc))
+                return
+            self._mark_dirty()
+            button.set_sensitive(False)
+            self.toast(self.t("st_comment_saved"))
+
+        pin = Gtk.Button.new_from_icon_name("bookmark-new-symbolic")
+        pin.set_tooltip_text(self.t("st_save_comment"))
+        pin.add_css_class("flat")
+        pin.connect("clicked",remember)
+        top.append(pin)
         actions = Gtk.Box(spacing=6)
         go = Gtk.Button(label=self.t("ed_goto"))
         go.add_css_class("flat")
-        go.connect("clicked", lambda _b: self._ed_goto_note(ci, n))
+        go.connect("clicked", lambda _b: visit())
         actions.append(go)
         done = Gtk.ToggleButton(label=self.t("ed_mark_done"))
         done.add_css_class("flat")
@@ -487,7 +611,7 @@ class AiEditorMixin:
         card._rw_note = n
         card._rw_advice = advice
         card._rw_done = done
-        card._rw_goto = lambda: self._ed_goto_note(ci, n)
+        card._rw_goto = visit
         return card
 
     def _ed_note_done(self, card, button):
@@ -547,7 +671,10 @@ class AiEditorMixin:
         if not (0 <= ci < len(self.project.chapters)):
             return
         self._ed_open_chapter(ci)
-        pos = ae.find_quote(self.project.chapters[ci].text, note["quote"])
+        text = self.project.chapters[ci].text
+        pos = (note["start"],note["end"]) if text[note["start"]:note["end"]]==note["quote"] else ae.find_quote(text,note["quote"])
+        if self._layout_mode=="small":
+            self.drawer.set_show_sidebar(False)
         if pos is None:
             self.toast(self.t("ed_quote_gone"))
             return

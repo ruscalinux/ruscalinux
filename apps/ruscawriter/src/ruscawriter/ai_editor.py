@@ -227,7 +227,7 @@ def plain_text(src):
     return " ".join(plain.split())
 
 
-def paragraphs(text):
+def paragraphs(text, limit=MAX_PARAGRAPHS):
     """I paragrafi di una parte come testo semplice, con l'indice di blocco
     per tornarci."""
     out = []
@@ -242,7 +242,7 @@ def paragraphs(text):
         plain = plain_text(src)
         if plain:
             out.append((bi, plain))
-    return out[:MAX_PARAGRAPHS]
+    return out[:limit]
 
 
 def part_plain(text):
@@ -257,7 +257,7 @@ def _clip(text, limit=MAX_INPUT_CHARS):
 
 
 def request(kind, lang, text="", paras=(), thesis="", title="", purpose="",
-            reader="general", guide=None):
+            reader="general", guide=None, coverage=None):
     """Il corpo della richiesta per llama-server (chat OpenAI). Per
     "summaries" servono paras (testi dei paragrafi), per gli altri text.
     guide (editor_guide.build) aggiunge, per "notes" e "assessment", le
@@ -281,7 +281,11 @@ def request(kind, lang, text="", paras=(), thesis="", title="", purpose="",
                  + sum(len(f) for f in guide.get("findings", []))
                  + (sum(len(p) + len(json.dumps(n, ensure_ascii=False)) + 900
                         for p, n in guide.get("examples", [])) if kind == "notes" else 0))
+    total = len(body)
     body, clipped = _clip(body, max(4000, room))
+    if coverage is not None:
+        coverage.update(clipped=clipped, total=total,
+                        sent=len(body.removesuffix(" […]")) if clipped else total)
     head = []
     if title:
         head.append(("Titolo: " if it else "Title: ") + title)
@@ -359,13 +363,13 @@ def read_items(raw, expected=None):
 def rewrite_like(remark, source):
     """True se un'osservazione propone testo invece di indicare che cosa
     fare: una formula come «potresti scrivere» o «per esempio: "…"», o una
-    frase fra virgolette di almeno 6 parole che nel testo non c'è."""
+    citazione isolata o di almeno 6 parole che nel testo non c'è."""
     if _REWRITE_RE.search(remark or ""):
         return True
     src = _norm(source)
     for m in _QUOTED_RE.finditer(remark or ""):
         q = next(g for g in m.groups() if g)
-        if len(q.split()) >= 6 and _norm(q) not in src:
+        if (len(q.split()) >= 6 or m.group(0) == remark.strip()) and _norm(q) not in src:
             return True
     return False
 
@@ -491,13 +495,23 @@ def complete(engine, body, stop=None):
     return engine.chat(body)
 
 
+class InvalidEditorResponse(ValueError):
+    """The model did not return a readable editorial report."""
+
+
 def ask(engine, kind, lang, text="", paras=(), thesis="", title="", purpose="",
-        reader="general", source="", stop=None, guide=None):
+        reader="general", source="", stop=None, guide=None, coverage=None):
     """Fa la richiesta e restituisce il risultato: per "notes" (note,
     scartate), per "assessment" (giudizio, scartate), per gli altri
     l'elenco delle voci."""
-    body = request(kind, lang, text, paras, thesis, title, purpose, reader, guide)
+    body = request(kind, lang, text, paras, thesis, title, purpose, reader, guide, coverage)
     raw = complete(engine, body, stop)
+    if kind in ("notes", "assessment"):
+        parsed = _json_object(raw) or {}
+        fields = {"notes": list} if kind == "notes" else {
+            "strengths": list, "priorities": list, "verdict": str}
+        if not all(isinstance(parsed.get(k), t) for k, t in fields.items()):
+            raise InvalidEditorResponse()
     if kind == "notes":
         return read_notes(raw, source)
     if kind == "assessment":

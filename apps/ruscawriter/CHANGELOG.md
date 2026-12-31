@@ -5,9 +5,43 @@ in the `git log` of the RuscaLinux repository.
 
 One line per change.
 
----
-
 ## [Unreleased]
+
+- **Added** — *Essay coherence* in the Editor page: with a local model, finds
+  terms defined in two ways in different parts, and an ending that does not
+  answer the question and thesis in the Sheet
+- **Changed** — Amethyst, with the common RuscaLinux colours, is the default
+  theme in light and dark; a theme already chosen stays
+- **Changed** — in Classic, Ivory, Sage and Midnight the bars and panels take
+  the tint of the paper; the dark Amethyst page is plum instead of grey
+- **Changed** — the last 5 backup copies of a project are kept; before, one was
+  added at every opening, and after a thousand the project could not be saved
+- **Fixed** — the scroll bar no longer covers the fields in *Generate cover*,
+  *Editorial sections* and the Markdown guide
+- **Improved** — the header bar shows the tint of the theme; in dark Amethyst the
+  desk beside the sheet is deep plum; the notes sheet has clean round corners
+- **Improved** — *Guided review* starts from Non-fiction and reads with the
+  editor's rules and examples, block by block
+- **Added** — the new windows are translated into the 26 languages; the guide
+  *From draft to book* is in Italian and English
+- Add Save As and a collapsible essay guide. Allocate remaining target words on request.
+- Add optional frames and image-only graphic layouts with crop, brightness and print resolution checks.
+- Generate book-specific numbered artwork or choose type only.
+- Handle accented initials in GTK. Add three cover styles, subtitle, automatic contrast and 300 dpi PNG metadata.
+- Review a chapter or selection in blocks. Filter local model findings and bookmark them without changing the manuscript.
+- Capture and restore text and notes. Save review findings or comments per chapter.
+- Read mixed legacy notes and chapters. Keep the current book on load errors. Back up existing files before replacement.
+- Restored Courier Prime and EB Garamond from the original project, including OFL notices.
+- Added searchable system TrueType choices and PDF embedding checks.
+- Kept independent screen and print sizing and GNU alternatives.
+- Compact chapter navigation, Book menu and contextual notes with next-note navigation.
+- Softer side panels on light papers and deeper desk background in dark mode.
+- Chapter status, progress summary and navigation to the next chapter awaiting review.
+- Shared paper margins for preview and writing, unsaved indicator and reading time.
+- Prevent editing with no chapter selected.
+- Added a five-paper gallery with light and dark previews.
+- Added per-format editorial sections, book language, EPUB metadata and PDF profiles.
+- Switched document fonts to GNU FreeFont from Debian fonts-freefont-ttf.
 
 - **Improved** — the writing area: the text sits on a sheet laid on a
   desk, in the theme's colours; part title in a larger size; Review

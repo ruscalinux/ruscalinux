@@ -75,6 +75,30 @@ stampa quale sta usando.
   riscrittura, doppione);
 - **secondi_medi** per passo.
 
+## La coerenza del saggio
+
+`coerenza.py` misura «Coerenza del saggio» (`essay_coherence.py`) sui ventitré
+saggi brevi di `saggi.json`: tredici hanno un contrasto messo apposta fra parti
+lontane, dieci non ne hanno. I gruppi sono quattro, da «primo» a «quarto»:
+ognuno è stato scritto dopo le correzioni nate dalla prova precedente, quindi
+guarda soprattutto l'ultimo.
+
+```bash
+python3 coerenza.py controlla
+python3 coerenza.py esegui --giri 2                  # --gruppo terzo quarto per una parte
+python3 coerenza.py valuta RAPPORTO.json             # ricalcola, senza modello
+```
+
+RuscaWriter mostra solo i tipi di rilievo affidabili (un termine definito in due
+modi, un finale che non risponde): gli altri contrasti dei saggi si contano a
+parte come «non cercati».
+
+Conta i contrasti trovati, i rilievi fuori bersaglio, quelli sui saggi
+puliti, le parti da cui il modello non ha ricavato niente e il tempo. Il rapporto va in
+`~/.local/share/ruscawriter/banco/` e contiene anche le risposte grezze del
+modello: `valuta` le ripassa nei controlli del programma, utile quando si
+cambiano i controlli e non le istruzioni.
+
 ## Regole per chi modifica
 
 - Le note d'esempio della guida trattano **argomenti diversi** dai passi del

@@ -36,6 +36,8 @@ HTML, AZW3), oltre agli helper per le immagini allegate ai capitoli
 essere riusato da altri strumenti (script, conversioni batch, ecc.).
 """
 import os
+from . import publication as pub
+from .i18n import ASSETS_DIR
 import io
 import re
 import unicodedata
@@ -209,7 +211,7 @@ TEXT_BLOCK_MIN_H_RATIO = 0.45
 # righe da leggere comodamente: fra 45 e 75 battute (Bringhurst)
 CPL_COMFORT = (45, 75)
 # larghezza media di un carattere del corpo, in em: vale per i serif da
-# lettura (EB Garamond ~0,45), compresi gli spazi
+# lettura (FreeSerif ~0,45), compresi gli spazi
 AVG_CHAR_EM = 0.46
 
 MARGIN_PRESET_FORMAT = "format"         # i margini studiati per il formato
@@ -349,28 +351,28 @@ def which_margin_preset(page_size, margins):
             return preset
     return MARGIN_PRESET_CUSTOM
 
-TYPEWRITER_FAMILY = "Courier Prime"
-TYPEWRITER_FILE = "CourierPrime-Regular.ttf"
-# varianti per il rendering di grassetto/corsivo nel PDF
-TYPEWRITER_FILES = {
-    "regular":    "CourierPrime-Regular.ttf",
-    "bold":       "CourierPrime-Bold.ttf",
-    "italic":     "CourierPrime-Italic.ttf",
-    "bolditalic": "CourierPrime-BoldItalic.ttf",
-}
+FREEFONT_DIR = os.environ.get("RUSCA_FREEFONT_DIR", "/usr/share/fonts/truetype/freefont")
+def gnu_family(name):
+    italic = "Italic" if name == "FreeSerif" else "Oblique"
+    return {key: os.path.join(FREEFONT_DIR, name + suffix + ".ttf")
+            for key, suffix in (("regular", ""), ("bold", "Bold"),
+                                ("italic", italic), ("bolditalic", "Bold"+italic))}
 
-# Font serif da lettura per i documenti ESPORTATI (PDF in primis): EB Garamond,
-# un Garamond libero (licenza SIL Open Font License 1.1), molto più adatto a un
-# libro/romanzo del monospace Courier Prime usato nell'editor. È proporzionale,
-# quindi l'export PDF usa le larghezze reali dei glifi (widths_by_code).
+
+def bundled_family(prefix):
+    return {key: os.path.join(ASSETS_DIR, prefix + "-" + suffix + ".ttf")
+            for key, suffix in (("regular", "Regular"), ("bold", "Bold"),
+                                ("italic", "Italic"), ("bolditalic", "BoldItalic"))}
+
+
+TYPEWRITER_FAMILY = "Courier Prime"
+TYPEWRITER_FILES = bundled_family("CourierPrime")
+TYPEWRITER_FILE = TYPEWRITER_FILES["regular"]
 SERIF_FAMILY = "EB Garamond"
-SERIF_FILE = "EBGaramond-Regular.ttf"
-SERIF_FILES = {
-    "regular":    "EBGaramond-Regular.ttf",
-    "bold":       "EBGaramond-Bold.ttf",
-    "italic":     "EBGaramond-Italic.ttf",
-    "bolditalic": "EBGaramond-BoldItalic.ttf",
-}
+SERIF_FILES = bundled_family("EBGaramond")
+SERIF_FILE = SERIF_FILES["regular"]
+BOOK_FONTS = {TYPEWRITER_FAMILY: TYPEWRITER_FILES, SERIF_FAMILY: SERIF_FILES,
+              **{name: gnu_family(name) for name in ("FreeSerif", "FreeSans", "FreeMono")}}
 DEFAULT_FONT_SIZE = 14
 MIN_FONT_SIZE = 8
 MAX_FONT_SIZE = 48
@@ -402,7 +404,7 @@ def _text_width(s, font_size, advance1000=None, widths_by_code=None):
     """Larghezza del testo in punti.
 
     - widths_by_code: dict {codice WinAnsi -> larghezza in 1/1000 em} per i font
-      proporzionali incorporati (es. EB Garamond): usa la larghezza reale di
+      proporzionali incorporati (es. FreeSerif): usa la larghezza reale di
       ogni carattere. È il caso più preciso e ha la precedenza.
     - advance1000: larghezza fissa per glifo (font monospace, es. Courier).
     - altrimenti: metriche Times di ripiego."""
@@ -609,7 +611,7 @@ def read_ttf_metrics(path):
     """Legge le metriche essenziali di un TTF (solo libreria standard).
     Restituisce un dict con i dati per incorporarlo in un PDF, oppure None.
 
-    Per i font proporzionali (es. EB Garamond) estrae anche la larghezza di
+    Per i font proporzionali (es. FreeSerif) estrae anche la larghezza di
     ogni carattere nell'intervallo WinAnsi 32..255, in 'widths_by_code', cosi'
     l'impaginazione del PDF e l'array /Widths usano la larghezza reale di ogni
     glifo invece di una larghezza fissa (che andrebbe bene solo per i
@@ -758,14 +760,14 @@ def _to_winansi(s):
 
 
 # ---------------------------------------------------------------------------
-# EN: fallback fonts for the PDF. The book font (EB Garamond, Courier Prime)
+# EN: fallback fonts for the PDF. The book font (FreeSerif, FreeMono)
 #     has no emoji and few symbols: for each character it lacks, fontconfig
 #     finds a system font that has it, as typesetting programs do. Only
 #     TrueType fonts with real outlines can be embedded (colour bitmap emoji
 #     fonts cannot); a character no font can draw is left out rather than
 #     printed as "?". Invisible emoji helpers (variation selectors, joiners,
 #     skin tones) are never printed.
-# IT: font di riserva per il PDF. Il font del libro (EB Garamond, Courier
+# IT: font di riserva per il PDF. Il font del libro (FreeSerif, Courier
 #     Prime) non ha emoji e ha pochi simboli: per ogni carattere che manca,
 #     fontconfig trova un font del sistema che lo contiene, come fanno i
 #     programmi di impaginazione. Si incorporano solo font TrueType con
@@ -833,6 +835,25 @@ def _fontconfig_files(cp):
     return files
 
 
+def missing_print_characters(project, primary=None):
+    """Preflight common missing Unicode code points before either PDF export."""
+    texts = [project.title or ""]
+    for title, body in pub.pdf_parts(project, project._ordered_chapters()):
+        texts.extend((title, body))
+    for name, lines in (("front", project._front_lines()), ("colophon", project._colophon_lines()),
+                        ("cover", project.cover_lines_with_roles())):
+        if pub.included(project, name, "pdf"):
+            texts.extend(t for t, role in lines)
+    points = {ord(ch) for s in texts for ch in set(s) if ord(ch) > 126 and not _is_invisible_mark(ord(ch))}
+    for files in ([primary] if primary else []) + list(BOOK_FONTS.values()):
+        if not points:
+            break
+        metrics = _outline_font_metrics(files["regular"])
+        if metrics:
+            points.difference_update(metrics["uni2gid"])
+    return [chr(cp) for cp in sorted(points)]
+
+
 def pdf_fallback_fonts(primary, texts):
     """EN/IT: (char -> index of the fallback font, list of fallback metrics,
     set of invisible or undrawable chars). primary = metrics of the book
@@ -840,7 +861,7 @@ def pdf_fallback_fonts(primary, texts):
     have = primary.get("uni2gid", {})
     chars = {ch for t in texts for ch in t if ord(ch) >= 32}
     # i segni invisibili e le lettere delle bandiere si omettono anche se il
-    # font del libro li ha (EB Garamond ha le lettere regionali in riquadro)
+    # font del libro li ha (FreeSerif ha le lettere regionali in riquadro)
     drop = {ch for ch in chars if _is_invisible_mark(ord(ch))}
     missing = sorted(ch for ch in chars - drop if ord(ch) not in have)
     use, fonts = {}, []
@@ -848,7 +869,7 @@ def pdf_fallback_fonts(primary, texts):
         cp = ord(ch)
         idx = next((i for i, m in enumerate(fonts) if cp in m["uni2gid"]), None)
         if idx is None and len(fonts) < _FALLBACK_MAX_FONTS:
-            for path in _fontconfig_files(cp):
+            for path in (f["regular"] for f in BOOK_FONTS.values()):
                 m = _outline_font_metrics(path)
                 if m and cp in m["uni2gid"]:
                     fonts.append(m)
@@ -2235,10 +2256,10 @@ COVER_DEFAULT_FORMAT = "A5"
 
 # EN/IT: palette proposta dal generatore / palette offered by the generator
 COVER_COLORS = [
-    "#c98274", "#8d9e7e", "#7d8ba3", "#c4a94f", "#a2705f", "#6f6f78",
+    "#f5ebd6", "#15394a", "#203e36", "#ead2b1", "#592b39", "#c98274",
     "#d9c9a8", "#3f4a3c", "#8e5b6e", "#2e3440", "#e0ded6", "#b3462f",
 ]
-COVER_DEFAULT_COLOR = "#c98274"
+COVER_DEFAULT_COLOR = "#f5ebd6"
 COVER_TEXT_COLORS = ["#111111", "#ffffff"]
 
 # EN: preview vs final resolution (dots per inch). The preview stays small so
@@ -2280,180 +2301,45 @@ def _hex_to_rgb(value, fallback=(201, 130, 116)):
 def render_cover_image(fmt_key=COVER_DEFAULT_FORMAT, dpi=COVER_EXPORT_DPI,
                        bg_color=COVER_DEFAULT_COLOR, text_color="#111111",
                        author="", title="", publisher="",
-                       image_bytes=None, out_format="png", font_dir=None):
-    """EN: Draw a book cover and return the image bytes (PNG by default).
-
-    The layout follows a classic typographic scheme: a coloured ground, a
-    double rule frame, the author in tracked capitals at the top, a picture
-    box in the middle (cropped like CSS 'object-fit: cover'), the title in
-    large capitals and the publisher at the foot under a short ornamental
-    rule. Every measure is proportional to the cover width, so the result is
-    identical at preview resolution and at print resolution.
-
-    font_dir : folder holding the bundled EB Garamond .ttf files (the caller
-    passes assets/, so this module keeps needing no path logic of its own).
-
-    Returns None if Pillow is missing (see cover_generator_available()).
-
-    IT: Disegna una copertina e restituisce i byte dell'immagine (PNG per
-    impostazione predefinita).
-
-    L'impaginazione segue uno schema tipografico classico: fondo colorato,
-    cornice a doppio filetto, autore in maiuscoletto spaziato in alto,
-    riquadro per l'immagine al centro (ritagliata come 'object-fit: cover'
-    del CSS), titolo in maiuscole grandi ed editore in basso sotto un breve
-    filetto ornamentale. Ogni misura e' proporzionale alla larghezza, cosi' il
-    risultato e' identico in anteprima e in stampa.
-
-    Restituisce None se Pillow non c'e' (vedi cover_generator_available())."""
-    try:
-        from PIL import Image, ImageDraw, ImageFont
-    except Exception:
+                       image_bytes=None, out_format="png", font_dir=None,
+                       subtitle="", style=None, frame="single",
+                       zoom=1., pan_x=.5, pan_y=.5, brightness=1., info=None):
+    """Generate a front cover, with optional illustration, in trim dimensions."""
+    if not cover_generator_available():
         return None
-
+    from .cover_art import compose,luminance
+    if style is None:
+        style = "classic" if image_format(image_bytes) else "type"
+    style = {"horizon":"editorial","studio":"editorial"}.get(style,style)
+    if info is not None:
+        info.clear()
     spec = COVER_FORMATS.get(fmt_key) or COVER_FORMATS[COVER_DEFAULT_FORMAT]
     W = max(1, int(round(spec["w_cm"] / 2.54 * dpi)))
     H = max(1, int(round(spec["h_cm"] / 2.54 * dpi)))
 
     bg_rgb = _hex_to_rgb(bg_color)
     txt_rgb = _hex_to_rgb(text_color, (17, 17, 17))
-    # filetti dello stesso colore del testo (bianchi su fondo scuro)
-    rule_rgb = (255, 255, 255) if sum(txt_rgb) > 380 else (0, 0, 0)
-
-    img = Image.new("RGB", (W, H), bg_rgb)
-    d = ImageDraw.Draw(img)
-
-    # unita' proporzionale: 1% della larghezza (il "cqw" dei CSS container)
-    cqw = W / 100.0
-
-    def _font(filename, size_px):
-        """Carica un font del progetto; ripiega sul font di sistema."""
-        try:
-            path = os.path.join(font_dir, filename) if font_dir else filename
-            return ImageFont.truetype(path, max(1, int(round(size_px))))
-        except Exception:
-            try:
-                return ImageFont.load_default(max(1, int(round(size_px))))
-            except Exception:
-                return ImageFont.load_default()
-
-    def _tracked(text_s, y, fnt, tracking, cx, fill):
-        """Testo centrato con spaziatura tra le lettere (letter-spacing)."""
-        if not text_s:
-            return
-        widths = [d.textlength(ch, font=fnt) for ch in text_s]
-        total = sum(widths) + tracking * max(0, len(text_s) - 1)
-        x = cx - total / 2.0
-        for ch, w in zip(text_s, widths):
-            d.text((x, y), ch, font=fnt, fill=fill)
-            x += w + tracking
-
-    # --- cornice a doppio filetto ---
-    pad = 0.042 * W
-    thick = max(1, int(round(0.42 * cqw)))
-    thin = max(1, int(round(0.16 * cqw)))
-    gap = 1.5 * cqw
-    fx0, fy0, fx1, fy1 = pad, pad, W - pad, H - pad
-    d.rectangle([fx0, fy0, fx1, fy1], outline=rule_rgb, width=thick)
-    d.rectangle([fx0 + gap, fy0 + gap, fx1 - gap, fy1 - gap],
-                outline=rule_rgb, width=thin)
-
-    # --- area di testo interna ---
-    inner_w = fx1 - fx0
-    ix0 = fx0 + 0.065 * inner_w
-    ix1 = fx1 - 0.065 * inner_w
-    iy0 = fy0 + 0.060 * inner_w
-    iy1 = fy1 - 0.055 * inner_w
-    cx = (ix0 + ix1) / 2.0
-    inner_h = iy1 - iy0
-
-    # --- autore, in alto ---
-    a_size = 4.0 * cqw
-    fa = _font("EBGaramond-Regular.ttf", a_size)
-    _tracked((author or "").upper(), iy0, fa, 0.18 * a_size, cx, txt_rgb)
-    a_asc, a_desc = fa.getmetrics()
-    author_bottom = iy0 + (a_asc + a_desc) * 1.2
-
-    # --- editore, in basso, con filetto ornamentale ---
-    e_size = 3.0 * cqw
-    fe = _font("EBGaramond-Regular.ttf", e_size)
-    e_asc, e_desc = fe.getmetrics()
-    e_y = iy1 - (e_asc + e_desc) * 1.2
-    _tracked((publisher or "").upper(), e_y, fe, 0.22 * e_size, cx, txt_rgb)
-    rule_y = e_y - 0.035 * inner_h
-    rule_half = 0.07 * (ix1 - ix0)
-    if publisher:
-        d.line([cx - rule_half, rule_y, cx + rule_half, rule_y],
-               fill=rule_rgb, width=thin)
-
-    # --- titolo: il corpo si MISURA, non si indovina --------------------------
-    # Prima il corpo si sceglieva contando i caratteri: una parola sola e lunga
-    # usciva dai bordi. La decisione sta ora in fit_cover_title, che scende di
-    # corpo finche' ogni parola ci sta INTERA — le parole non si spezzano.
-    t_text = (title or "").upper()
-    max_w = ix1 - ix0
-
-    def _misura(testo, corpo):
-        """Larghezza reale del testo come lo disegna _tracked: la spaziatura
-        fra le lettere va contata, o la misura mente."""
-        if not testo:
-            return 0.0
-        fnt = _font("EBGaramond-Bold.ttf", corpo * cqw)
-        tracking = 0.03 * corpo * cqw
-        return (sum(d.textlength(ch, font=fnt) for ch in testo)
-                + tracking * max(0, len(testo) - 1))
-
-    corpo, lines = fit_cover_title(t_text.split(), max_w, _misura)
-    t_size = corpo * cqw
-    ft = _font("EBGaramond-Bold.ttf", t_size)
-
-    line_h = t_size * 1.02
-    title_top = rule_y - 0.025 * inner_h - line_h * len(lines)
-    for i, ln in enumerate(lines):
-        _tracked(ln, title_top + i * line_h, ft, 0.03 * t_size, cx, txt_rgb)
-
-    # --- riquadro dell'immagine, tra autore e titolo ---
-    box_top = int(round(author_bottom + 0.045 * inner_h))
-    box_bottom = int(round(title_top - 0.045 * inner_h))
-    bx0, bx1 = int(round(ix0)), int(round(ix1))
-    if box_bottom > box_top and bx1 > bx0:
-        bw, bh = bx1 - bx0, box_bottom - box_top
-        placed = False
-        if image_bytes:
-            try:
-                src = Image.open(io.BytesIO(image_bytes))
-                if src.mode != "RGB":
-                    src = src.convert("RGB")
-                # ritaglio "cover": riempie il riquadro senza deformare
-                src_ratio = src.width / max(1, src.height)
-                box_ratio = bw / max(1, bh)
-                if src_ratio > box_ratio:
-                    nw = int(src.height * box_ratio)
-                    left = max(0, (src.width - nw) // 2)
-                    src = src.crop((left, 0, left + nw, src.height))
-                else:
-                    nh = int(src.width / max(0.0001, box_ratio))
-                    top = max(0, (src.height - nh) // 2)
-                    src = src.crop((0, top, src.width, top + nh))
-                src = src.resize((bw, bh), Image.LANCZOS)
-                img.paste(src, (bx0, box_top))
-                placed = True
-            except Exception:
-                placed = False
-        if not placed:
-            # velo chiaro come segnaposto (CSS rgba(255,255,255,.22))
-            base = img.crop((bx0, box_top, bx1, box_bottom))
-            veil = Image.new("RGB", (bw, bh), (255, 255, 255))
-            img.paste(Image.blend(base, veil, 0.22), (bx0, box_top))
-
+    if text_color == "auto":
+        txt_rgb = ((255,255,255) if style=="photo" else
+                   (17,17,17) if luminance(bg_rgb) >= .19 else (255,255,255))
+    if info is not None and style!="photo":
+        values=sorted([luminance(bg_rgb),luminance(txt_rgb)])
+        info["contrast"]=(values[1]+.05)/(values[0]+.05)
+    try:
+        img = compose((W,H),font_dir or ASSETS_DIR,bg_rgb,txt_rgb,author,title,
+                      subtitle,publisher,image_bytes,style,frame,zoom,pan_x,pan_y,brightness,info)
+        if info is not None and "scale" in info:
+            info["ppi"]=round(dpi/info.pop("scale"))
+    except (OSError, ValueError):
+        return None
     out = io.BytesIO()
     fmt = (out_format or "png").lower()
     if fmt in ("jpg", "jpeg"):
-        img.save(out, format="JPEG", quality=95)
+        img.save(out, format="JPEG", quality=95, dpi=(dpi,dpi))
     elif fmt == "webp":
         img.save(out, format="WEBP", quality=95)
     else:
-        img.save(out, format="PNG")
+        img.save(out, format="PNG", dpi=(dpi,dpi))
     return out.getvalue()
 
 
@@ -2602,7 +2488,7 @@ def write_pdf(path, chapters, title="",
               gutter=0.0,                   # rilegatura aggiunta al lato interno
               mirror=True,                  # pagine speculari (recto/verso)
               page_break_per_chapter=True,
-              embed_fonts=None, embed_font_name="CourierPrime",
+              embed_fonts=None, embed_font_name="EBGaramond",
               cover_image=None,
               chapter_images=None,
               frontispiece_paragraphs=None,
@@ -2647,7 +2533,7 @@ def write_pdf(path, chapters, title="",
     reg = embed_fonts.get("regular")
     # advance per glifo (monospace -> uguale per tutti gli stili)
     adv = reg["advance1000"] if reg else None
-    # mappa larghezze per carattere (font proporzionali, es. EB Garamond):
+    # mappa larghezze per carattere (font proporzionali, es. FreeSerif):
     # se presente, l'impaginazione usa la larghezza reale di ogni glifo.
     widths_map = (reg.get("uni_widths") or reg.get("widths_by_code")) if reg else None
     # EN/IT: fallback fonts for characters the book font lacks (see
@@ -3964,7 +3850,7 @@ CLASSICO_HUES = {
 # ripiega sul predefinito.
 THEME_AMETISTA = "ametista"
 THEME_CLASSICO = "classico"
-BUILTIN_THEMES = (THEME_AMETISTA, THEME_CLASSICO)
+BUILTIN_THEMES = (THEME_AMETISTA, THEME_CLASSICO, *pub.PAPERS)
 THEMES = BUILTIN_THEMES
 DEFAULT_THEME = THEME_AMETISTA
 # nomi storici, tenuti perche' il codice esterno continui a funzionare
@@ -3975,6 +3861,7 @@ THEME_RUSCA, THEME_STANDARD = THEME_AMETISTA, THEME_CLASSICO
 # / temi che non esistono piu'. Chi ne aveva uno salvato atterra sul piu'
 # vicino dei due, non sul predefinito senza spiegazione.
 THEME_ALIASES = {
+    "pergamena": "avorio", "grafite": THEME_CLASSICO,
     "rusca":         THEME_AMETISTA,
     "rubino":        THEME_AMETISTA,   # rosso profondo -> la famiglia calda
     "morganite":     THEME_AMETISTA,   # rosa chiarissimo -> il rosa
@@ -3998,6 +3885,7 @@ STANDARD_HUES = THEME_HUES      # nome storico
 THEME_LABEL_KEYS = {
     THEME_AMETISTA: "theme_ametista",
     THEME_CLASSICO: "theme_classico",
+    **{code: "theme_" + code for code in pub.PAPERS},
 }
 
 # EN/IT: a coloured dot beside each name in the menu, painted with the
@@ -4048,6 +3936,16 @@ THEME_LABEL_FALLBACK = {
 }
 
 
+for _code, (_label, _paper, _desk_color, _ink, _head, _night, _glow) in pub.PAPERS.items():
+    THEME_LABEL_FALLBACK[_code] = _label
+    THEME_DOT_COLORS[_code] = _head
+    THEME_HUES[_code] = dict(CLASSICO_HUES, paper=_paper, ink=_ink, chrome_b=_desk_color,
+                              night_ink=_night, night=_night, accent=_head, dark=_head,
+                              light=_desk_color, text=_head, code=_head, glow=_glow,
+                              sel=_head, on_sel="#FFFFFF",
+                              night_sel=_glow, night_on_sel="#151515")
+
+
 def theme_label(theme, translate=None):
     """Nome da mostrare nel menu, passando dalle traduzioni se possibile."""
     chiave = THEME_LABEL_KEYS.get(theme)
@@ -4055,6 +3953,12 @@ def theme_label(theme, translate=None):
     if translate and chiave:
         return translate(chiave, ripiego)
     return ripiego
+
+
+def preferred_theme(settings, dark):
+    key = "paper_dark" if dark else "paper_light"
+    saved = settings.get(key) or settings.get("theme_family")
+    return resolve_theme(saved) if isinstance(saved, str) else DEFAULT_THEME
 
 
 def resolve_theme(code):
@@ -4164,6 +4068,18 @@ def _standard_palette(hues, dark):
     )
 
 
+# Paper, heading, body. Saturation is concentrated in headings and fine details.
+NIGHT_PAPERS = {
+    "ametista":    ("#3B1D2F", "#F2BDD4", "#F3E6E6"),
+    "classico":    ("#2C2E30", "#BCCEDD", "#F4F2ED"),
+    "avorio":      ("#302D28", "#E1CDA7", "#F6F1E6"),
+    "salvia":      ("#272F2D", "#B6D7C4", "#EFF5ED"),
+    "pergamena":   ("#322C28", "#E5C2A5", "#F8F0E7"),
+    "grafite":     ("#2A2D32", "#C8CDD6", "#F0F2F5"),
+    "mezzanotte":  ("#252D39", "#B5CBEA", "#EDF2FA"),
+}
+
+
 def theme_palette(theme=DEFAULT_THEME, dark=False):
     """Restituisce la tavolozza completa di una combinazione tema + luminosita'.
 
@@ -4174,7 +4090,21 @@ def theme_palette(theme=DEFAULT_THEME, dark=False):
     theme = resolve_theme(theme)
     p = _standard_palette(theme_hues(theme), dark)
     _comfort(p, dark)
+    # Keep the hue of the ink, with more definition on thin strokes.
+    p["editor_fg"] = _ease_text(_mix_hex(p["editor_fg"],
+        "#FFFFFF" if dark else "#000000", 0.55), p["editor_bg"], 12.75)
+    p["notes_fg"] = p["editor_fg"]
+    if dark:
+        paper, accent, ink = NIGHT_PAPERS[theme]
+        p.update(editor_bg=paper, editor_fg=ink, notes_fg=ink, head=accent,
+                 code=accent, gtk_accent=accent, title_fg=accent,
+                 marker=_mix_hex(paper, accent, 0.79),
+                 sel_bg=_mix_hex(paper, accent, 0.21), sel_fg="#FFFCF6",
+                 wrapmark=_mix_hex(paper, accent, 0.10))
     _desk(p, dark)
+    if theme == THEME_AMETISTA:
+        # la scrivania resta nella famiglia prugna e rosa, senza virare al grigio
+        p["desk_bg"] = "#210615" if dark else "#F4E6ED"
     return p
 
 
@@ -4188,8 +4118,8 @@ def theme_palette(theme=DEFAULT_THEME, dark=False):
 #      carta) appoggiato su una scrivania un poco più scura, con un bordo
 #      sottile: l'occhio sa subito dove si scrive. I due colori vengono dalla
 #      tavolozza, così ogni tema e il modo scuro hanno la loro scrivania.
-DESK_LIGHT_MIX = 0.75      # carta verso la fascia del tema
-DESK_DARK_SHADE = 0.22     # carta verso il nero, nel modo scuro
+DESK_LIGHT_MIX = 0.58      # carta verso la fascia del tema
+DESK_DARK_SHADE = 0.23     # carta verso il nero, nel modo scuro
 PAGE_EDGE_MIX = 0.14       # bordo: carta verso l'inchiostro
 
 
@@ -4203,7 +4133,7 @@ def _desk(p, dark):
         p["desk_bg"] = _mix_hex(paper, "#000000", DESK_DARK_SHADE)
     else:
         p["desk_bg"] = _mix_hex(paper, band, DESK_LIGHT_MIX)
-    p["page_edge"] = _mix_hex(paper, ink, PAGE_EDGE_MIX)
+    p["page_edge"] = _mix_hex(paper, ink, 0.07 if dark else PAGE_EDGE_MIX)
 
 
 # ---------------------------------------------------------------------------
@@ -4386,26 +4316,123 @@ def _comfort(p, dark):
     p["gtk_accent"] = p["head"]
 
 
+def screen_family(settings, meta):
+    """Explicit preferences win. Preserve original project fonts, skip former implicit GNU defaults."""
+    choice = settings.get("screen_preference")
+    if not choice:
+        choice = meta.get("font_family") or settings.get("font_family")
+        if choice in ("FreeMono", "FreeSans", "FreeSerif"):
+            return TYPEWRITER_FAMILY
+    if isinstance(choice, str) and choice and (choice in BOOK_FONTS or font_files_for_family(choice)):
+        return choice
+    return TYPEWRITER_FAMILY
+
+
+def pdf_ttf_allowed(path):
+    """Conservative technical filter for static outlines and unrestricted embedding."""
+    try:
+        with open(path, "rb") as stream:
+            head = stream.read(12)
+            if head[:4] not in (b"\x00\x01\x00\x00", b"true"):
+                return False
+            count = struct.unpack(">H", head[4:6])[0]
+            tables = {}
+            for _ in range(count):
+                tag, _, offset, size = struct.unpack(">4sIII", stream.read(16))
+                tables[tag] = (offset, size)
+            if not {b"glyf", b"loca", b"cmap", b"OS/2"}.issubset(tables):
+                return False
+            if set(tables) & {b"fvar", b"CBDT", b"sbix", b"SVG ", b"COLR"}:
+                return False
+            offset, size = tables[b"OS/2"]
+            if size < 10:
+                return False
+            stream.seek(offset + 8)
+            return stream.read(2) == b"\0\0"
+    except (OSError, ValueError, struct.error):
+        return False
+
+
+def printable_family(files):
+    return "regular" in files and all(pdf_ttf_allowed(v) for v in files.values())
+
+
+def workspace_colors(theme, dark):
+    """I colori di barre e pannelli per un tema, {ruolo: (sfondo, testo)}.
+
+    Ametista restituisce un dizionario vuoto: la finestra usa i colori comuni
+    delle RuscaLinux OS Apps (assets/style.css), senza ricalcolarli. Negli
+    altri temi barre e pannelli prendono la tinta della loro carta, sempre
+    più tenue del foglio, che resta la superficie più chiara (o, nello
+    scuro, quella più in rilievo)."""
+    theme = resolve_theme(theme)
+    if theme == THEME_AMETISTA:
+        return {}
+    p = theme_palette(theme, dark)
+    paper, ink, accent = p["editor_bg"], p["editor_fg"], p["head"]
+    if dark:
+        def tone(depth, tint):
+            return _mix_hex(_mix_hex(paper, "#000000", depth), accent, tint)
+        bar, side, window = tone(0.20, 0.07), tone(0.34, 0.05), tone(0.28, 0.05)
+        view, card = tone(0.30, 0.03), tone(0.06, 0.06)
+        dialog = popover = tone(0.12, 0.06)
+    else:
+        band = theme_hues(theme)["chrome_b"]
+        bar, window = _mix_hex(paper, band, 0.80), _mix_hex(paper, band, 0.34)
+        side = _mix_hex(paper, band, 0.62)
+        dialog = window
+        view = card = popover = _mix_hex(paper, "#FFFFFF", 0.55)
+    out = {"window": window, "sidebar": side, "headerbar": bar, "view": view,
+           "card": card, "dialog": dialog, "popover": popover}
+    out = {role: (bg, ink) for role, bg in out.items()}
+    out["accent"] = (accent, "#161619" if dark else "#FFFFFF")
+    return out
+
+
+# Dentro Adw.ToolbarView la barra del titolo prende il colore della finestra:
+# qui torna al suo, quello comune (Ametista) o quello del tema.
+HEADERBAR_CSS = ("headerbar.rw-bar {background-color: var(--headerbar-bg-color); "
+                 "color: var(--headerbar-fg-color);}\n")
+
+
+def workspace_css(theme, dark):
+    """Solo colori, e solo nella finestra di RuscaWriter: la forma di barre,
+    menu e pulsanti resta quella di libadwaita."""
+    colors = workspace_colors(theme, dark)
+    if not colors:
+        return HEADERBAR_CSS
+    style = [f"--{role}-bg-color: {bg}; --{role}-fg-color: {fg};"
+             for role, (bg, fg) in colors.items()]
+    style.append(f"--accent-color: {colors['accent'][0]};")
+    return ".rw-workspace.rusca-light, .rw-workspace.rusca-dark {" + " ".join(style) + "}\n" + HEADERBAR_CSS
+
+
 def build_css(dark=False, theme=DEFAULT_THEME):
     """Foglio di stile della PAGINA: area di scrittura, anteprima e note.
 
-    Barre, menu, pulsanti e dialoghi sono quelli di libadwaita, colorati dal
-    tema comune delle RuscaLinux OS Apps (style.css): il tema di RuscaWriter
-    (Ametista, Classico) colora solo la carta su cui si scrive.
+    La finestra principale aggiunge workspace_css per barre e pannelli.
     """
     p = theme_palette(theme, dark)
-    return f"""
+    samples = []
+    for code in THEMES:
+        for mode in (False, True):
+            colors = theme_palette(code, mode)
+            samples.append(f".rw-sample-{code}{int(mode)} {{"
+                           f"background-color: {colors['editor_bg']}; color: {colors['editor_fg']};"
+                           "padding: 12px; border-radius: 9px; font-family: 'EB Garamond', serif;"
+                           "font-size: 1.12em;}")
+    return "\n".join(samples) + f"""
 textview.text-editor, textview.text-editor text,
 textview.notes-editor, textview.notes-editor text {{
     background-color: {p["editor_bg"]};
 }}
 textview.text-editor, textview.text-editor text {{
     color: {p["editor_fg"]};
-    caret-color: {p["head"]};
+    caret-color: {p["editor_fg"]};
 }}
 textview.notes-editor, textview.notes-editor text {{
     color: {p["notes_fg"]};
-    caret-color: {p["head"]};
+    caret-color: {p["editor_fg"]};
 }}
 textview.text-editor text selection, textview.notes-editor text selection {{
     background-color: {p["sel_bg"]};
@@ -4449,6 +4476,91 @@ progressbar.rw-progress.rw-done progress {{
 .rw-note {{
     padding: 12px 14px;
 }}
+
+.rw-pane-head {{
+    min-height: 46px;
+    box-shadow: inset 0 -1px alpha(currentColor, 0.1);
+}}
+.rw-section-name {{
+    font-family: "EB Garamond", serif;
+    font-size: 1.34em;
+    font-weight: 600;
+}}
+.rw-index, .rw-total {{
+    font-variant-numeric: tabular-nums;
+    border-radius: 8px;
+    font-size: 0.9em;
+    font-weight: 600;
+    background-color: alpha(currentColor, 0.075);
+    min-width: 28px;
+    min-height: 28px;
+}}
+.rw-total {{
+    border-radius: 999px;
+    min-width: 24px;
+    min-height: 22px;
+    padding: 0 3px;
+}}
+listview.chapter-list > row {{
+    border-radius: 10px;
+    margin: 2px 6px;
+    padding: 3px 8px;
+}}
+listview.chapter-list > row:selected {{
+    background-color: {_mix_hex(p["editor_bg"], p["head"], 0.15 if dark else 0.105)};
+    color: {p["editor_fg"]};
+    box-shadow: inset 3px 0 {p["head"]};
+}}
+listview.chapter-list > row:selected:dir(rtl) {{
+    box-shadow: inset -3px 0 {p["head"]};
+}}
+listview.chapter-list > row:selected .rw-index {{
+    background-color: alpha(currentColor, 0.075);
+}}
+listview.chapter-list > row:selected .dim-label {{
+    opacity: 0.94;
+}}
+listview.chapter-list > row:selected label.chapter-list {{
+    font-weight: bold;
+}}
+.rw-notepad {{
+    margin: 9px;
+    border-radius: 10px;
+    border: 1px solid alpha(currentColor, 0.11);
+    box-shadow: none;
+}}
+.rw-stage-summary {{
+    margin: 6px 16px 8px;
+    padding: 0;
+}}
+listview.chapter-list > row:not(:selected) .rw-ready {{
+    color: var(--success-color);
+    background-color: alpha(var(--success-color), 0.12);
+}}
+listview.chapter-list > row:not(:selected) .rw-review {{
+    color: var(--warning-color);
+    background-color: alpha(var(--warning-color), 0.12);
+}}
+.rw-status .dim-label, .rw-workspace .subtitle {{
+    opacity: 0.87;
+}}
+.rw-font-sample {{
+    background-color: {p["editor_bg"]};
+    color: {p["editor_fg"]};
+    border: 1px solid {p["page_edge"]};
+    border-radius: 10px;
+    padding: 14px;
+}}
+.rw-status {{
+    padding: 4px 0;
+}}
+.rw-book-banner {{
+    background-color: alpha(var(--accent-bg-color), 0.095);
+    border-radius: 14px;
+    padding: 18px 20px;
+}}
+.rw-book-banner .title-2 {{ font-family: "EB Garamond", serif; font-size: 1.65em; }}
+
 .rw-note-done {{
     opacity: 0.55;
 }}
@@ -5064,6 +5176,17 @@ def count_words(text):
     return len((text or "").split())
 
 
+CHAPTER_STAGES = {
+    "draft": ("Bozza", "Draft"),
+    "review": ("Da rivedere", "To review"),
+    "ready": ("Pronto", "Ready"),
+}
+
+
+def reading_minutes(words):
+    return (max(0, words) + 199) // 200
+
+
 class Chapter:
     """Un capitolo: testo + nota. Indice 1-based -> 01.txt / 01n.txt.
     La copertina (is_cover) usa indice 0 -> 00.txt e non e' spostabile/cancellabile."""
@@ -5079,6 +5202,8 @@ class Chapter:
         #     lunghezza obiettivo in parole e la parte dello schema da cui
         #     viene (per le domande guida).
         self.purpose = ""
+        self.stage = "draft"
+        self.extra_part_fields = {}
         self.target_words = 0
         self.part_key = ""
 
@@ -5115,8 +5240,75 @@ class Chapter:
         return self.title_with_fallback()
 
 
+MAX_BACKUPS = 5        # copie .bak tenute accanto a un progetto
+
+
+def _backups(path):
+    """Le copie di sicurezza di un progetto, [(numero, percorso)], dalla più
+    vecchia: Libro.rwr.bak, Libro.rwr.bak.1, Libro.rwr.bak.2…"""
+    folder, name = os.path.split(os.path.abspath(os.fspath(path)))
+    found = []
+    for entry in os.listdir(folder):
+        m = re.fullmatch(re.escape(name) + r"\.bak(?:\.([1-9][0-9]*))?", entry)
+        full = os.path.join(folder, entry)
+        if m and os.path.isfile(full) and not os.path.islink(full):
+            found.append((int(m.group(1) or 0), full))
+    return sorted(found)
+
+
+def _backup_project(path):
+    """Make an independent copy without replacing any previous backup."""
+    old = _backups(path)
+    number = old[-1][0] + 1 if old else 0
+    while True:
+        target = os.fspath(path) + ".bak" + (f".{number}" if number else "")
+        try:
+            fd = os.open(target, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+        except FileExistsError:
+            number += 1
+            continue
+        try:
+            with os.fdopen(fd, "wb") as out, open(path, "rb") as source:
+                shutil.copyfileobj(source, out)
+                out.flush()
+                os.fsync(out.fileno())
+            return target
+        except Exception:
+            os.unlink(target)
+            raise
+
+
+def _prune_backups(path, keep=MAX_BACKUPS):
+    """Tiene le ultime copie. Si chiama solo a salvataggio riuscito; una
+    copia che non si può togliere non è un errore per chi scrive."""
+    try:
+        for _number, old in _backups(path)[:-keep]:
+            os.remove(old)
+    except OSError:
+        pass
+
+
+def _project_object(raw, name):
+    try:
+        data = json.loads(raw.decode("utf-8-sig"))
+    except (ValueError, UnicodeError) as exc:
+        raise ValueError(f"{name} non leggibile / invalid project metadata") from exc
+    if not isinstance(data, dict):
+        raise ValueError(f"{name} non valido / invalid project metadata")
+    return data
+
+
 class Project:
+    def _reset_archive(self):
+        self._extra_files = {}
+        self._history = {}
+        self._front_extra = {}
+        self._colo_extra = {}
+        self._written_path = None
+        self.last_backup = None
+
     def __init__(self):
+        self._reset_archive()
         self.path = None          # percorso del file .rwr
         self.chapters = []        # lista di Chapter
         self.title = "Senza titolo"
@@ -5475,13 +5667,12 @@ class Project:
         return f"{title.upper()}\n\n{oggi}"
 
     def new(self, title="Nuovo progetto"):
+        self._reset_archive()
         self.title = title
         self.path = None
         # un progetto nuovo è un libro: niente tipo, scheda o parti del
         # progetto di prima (le preferenze di scrittura restano)
-        for k in ("kind", "essay", "parts", "titles", "sources", "citations",
-                  "review_ignored", "checklist"):
-            self.meta.pop(k, None)
+        self.meta = {k:v for k,v in self.meta.items() if k in ("font_size", "font_family", "spell_lang")}
         self.cover_image = None
         self.cover_image_fmt = None
         self.images = {}
@@ -5512,6 +5703,7 @@ class Project:
         title = os.path.splitext(os.path.basename(path))[0]
         is_md = path.lower().endswith((".md", ".markdown"))
 
+        self._reset_archive()
         self.title = title
         self.path = None        # importato: nessun .rwr associato finché non si salva
         self.meta = {}
@@ -5569,11 +5761,19 @@ class Project:
         self._renumber()
 
     def load(self, path):
+        # Do not disturb the open manuscript if parsing fails.
+        candidate = Project()
+        candidate._lang = self._lang
+        candidate._read_archive(os.fspath(path))
+        self.__dict__.update(candidate.__dict__)
+
+    def _read_archive(self, path):
         self.path = path
         self.title = os.path.splitext(os.path.basename(path))[0]
         self.chapters = []
         self.meta = {}
         contents = {}        # nome file -> bytes
+        paths = {}
         # EN: a .rwr is read into memory and NEVER extracted to disk, so a
         #     crafted path ("../../.bashrc") cannot write anywhere. The limits
         #     stop a tiny archive that inflates to gigabytes (a "tar bomb").
@@ -5594,56 +5794,59 @@ class Project:
                     raise ValueError("Progetto non valido: archivio troppo "
                                      "grande / archive too large.")
                 name = os.path.basename(member.name)
+                if name in contents:
+                    raise ValueError(f"Voci duplicate / duplicate entry: {name}")
+                paths[name] = member.name
                 f = tar.extractfile(member)
                 if f is not None:
                     contents[name] = f.read(member.size)
         names = set(contents)
+        consumed = {"meta.json"}
         if "meta.json" in names:
-            try:
-                self.meta = json.loads(contents["meta.json"].decode("utf-8"))
-            except Exception:
-                self.meta = {}
-        # riconosce i file dei capitoli sia .md sia (per progetti vecchi) .txt
-        def chapter_index(fname):
-            for ext in (".md", ".txt"):
-                if fname.endswith(ext) and not fname.endswith("n" + ext):
-                    stem = fname[:-len(ext)]
-                    if stem.isdigit():
-                        return int(stem)
-            return None
-
-        idx_to_files = {}    # idx -> (text_name, note_name)
-        for n in names:
-            idx = chapter_index(n)
-            if idx is not None:
-                ext = ".md" if n.endswith(".md") else ".txt"
-                # EN/IT: the real names, not rebuilt ones: "1.md" written by
-                # hand must not become a KeyError on "01.md".
-                stem = n[:-len(ext)]
-                idx_to_files[idx] = (n, f"{stem}n{ext}")
-
-        for idx in sorted(idx_to_files):
-            text_name, note_name = idx_to_files[idx]
+            self.meta = _project_object(contents["meta.json"], "meta.json")
+            for key in ("titles", "parts"):
+                if self.meta.get(key) is not None and not isinstance(self.meta[key], dict):
+                    raise ValueError(f"Metadati non validi / invalid metadata: {key}")
+        groups = {}
+        for name in sorted(names):
+            matched = re.fullmatch(r"([0-9]+)(n?)\.(md|txt)", name, re.I)
+            if not matched:
+                continue
+            idx = int(matched[1])
+            group = groups.setdefault(idx, {})
+            key = "note" if matched[2] else "text"
+            if key in group and contents[group[key]] != contents[name]:
+                raise ValueError(f"Contenuti in conflitto / conflicting entries: {name}, {group[key]}")
+            group[key] = name
+            consumed.add(name)
+        for idx, group in sorted(groups.items()):
             ch = Chapter(idx, is_cover=(idx == 0))
-            ch.text = contents[text_name].decode("utf-8", errors="replace")
-            if note_name in names:
-                ch.note = contents[note_name].decode("utf-8", errors="replace")
+            for key, name in group.items():
+                setattr(ch, key, contents[name].decode("utf-8-sig"))
             self.chapters.append(ch)
-        # titoli personalizzati salvati nei metadati (mappa indice->titolo)
+        if not groups and not names.intersection({"meta.json", "frontispiece.md", "frontispiece.json",
+                                                   "colophon.md", "colophon.json"}):
+            raise ValueError("Archivio senza progetto RuscaWriter / not a RuscaWriter project")
+        # Custom titles use the original index, before renumbering.
         titles = self.meta.get("titles") or {}
         if isinstance(titles, dict):
             for ch in self.chapters:
-                ct = titles.get(str(ch.index))
-                if ct:
+                ct = titles.get(str(ch.index), titles.get(ch.base))
+                if isinstance(ct, str) and ct:
                     ch.custom_title = ct
         # EN/IT: purpose and target of the essay parts / scopo e obiettivo
         # delle parti del saggio
         parts = self.meta.get("parts") or {}
         if isinstance(parts, dict):
             for ch in self.chapters:
-                d = parts.get(str(ch.index))
+                d = parts.get(str(ch.index), parts.get(ch.base))
                 if not isinstance(d, dict):
                     continue
+                ch.extra_part_fields = {k:v for k,v in d.items()
+                                        if k not in ("stage","purpose","key","target")}
+                stage = d.get("stage")
+                if isinstance(stage, str) and stage in CHAPTER_STAGES:
+                    ch.stage = stage
                 if isinstance(d.get("purpose"), str):
                     ch.purpose = d["purpose"]
                 if isinstance(d.get("key"), str):
@@ -5671,44 +5874,34 @@ class Project:
         self.images = {n: b for n, b in contents.items()
                        if re.match(r"^img_\d+\.(png|jpe?g|webp)$", n)}
         # nuovo formato: campi strutturati in JSON
-        if "frontispiece.json" in names:
-            try:
-                d = json.loads(contents["frontispiece.json"].decode("utf-8"))
-                for k in FRONT_FIELDS:
-                    self.frontispiece_fields[k] = str(d.get(k, "") or "")
-            except Exception:
-                pass
-        elif "frontispiece.md" in names:
-            # vecchio formato a testo libero: lo conserviamo nel sottotitolo,
-            # cosi' non si perde nulla nella transizione
-            try:
-                old = contents["frontispiece.md"].decode("utf-8").strip()
-                if old:
-                    self.frontispiece_fields["subtitle"] = old
-            except Exception:
-                pass
-        if "colophon.json" in names:
-            try:
-                d = json.loads(contents["colophon.json"].decode("utf-8"))
-                for k in COLO_FIELDS:
-                    self.colophon_fields[k] = str(d.get(k, "") or "")
-            except Exception:
-                pass
-        elif "colophon.md" in names:
-            try:
-                old = contents["colophon.md"].decode("utf-8").strip()
-                if old:
-                    self.colophon_fields["notes"] = old
-            except Exception:
-                pass
-        # EN: cover image, in any of the accepted formats.
-        # IT: immagine di copertina, in uno qualsiasi dei formati accettati.
+        consumed.update(self.images)
+        for stem, fields, extra, legacy in (
+                ("frontispiece", self.frontispiece_fields, self._front_extra, "subtitle"),
+                ("colophon", self.colophon_fields, self._colo_extra, "notes")):
+            key = stem + ".json"
+            if key in names:
+                obj = _project_object(contents[key], key)
+                extra.update({k:v for k,v in obj.items() if k not in fields})
+                for k in fields:
+                    fields[k] = str(obj.get(k, "") or "")
+                consumed.add(key)
+            elif stem + ".md" in names:
+                fields[legacy] = contents[stem + ".md"].decode("utf-8-sig").strip()
+                consumed.add(stem + ".md")
         for cname, cfmt in (("cover.jpg", "jpeg"), ("cover.jpeg", "jpeg"),
                             ("cover.png", "png"), ("cover.webp", "webp")):
             if cname in names:
                 self.cover_image = contents[cname]
                 self.cover_image_fmt = cfmt
+                consumed.add(cname)
                 break
+        for key in sorted(names - consumed):
+            name = paths[key]
+            if name.startswith("/") or ".." in name.split("/") or "\\" in name:
+                raise ValueError("Percorso non valido / unsafe archive path")
+            self._extra_files[name] = contents[key]
+        from . import history
+        history.read(self)
 
     def _renumber(self):
         """Copertina = 0, capitoli di contenuto = 1,2,3..."""
@@ -5723,10 +5916,7 @@ class Project:
     def save(self, path=None, update_path=True):
         """Scrive il progetto. Se update_path è False, salva nel percorso dato
         (es. autosave) senza modificare self.path/self.title del progetto."""
-        if path and update_path:
-            self.path = path
-            self.title = os.path.splitext(os.path.basename(path))[0]
-        dest = path if (path and not update_path) else self.path
+        dest = os.fspath(path or self.path) if path or self.path else None
         if not dest:
             raise ValueError("Nessun percorso di salvataggio impostato.")
         self._renumber()
@@ -5739,7 +5929,9 @@ class Project:
             del self.meta["titles"]
         parts = {}
         for ch in self.chapters:
-            d = {}
+            d = dict(ch.extra_part_fields)
+            if ch.stage != "draft" and ch.stage in CHAPTER_STAGES:
+                d["stage"] = ch.stage
             if ch.purpose.strip():
                 d["purpose"] = ch.purpose
             if ch.part_key:
@@ -5764,10 +5956,22 @@ class Project:
         os.close(fd)
         try:
             with tarfile.open(tmp, "w:gz") as tar:
+                seen = set()
+                written = 0
                 def add(name, data_bytes):
+                    nonlocal written
+                    base = os.path.basename(name)
+                    written += len(data_bytes)
+                    if base in seen or written > MAX_PROJECT_BYTES or len(seen) >= MAX_PROJECT_MEMBERS:
+                        raise ValueError("Archivio troppo grande o voce duplicata / invalid archive")
+                    seen.add(base)
                     info = tarfile.TarInfo(name=name)
                     info.size = len(data_bytes)
                     tar.addfile(info, io.BytesIO(data_bytes))
+                from . import history
+                history.write(self, add)
+                for name, data in self._extra_files.items():
+                    add(name, data)
                 if self.meta:
                     add("meta.json",
                         json.dumps(self.meta, ensure_ascii=False, indent=2)
@@ -5775,13 +5979,13 @@ class Project:
                 for ch in self.chapters:
                     add(ch.text_name, ch.text.encode("utf-8"))
                     add(ch.note_name, ch.note.encode("utf-8"))
-                if any(v.strip() for v in self.frontispiece_fields.values()):
+                if self._front_extra or any(v.strip() for v in self.frontispiece_fields.values()):
                     add("frontispiece.json",
-                        json.dumps(self.frontispiece_fields,
+                        json.dumps({**self._front_extra, **self.frontispiece_fields},
                                    ensure_ascii=False, indent=2).encode("utf-8"))
-                if any(v.strip() for v in self.colophon_fields.values()):
+                if self._colo_extra or any(v.strip() for v in self.colophon_fields.values()):
                     add("colophon.json",
-                        json.dumps(self.colophon_fields,
+                        json.dumps({**self._colo_extra, **self.colophon_fields},
                                    ensure_ascii=False, indent=2).encode("utf-8"))
                 # EN: attached chapter images, each as its own archive entry.
                 # IT: immagini allegate ai capitoli, una voce d'archivio ciascuna.
@@ -5791,7 +5995,18 @@ class Project:
                     ext = IMAGE_FORMATS.get(self.cover_image_fmt,
                                             ("png",))[0]
                     add(f"cover.{ext}", self.cover_image)
+            if update_path:
+                self.last_backup = None
+                if os.path.isfile(dest) and self._written_path != os.path.abspath(dest):
+                    self.last_backup = _backup_project(dest)
             os.replace(tmp, dest)
+            if update_path:
+                if self.last_backup:
+                    _prune_backups(dest)
+                self._written_path = os.path.abspath(dest)
+                if path:
+                    self.path = dest
+                    self.title = os.path.splitext(os.path.basename(dest))[0]
         finally:
             if os.path.exists(tmp):
                 os.remove(tmp)
@@ -5867,6 +6082,8 @@ class Project:
             if valore:
                 voci.append((valore, ruolo))
         if voci:
+            if voci[0][1] != "title" and self.title:
+                voci.insert(0, (self.title, "title"))
             return voci
 
         # Ripiego per i progetti vecchi, dove la copertina era testo libero in
@@ -5954,6 +6171,8 @@ class Project:
         lines = []
         if f.get("title", "").strip():
             lines.append((f["title"].strip(), "title"))
+        elif self.has_frontispiece() and self.title:
+            lines.append((self.title, "title"))
         if f.get("subtitle", "").strip():
             # il sottotitolo puo' contenere piu' righe (es. vecchio testo libero)
             for i, ln in enumerate(f["subtitle"].strip().split("\n")):
@@ -6306,7 +6525,7 @@ class Project:
 
     # foglio di stile condiviso dalle pagine HTML esportate
     _HTML_CSS = (
-        "body{font-family:'EB Garamond',Georgia,'Times New Roman',serif;line-height:1.6;"
+        "body{font-family:'EB Garamond',Georgia,serif;line-height:1.6;"
         "max-width:42em;margin:2em auto;padding:0 1em;color:#222;}"
         "h1,h2,h3{font-family:'Helvetica Neue',Arial,sans-serif;color:#5C2A55;}"
         "h1.title{text-align:center;border-bottom:2px solid #8E4585;"
@@ -7107,7 +7326,7 @@ class Project:
 
 
     def export_pdf(self, path, font_size=12, embed_fonts=None,
-                   embed_font_name="CourierPrime", page_size="A4",
+                   embed_font_name="EBGaramond", page_size="A4",
                    justify=False, hyphenate=False, hyphen_lang="it",
                    margins=None):
         """Salva in PDF con markdown di base. Se embed_fonts e' fornito (dict
@@ -7168,6 +7387,10 @@ class Project:
                 text = re.sub("[\U0001F1E6-\U0001F1FF]{2}[ \t]?", "", text)
                 chapters_paragraphs.append(list(text.split("\n\n")) if text else [""])
                 chapter_titles.append(ct)
+        expanded = pub.pdf_parts(self, zip(chapter_titles, chapters_paragraphs))
+        chapter_titles = [t for t, _ in expanded]
+        chapters_paragraphs = [x.split("\n\n") if isinstance(x, str) else x
+                               for _, x in expanded]
         leading = int(round(font_size * 1.45))
         cover_img = None
         if self.cover_image and self.has_cover_page():
@@ -7198,7 +7421,14 @@ class Project:
             margins = self.page_margins(page_size)
         else:
             margins = normalize_page_margins(margins, page_size)
-        write_pdf(path, chapters_paragraphs, title=self.title,
+        if not pub.included(self, "cover", "pdf"):
+            cover_paragraphs = cover_roles = cover_img = None
+            blank_cover = False
+        if not pub.included(self, "front", "pdf"):
+            front = None
+        if not pub.included(self, "colophon", "pdf"):
+            colo = None
+        write_pdf(path, chapters_paragraphs, title=self.frontispiece_fields.get("title") or self.title,
                   cover_paragraphs=cover_paragraphs,
                   cover_roles=cover_roles,
                   chapter_titles=chapter_titles,
@@ -7250,9 +7480,10 @@ class Project:
             # EN/IT: an essay has no cover and no table of contents
             # / un saggio non ha copertina né indice
             "essay": self.is_essay(),
-            "front_lines": self._front_lines(),
-            "colophon_lines": self._colophon_lines(),
-            "chapters": chapters,
+            "print_cover": pub.included(self, "cover", "pdf"),
+            "front_lines": self._front_lines() if pub.included(self, "front", "pdf") else [],
+            "colophon_lines": self._colophon_lines() if pub.included(self, "colophon", "pdf") else [],
+            "chapters": pub.pdf_parts(self, chapters),
             "images": {n: self.images[n] for n in self.used_images() if n in self.images},
         }
 
@@ -7288,18 +7519,7 @@ class Project:
             d.rectangle([4, 4, width - 5, height - 5], outline=plum, width=3)
 
             def font(sz, bold=False):
-                # prova alcuni font di sistema comuni; ripiego sul font interno
-                for n in (["DejaVuSerif-Bold.ttf"] if bold else
-                          ["DejaVuSerif.ttf", "DejaVuSerif-Bold.ttf"]):
-                    try:
-                        return ImageFont.truetype(n, sz)
-                    except Exception:
-                        pass
-                try:
-                    return ImageFont.truetype(
-                        "/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf", sz)
-                except Exception:
-                    return ImageFont.load_default()
+                return ImageFont.truetype(SERIF_FILES["bold" if bold else "regular"], sz)
 
             def text_width(text, f):
                 try:
@@ -7432,10 +7652,12 @@ class Project:
         # --- titolo e autore: prima di tutto dai CAMPI del frontespizio ----
         # (File -> Sezioni editoriali). _cover_lines() usa i campi e ripiega
         # sul vecchio capitolo-copertina solo per i progetti datati.
-        title = self.title or "Senza titolo"
+        options = pub.settings(self)
+        lang = pub.book_language(self)
+        title = (self.frontispiece_fields.get("title") or "").strip() or self.title or "Senza titolo"
         cover_lines = self._cover_lines()
-        if cover_lines:
-            title = cover_lines[0]
+        if not self.frontispiece_fields.get("title", "").strip():
+            cover_lines = [title] + [v for v, role in self.cover_lines_with_roles() if role != "title"]
         if author is None:
             author = (self.frontispiece_fields.get("author", "") or "").strip()
         author = author or ""
@@ -7472,7 +7694,7 @@ class Project:
         XHTML = ('<?xml version="1.0" encoding="utf-8"?>\n'
                  '<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN" '
                  '"http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">\n'
-                 '<html xmlns="http://www.w3.org/1999/xhtml">\n'
+                 f'<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="{lang}">\n'
                  '<head><meta http-equiv="Content-Type" '
                  'content="text/html; charset=utf-8"/>\n'
                  '<title>{t}</title>\n'
@@ -7561,7 +7783,9 @@ class Project:
         sections.append(("coverpage", "cover.xhtml", title, cover_page, False))
 
         # frontespizio (dopo la copertina), se presente
-        front = self._front_paragraphs()
+        front = self._front_paragraphs() if pub.included(self, "front", "epub") else []
+        if front and front[0] != title and not self.frontispiece_fields.get("title", "").strip():
+            front.insert(0, title)
         if front:
             fr_html = ['<div class="frontispiece">']
             for j, ln in enumerate(front):
@@ -7575,6 +7799,14 @@ class Project:
 
         # capitoli
         chap_entries = []   # (filename, titolo) per l'indice
+        def extra_pages(side):
+            for i, (heading, text) in enumerate(pub.extras(self, "epub", side)):
+                ident = f"{side}{i}"
+                fname = ident + ".xhtml"
+                sections.append((ident, fname, heading, md_to_html(heading, text), True))
+                chap_entries.append((fname, heading))
+
+        extra_pages("before")
         n = 0
         for ch in self.chapters:
             if ch.is_cover:
@@ -7588,7 +7820,14 @@ class Project:
             chap_entries.append((fname, ch_title))
 
         # colophon (ultima sezione), se presente
-        colo = self._colophon_paragraphs()
+        extra_pages("after")
+        digital = str(options.get("isbn_epub") or "").strip()
+        colo = [t for t, role in self._colophon_lines()
+                if not (role == "small" and t == "ISBN " + self.colophon_fields.get("isbn", "").strip())]
+        if digital:
+            colo.append("ISBN " + digital)
+        if not pub.included(self, "colophon", "epub"):
+            colo = []
         if colo:
             co_html = ['<div class="colophon">']
             for ln in colo:
@@ -7601,9 +7840,9 @@ class Project:
         toc_items = "".join(
             f'<li><a href="{fn}">{esc(tt)}</a></li>' for fn, tt in chap_entries)
         toc_body = (f'<h1>{esc(self.t_index_label())}</h1>'
-                    f'<nav class="toc"><ol>{toc_items}</ol></nav>')
+                    f'<div class="toc"><ol>{toc_items}</ol></div>')
         # inserisci l'indice subito dopo la copertina
-        sections.insert(1, ("nav", "index.xhtml",
+        sections.insert(2 if front else 1, ("nav", "index.xhtml",
                             self.t_index_label(), toc_body, False))
 
         # --- file di struttura --------------------------------------------
@@ -7620,6 +7859,17 @@ class Project:
                     f'<content src="{fname}"/></navPoint>')
                 play += 1
 
+        other = []
+        for tag, val in (("publisher", self.frontispiece_fields.get("publisher")),
+                         ("description", options.get("description")),
+                         ("rights", self.colophon_fields.get("copyright"))):
+            if val:
+                other.append(f"<dc:{tag}>{esc(str(val))}</dc:{tag}>")
+        for subject in str(options.get("keywords") or "").split(","):
+            if subject.strip():
+                other.append(f"<dc:subject>{esc(subject.strip())}</dc:subject>")
+        if digital:
+            other.append(f'<dc:identifier opf:scheme="ISBN">{esc(digital)}</dc:identifier>')
         opf = ('<?xml version="1.0" encoding="utf-8"?>\n'
                '<package xmlns="http://www.idpf.org/2007/opf" '
                'unique-identifier="bookid" version="2.0">\n'
@@ -7628,7 +7878,7 @@ class Project:
                f'<dc:title>{esc(title)}</dc:title>\n'
                + (f'<dc:creator opf:role="aut">{esc(author)}</dc:creator>\n'
                   if author else '') +
-               '<dc:language>it</dc:language>\n'
+               f'<dc:language>{lang}</dc:language>\n' + ''.join(other) +
                f'<dc:identifier id="bookid">{book_id}</dc:identifier>\n'
                f'<dc:date>{datetime.date.today().isoformat()}</dc:date>\n'
                '<meta name="cover" content="cover-image"/>\n'
@@ -7822,6 +8072,10 @@ class Project:
     def delete_chapter(self, row):
         """Rimuove il capitolo alla posizione 'row'. La copertina e' protetta."""
         if 0 <= row < len(self.chapters) and not self.chapters[row].is_cover:
+            uid = self.chapters[row].extra_part_fields.get("rw_chapter_id")
+            if isinstance(uid,str) and sum(c.extra_part_fields.get("rw_chapter_id")==uid for c in self.chapters)==1:
+                for data in self._history.values():
+                    data.pop(uid,None)
             del self.chapters[row]
             self._renumber()
 

@@ -311,6 +311,20 @@ def apply_toolkit_language(code):
 #     dell'analisi del saggio). Ogni altra lingua riceve l'inglese, parte
 #     per parte.
 # ---------------------------------------------------------------------------
+def guide_texts(code):
+    """I testi della guida «Dal testo al libro» e delle prove di carattere
+    (lang/guide/<codice>.json): come gli schemi del saggio, in italiano e in
+    inglese; ogni altra lingua riceve l'inglese."""
+    def read(c):
+        try:
+            with open(os.path.join(LANG_DIR, "guide", f"{c}.json"), encoding="utf-8") as f:
+                data = json.load(f)
+            return data if isinstance(data, dict) else {}
+        except (OSError, ValueError):
+            return {}
+    return {**read("en"), **(read(code) if code != "en" else {})}
+
+
 def load_essay_parts(code):
     """{chiave: {"name", "purpose", "questions": [..]}} nella lingua data,
     con l'inglese per ciò che manca."""

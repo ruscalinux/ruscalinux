@@ -81,6 +81,7 @@ A project is a `.rwr` file: a `tar.gz` archive holding one Markdown file per cha
 | New project | Main menu → New project | Ctrl+N |
 | Open | Main menu → Open | Ctrl+O |
 | Save | Save button in the header bar | Ctrl+S |
+| Save As… | Main menu → Save As… | Ctrl+Shift+S |
 | Import chapters from .md/.txt files | Main menu → Import as chapters | Ctrl+Shift+O |
 | Editorial sections (frontispiece, colophon, cover) | Main menu → Editorial sections | — |
 | Quit | — | Ctrl+Q |
@@ -146,7 +147,7 @@ There is no strikethrough or highlight: the book formats (PDF, EPUB, ODT, DOCX) 
 "Create new" asks for the **kind**: Book or **Short essay**. For an essay you choose a **scheme** (Explanation, Argument, Exposition, Comparison, Review or analysis, Free), which creates the **parts** in the left column, each with its purpose.
 
 - On the right, the **Sheet**: title, author, date, the question the essay answers, the **thesis** in one or two sentences, the reader (general public, informed readers, specialists), the register, the target length and part titles on or off. Below, the purpose and target words of the open part.
-- Above the text stay the thesis and the part's purpose; while the part is empty, the scheme's **guide questions** appear too. They never go into the text; the cross hides them.
+- Expand Guide to view the question, thesis, purpose and prompts while writing. Restore the guide in the essay sheet if hidden.
 - The bottom bar counts the words of the part and of the essay against the targets.
 - The exports print one text: title, author and date, the parts as sections, with no cover, table of contents or page breaks.
 
@@ -206,18 +207,19 @@ When the writing area is wider than the reading column, the text sits on a **she
 | Switch between light and dark | Ctrl+Shift+D |
 | Keyboard shortcuts | Ctrl+? |
 
-The View submenu also holds the writing font (Fonts…) and the **column width**: *Normal* (68 characters per line, the book measure, the default) or *Wide* (80). The column keeps its width when you move or hide the side columns and when you resize the window: it only re-centres. If there is less room, the text uses all the space available.
+View → Column width lets you select Normal (up to 760 logical pixels of text) or Wide (920). Both adapt to small windows and keep the sheet width independent of font changes.
 
 **Appearance.** The Appearance submenu offers three choices. *Automatic* follows GNOME's light or dark mode (Settings → Appearance) and changes with the system, even while you write. *Light* and *Dark* fix the choice. Ctrl+Shift+D switches between the two. Bars, menus and dialogs follow the common theme of the RuscaLinux OS Apps.
 
-**Page themes.** The same submenu sets the colours of the writing page, the preview and the notes. There are two, each in a light and a dark version:
+**Page themes.** The same submenu sets the colours of the writing page, the preview and the notes. There are five, each in a light and a dark version:
 
 | Theme | Character |
 |---|---|
-| Ametista | The official RuscaLinux colours: a white page with a breath of pink, plum headings and code; in dark mode a plum page with pink headings. The default. |
+| Ametista | The official RuscaLinux colours: a white page with a breath of pink, plum headings and code; in dark mode a plum page with pink headings. |
 | Classico | The style of a professional writing studio: a crisp white page, near-black ink, cool greys, and blue headings, code and selection; in dark mode a charcoal page with light-grey text and a muted blue. |
+| Avorio · Salvia · Mezzanotte | Ctrl+Shift+F9 |
 
-In both the writing text is around 11:1, headings, code and notes at least 7:1, and Markdown marks (`**`, `#`, `` ` ``) at least 4.5:1: subdued, but always readable.
+In all themes the writing text is around 11:1, headings, code and notes at least 7:1, and Markdown marks (`**`, `#`, `` ` ``) at least 4.5:1: subdued, but always readable.
 
 ---
 
@@ -290,10 +292,10 @@ Main menu → Export → *Export to typeset PDF (LuaLaTeX)…* typesets the book
 
 - **whole-paragraph line breaking**: TeX picks the line breaks looking at the whole paragraph, so justified text has no lines that are too loose or too tight;
 - **microtypography**: punctuation hangs slightly into the margin and letters widen or narrow imperceptibly, for more even columns;
-- the typeface's **kerning and ligatures** (fi, fl), and every script: Greek, Cyrillic, Arabic (right to left), Devanagari, Chinese, Japanese and Korean (with the Noto fonts of RuscaLinux);
+- kerning and ligatures from EB Garamond. Check glyphs in your print proof.
 - **book structure**: full-page cover, title page, colophon on its back, table of contents with page numbers, chapters opening on a right-hand page, running heads (book title on left-hand pages, chapter on right-hand ones), no widows or orphans.
 
-Page size and margins come from the page setup, which opens before the file chooser. Justification and hyphenation start switched on, and the typeset PDF remembers them separately, without changing those of the ordinary PDF. Hyphenation works for the languages that have a `hyphen-<lang>` dictionary: in RuscaLinux all those that split words into syllables, except Finnish and Turkish, which have none in Debian. The typeface is the book's (usually EB Garamond); symbols it lacks come from DejaVu Sans and Noto. As in the ordinary PDF, each line break in the text starts a paragraph with a first-line indent, and a blank line leaves half a line of space.
+Page size and margins come from the page setup, which opens before the file chooser. Justification and hyphenation start switched on, and the typeset PDF remembers them separately, without changing those of the ordinary PDF. Hyphenation works for the languages that have a `hyphen-<lang>` dictionary: in RuscaLinux all those that split words into syllables, except Finnish and Turkish, which have none in Debian. The typeface is the book's (usually EB Garamond); symbols it lacks come from GNU FreeFont. As in the ordinary PDF, each line break in the text starts a paragraph with a first-line indent, and a blank line leaves half a line of space.
 
 Typesetting takes from a few seconds to a minute, depending on the length of the book, and runs in the background: you can keep writing. Hyphenation is Pyphen's, the same as the ordinary PDF. Everything happens on the computer, in a temporary folder that is deleted afterwards; the text of the book can never become a TeX command.
 
@@ -387,8 +389,6 @@ The code is released under GPL-3.0 or later: https://www.gnu.org/licenses/gpl-3.
 
 | Component | License | Path |
 |---|---|---|
-| EB Garamond (font) | SIL OFL 1.1 | `assets/EBGaramond-*.ttf`, `assets/EBGaramond-OFL.txt` |
-| Courier Prime (font) | SIL OFL 1.1 | `assets/CourierPrime-*.ttf`, `assets/CourierPrime-OFL.txt` |
 | Highlight rule `==text==` (port of markdown-it-mark, structure from markdown-it-py) | MIT | `src/ruscawriter/markdown_it_mark.py` |
 
 The MDict reader, the decompressors and the ciphers were written from scratch for this project and are covered by GPL-3.0.
@@ -398,3 +398,78 @@ The MDict reader, the decompressors and the ciphers were written from scratch fo
 ## 14. AI note
 
 The note on the use of AI tools is in the program's About window and in the `NOTA-IA.md` file of the RuscaLinux repository.
+
+## 15. From draft to book (F1)
+
+Press F1 or use the main menu. Select a row to launch its tool.
+Write and save an editable .rwr project, then review it with F7. Local AI is
+optional. A partial reading excludes the end of the text. Run it again after
+edits. Set up front matter and page size in Layout. Open Export to check
+empty parts, author and LuaLaTeX availability. Reopen to refresh these checks.
+Test the EPUB at different font sizes and print a PDF proof at actual size.
+Confirm bleed, colour and file specifications with your print provider.
+
+## 16. Writing desk
+
+Each chapter row shows the chapter number and an approximate word count
+including Markdown. Hover for the full title. Use F9 to hide the side
+panes and press F9 again to restore them. The toolbar beside the chapter
+title includes focus, page setup and export. F11 controls fullscreen separately.
+
+## Papers and edition sections
+
+Use Ctrl+Shift+F9 to preview the five papers. Set light or dark mode separately. Paper colours affect the screen only.
+
+In the editorial dialog, enter the title and author, check the cover, then expand each section to add text and choose PDF, EPUB or both. Empty sections are skipped. Order is fixed. The Edition tab controls book language, ebook metadata and PDF font family and size. Page Setup controls page size and margins. Save the project before closing.
+
+Install fonts-freefont-ttf for FreeSerif, FreeSans and FreeMono. Check page breaks in older projects and verify uncommon symbols. EPUB readers can use their own fonts.
+
+## Manuscript progress
+
+Select a chapter and use the status button beneath the list to mark it Draft, To review or Ready. Status is manual and saved with the project. Older projects start as Draft. Use copies with older versions. The Review button cycles through flagged chapters independently of F7. Use the buttons above the sheet for papers and publication options. Reading time assumes 200 words per minute. Preview is a reading view. Check final pagination in the PDF.
+
+## Legibility
+
+Use Ctrl+Shift+K to preview the screen family. Courier Prime is the screen default. An explicit choice applies across projects, including older ones. Choose FreeMono again if preferred. The second selector controls PDF typography. The main window follows the chosen paper.
+
+## Writing desk
+
+The default screen size is 14 pt. Existing project and user settings are respected. Book groups sections, page setup and export. Under Edition, choose Custom to set PDF type size separately from screen size. New projects use 14 pt for custom PDF output. Older projects retain their saved value.
+
+Progress appears from two chapters onwards. Use the status menu to reorder chapters. Next note cycles through chapters with notes and appears only if another annotated chapter exists.
+
+## Original typography
+
+Ctrl+Shift+K opens searchable selectors. Courier Prime is the screen default. EB Garamond is used in book profiles except Manual (FreeSans). Use Custom to select the PDF font. Screen and print sizes remain independent. EPUB readers can replace the suggested family. The PDF selector filters static TrueType outlines and checks OS/2 fsType for zero. Verify system font licences and check page breaks before publishing.
+
+## Update 0.9
+
+Open previous .rwr files directly. Numbered chapters and notes can mix .md and .txt. Saving uses the current format. Conflicting texts or unreadable metadata stop loading. The first overwrite after opening creates a sibling .rwr.bak file, adding .1, .2 and so on if needed: the highest number is the latest copy. The last 5 copies are kept; older ones are deleted after a successful save. If backup fails, saving stops. To restore, copy a backup to a new name ending in .rwr. Backups contain the entire manuscript. Older releases may discard newer fields when saving.
+
+Both panels fit at 1200 logical pixels and above. From 800 to 1199 switch between panels. Below 800 they overlay the sheet. Below 960 language and size move to a bottom menu. Amethyst, with the common RuscaLinux colours, is the default in light and dark. In the other themes bars and panels take the tint of the paper. Pergamena maps to Ivory and Grafite to Classic. The initial screen size is 14 pt.
+
+## Update 0.10
+
+Book → Chapter versions captures Markdown and notes. Preview before restoring. Restore automatically captures current text and notes. Custom titles, images, stage and page settings stay unchanged. Book → Editorial comments records an optional selection excerpt (500 characters). Bookmark a chapter finding in Review, resolve or reopen it manually. Save with Ctrl+S. Deleting a chapter also deletes its history and comments.
+
+Private drafts and comments travel inside .rwr and backups. Optional revisions.json and editorial.json use rw_chapter_id in meta.json parts. Share a PDF or EPUB for reading. Earlier applications can discard new data when saving, so work on copies.
+
+## Update 0.11
+
+With ruscallama-engine and a local GGUF model imported via RuscaModels, select the model in Preferences → Editor. Choose a proofreading, fiction or non-fiction profile. Guided review checks the chapter or, with Selection only, the selected Markdown. These controls apply only to Guided review. Blocks of up to 3600 characters are read independently. With Non-fiction, the first profile, each block is read with the editor's rules and examples and there is no second pass. With Proofreading and Fiction the same model filters its own findings, up to four per block. At most 60 are shown per run. Invalid replies are reported. This cannot verify facts or guarantee correct advice. The bookmark saves a comment to the project. Save with Ctrl+S. The manuscript is unchanged.
+
+### Essay coherence
+
+In essays, the Editor page also has **Essay coherence**. It reads every part and checks two things: whether the same term is defined in two ways in different parts, and whether the last part answers the question and thesis in the Sheet or argues the opposite. It does not look for other contradictions between parts (dates, quantities, conclusions that are too broad): in our tests the model was wrong too often. Check those yourself. For a single passage use Guided review.
+
+At least two parts with text are needed. Progress counts the readings, then the comparisons; a long essay takes several minutes and Stop interrupts it. Each finding shows its two passages: Go to passage selects them, the bookmark saves the finding among the editorial comments, Ignore removes it from the page. If the text, the Sheet or the order of the parts changes, the findings stay readable but their links switch off. Run the check again: while the program stays open, only the changed parts are read again.
+
+The program keeps only passages it can find in the text, and drops findings that do not point at two different parts. Findings are questions: the model can be wrong, and "no conflict found" does not prove that the essay is coherent. Parts it could not read are listed. Private notes, versions and comments are never read. The model does not check sources.
+
+## Update 0.14
+
+Accented initials capitalize after sentence stops. Book → Editorial sections → Cover → Generate offers type with a single, double, literary or no frame. Classic, Editorial, Contemporary and Photographic require your own PNG, JPEG or WebP. Adjust crop, zoom and brightness. Check thumbnail legibility and effective image resolution after cropping. Values below 300 ppi trigger a warning. A flat-background contrast warning appears below 4.5 to 1. Check photographs visually. Save the finished RGB front cover in the project and retain the original photograph separately. No spine, back or bleed. Use Attach for an already finished cover.
+
+## Update 0.15
+
+Save As (Ctrl+Shift+S) lets you choose another name or folder. Saving to a different destination leaves the original intact. Future saves and autosaves follow the new file. The essay title remains independent. Hover over the window title to see the file path. In essays, expand Guide while writing. Allocate divides remaining target words among parts with no target. Existing targets are preserved. Essay replaces Book in the toolbar.

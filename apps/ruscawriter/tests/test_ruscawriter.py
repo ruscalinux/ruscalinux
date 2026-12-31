@@ -201,16 +201,17 @@ def _contrasto(a, b):
 
 
 def test_theme_families():
-    print("i due temi: Ametista, Classico")
-    check("due temi, non uno di piu'", len(pw_model.THEMES) == 2)
+    print("i cinque temi")
+    check("cinque temi", len(pw_model.THEMES) == 5)
     check("nell'ordine Ametista, Classico",
-          pw_model.THEMES == ("ametista", "classico"))
-    check("il predefinito e' l'Ametista di RuscaLinux",
-          pw_model.DEFAULT_THEME == pw_model.THEME_AMETISTA)
+          pw_model.THEMES == ("ametista", "classico", "avorio", "salvia", "mezzanotte"))
+    check("il predefinito e' Ametista, chiaro e scuro",
+          pw_model.DEFAULT_THEME == "ametista"
+          and pw_model.preferred_theme({}, False) == pw_model.preferred_theme({}, True) == "ametista")
 
     css = {(f, d): build_css(dark=d, theme=f)
            for f in pw_model.THEMES for d in (False, True)}
-    check("quattro fogli di stile, tutti diversi", len(set(css.values())) == 4)
+    check("dieci fogli di stile, tutti diversi", len(set(css.values())) == 10)
 
     # --- il criterio comune: il contrasto GIUSTO -------------------------
     for fam in pw_model.THEMES:
@@ -270,18 +271,18 @@ def test_theme_families():
     # nomi: tradotti in tutte le 26 lingue, tre e diversi fra loro
     check("nomi italiani",
           [pw_model.theme_label(t) for t in pw_model.THEMES]
-          == ["Ametista", "Classico"])
+          == ["Ametista", "Classico", "Avorio", "Salvia", "Mezzanotte"])
     for code in sorted(pw_i18n.available_languages()):
         tr = pw_i18n.Translator(code)
         nomi = [pw_model.theme_label(t, translate=lambda k, r: tr.t(k))
                 for t in pw_model.THEMES]
-        check(f"{code}: due nomi tradotti e diversi",
-              len(set(nomi)) == 2
+        check(f"{code}: cinque nomi distinti",
+              len(set(nomi)) == 5
               and all(not n.startswith("theme_") for n in nomi))
 
     pallini = [pw_model.theme_dot_color(t) for t in pw_model.THEMES]
     check("ogni tema ha il suo pallino, tutti diversi",
-          all(pallini) and len(set(pallini)) == 2)
+          all(pallini) and len(set(pallini)) == 5)
 
     # i codici delle versioni precedenti portano al tema piu' vicino
     for vecchio, atteso in (("rusca", "ametista"), ("rubino", "ametista"),
