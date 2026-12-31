@@ -56,8 +56,11 @@ easytag
 lame
 abcde
 mp3splt
-# Copia dei CD audio in MP3, Ogg, FLAC, Opus...
-asunder
+# Copia dei CD audio: Sound Juicer (GNOME) con la finestra; whipper, solo dal
+# terminale, per copie controllate (AccurateRip). Sound Juicer dipende da
+# libbrasero-media3-1: la libreria di Brasero resta nella ISO, il programma no.
+sound-juicer
+whipper
 
 # Video
 smplayer
@@ -78,7 +81,8 @@ dolphin-emu
 
 # Strumenti
 sudo
-brasero
+# Masterizzazione di CD e DVD, come in Paperjet
+xfburn
 qemu-system-x86
 adb
 unrar-free

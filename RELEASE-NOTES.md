@@ -64,8 +64,11 @@
 - **New applications.** darktable (raw photo development), gImageReader
   (text recognition from images and scanned PDFs, with Tesseract in all its
   languages), Sigil (EPUB book editor), MediaInfo (technical details of audio
-  and video files), Asunder (audio CD ripper), Gaupol (subtitle editor) and
-  GPRename (batch file renaming).
+  and video files), Gaupol (subtitle editor) and GPRename (batch file
+  renaming).
+- **CDs and DVDs.** Sound Juicer copies audio CDs to files, in place of
+  Asunder; whipper does the same from the terminal, checking the copy
+  against the AccurateRip database. Xfburn replaces Brasero for burning.
 - **26 languages everywhere.** All in-house tools follow the system language
   and are translated into the same 26 languages, now including Traditional
   Chinese and European Portuguese.
