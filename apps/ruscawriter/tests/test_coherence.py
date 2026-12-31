@@ -143,6 +143,21 @@ class Coherence(unittest.TestCase):
         r = run(e, snap(p))
         self.assertEqual((r["findings"], r["missing"], r["dropped"]), ([], ["question"], 1))
 
+    def test_sheet_only_at_the_ends(self):
+        # un argomento nel mezzo non deve rispondere da solo alla domanda
+        s = snap(essay([SAMPLE, "La spesa si recupera presto.", ALL]))
+        quotes = (SAMPLE, "La spesa si recupera presto", ALL)
+        entries = [e for i, q in enumerate(quotes) for e in c.read_map(
+            [{"quote": q, "role": "claim", "gist": q}], s["parts"][i]["text"], i, 0)]
+        kept = [n for n in (1, 2, 3) if c.read_findings(
+            [finding(n, kind="answer", field="thesis")], entries, {0, 1, 2}, s)[0]]
+        self.assertEqual(kept, [1, 3])
+
+    def test_map_never_empty(self):
+        self.assertEqual(c.SCHEMA_MAP["properties"]["entries"]["minItems"], 1)
+        for ask in c.ASK_MAP.values():
+            self.assertNotIn('"entries":[]', ask.replace("{{", "{"))
+
     def test_invalid_findings(self):
         s = snap(essay([SAMPLE + ". Un altro passo della stessa parte.", ALL]))
         entries = c.read_map([{"quote": SAMPLE, "role": "evidence", "gist": "a"},
@@ -155,6 +170,9 @@ class Coherence(unittest.TestCase):
         bad = [finding(1, 99), finding(0, 1), finding(-1, 1), finding(True, 3),
                finding(1, 2),                                  # stessa parte
                finding(1), finding(1, kind="support"),         # manca il secondo passo
+               finding(3, kind="conclusion", field="thesis"),  # non si giudica da solo
+               finding(3, kind="support", field="question"),
+               finding(1, kind="answer", field="thesis"),      # una prova non è la tesi
                finding(1, 3, kind="voto"), finding(1, 3, priority="somma"),
                finding(1, 3, problem=""), finding(1, 3, problem=None),
                finding(1, 3, check="Potresti scrivere: «Alcuni studenti»."),

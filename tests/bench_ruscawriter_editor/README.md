@@ -77,17 +77,18 @@ stampa quale sta usando.
 
 ## La coerenza del saggio
 
-`coerenza.py` misura «Coerenza del saggio» (`essay_coherence.py`) sui sei
-saggi brevi di `saggi.json`: quattro hanno un contrasto messo apposta fra
-parti lontane, due non ne hanno.
+`coerenza.py` misura «Coerenza del saggio» (`essay_coherence.py`) sui dieci
+saggi brevi di `saggi.json`: sei hanno un contrasto messo apposta fra parti
+lontane, quattro non ne hanno. Il gruppo «nuovo» (quattro saggi) è stato
+scritto dopo le correzioni nate dalla prima prova: guarda soprattutto quello.
 
 ```bash
 python3 coerenza.py controlla
 python3 coerenza.py esegui --giri 2
 ```
 
-Conta i contrasti trovati, i rilievi fuori bersaglio, quelli sui saggi puliti
-e il tempo. Il rapporto va in `~/.local/share/ruscawriter/banco/`.
+Conta i contrasti trovati, i rilievi fuori bersaglio, quelli sui saggi
+puliti, le parti da cui il modello non ha ricavato niente e il tempo. Il rapporto va in `~/.local/share/ruscawriter/banco/`.
 
 ## Regole per chi modifica
 

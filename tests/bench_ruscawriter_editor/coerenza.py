@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Banco di prova della coerenza del saggio (essay_coherence.py), con un
-modello vero, sui saggi di saggi.json: quattro con un contrasto messo apposta
-fra parti lontane, due senza.
+modello vero, sui saggi di saggi.json: sei con un contrasto messo apposta fra
+parti lontane, quattro senza. Il gruppo «nuovo» è stato scritto dopo le
+correzioni nate dalla prima prova: è quello che dice se valgono in generale.
 
     python3 coerenza.py controlla
     python3 coerenza.py esegui [--giri 2] [--gpu] [--modello FILE]
@@ -84,13 +85,14 @@ def esegui(a):
                 presi = sum(any(preso(f, x, snap) for f in r["findings"]) for x in s["expected"])
                 fuori = sum(not any(preso(f, x, snap) for x in s["expected"])
                             for f in r["findings"])
-                righe.append({"giro": giro, "id": s["id"], "attesi": len(s["expected"]),
+                righe.append({"giro": giro, "id": s["id"], "gruppo": s["gruppo"], "attesi": len(s["expected"]),
                               "presi": presi, "fuori": fuori, "scartati": r["dropped"],
-                              "non_valutate": r["failed"],
+                              "non_valutate": r["failed"], "parti": len(s["parts"]),
                               "secondi": round(time.monotonic() - t0, 1),
                               "rilievi": r["findings"]})
                 print("{giro} {id:14} presi {presi}/{attesi}  fuori {fuori}  scartati {scartati}  "
-                      "{secondi}s".format(**righe[-1]), flush=True)
+                      "non lette {n}/{parti}  {secondi}s".format(
+                          n=len(r["failed"]), **righe[-1]), flush=True)
     finally:
         motore.chiudi()
     data = datetime.datetime.now().strftime("%Y%m%d-%H%M")
@@ -100,10 +102,14 @@ def esegui(a):
     with open(uscita, "w", encoding="utf-8") as f:
         json.dump({"modello": os.path.basename(modello), "righe": righe}, f,
                   ensure_ascii=False, indent=1)
-    print("\nContrasti trovati: {}/{}. Rilievi fuori bersaglio: {}, di cui {} sui saggi puliti."
-          .format(sum(r["presi"] for r in righe), sum(r["attesi"] for r in righe),
-                  sum(r["fuori"] for r in righe),
-                  sum(r["fuori"] for r in righe if not r["attesi"])))
+    print()
+    for gruppo in ("primo", "nuovo"):
+        g = [r for r in righe if r["gruppo"] == gruppo]
+        print("{}: contrasti {}/{}, fuori bersaglio {} (sui saggi puliti {}), parti non lette {}/{}"
+              .format(gruppo, sum(r["presi"] for r in g), sum(r["attesi"] for r in g),
+                      sum(r["fuori"] for r in g),
+                      sum(r["fuori"] for r in g if not r["attesi"]),
+                      sum(len(r["non_valutate"]) for r in g), sum(r["parti"] for r in g)))
     print(uscita)
 
 

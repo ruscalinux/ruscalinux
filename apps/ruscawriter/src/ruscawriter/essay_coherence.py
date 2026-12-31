@@ -32,8 +32,13 @@ KINDS = ("answer", "contradiction", "support", "generalization", "definition",
          "repetition", "objection", "conclusion")
 PRIORITIES = ("high", "medium", "low")
 FIELDS = ("question", "thesis")
-# questi rilievi valgono solo fra due passi di parti diverse
-PAIRS = ("contradiction", "generalization", "definition", "repetition")
+# Con la Scheda si confrontano solo queste cose; tutto il resto vale fra due
+# passi di parti diverse. Una premessa «mai esposta» o un'obiezione senza
+# risposta non si possono dire da un passo solo: la mappa non è il testo intero.
+SHEET_KINDS = {"answer": FIELDS, "support": ("thesis",)}
+# e solo dove il saggio dice che cosa sostiene: un argomento nel mezzo non deve
+# rispondere da solo alla domanda
+SHEET_ROLES = ("thesis", "claim", "conclusion")
 
 MAX_ENTRIES = 6            # voci della mappa per blocco
 MAX_GIST = 160             # caratteri
@@ -45,7 +50,7 @@ MAX_TEXT = 300
 
 SCHEMA_MAP = {
     "type": "object",
-    "properties": {"entries": {"type": "array", "maxItems": MAX_ENTRIES, "items": {
+    "properties": {"entries": {"type": "array", "minItems": 1, "maxItems": MAX_ENTRIES, "items": {
         "type": "object",
         "properties": {"quote": {"type": "string"},
                        "role": {"type": "string", "enum": list(ROLES)},
@@ -78,8 +83,8 @@ ASK_MAP = {
            "(obiezione), answer (risposta a un'obiezione), conclusion "
            "(conclusione); \"gist\" dice in una frase breve che cosa sostiene il "
            "passo, con soggetto, quantità, date e limiti come sono scritti. Non "
-           "giudicare e non aggiungere niente. Se non ci sono passi importanti "
-           "restituisci {{\"entries\":[]}}."),
+           "giudicare e non aggiungere niente. Anche un brano breve o introduttivo "
+           "dice qualcosa: indica almeno il passo principale."),
     "en": ("Read this passage of an essay and extract the structure of its "
            "reasoning. Give at most {n} important points. For each: \"quote\" is an "
            "EXACT quotation copied from the text, 4-{w} words; \"role\" is its "
@@ -87,7 +92,8 @@ ASK_MAP = {
            "definition, objection, answer (to an objection), conclusion; \"gist\" "
            "says in one short sentence what the passage states, keeping subject, "
            "quantities, dates and limits as written. Do not judge and do not add "
-           "anything. If nothing matters return {{\"entries\":[]}}."),
+           "anything. Even a short or introductory passage says something: give at "
+           "least its main point."),
 }
 
 ASK_COMPARE = {
@@ -95,8 +101,8 @@ ASK_COMPARE = {
            "funzione, il senso e la citazione. Confronta fra loro le voci di "
            "PARTI DIVERSE e la Scheda. Segnala al massimo {n} punti in cui il "
            "ragionamento non tiene:\n"
-           "- answer: la tesi o la conclusione risponde a una domanda diversa da "
-           "quella della Scheda (field \"question\");\n"
+           "- answer: la conclusione risponde a una domanda diversa da quella della "
+           "Scheda, o sostiene altro rispetto alla tesi;\n"
            "- contradiction: due passi affermano cose incompatibili;\n"
            "- support: un argomento non sostiene la tesi, o la contraddice;\n"
            "- generalization: una conclusione va oltre le prove date in un'altra parte;\n"
@@ -104,9 +110,10 @@ ASK_COMPARE = {
            "- repetition: due parti sostengono la stessa cosa senza aggiungere nulla;\n"
            "- objection: un'obiezione è riportata, ma la risposta non la affronta;\n"
            "- conclusion: la conclusione si regge su una premessa mai esposta prima.\n"
-           "\"first\" e \"second\" sono i numeri delle due voci; metti second a 0 solo "
-           "se il confronto è con la Scheda, e allora indica \"field\" (question o "
-           "thesis). \"problem\" spiega il contrasto; \"question\" è una domanda "
+           "\"first\" e \"second\" sono i numeri delle due voci. Solo per answer e "
+           "support il confronto può essere con la Scheda: allora metti second a 0 e "
+           "indica \"field\" (question o thesis). Un argomento che tratta un aspetto "
+           "della tesi la sostiene: non è un contrasto. \"problem\" spiega il contrasto; \"question\" è una domanda "
            "all'autore; \"check\" dice che cosa controllare. Una frase breve "
            "ciascuno, senza scrivere testo al posto dell'autore. {scheme} Due passi "
            "che parlano di casi, tempi o punti di vista diversi non si "
@@ -116,8 +123,8 @@ ASK_COMPARE = {
            "function, meaning and quotation. Compare entries from DIFFERENT PARTS "
            "with each other and with the sheet. Report at most {n} points where the "
            "reasoning does not hold:\n"
-           "- answer: the thesis or conclusion answers a different question from the "
-           "one in the sheet (field \"question\");\n"
+           "- answer: the conclusion answers a different question from the one in the "
+           "sheet, or argues something other than the thesis;\n"
            "- contradiction: two passages state incompatible things;\n"
            "- support: an argument does not support the thesis, or contradicts it;\n"
            "- generalization: a conclusion goes beyond the evidence given in another part;\n"
@@ -125,9 +132,10 @@ ASK_COMPARE = {
            "- repetition: two parts make the same point and add nothing;\n"
            "- objection: an objection is mentioned but the answer does not address it;\n"
            "- conclusion: the conclusion rests on a premise never stated before.\n"
-           "\"first\" and \"second\" are the numbers of the two entries; set second to "
-           "0 only when comparing with the sheet, and then give \"field\" (question or "
-           "thesis). \"problem\" explains the conflict; \"question\" is a question for "
+           "\"first\" and \"second\" are the numbers of the two entries. Only for answer "
+           "and support may the comparison be with the sheet: then set second to 0 and "
+           "give \"field\" (question or thesis). An argument that covers one aspect of "
+           "the thesis supports it: that is not a conflict. \"problem\" explains the conflict; \"question\" is a question for "
            "the author; \"check\" says what to verify. One short sentence each, never "
            "writing text for the author. {scheme} Two passages about different "
            "cases, times or points of view do not contradict each other. If the "
@@ -280,7 +288,10 @@ def comparisons(grouped):
 
 def read_findings(rows, entries, allowed, snap):
     """(rilievi, scartati). Un rilievo vale solo se indica due voci di parti
-    diverse, oppure una voce e un campo compilato della Scheda."""
+    diverse, oppure una voce della prima o dell'ultima parte e un campo
+    compilato della Scheda."""
+    written = [i for i, p in enumerate(snap["parts"]) if p["text"].strip()]
+    ends = (written[0], written[-1])
     source = "\n".join(p["text"] for p in snap["parts"]) + "\n" + snap["thesis"] \
         + "\n" + snap["question"]
     out = []
@@ -306,7 +317,8 @@ def read_findings(rows, entries, allowed, snap):
             field = ""
             if (b["part"], b["start"]) < (a["part"], a["start"]):
                 a, b = b, a
-        elif r["kind"] in PAIRS or field not in FIELDS or not snap[field]:
+        elif (field not in SHEET_KINDS.get(r["kind"], ()) or not snap[field]
+                or a["role"] not in SHEET_ROLES or a["part"] not in ends):
             continue
         out.append({"kind": r["kind"], "priority": r["priority"], "a": a, "b": b,
                     "field": field, "problem": texts[0], "question": texts[1],

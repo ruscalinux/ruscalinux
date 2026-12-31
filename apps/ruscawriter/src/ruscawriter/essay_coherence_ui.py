@@ -137,8 +137,6 @@ class EssayCoherenceMixin:
             self.ed_results.append(card)
             self._ed_rows.append(card)
             self._coh_cards.append(card)
-        if report["dropped"]:
-            line(self.t("ed_dropped", n=report["dropped"]), "dim-label", "caption")
         # i risultati stanno sotto i comandi: si portano in vista
         viewport = self.right_stack.get_child_by_name("editor_ai").get_child()
         GLib.idle_add(lambda: viewport.scroll_to(self._coh_cards[0], None)
