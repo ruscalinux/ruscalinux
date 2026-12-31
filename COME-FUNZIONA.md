@@ -100,7 +100,9 @@ chiave di firma dei moduli, il secondo controlla che non finisca nella ISO.
 `python3` serve agli script dei tool per controllare traduzioni e sorgenti.
 `python3-pil` (Pillow) serve a ridisegnare il banner dell'installer con la
 versione di `release.conf`, a ogni build
-(`branding/generators/ruscalinux-banner.py`).
+(`branding/generators/ruscalinux-banner.py`). Il disegno senza versione,
+`local/banner-base.png`, si rifà solo quando cambia, con
+`ruscalinux-banner.py --base` (serve anche `librsvg2-bin`).
 La rete non serve più per preparare i pacchetti: si costruisce tutto qui.
 
 ## Cosa fa build.sh, in ordine
