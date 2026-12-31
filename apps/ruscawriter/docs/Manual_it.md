@@ -513,7 +513,7 @@ Il modello locale riceve il brano in esame, le istruzioni e, al secondo passaggi
 
 ### Coerenza del saggio
 
-Nei saggi, con un modello scelto in Preferenze → Editor, la pagina Editor ha anche **Coerenza del saggio**. Legge tutte le parti e le confronta fra loro e con la domanda e la tesi della Scheda. Fra le parti cerca contraddizioni, conclusioni che vanno oltre le prove, termini che cambiano senso e ripetizioni; poi guarda se l’ultima parte risponde alla domanda e alla tesi. Per un passo solo, o per la risposta a un’obiezione, resta la Revisione guidata.
+Nei saggi, con un modello scelto in Preferenze → Editor, la pagina Editor ha anche **Coerenza del saggio**. Legge tutte le parti e controlla due cose: se uno stesso termine è definito in due modi in parti diverse, e se l’ultima parte risponde alla domanda e alla tesi della Scheda o sostiene il contrario. Non cerca le altre contraddizioni fra le parti (date, quantità, conclusioni troppo larghe): nelle prove il modello sbagliava troppo spesso. Rileggile tu. Per un passo solo resta la Revisione guidata.
 
 1. Scrivi almeno due parti. Domanda e tesi nella Scheda non sono obbligatorie, ma senza non si possono confrontare.
 2. Premi Coerenza del saggio. L’avanzamento conta prima le letture, poi i confronti. Un saggio lungo richiede diversi minuti. Ferma interrompe.

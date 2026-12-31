@@ -70,7 +70,7 @@ def controlla():
         for x in s["expected"]:
             errori += [f"{s['id']}: ancora non trovata: {x[k]}" for k in ("a", "b")
                        if x[k] and posto(snap, x[k]) is None]
-            errori += [f"{s['id']}: categoria {k}" for k in x["kinds"] if k not in c.KINDS]
+            errori += [f"{s['id']}: categoria {k}" for k in x["kinds"] if k not in c.KINDS + c.PAIR_KINDS]
     print("\n".join(errori) or f"ok: {len(carica())} saggi")
     return not errori
 
@@ -102,9 +102,12 @@ def misura(motore, giro, s):
     """Una riga del rapporto: l'analisi di un saggio e i suoi conti."""
     snap, t0 = copia(s), time.monotonic()
     r = c.analyse(motore, snap, threading.Event(), lambda *_x: None)
-    presi = sum(any(preso(f, x, snap) for f in r["findings"]) for x in s["expected"])
+    # gli altri contrasti l'app non li cerca: si contano a parte
+    cercati = [x for x in s["expected"] if set(x["kinds"]) & set(c.KINDS)]
+    presi = sum(any(preso(f, x, snap) for f in r["findings"]) for x in cercati)
     fuori = sum(not any(preso(f, x, snap) for x in s["expected"]) for f in r["findings"])
-    return {"giro": giro, "id": s["id"], "gruppo": s["gruppo"], "attesi": len(s["expected"]),
+    return {"giro": giro, "id": s["id"], "gruppo": s["gruppo"], "attesi": len(cercati),
+            "non_cercati": len(s["expected"]) - len(cercati),
             "presi": presi, "fuori": fuori, "scartati": r["dropped"],
             "non_valutate": r["failed"], "parti": len(s["parts"]),
             "secondi": round(time.monotonic() - t0, 1), "rilievi": r["findings"]}
@@ -121,10 +124,11 @@ def totali(righe):
     for gruppo in GRUPPI:
         g = [r for r in righe if r["gruppo"] == gruppo]
         if g:
-            print("{}: contrasti {}/{}, fuori bersaglio {} (sui saggi puliti {}), parti non lette {}/{}"
+            print("{}: contrasti {}/{} (altri {} non cercati), fuori bersaglio {} (sui saggi puliti {}), parti non lette {}/{}"
                   .format(gruppo, sum(r["presi"] for r in g), sum(r["attesi"] for r in g),
+                          sum(r["non_cercati"] for r in g),
                           sum(r["fuori"] for r in g),
-                          sum(r["fuori"] for r in g if not r["attesi"]),
+                          sum(r["fuori"] for r in g if not r["attesi"] + r["non_cercati"]),
                           sum(len(r["non_valutate"]) for r in g), sum(r["parti"] for r in g)))
 
 

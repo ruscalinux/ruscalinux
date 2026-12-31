@@ -56,7 +56,7 @@ TEXTS = {"problem": "La conclusione va oltre il campione.",
          "check": "Controlla la rappresentatività del campione."}
 
 
-def finding(first, second, kind="generalization", **kw):
+def finding(first, second, kind="definition", **kw):
     return dict(TEXTS, kind=kind, first=first, second=second, **kw)
 
 
@@ -219,6 +219,7 @@ class Coherence(unittest.TestCase):
                finding(3, 0), finding(1, None),                # manca il secondo passo
                finding(1, 3, kind="voto"), finding(1, 3, kind="answer"),
                finding(1, 3, kind="support"),
+               finding(1, 3, kind="contradiction"),            # non abbastanza affidabile
                dict(finding(1, 3), problem=""), dict(finding(1, 3), problem=None),
                dict(finding(1, 3), check="Potresti scrivere: «Alcuni studenti»."),
                dict(finding(1, 3), problem="x" * (c.MAX_TEXT + 1))]

@@ -89,6 +89,10 @@ python3 coerenza.py esegui --giri 2                  # --gruppo terzo quarto per
 python3 coerenza.py valuta RAPPORTO.json             # ricalcola, senza modello
 ```
 
+RuscaWriter mostra solo i tipi di rilievo affidabili (un termine definito in due
+modi, un finale che non risponde): gli altri contrasti dei saggi si contano a
+parte come «non cercati».
+
 Conta i contrasti trovati, i rilievi fuori bersaglio, quelli sui saggi
 puliti, le parti da cui il modello non ha ricavato niente e il tempo. Il rapporto va in
 `~/.local/share/ruscawriter/banco/` e contiene anche le risposte grezze del

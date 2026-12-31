@@ -6,7 +6,8 @@ EN: Coherence of a whole essay, with a local model. No GTK, and the project
        evidence and conclusions it finds and the program keeps the whole
        sentence around each quote it can locate in the text;
     2. the comparison: the model reads the map (numbered sentences) and
-       points at pairs that do not fit together. It answers with numbers, so
+       points at pairs that do not fit together, and the program shows only
+       the kinds that proved reliable (a term defined in two ways). It answers with numbers, so
        it cannot invent a quotation;
     3. the ending: one question only, whether the last part answers the
        question and the thesis of the sheet.
@@ -18,7 +19,8 @@ IT: Coerenza di un saggio intero, con un modello locale. Niente GTK, e il
        prove e conclusioni e il programma tiene la frase intera attorno a ogni
        citazione che ritrova nel testo;
     2. il confronto: il modello legge la mappa (frasi numerate) e indica le
-       coppie che non stanno insieme. Risponde con i numeri, quindi non può
+       coppie che non stanno insieme, e il programma mostra solo i tipi
+       rivelatisi affidabili (un termine definito in due modi). Risponde con i numeri, quindi non può
        inventare una citazione;
     3. la chiusura: una domanda sola, se l'ultima parte risponde alla domanda
        e alla tesi della Scheda.
@@ -37,12 +39,16 @@ ROLES = ("thesis", "claim", "evidence", "definition", "objection", "answer", "co
 # Fra due passi si cercano solo queste cose. Al banco «l'argomento non sostiene
 # la tesi», «l'obiezione non ha risposta» e «la premessa manca» non hanno mai
 # dato un rilievo giusto: riguardano un passo solo o il testo intero, non una
-# coppia. L'ordine è quello in cui si mostrano.
+# coppia.
 PAIR_KINDS = ("contradiction", "generalization", "definition", "repetition")
-KINDS = ("answer",) + PAIR_KINDS
+# Di questi si mostrano solo i cambi di definizione, sempre giusti al banco:
+# contraddizioni e generalizzazioni erano sbagliate quasi una volta su due, le
+# ripetizioni sempre. Si continua a chiederli tutti perché le misure valgono
+# per questa richiesta: cambiarla vuol dire rifare la prova.
+PAIR_SHOWN = ("definition",)
+KINDS = ("answer",) + PAIR_SHOWN
 # la priorità viene dal tipo: quella scelta dal modello non diceva niente
-PRIORITY = {"answer": "high", "contradiction": "high", "generalization": "high",
-            "definition": "medium", "repetition": "low"}
+PRIORITY = {"answer": "high", "definition": "medium"}
 FIELDS = ("question", "thesis")
 
 MAX_ENTRIES = 6            # voci della mappa per blocco
@@ -359,12 +365,12 @@ def _source(snap):
 
 
 def read_findings(rows, entries, allowed, snap):
-    """(rilievi, scartati). Un rilievo vale solo se indica due voci di parti
-    diverse."""
+    """(rilievi, scartati). Un rilievo vale solo se è di un tipo affidabile e
+    indica due voci di parti diverse."""
     source, out = _source(snap), []
     for r in rows[:MAX_PER_REQUEST]:
         texts, first, second = _texts(r, source), r.get("first"), r.get("second")
-        if (texts is None or r.get("kind") not in PAIR_KINDS
+        if (texts is None or r.get("kind") not in PAIR_SHOWN
                 or type(first) is not int or first - 1 not in allowed
                 or type(second) is not int or second - 1 not in allowed):
             continue
