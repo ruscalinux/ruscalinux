@@ -670,12 +670,9 @@
   "coh_partial": "Részleges ellenőrzés.",
   "coh_kind_answer": "Kérdés és válasz",
   "coh_kind_contradiction": "Ellentmondás",
-  "coh_kind_support": "A tézis alátámasztása",
   "coh_kind_generalization": "Általánosítás",
   "coh_kind_definition": "Meghatározás",
   "coh_kind_repetition": "Ismétlés",
-  "coh_kind_objection": "Ellenvetés",
-  "coh_kind_conclusion": "Következtetés",
   "coh_priority_high": "Magas prioritás",
   "coh_priority_medium": "Közepes prioritás",
   "coh_priority_low": "Alacsony prioritás"

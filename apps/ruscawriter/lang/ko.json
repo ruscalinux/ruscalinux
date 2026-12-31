@@ -670,12 +670,9 @@
   "coh_partial": "부분 확인입니다.",
   "coh_kind_answer": "질문과 답",
   "coh_kind_contradiction": "모순",
-  "coh_kind_support": "논지의 근거",
   "coh_kind_generalization": "일반화",
   "coh_kind_definition": "정의",
   "coh_kind_repetition": "반복",
-  "coh_kind_objection": "반론",
-  "coh_kind_conclusion": "결론",
   "coh_priority_high": "우선순위 높음",
   "coh_priority_medium": "우선순위 보통",
   "coh_priority_low": "우선순위 낮음"

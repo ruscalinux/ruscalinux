@@ -31,7 +31,7 @@ except Exception as exc:                      # pragma: no cover
 
 from ruscawriter import editor as rw_editor  # noqa: E402
 from ruscawriter.model import KIND_BOOK, KIND_ESSAY, Project  # noqa: E402
-from test_coherence import ALL, SAMPLE, Engine, finding  # noqa: E402
+from test_coherence import ALL, SAMPLE, Engine, ending, finding  # noqa: E402
 
 PASSED = FAILED = 0
 
@@ -86,10 +86,8 @@ def run_checks(win):
     open(model, "wb").write(b"GGUF")
 
     def rows(n):
-        return [finding(n[SAMPLE], n[ALL], priority="medium"),
-                finding(n[ALL], kind="answer", field="question")] \
-            if SAMPLE in n and ALL in n else []
-    engine = Fake({SAMPLE: "evidence", ALL: "conclusion"}, rows)
+        return [finding(n[SAMPLE], n[ALL])] if SAMPLE in n and ALL in n else []
+    engine = Fake({SAMPLE: "evidence", ALL: "conclusion"}, rows, ending(ALL))
     win._ed_engine_factory = lambda: engine
     win._ed_set_model(model)
 

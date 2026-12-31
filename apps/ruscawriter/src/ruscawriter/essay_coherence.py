@@ -1,49 +1,53 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """
 EN: Coherence of a whole essay, with a local model. No GTK, and the project
-    is never changed. Two steps:
+    is never changed. Three steps:
     1. the map: every part is read in blocks; the model quotes the claims,
-       evidence and conclusions it finds and the program keeps only the
-       quotes it can locate in the text;
-    2. the comparison: the model reads the map (numbered entries) and the
-       essay sheet and points at pairs of entries that do not fit together.
-       It answers with entry numbers, so it cannot invent a quotation.
+       evidence and conclusions it finds and the program keeps the whole
+       sentence around each quote it can locate in the text;
+    2. the comparison: the model reads the map (numbered sentences) and
+       points at pairs that do not fit together. It answers with numbers, so
+       it cannot invent a quotation;
+    3. the ending: one question only, whether the last part answers the
+       question and the thesis of the sheet.
     What concerns a single passage is left to the guided review, and what
     needs no model to review.py.
 IT: Coerenza di un saggio intero, con un modello locale. Niente GTK, e il
-    progetto non si modifica mai. Due passaggi:
+    progetto non si modifica mai. Tre passaggi:
     1. la mappa: ogni parte si legge a blocchi; il modello cita affermazioni,
-       prove e conclusioni e il programma tiene solo le citazioni che ritrova
-       nel testo;
-    2. il confronto: il modello legge la mappa (voci numerate) e la Scheda e
-       indica le coppie di voci che non stanno insieme. Risponde con i numeri
-       delle voci, quindi non può inventare una citazione.
+       prove e conclusioni e il programma tiene la frase intera attorno a ogni
+       citazione che ritrova nel testo;
+    2. il confronto: il modello legge la mappa (frasi numerate) e indica le
+       coppie che non stanno insieme. Risponde con i numeri, quindi non può
+       inventare una citazione;
+    3. la chiusura: una domanda sola, se l'ultima parte risponde alla domanda
+       e alla tesi della Scheda.
     Ciò che riguarda un passo solo resta alla Revisione guidata, e ciò che
     non richiede un modello a review.py.
 """
 import hashlib
 import json
+import re
 
 from . import ai_editor as ae
+from . import model as _m
 from .editorial_agent import chunks
 
 ROLES = ("thesis", "claim", "evidence", "definition", "objection", "answer", "conclusion")
-KINDS = ("answer", "contradiction", "support", "generalization", "definition",
-         "repetition", "objection", "conclusion")
-PRIORITIES = ("high", "medium", "low")
+# Fra due passi si cercano solo queste cose. Al banco «l'argomento non sostiene
+# la tesi», «l'obiezione non ha risposta» e «la premessa manca» non hanno mai
+# dato un rilievo giusto: riguardano un passo solo o il testo intero, non una
+# coppia. L'ordine è quello in cui si mostrano.
+PAIR_KINDS = ("contradiction", "generalization", "definition", "repetition")
+KINDS = ("answer",) + PAIR_KINDS
+# la priorità viene dal tipo: quella scelta dal modello non diceva niente
+PRIORITY = {"answer": "high", "contradiction": "high", "generalization": "high",
+            "definition": "medium", "repetition": "low"}
 FIELDS = ("question", "thesis")
-# Con la Scheda si confronta solo la conclusione del saggio: tutto il resto
-# vale fra due passi di parti diverse. «Questo argomento non sostiene la tesi»,
-# detto da un passo solo, al banco era sempre un falso allarme: un argomento
-# nel mezzo non deve reggere la tesi da solo.
-SHEET_KINDS = {"answer": FIELDS}
-SHEET_ROLES = ("thesis", "claim", "conclusion")
-# Un'obiezione dice per forza il contrario della tesi: non è una contraddizione
-# né un salto dalle prove. Si può solo guardare se la risposta la affronta.
-OBJECTION_KINDS = ("objection",)
 
 MAX_ENTRIES = 6            # voci della mappa per blocco
-MAX_GIST = 160             # caratteri
+MAX_SENTENCE = 320         # caratteri: una frase più lunga resta la sola citazione
+MAX_ENDING = 7000          # caratteri dell'ultima parte
 MAP_CHARS = 13000          # mappa in una richiesta: con 8192 token resta posto per il resto
 MAX_GROUPS = 5             # quindi al massimo 10 confronti
 MAX_PER_REQUEST = 6
@@ -55,114 +59,118 @@ SCHEMA_MAP = {
     "properties": {"entries": {"type": "array", "minItems": 1, "maxItems": MAX_ENTRIES, "items": {
         "type": "object",
         "properties": {"quote": {"type": "string"},
-                       "role": {"type": "string", "enum": list(ROLES)},
-                       "gist": {"type": "string"}},
-        "required": ["quote", "role", "gist"]}}},
+                       "role": {"type": "string", "enum": list(ROLES)}},
+        "required": ["quote", "role"]}}},
     "required": ["entries"]}
 
 SCHEMA_COMPARE = {
     "type": "object",
     "properties": {"findings": {"type": "array", "maxItems": MAX_PER_REQUEST, "items": {
         "type": "object",
-        "properties": {"kind": {"type": "string", "enum": list(KINDS)},
-                       "priority": {"type": "string", "enum": list(PRIORITIES)},
-                       "first": {"type": "integer"},
-                       "second": {"type": "integer"},
-                       "field": {"type": "string", "enum": [""] + list(FIELDS)},
+        "properties": {"kind": {"type": "string", "enum": list(PAIR_KINDS)},
+                       "first": {"type": "integer", "minimum": 1},
+                       "second": {"type": "integer", "minimum": 1},
                        "problem": {"type": "string"},
                        "question": {"type": "string"},
                        "check": {"type": "string"}},
-        "required": ["kind", "priority", "first", "second", "field",
-                     "problem", "question", "check"]}}},
+        "required": ["kind", "first", "second", "problem", "question", "check"]}}},
     "required": ["findings"]}
+
+VERDICTS = ("answers", "other_topic", "opposite")
+SCHEMA_ENDING = {
+    "type": "object",
+    "properties": {"says": {"type": "string"},
+                   "verdict": {"type": "string", "enum": list(VERDICTS)},
+                   "quote": {"type": "string"},
+                   "problem": {"type": "string"},
+                   "question": {"type": "string"},
+                   "check": {"type": "string"}},
+    "required": ["says", "verdict", "quote", "problem", "question", "check"]}
 
 ASK_MAP = {
     "it": ("Leggi questo brano di un saggio e ricavane la struttura del "
-           "ragionamento. Indica al massimo {n} passi importanti. Per ognuno: "
-           "\"quote\" è una citazione ESATTA, copiata dal testo, di 4-{w} parole; "
-           "\"role\" è la funzione: thesis (tesi), claim (affermazione), evidence "
-           "(prova, dato o esempio), definition (definizione), objection "
-           "(obiezione), answer (risposta a un'obiezione), conclusion "
-           "(conclusione); \"gist\" dice in una frase breve che cosa sostiene il "
-           "passo, con soggetto, quantità, date e limiti come sono scritti. Non "
-           "giudicare e non aggiungere niente. Anche un brano breve o introduttivo "
-           "dice qualcosa: indica almeno il passo principale."),
+           "ragionamento. Indica al massimo {n} passi importanti, uno per frase. "
+           "Per ognuno: \"quote\" è una citazione ESATTA e continua, copiata dal "
+           "testo, di 4-{w} parole, senza omissioni e senza puntini; \"role\" è la "
+           "funzione: thesis (tesi), claim (affermazione), evidence (prova, dato o "
+           "esempio), definition (definizione), objection (obiezione), answer "
+           "(risposta a un'obiezione), conclusion (conclusione). Non giudicare e "
+           "non aggiungere niente. Anche un brano breve o introduttivo dice "
+           "qualcosa: indica almeno il passo principale."),
     "en": ("Read this passage of an essay and extract the structure of its "
-           "reasoning. Give at most {n} important points. For each: \"quote\" is an "
-           "EXACT quotation copied from the text, 4-{w} words; \"role\" is its "
+           "reasoning. Give at most {n} important points, one per sentence. For "
+           "each: \"quote\" is an EXACT, unbroken quotation copied from the text, "
+           "4-{w} words, with no omissions and no ellipses; \"role\" is its "
            "function: thesis, claim, evidence (proof, data or example), "
-           "definition, objection, answer (to an objection), conclusion; \"gist\" "
-           "says in one short sentence what the passage states, keeping subject, "
-           "quantities, dates and limits as written. Do not judge and do not add "
-           "anything. Even a short or introductory passage says something: give at "
-           "least its main point."),
+           "definition, objection, answer (to an objection), conclusion. Do not "
+           "judge and do not add anything. Even a short or introductory passage "
+           "says something: give at least its main point."),
 }
 
 ASK_COMPARE = {
-    "it": ("Questa è la mappa di un saggio: voci numerate, con la parte, la "
-           "funzione, il senso e la citazione. Confronta fra loro le voci di "
-           "PARTI DIVERSE e la Scheda. Segnala al massimo {n} punti in cui il "
-           "ragionamento non tiene:\n"
-           "- answer: la conclusione risponde a una domanda diversa da quella della "
-           "Scheda, o sostiene altro rispetto alla tesi;\n"
-           "- contradiction: due passi affermano cose incompatibili;\n"
-           "- support: la prova data in un passo non sostiene l'affermazione fatta "
-           "nell'altro;\n"
-           "- generalization: un'affermazione vale per tutti, sempre o dappertutto, "
-           "ma le prove date in un'altra parte riguardano un caso solo o pochi casi;\n"
-           "- definition: lo stesso termine cambia significato;\n"
-           "- repetition: due parti sostengono la stessa cosa senza aggiungere nulla;\n"
-           "- objection: un'obiezione è riportata, ma la risposta non la affronta;\n"
-           "- conclusion: la conclusione si regge su una premessa mai esposta prima.\n"
-           "\"first\" e \"second\" sono i numeri delle due voci. Solo per answer il "
-           "confronto è con la Scheda: allora metti second a 0 e indica \"field\" "
-           "(question o thesis). Per tutto il resto servono sempre due voci: per "
-           "generalization, quella delle prove e quella dell'affermazione troppo "
-           "larga. \"problem\" spiega il contrasto; \"question\" è una domanda "
-           "all'autore; \"check\" dice che cosa controllare. Una frase breve "
-           "ciascuno, senza scrivere testo al posto dell'autore. {scheme} Due passi "
-           "che parlano di casi, tempi o punti di vista diversi non si "
-           "contraddicono. Se il ragionamento tiene restituisci "
-           "{{\"findings\":[]}}."),
-    "en": ("This is the map of an essay: numbered entries with their part, "
-           "function, meaning and quotation. Compare entries from DIFFERENT PARTS "
-           "with each other and with the sheet. Report at most {n} points where the "
-           "reasoning does not hold:\n"
-           "- answer: the conclusion answers a different question from the one in the "
-           "sheet, or argues something other than the thesis;\n"
-           "- contradiction: two passages state incompatible things;\n"
-           "- support: the evidence in one passage does not support the claim made "
-           "in the other;\n"
-           "- generalization: a statement holds for everyone, always or everywhere, "
-           "but the evidence given in another part concerns one case or a few;\n"
-           "- definition: the same term changes meaning;\n"
-           "- repetition: two parts make the same point and add nothing;\n"
-           "- objection: an objection is mentioned but the answer does not address it;\n"
-           "- conclusion: the conclusion rests on a premise never stated before.\n"
-           "\"first\" and \"second\" are the numbers of the two entries. Only for answer "
-           "is the comparison with the sheet: then set second to 0 and give \"field\" "
-           "(question or thesis). Everything else always needs two entries: for "
-           "generalization, the evidence and the statement that is too broad. "
-           "\"problem\" explains the conflict; \"question\" is a question for "
+    "it": ("Queste sono le frasi più importanti di un saggio, numerate, con la "
+           "parte da cui vengono e la loro funzione. Confronta fra loro le frasi "
+           "di PARTI DIVERSE. Segnala al massimo {n} coppie che non stanno insieme:\n"
+           "- contradiction: le due frasi affermano cose incompatibili, che non "
+           "possono essere vere tutte e due;\n"
+           "- generalization: una frase vale per tutti, sempre o dappertutto, ma "
+           "le prove date nell'altra riguardano un caso solo o pochi casi;\n"
+           "- definition: lo stesso termine è spiegato in due modi diversi;\n"
+           "- repetition: le due frasi dicono la stessa cosa senza aggiungere nulla. "
+           "Una conclusione che riprende la tesi non è una ripetizione.\n"
+           "\"first\" e \"second\" sono i numeri delle due frasi: per "
+           "generalization, quella con le prove e quella troppo larga. \"problem\" "
+           "spiega il contrasto; \"question\" è una domanda all'autore; \"check\" "
+           "dice che cosa controllare. Una frase breve ciascuno, senza scrivere "
+           "testo al posto dell'autore. Due frasi che parlano di casi, tempi o "
+           "punti di vista diversi non si contraddicono. Se le frasi stanno "
+           "insieme restituisci {{\"findings\":[]}}."),
+    "en": ("These are the most important sentences of an essay, numbered, with the "
+           "part they come from and their function. Compare sentences from "
+           "DIFFERENT PARTS with each other. Report at most {n} pairs that do not "
+           "fit together:\n"
+           "- contradiction: the two sentences state incompatible things, which "
+           "cannot both be true;\n"
+           "- generalization: one sentence holds for everyone, always or "
+           "everywhere, but the evidence given in the other concerns one case or a "
+           "few;\n"
+           "- definition: the same term is explained in two different ways;\n"
+           "- repetition: the two sentences say the same thing and add nothing. A "
+           "conclusion that returns to the thesis is not a repetition.\n"
+           "\"first\" and \"second\" are the numbers of the two sentences: for "
+           "generalization, the one with the evidence and the one that is too "
+           "broad. \"problem\" explains the conflict; \"question\" is a question for "
            "the author; \"check\" says what to verify. One short sentence each, never "
-           "writing text for the author. {scheme} Two passages about different "
-           "cases, times or points of view do not contradict each other. If the "
-           "reasoning holds return {{\"findings\":[]}}."),
+           "writing text for the author. Two sentences about different cases, times "
+           "or points of view do not contradict each other. If the sentences fit "
+           "together return {{\"findings\":[]}}."),
 }
 
-SCHEME_HINT = {
-    "it": {"explanation": "Il saggio spiega un fenomeno: guarda se le parti chiariscono la domanda iniziale.",
-           "argument": "Il saggio argomenta: guarda tesi, ragioni e risposta all'obiezione.",
-           "exposition": "Il saggio espone: guarda se la sintesi corrisponde agli aspetti trattati.",
-           "comparison": "Il saggio confronta: guarda se i due termini sono valutati con gli stessi criteri.",
-           "review": "Il saggio recensisce: guarda se il giudizio nasce dagli elementi discussi.",
-           "free": "Il saggio non segue uno schema: basati sugli scopi delle parti e non pretendere una struttura."},
-    "en": {"explanation": "The essay explains something: check that the parts clarify the opening question.",
-           "argument": "The essay argues: check thesis, reasons and the answer to the objection.",
-           "exposition": "The essay sets out a topic: check that the synthesis matches the aspects covered.",
-           "comparison": "The essay compares: check that both terms are judged by the same criteria.",
-           "review": "The essay is a review: check that the verdict follows from what is discussed.",
-           "free": "The essay follows no scheme: rely on the purposes of the parts and do not demand a structure."},
+ASK_ENDING = {
+    "it": ("Questa è l'ultima parte di un saggio, con la domanda da cui il saggio "
+           "parte e la sua tesi. In \"says\" scrivi in una frase che cosa sostiene "
+           "l'ultima parte. Poi scegli \"verdict\":\n"
+           "- answers: risponde alla domanda o riprende la tesi, anche con altre "
+           "parole, in breve, con un limite, un consiglio o un'osservazione in più;\n"
+           "- other_topic: parla d'altro, e la domanda resta senza risposta;\n"
+           "- opposite: sostiene il contrario della tesi.\n"
+           "\"quote\" è una citazione ESATTA dell'ultima parte, di 4-{w} parole, nel "
+           "punto che lo mostra. \"problem\" spiega il contrasto, \"question\" è una "
+           "domanda all'autore, \"check\" dice che cosa controllare: una frase breve "
+           "ciascuno, senza scrivere testo al posto dell'autore. Con answers "
+           "lasciali vuoti."),
+    "en": ("This is the last part of an essay, with the question the essay starts "
+           "from and its thesis. In \"says\" write in one sentence what the last part "
+           "states. Then choose \"verdict\":\n"
+           "- answers: it answers the question or returns to the thesis, even in "
+           "other words, briefly, with a limit, some advice or a further remark;\n"
+           "- other_topic: it is about something else, and the question is left "
+           "unanswered;\n"
+           "- opposite: it states the opposite of the thesis.\n"
+           "\"quote\" is an EXACT quotation from the last part, 4-{w} words, where this "
+           "shows. \"problem\" explains the conflict, \"question\" is a question for the "
+           "author, \"check\" says what to verify: one short sentence each, never "
+           "writing text for the author. With answers leave them empty."),
 }
 
 DATA_RULE = {
@@ -177,8 +185,7 @@ def snapshot(project, lang, title_of):
     """Ciò che si legge, copiato: Scheda e parti nell'ordine di adesso. Le
     note private, le versioni e le osservazioni non ci sono."""
     sheet = project.essay
-    return {"lang": lang, "title": project.essay_title(), "scheme": sheet["scheme"],
-            "reader": sheet["reader"],
+    return {"lang": lang, "title": project.essay_title(),
             "question": sheet["question"].strip(), "thesis": sheet["thesis"].strip(),
             "parts": [{"title": title_of(ch), "purpose": ch.purpose or "", "text": ch.text}
                       for ch in project.chapters if not ch.is_cover]}
@@ -208,27 +215,61 @@ def _rows(engine, body, key, stop):
 
 
 def _locate(source, quote):
-    """(inizio, fine) di una citazione che nel brano c'è una volta sola."""
+    """(inizio, fine) di una citazione che nel brano c'è una volta sola. Se il
+    modello ha saltato delle parole («Orientarsi [...] resta»), si cerca il
+    pezzo più lungo: la frase intera la ricostruisce _sentence()."""
+    pieces = [x for x in re.split(r"\[?\s*(?:\.{3}|…)\s*\]?", quote) if x.strip()]
+    if len(pieces) > 1:
+        quote = max(pieces, key=lambda x: len(x.split()))
+        if len(quote.split()) < 3:
+            return None
     pos = ae.find_quote(source, quote)
     if pos is None or ae.find_quote(source[pos[1]:], quote) is not None:
         return None
     return pos
 
 
+def _sentence(source, start, end):
+    """La frase intera attorno a una citazione, senza il punto finale: una
+    citazione tronca perde proprio i limiti e le quantità che contano. Una
+    frase troppo lunga resta la citazione."""
+    a = source.rfind("\n\n", 0, start) + 2 if "\n\n" in source[:start] else 0
+    b = source.find("\n\n", end)
+    b = len(source) if b < 0 else b
+    for m in _m._SENTENCE_END_RE.finditer(source, a, b):
+        before = source[a:m.start(1)].split()
+        word = before[-1].lower().lstrip("(«\"“'") if before else ""
+        if m.group(1).startswith(".") and (word in _m._ABBREVIATIONS
+                                           or (len(word) == 1 and word.isalpha())):
+            continue
+        if m.end() <= start:
+            a = m.end()
+        elif m.end(1) >= end:
+            b = m.end(1)
+            break
+    text = source[a:b]
+    a += len(text) - len(text.lstrip())
+    b = a + len(text.strip().rstrip("."))
+    return (a, b) if a <= start and b >= end and b - a <= MAX_SENTENCE else (start, end)
+
+
 def read_map(rows, source, part, offset):
-    """Le voci buone di un blocco: citazione ritrovata, funzione nota."""
+    """Le voci buone di un blocco: citazione ritrovata, funzione nota, una
+    per frase."""
     out = []
     for r in rows[:MAX_ENTRIES]:
-        quote, role, gist = r.get("quote"), r.get("role"), r.get("gist")
-        if not (isinstance(quote, str) and isinstance(gist, str) and role in ROLES
-                and gist.strip() and len(quote.split()) <= 2 * ae.MAX_QUOTE_WORDS):
+        quote, role = r.get("quote"), r.get("role")
+        if not (isinstance(quote, str) and role in ROLES
+                and len(quote.split()) <= 2 * ae.MAX_QUOTE_WORDS):
             continue
         pos = _locate(source, quote)
-        if pos is None or any(e["start"] == pos[0] + offset for e in out):
+        if pos is None:
             continue
-        out.append({"part": part, "start": pos[0] + offset, "end": pos[1] + offset,
-                    "quote": source[pos[0]:pos[1]], "role": role,
-                    "gist": " ".join(gist.split())[:MAX_GIST]})
+        a, b = _sentence(source, *pos)
+        if any(e["start"] == a + offset for e in out):
+            continue
+        out.append({"part": part, "start": a + offset, "end": b + offset,
+                    "quote": source[a:b], "role": role})
     return out
 
 
@@ -241,7 +282,7 @@ def _map_block(engine, snap, part, a, b, stop, cache):
     ask = ASK_MAP[lang].format(n=MAX_ENTRIES, w=ae.MAX_QUOTE_WORDS)
     data = json.dumps({"part": p["title"], "purpose": p["purpose"], "passage": source},
                       ensure_ascii=False)
-    rows = _rows(engine, _body(lang, ask, data, SCHEMA_MAP, "map", 900), "entries", stop)
+    rows = _rows(engine, _body(lang, ask, data, SCHEMA_MAP, "map", 700), "entries", stop)
     if cache is not None and not stop.is_set():
         cache[key] = rows
     return read_map(rows, source, part, a)
@@ -251,7 +292,7 @@ def _map_block(engine, snap, part, a, b, stop, cache):
 
 def _line(e, number, snap):
     title = snap["parts"][e["part"]]["title"]
-    return f"{number}. [{e['part'] + 1} · {title}] {e['role']}: {e['gist']} «{e['quote']}»"
+    return f"{number}. [{e['part'] + 1} · {title}] {e['role']}: «{e['quote']}»"
 
 
 def groups(entries, snap, budget=MAP_CHARS):
@@ -294,44 +335,75 @@ def comparisons(grouped):
             for i in range(len(grouped)) for j in range(i + 1, len(grouped))]
 
 
+def _texts(row, source):
+    """Le tre frasi di un rilievo, ripulite; None se mancano, sono troppo
+    lunghe o riscrivono il testo al posto dell'autore."""
+    texts = [row.get(k) for k in ("problem", "question", "check")]
+    if not all(isinstance(t, str) for t in texts):
+        return None
+    texts = [" ".join(t.split()) for t in texts]
+    if (not texts[0] or any(len(t) > MAX_TEXT for t in texts)
+            or any(ae.rewrite_like(t, source) for t in texts)):
+        return None
+    return texts
+
+
+def _finding(kind, a, b, field, texts):
+    return {"kind": kind, "priority": PRIORITY[kind], "a": a, "b": b, "field": field,
+            "problem": texts[0], "question": texts[1], "check": texts[2]}
+
+
+def _source(snap):
+    return "\n".join(p["text"] for p in snap["parts"]) + "\n" + snap["thesis"] \
+        + "\n" + snap["question"]
+
+
 def read_findings(rows, entries, allowed, snap):
     """(rilievi, scartati). Un rilievo vale solo se indica due voci di parti
-    diverse, oppure una voce dell'ultima parte scritta e un campo compilato
-    della Scheda."""
-    last = max(i for i, p in enumerate(snap["parts"]) if p["text"].strip())
-    source = "\n".join(p["text"] for p in snap["parts"]) + "\n" + snap["thesis"] \
-        + "\n" + snap["question"]
-    out = []
+    diverse."""
+    source, out = _source(snap), []
     for r in rows[:MAX_PER_REQUEST]:
-        texts = [r.get(k) for k in ("problem", "question", "check")]
-        if not all(isinstance(t, str) for t in texts):
-            continue
-        texts = [" ".join(t.split()) for t in texts]
-        first, second, field = r.get("first"), r.get("second"), r.get("field")
-        if (r.get("kind") not in KINDS or r.get("priority") not in PRIORITIES
+        texts, first, second = _texts(r, source), r.get("first"), r.get("second")
+        if (texts is None or r.get("kind") not in PAIR_KINDS
                 or type(first) is not int or first - 1 not in allowed
-                or not texts[0] or any(len(t) > MAX_TEXT for t in texts)
-                or any(ae.rewrite_like(t, source) for t in texts)):
+                or type(second) is not int or second - 1 not in allowed):
             continue
-        a = entries[first - 1]
-        b = None
-        if type(second) is int and second != 0:
-            if second - 1 not in allowed:
-                continue
-            b = entries[second - 1]
-            if b["part"] == a["part"] or (
-                    "objection" in (a["role"], b["role"]) and r["kind"] not in OBJECTION_KINDS):
-                continue
-            field = ""
-            if (b["part"], b["start"]) < (a["part"], a["start"]):
-                a, b = b, a
-        elif (field not in SHEET_KINDS.get(r["kind"], ()) or not snap[field]
-                or a["role"] not in SHEET_ROLES or a["part"] != last):
-            continue
-        out.append({"kind": r["kind"], "priority": r["priority"], "a": a, "b": b,
-                    "field": field, "problem": texts[0], "question": texts[1],
-                    "check": texts[2]})
+        a, b = sorted((entries[first - 1], entries[second - 1]),
+                      key=lambda e: (e["part"], e["start"]))
+        if a["part"] != b["part"]:
+            out.append(_finding(r["kind"], a, b, "", texts))
     return out, len(rows) - len(out)
+
+
+# ---- 3. la chiusura ----------------------------------------------------------------------
+
+def _ending(engine, snap, stop):
+    """(rilievo o None, scartati): l'ultima parte scritta risponde alla
+    domanda e alla tesi? Chiesto insieme ai confronti, il modello trovava
+    quasi sempre qualcosa da ridire; da solo, sceglie fra tre risposte."""
+    lang = snap["lang"]
+    part = max(i for i, p in enumerate(snap["parts"]) if p["text"].strip())
+    text = snap["parts"][part]["text"]
+    offset = max(0, len(text) - MAX_ENDING)
+    source = text[offset:]
+    data = json.dumps({"question": snap["question"][:600], "thesis": snap["thesis"][:600],
+                       "last_part": source}, ensure_ascii=False)
+    row = ae._json_object(ae.complete(engine, _body(
+        lang, ASK_ENDING[lang].format(w=ae.MAX_QUOTE_WORDS), data, SCHEMA_ENDING,
+        "ending", 500), stop)) or {}
+    if row.get("verdict") not in VERDICTS:
+        raise ae.InvalidEditorResponse()
+    if row["verdict"] == "answers":
+        return None, 0
+    texts, quote = _texts(row, _source(snap)), row.get("quote")
+    pos = _locate(source, quote) if isinstance(quote, str) else None
+    if texts is None or pos is None:
+        return None, 1
+    a, b = _sentence(source, *pos)
+    entry = {"part": part, "start": a + offset, "end": b + offset,
+             "quote": source[a:b], "role": "conclusion"}
+    return _finding("answer", entry, None, "thesis" if snap["thesis"] else "question",
+                    texts), 0
 
 
 def _same(x, y):
@@ -371,20 +443,19 @@ def analyse(engine, snap, stop, progress, cache=None):
     report["failed"].sort()
     if len(mapped) < 2:
         return report
+    # un'obiezione dice per forza il contrario della tesi: non si confronta
+    entries = [e for e in entries if e["role"] != "objection"]
     grouped, report["trimmed"] = groups(entries, snap)
     jobs = comparisons(grouped)
-    report["comparisons"] = len(jobs)
-    ask = ASK_COMPARE[lang].format(
-        n=MAX_PER_REQUEST, scheme=SCHEME_HINT[lang].get(snap["scheme"], ""))
+    ending = bool(snap["question"] or snap["thesis"])
+    report["comparisons"] = total = len(jobs) + ending
+    ask = ASK_COMPARE[lang].format(n=MAX_PER_REQUEST)
     found = []
     for n, job in enumerate(jobs, 1):
         if stop.is_set():
             return None
-        progress("compare", n, len(jobs))
-        head = {"title": snap["title"], "question": snap["question"][:600],
-                "thesis": snap["thesis"][:600]}
-        data = json.dumps(head, ensure_ascii=False) + "\n" + "\n".join(
-            _line(entries[i], i + 1, snap) for i in job)
+        progress("compare", n, total)
+        data = "\n".join(_line(entries[i], i + 1, snap) for i in job)
         try:
             rows = _rows(engine, _body(lang, ask, data, SCHEMA_COMPARE, "coherence", 1300),
                          "findings", stop)
@@ -397,6 +468,17 @@ def analyse(engine, snap, stop, progress, cache=None):
                   if not any(_same(f, x) for x in found + good[:k])]
     if stop.is_set():
         return None
-    found.sort(key=lambda f: PRIORITIES.index(f["priority"]))
+    if ending:
+        progress("compare", total, total)
+        try:
+            finding, dropped = _ending(engine, snap, stop)
+        except ae.InvalidEditorResponse:
+            report["failed_comparisons"] += 1
+        else:
+            report["dropped"] += dropped
+            found += [finding] if finding else []
+        if stop.is_set():
+            return None
+    found.sort(key=lambda f: KINDS.index(f["kind"]))
     report["findings"] = found[:MAX_FINDINGS]
     return report

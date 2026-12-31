@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Banco di prova della coerenza del saggio (essay_coherence.py), con un
-modello vero, sui saggi di saggi.json: nove con un contrasto messo apposta fra
-parti lontane, sette senza. Ogni gruppo («primo», «secondo», «terzo») è stato
+modello vero, sui saggi di saggi.json: tredici con un contrasto messo apposta fra
+parti lontane, dieci senza. Ogni gruppo (da «primo» a «quarto») è stato
 scritto dopo le correzioni nate dalla prova precedente: l'ultimo è quello che
 dice se valgono in generale.
 
     python3 coerenza.py controlla
-    python3 coerenza.py esegui [--giri 2] [--gruppo terzo] [--gpu] [--modello FILE]
+    python3 coerenza.py esegui [--giri 2] [--gruppo terzo quarto] [--gpu] [--modello FILE]
     python3 coerenza.py valuta RAPPORTO.json
 
 «valuta» ricalcola le misure dalle risposte salvate, senza modello: serve dopo
@@ -24,7 +24,7 @@ import time
 import bench                       # il motore e la ricerca dell'app sono gli stessi
 from ruscawriter import ai_editor as ae, essay_coherence as c, model as m
 
-GRUPPI = ("primo", "secondo", "terzo")
+GRUPPI = ("primo", "secondo", "terzo", "quarto")
 QUI = os.path.dirname(os.path.abspath(__file__))
 
 
@@ -92,7 +92,10 @@ class Replica:
         self.risposte = iter(risposte)
 
     def chat(self, _body):
-        return next(self.risposte)
+        try:
+            return next(self.risposte)
+        except StopIteration:
+            raise SystemExit("Rapporto fatto con altre istruzioni al modello: va rifatta la prova.")
 
 
 def misura(motore, giro, s):
@@ -149,7 +152,7 @@ def esegui(a):
     try:
         for giro in range(1, a.giri + 1):
             for s in carica():
-                if a.gruppo and s["gruppo"] != a.gruppo:
+                if a.gruppo and s["gruppo"] not in a.gruppo:
                     continue
                 registro = Registro(motore)
                 riga = misura(registro, giro, s)
@@ -173,7 +176,7 @@ if __name__ == "__main__":
     p.add_argument("comando", choices=("controlla", "esegui", "valuta"))
     p.add_argument("rapporto", nargs="?", help="il .json di una prova, per «valuta»")
     p.add_argument("--giri", type=int, default=1)
-    p.add_argument("--gruppo", choices=GRUPPI)
+    p.add_argument("--gruppo", choices=GRUPPI, nargs="+")
     p.add_argument("--gpu", action="store_true")
     p.add_argument("--thread", type=int, default=max(1, (os.cpu_count() or 2) // 2))
     p.add_argument("--modello")

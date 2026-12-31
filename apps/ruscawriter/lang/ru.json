@@ -670,12 +670,9 @@
   "coh_partial": "Частичная проверка.",
   "coh_kind_answer": "Вопрос и ответ",
   "coh_kind_contradiction": "Противоречие",
-  "coh_kind_support": "Обоснование тезиса",
   "coh_kind_generalization": "Обобщение",
   "coh_kind_definition": "Определение",
   "coh_kind_repetition": "Повтор",
-  "coh_kind_objection": "Возражение",
-  "coh_kind_conclusion": "Вывод",
   "coh_priority_high": "Высокий приоритет",
   "coh_priority_medium": "Средний приоритет",
   "coh_priority_low": "Низкий приоритет"

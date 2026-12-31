@@ -22,34 +22,46 @@ FILL = "Questa frase riempie la pagina e non dice niente di importante. "
 
 class Engine:
     """planted: {citazione: funzione}; findings: funzione(mappa) -> rilievi,
-    dove mappa è {citazione: numero della voce}."""
+    dove mappa è {frase: numero della voce}; ending: la risposta sulla
+    chiusura."""
 
-    def __init__(self, planted, findings=lambda _m: []):
+    def __init__(self, planted, findings=lambda _m: [], ending=None):
         self.planted, self.findings = planted, findings
-        self.bodies, self.maps, self.compares = [], 0, 0
+        self.ending = ending or {"verdict": "answers"}
+        self.bodies, self.maps, self.compares, self.endings = [], 0, 0, 0
         self.broken = set()
 
     def chat(self, body):
         self.bodies.append(body)
         user = body["messages"][-1]["content"]
-        if body["response_format"]["json_schema"]["name"] == "map":
+        name = body["response_format"]["json_schema"]["name"]
+        if name == "map":
             self.maps += 1
             passage = json.loads(user.split("\n---\n", 1)[1].rsplit("\n---", 1)[0])
             if passage["part"] in self.broken:
                 return "non lo so {"
             return json.dumps({"entries": [
-                {"quote": q, "role": r, "gist": q} for q, r in self.planted.items()
+                {"quote": q, "role": r} for q, r in self.planted.items()
                 if ae.find_quote(passage["passage"], q)]})
+        if name == "ending":
+            self.endings += 1
+            return json.dumps(self.ending)
         self.compares += 1
         numbers = {q: int(n) for n, q in re.findall(r"^(\d+)\. .*«(.*)»$", user, re.M)}
         return json.dumps({"findings": self.findings(numbers)})
 
 
-def finding(first, second=0, kind="generalization", field="", priority="high", **kw):
-    return dict({"kind": kind, "priority": priority, "first": first, "second": second,
-                 "field": field, "problem": "La conclusione va oltre il campione.",
-                 "question": "Che cosa giustifica il passaggio?",
-                 "check": "Controlla la rappresentatività del campione."}, **kw)
+TEXTS = {"problem": "La conclusione va oltre il campione.",
+         "question": "Che cosa giustifica il passaggio?",
+         "check": "Controlla la rappresentatività del campione."}
+
+
+def finding(first, second, kind="generalization", **kw):
+    return dict(TEXTS, kind=kind, first=first, second=second, **kw)
+
+
+def ending(quote, verdict="other_topic", **kw):
+    return {**TEXTS, "says": "Dice altro.", "verdict": verdict, "quote": quote, **kw}
 
 
 def pair(numbers):
@@ -96,7 +108,7 @@ class Coherence(unittest.TestCase):
         e = Engine({SAMPLE: "evidence", ALL: "conclusion"})
         r = run(e, snap(essay([SAMPLE, ALL])))
         self.assertEqual((r["findings"], r["dropped"]), ([], 0))
-        self.assertIn('{"findings":[]}', e.bodies[-1]["messages"][-1]["content"])
+        self.assertIn('{"findings":[]}', e.bodies[-2]["messages"][-1]["content"])
 
     def test_far_apart_beyond_context(self):
         # la prima e l'ultima parte di un testo molto più lungo del contesto
@@ -126,42 +138,68 @@ class Coherence(unittest.TestCase):
     def test_all_schemes(self):
         for lang in ("it", "en"):
             for scheme in m.ESSAY_SCHEMES:
-                self.assertIn(scheme, c.SCHEME_HINT[lang])
-                p = essay([SAMPLE], scheme=scheme)
-                r = run(Engine({SAMPLE: "evidence"}), snap(p, lang))
-                self.assertEqual(r["findings"], [])
-                self.assertEqual(r["comparisons"], 0)       # una parte sola con testo
+                r = run(Engine({SAMPLE: "evidence"}), snap(essay([SAMPLE], scheme=scheme), lang))
+                self.assertEqual((r["findings"], r["comparisons"]), ([], 0))   # una parte sola
 
-    def test_sheet(self):
-        p = essay([SAMPLE, ALL])
-        e = Engine({SAMPLE: "evidence", ALL: "conclusion"},
-                   lambda n: [finding(n[ALL], kind="answer", field="question")])
-        f = run(e, snap(p))["findings"][0]
-        self.assertEqual((f["field"], f["b"]), ("question", None))
-        # senza domanda nella Scheda non c'è niente con cui confrontare
+    def test_ending(self):
+        p = essay([SAMPLE, "Prima frase. " + ALL + ". Fine."])
+        plan = {SAMPLE: "evidence", ALL: "conclusion"}
+        for verdict in ("other_topic", "opposite"):
+            r = run(Engine(plan, ending=ending("il libro digitale", verdict)), snap(p))
+            f = r["findings"][0]
+            self.assertEqual((f["kind"], f["field"], f["b"], f["a"]["quote"], f["a"]["part"]),
+                             ("answer", "thesis", None, ALL, 1))
+            self.assertEqual(p.chapters[2].text[f["a"]["start"]:f["a"]["end"]], ALL)
+        # risponde: niente rilievo, anche se il modello ha scritto qualcosa
+        self.assertEqual(run(Engine(plan, ending=ending(ALL, "answers")), snap(p))["findings"], [])
+        # citazione inventata o testo riscritto: si scarta
+        for bad in (ending("parole mai scritte"), ending(ALL, problem=""),
+                    ending(ALL, check="Potresti scrivere: «Alcuni studenti».")):
+            r = run(Engine(plan, ending=bad), snap(p))
+            self.assertEqual((r["findings"], r["dropped"]), ([], 1))
+        r = run(Engine(plan, ending={"verdict": "forse"}), snap(p))
+        self.assertEqual((r["failed_comparisons"], r["comparisons"]), (1, 2))
+        # basta un campo; senza Scheda non si chiede niente
+        p.set_essay_field("thesis", "")
+        r = run(Engine(plan, ending=ending(ALL)), snap(p))
+        self.assertEqual((r["findings"][0]["field"], r["missing"]), ("question", ["thesis"]))
         p.set_essay_field("question", "")
-        r = run(e, snap(p))
-        self.assertEqual((r["findings"], r["missing"], r["dropped"]), ([], ["question"], 1))
+        e = Engine(plan, ending=ending(ALL))
+        self.assertEqual((run(e, snap(p))["findings"], e.endings), ([], 0))
 
-    def test_sheet_only_with_the_ending(self):
-        # un argomento nel mezzo non deve rispondere da solo alla domanda
-        s = snap(essay([SAMPLE, "La spesa si recupera presto.", ALL]))
-        quotes = (SAMPLE, "La spesa si recupera presto", ALL)
-        entries = [e for i, q in enumerate(quotes) for e in c.read_map(
-            [{"quote": q, "role": "claim", "gist": q}], s["parts"][i]["text"], i, 0)]
-        kept = [n for n in (1, 2, 3) if c.read_findings(
-            [finding(n, kind="answer", field="thesis")], entries, {0, 1, 2}, s)[0]]
-        self.assertEqual(kept, [3])
+    def test_long_ending(self):
+        p = essay([SAMPLE, FILL * 200 + ALL + "."])
+        e = Engine({SAMPLE: "evidence", ALL: "conclusion"}, ending=ending(ALL))
+        a = run(e, snap(p))["findings"][0]["a"]
+        self.assertEqual(p.chapters[2].text[a["start"]:a["end"]], ALL)
+        body = e.bodies[-1]
+        self.assertLess(sum(len(x["content"]) for x in body["messages"]) / 3
+                        + body["max_tokens"], ae.CONTEXT)
 
-    def test_an_objection_is_not_a_contradiction(self):
-        s = snap(essay([SAMPLE, ALL]))
-        entries = c.read_map([{"quote": SAMPLE, "role": "objection", "gist": "a"}],
-                             s["parts"][0]["text"], 0, 0) \
-            + c.read_map([{"quote": ALL, "role": "conclusion", "gist": "b"}],
-                         s["parts"][1]["text"], 1, 0)
-        kept = [k for k in c.KINDS
-                if c.read_findings([finding(1, 2, kind=k)], entries, {0, 1}, s)[0]]
-        self.assertEqual(kept, ["objection"])
+    def test_objections_are_not_compared(self):
+        e = Engine({SAMPLE: "objection", ALL: "conclusion"}, pair)
+        self.assertEqual(run(e, snap(essay([SAMPLE, ALL])))["findings"], [])
+        self.assertNotIn(SAMPLE, e.bodies[-2]["messages"][-1]["content"])
+
+    def test_whole_sentence(self):
+        text = ("# Titolo\n\nOrientarsi, cioè conoscere il punto esatto, resta il mestiere "
+                "della carta. Come dice il dott. Rossi a p. 12, il diario è il mio, e non ho "
+                "altri dati! Poi basta.\n\nUn altro capoverso senza punto")
+        def entry(quote):
+            out = c.read_map([{"quote": quote, "role": "claim"}], text, 0, 0)
+            return out and out[0]["quote"]
+        self.assertEqual(entry("Orientarsi [...] resta il mestiere della carta"),
+                         "Orientarsi, cioè conoscere il punto esatto, resta il mestiere della carta")
+        self.assertEqual(entry("Orientarsi... resta"), [])        # troppo poco per ritrovarlo
+        self.assertEqual(entry("il diario è il mio"), "Come dice il dott. Rossi a p. 12, il "
+                         "diario è il mio, e non ho altri dati!")
+        self.assertEqual(entry("altro capoverso"), "Un altro capoverso senza punto")
+        # due citazioni della stessa frase sono una voce sola
+        two = [{"quote": q, "role": "claim"} for q in ("Come dice il dott", "non ho altri dati")]
+        self.assertEqual(len(c.read_map(two, text, 0, 0)), 1)
+        long = "Parola " * 100 + "citazione da trovare " + "parola " * 100
+        self.assertEqual(c.read_map([{"quote": "citazione da trovare", "role": "claim"}],
+                                    long, 0, 0)[0]["quote"], "citazione da trovare")
 
     def test_map_never_empty(self):
         self.assertEqual(c.SCHEMA_MAP["properties"]["entries"]["minItems"], 1)
@@ -170,23 +208,20 @@ class Coherence(unittest.TestCase):
 
     def test_invalid_findings(self):
         s = snap(essay([SAMPLE + ". Un altro passo della stessa parte.", ALL]))
-        entries = c.read_map([{"quote": SAMPLE, "role": "evidence", "gist": "a"},
-                              {"quote": "Un altro passo della stessa parte", "role": "claim",
-                               "gist": "b"}], s["parts"][0]["text"], 0, 0) \
-            + c.read_map([{"quote": ALL, "role": "conclusion", "gist": "c"}],
-                         s["parts"][1]["text"], 1, 0)
+        entries = c.read_map([{"quote": SAMPLE, "role": "evidence"},
+                              {"quote": "Un altro passo della stessa parte", "role": "claim"}],
+                             s["parts"][0]["text"], 0, 0) \
+            + c.read_map([{"quote": ALL, "role": "conclusion"}], s["parts"][1]["text"], 1, 0)
         self.assertEqual(len(entries), 3)
         allowed = {0, 1, 2}
         bad = [finding(1, 99), finding(0, 1), finding(-1, 1), finding(True, 3),
-               finding(1, 2),                                  # stessa parte
-               finding(1), finding(1, kind="support"),         # manca il secondo passo
-               finding(3, kind="conclusion", field="thesis"),  # non si giudica da solo
-               finding(3, kind="support", field="thesis"),
-               finding(1, kind="answer", field="thesis"),      # una prova non è la tesi
-               finding(1, 3, kind="voto"), finding(1, 3, priority="somma"),
-               finding(1, 3, problem=""), finding(1, 3, problem=None),
-               finding(1, 3, check="Potresti scrivere: «Alcuni studenti»."),
-               finding(1, 3, problem="x" * (c.MAX_TEXT + 1))]
+               finding(1, 2), finding(3, 3),                   # stessa parte
+               finding(3, 0), finding(1, None),                # manca il secondo passo
+               finding(1, 3, kind="voto"), finding(1, 3, kind="answer"),
+               finding(1, 3, kind="support"),
+               dict(finding(1, 3), problem=""), dict(finding(1, 3), problem=None),
+               dict(finding(1, 3), check="Potresti scrivere: «Alcuni studenti»."),
+               dict(finding(1, 3), problem="x" * (c.MAX_TEXT + 1))]
         for row in bad:
             self.assertEqual(c.read_findings([row], entries, allowed, s), ([], 1), row)
         self.assertEqual(c.read_findings([finding(1, 3)], entries, {0, 1}, s)[0], [])
@@ -195,13 +230,13 @@ class Coherence(unittest.TestCase):
 
     def test_map_quotes(self):
         text = "È già sera, però **la città** è sveglia. Ripeto. Ripeto."
-        rows = [{"quote": "però la città è sveglia", "role": "claim", "gist": "g"},
-                {"quote": "la città dorme", "role": "claim", "gist": "inventata"},
-                {"quote": "Ripeto", "role": "claim", "gist": "ambigua"},
-                {"quote": "È già sera", "role": "poesia", "gist": "g"}, {"quote": 3}]
+        rows = [{"quote": "però la città è sveglia", "role": "claim"},
+                {"quote": "la città dorme", "role": "claim"},
+                {"quote": "Ripeto", "role": "claim"},
+                {"quote": "È già sera", "role": "poesia"}, {"quote": 3}]
         out = c.read_map(rows, text, 0, 100)
-        self.assertEqual([e["quote"] for e in out], ["però **la città** è sveglia"])
-        self.assertEqual(out[0]["start"], 100 + text.index("però"))
+        self.assertEqual([e["quote"] for e in out], ["È già sera, però **la città** è sveglia"])
+        self.assertEqual(out[0]["start"], 100)
 
     def test_broken_reply(self):
         s = snap(essay([SAMPLE, "Parte rotta.", ALL]))

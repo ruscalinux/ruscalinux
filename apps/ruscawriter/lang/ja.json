@@ -670,12 +670,9 @@
   "coh_partial": "一部のみの確認です。",
   "coh_kind_answer": "問いと答え",
   "coh_kind_contradiction": "矛盾",
-  "coh_kind_support": "主張の裏付け",
   "coh_kind_generalization": "一般化",
   "coh_kind_definition": "定義",
   "coh_kind_repetition": "繰り返し",
-  "coh_kind_objection": "反論",
-  "coh_kind_conclusion": "結論",
   "coh_priority_high": "優先度 高",
   "coh_priority_medium": "優先度 中",
   "coh_priority_low": "優先度 低"

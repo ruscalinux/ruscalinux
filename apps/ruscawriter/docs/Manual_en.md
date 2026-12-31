@@ -460,11 +460,11 @@ With ruscallama-engine and a local GGUF model imported via RuscaModels, select t
 
 ### Essay coherence
 
-In essays, the Editor page also has **Essay coherence**. It reads every part and compares the parts with each other and with the question and thesis in the Sheet: contradictions, conclusions that go beyond the evidence, terms that change meaning, repetitions, objections without a real answer. For a single passage use Guided review.
+In essays, the Editor page also has **Essay coherence**. It reads every part and compares the parts with each other: contradictions, conclusions that go beyond the evidence, terms that change meaning, repetitions. Then it checks whether the last part answers the question and thesis in the Sheet. For a single passage, or the answer to an objection, use Guided review.
 
 At least two parts with text are needed. Progress counts the readings, then the comparisons; a long essay takes several minutes and Stop interrupts it. Each finding shows its two passages: Go to passage selects them, the bookmark saves the finding among the editorial comments, Ignore removes it from the page. If the text, the Sheet or the order of the parts changes, the findings stay readable but their links switch off. Run the check again: while the program stays open, only the changed parts are read again.
 
-The program keeps only passages it can find in the text, and drops findings that do not point at two different parts. Only the last written part, where the essay gives its answer, is compared with the Sheet. Findings are questions: the model can be wrong, and "no conflict found" does not prove that the essay is coherent. Parts it could not read are listed. Private notes, versions and comments are never read. The model does not check sources.
+The program keeps only passages it can find in the text, and drops findings that do not point at two different parts. Findings are questions: the model can be wrong, and "no conflict found" does not prove that the essay is coherent. Parts it could not read are listed. Private notes, versions and comments are never read. The model does not check sources.
 
 ## Update 0.14
 

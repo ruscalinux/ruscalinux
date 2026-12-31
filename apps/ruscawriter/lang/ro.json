@@ -670,12 +670,9 @@
   "coh_partial": "Verificare parțială.",
   "coh_kind_answer": "Întrebare și răspuns",
   "coh_kind_contradiction": "Contradicție",
-  "coh_kind_support": "Susținerea tezei",
   "coh_kind_generalization": "Generalizare",
   "coh_kind_definition": "Definiție",
   "coh_kind_repetition": "Repetiție",
-  "coh_kind_objection": "Obiecție",
-  "coh_kind_conclusion": "Concluzie",
   "coh_priority_high": "Prioritate mare",
   "coh_priority_medium": "Prioritate medie",
   "coh_priority_low": "Prioritate mică"

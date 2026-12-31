@@ -77,15 +77,15 @@ stampa quale sta usando.
 
 ## La coerenza del saggio
 
-`coerenza.py` misura «Coerenza del saggio» (`essay_coherence.py`) sui sedici
-saggi brevi di `saggi.json`: nove hanno un contrasto messo apposta fra parti
-lontane, sette non ne hanno. I gruppi sono tre, «primo», «secondo» e «terzo»:
+`coerenza.py` misura «Coerenza del saggio» (`essay_coherence.py`) sui ventitré
+saggi brevi di `saggi.json`: tredici hanno un contrasto messo apposta fra parti
+lontane, dieci non ne hanno. I gruppi sono quattro, da «primo» a «quarto»:
 ognuno è stato scritto dopo le correzioni nate dalla prova precedente, quindi
 guarda soprattutto l'ultimo.
 
 ```bash
 python3 coerenza.py controlla
-python3 coerenza.py esegui --giri 2                  # --gruppo terzo per un gruppo solo
+python3 coerenza.py esegui --giri 2                  # --gruppo terzo quarto per una parte
 python3 coerenza.py valuta RAPPORTO.json             # ricalcola, senza modello
 ```
 

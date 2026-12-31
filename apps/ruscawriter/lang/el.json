@@ -670,12 +670,9 @@
   "coh_partial": "Μερικός έλεγχος.",
   "coh_kind_answer": "Ερώτημα και απάντηση",
   "coh_kind_contradiction": "Αντίφαση",
-  "coh_kind_support": "Στήριξη της θέσης",
   "coh_kind_generalization": "Γενίκευση",
   "coh_kind_definition": "Ορισμός",
   "coh_kind_repetition": "Επανάληψη",
-  "coh_kind_objection": "Αντίρρηση",
-  "coh_kind_conclusion": "Συμπέρασμα",
   "coh_priority_high": "Υψηλή προτεραιότητα",
   "coh_priority_medium": "Μεσαία προτεραιότητα",
   "coh_priority_low": "Χαμηλή προτεραιότητα"

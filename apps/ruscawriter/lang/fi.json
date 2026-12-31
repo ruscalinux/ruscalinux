@@ -670,12 +670,9 @@
   "coh_partial": "Osittainen tarkistus.",
   "coh_kind_answer": "Kysymys ja vastaus",
   "coh_kind_contradiction": "Ristiriita",
-  "coh_kind_support": "Tuki väitteelle",
   "coh_kind_generalization": "Yleistys",
   "coh_kind_definition": "Määritelmä",
   "coh_kind_repetition": "Toisto",
-  "coh_kind_objection": "Vastaväite",
-  "coh_kind_conclusion": "Johtopäätös",
   "coh_priority_high": "Korkea tärkeys",
   "coh_priority_medium": "Keskitason tärkeys",
   "coh_priority_low": "Matala tärkeys"

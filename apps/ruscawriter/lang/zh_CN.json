@@ -670,12 +670,9 @@
   "coh_partial": "部分检查。",
   "coh_kind_answer": "问题与回答",
   "coh_kind_contradiction": "矛盾",
-  "coh_kind_support": "对论点的支持",
   "coh_kind_generalization": "过度概括",
   "coh_kind_definition": "定义",
   "coh_kind_repetition": "重复",
-  "coh_kind_objection": "反对意见",
-  "coh_kind_conclusion": "结论",
   "coh_priority_high": "高优先级",
   "coh_priority_medium": "中优先级",
   "coh_priority_low": "低优先级"

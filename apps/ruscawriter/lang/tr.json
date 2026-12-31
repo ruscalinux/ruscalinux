@@ -670,12 +670,9 @@
   "coh_partial": "Kısmi denetim.",
   "coh_kind_answer": "Soru ve yanıt",
   "coh_kind_contradiction": "Çelişki",
-  "coh_kind_support": "Savın desteği",
   "coh_kind_generalization": "Genelleme",
   "coh_kind_definition": "Tanım",
   "coh_kind_repetition": "Yineleme",
-  "coh_kind_objection": "İtiraz",
-  "coh_kind_conclusion": "Sonuç",
   "coh_priority_high": "Yüksek öncelik",
   "coh_priority_medium": "Orta öncelik",
   "coh_priority_low": "Düşük öncelik"

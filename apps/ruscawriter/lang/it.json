@@ -670,12 +670,9 @@
   "coh_partial": "Verifica parziale.",
   "coh_kind_answer": "Domanda e risposta",
   "coh_kind_contradiction": "Contraddizione",
-  "coh_kind_support": "Sostegno alla tesi",
   "coh_kind_generalization": "Generalizzazione",
   "coh_kind_definition": "Definizione",
   "coh_kind_repetition": "Ripetizione",
-  "coh_kind_objection": "Obiezione",
-  "coh_kind_conclusion": "Conclusione",
   "coh_priority_high": "Priorità alta",
   "coh_priority_medium": "Priorità media",
   "coh_priority_low": "Priorità bassa"

@@ -670,12 +670,9 @@
   "coh_partial": "Částečná kontrola.",
   "coh_kind_answer": "Otázka a odpověď",
   "coh_kind_contradiction": "Rozpor",
-  "coh_kind_support": "Opora teze",
   "coh_kind_generalization": "Zobecnění",
   "coh_kind_definition": "Definice",
   "coh_kind_repetition": "Opakování",
-  "coh_kind_objection": "Námitka",
-  "coh_kind_conclusion": "Závěr",
   "coh_priority_high": "Vysoká priorita",
   "coh_priority_medium": "Střední priorita",
   "coh_priority_low": "Nízká priorita"

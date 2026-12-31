@@ -513,14 +513,14 @@ Il modello locale riceve il brano in esame, le istruzioni e, al secondo passaggi
 
 ### Coerenza del saggio
 
-Nei saggi, con un modello scelto in Preferenze → Editor, la pagina Editor ha anche **Coerenza del saggio**. Legge tutte le parti e le confronta fra loro e con la domanda e la tesi della Scheda. Cerca contraddizioni, conclusioni che vanno oltre le prove, termini che cambiano senso, ripetizioni, obiezioni senza vera risposta. Per un passo solo resta la Revisione guidata.
+Nei saggi, con un modello scelto in Preferenze → Editor, la pagina Editor ha anche **Coerenza del saggio**. Legge tutte le parti e le confronta fra loro e con la domanda e la tesi della Scheda. Fra le parti cerca contraddizioni, conclusioni che vanno oltre le prove, termini che cambiano senso e ripetizioni; poi guarda se l’ultima parte risponde alla domanda e alla tesi. Per un passo solo, o per la risposta a un’obiezione, resta la Revisione guidata.
 
 1. Scrivi almeno due parti. Domanda e tesi nella Scheda non sono obbligatorie, ma senza non si possono confrontare.
 2. Premi Coerenza del saggio. L’avanzamento conta prima le letture, poi i confronti. Un saggio lungo richiede diversi minuti. Ferma interrompe.
 3. Ogni rilievo mostra i due passi. Vai al passo li seleziona nel testo, il segnalibro conserva il rilievo in Libro o Saggio → Osservazioni editoriali, Ignora lo toglie dalla pagina.
 4. Se cambi il testo, la Scheda o l’ordine delle parti, i rilievi restano leggibili ma i collegamenti si spengono. Ripeti la verifica: finché il programma resta aperto rilegge solo le parti cambiate.
 
-Il programma tiene solo i passi che ritrova nel testo e scarta i rilievi che non indicano due parti diverse. Con la Scheda confronta solo l’ultima parte scritta, dove il saggio risponde. I rilievi restano domande: il modello può sbagliare, e «nessun contrasto trovato» non dimostra che il saggio sia coerente. Le parti che non è riuscito a leggere sono elencate. Le note private, le versioni e le osservazioni non vengono lette. Il modello non controlla le fonti.
+Il programma tiene solo i passi che ritrova nel testo e scarta i rilievi che non indicano due parti diverse. I rilievi restano domande: il modello può sbagliare, e «nessun contrasto trovato» non dimostra che il saggio sia coerente. Le parti che non è riuscito a leggere sono elencate. Le note private, le versioni e le osservazioni non vengono lette. Il modello non controlla le fonti.
 
 ## Aggiornamento 0.14
 

@@ -670,12 +670,9 @@
   "coh_partial": "Teilweise Prüfung.",
   "coh_kind_answer": "Frage und Antwort",
   "coh_kind_contradiction": "Widerspruch",
-  "coh_kind_support": "Stützung der These",
   "coh_kind_generalization": "Verallgemeinerung",
   "coh_kind_definition": "Definition",
   "coh_kind_repetition": "Wiederholung",
-  "coh_kind_objection": "Einwand",
-  "coh_kind_conclusion": "Schluss",
   "coh_priority_high": "Hohe Priorität",
   "coh_priority_medium": "Mittlere Priorität",
   "coh_priority_low": "Niedrige Priorität"

@@ -670,12 +670,9 @@
   "coh_partial": "تحقق جزئي.",
   "coh_kind_answer": "السؤال والجواب",
   "coh_kind_contradiction": "تناقض",
-  "coh_kind_support": "دعم الأطروحة",
   "coh_kind_generalization": "تعميم",
   "coh_kind_definition": "تعريف",
   "coh_kind_repetition": "تكرار",
-  "coh_kind_objection": "اعتراض",
-  "coh_kind_conclusion": "خاتمة",
   "coh_priority_high": "أولوية عالية",
   "coh_priority_medium": "أولوية متوسطة",
   "coh_priority_low": "أولوية منخفضة"

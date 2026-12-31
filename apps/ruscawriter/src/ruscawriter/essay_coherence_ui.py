@@ -21,6 +21,10 @@ from . import essay_coherence as coherence, history  # noqa: E402
 STALE_MS = 800        # attesa dopo l'ultima modifica prima di ricontrollare
 
 
+def _short(quote, size=160):
+    return quote if len(quote) <= size else quote[:size].rsplit(" ", 1)[0] + "…"
+
+
 class EssayCoherenceMixin:
     """Metodi della finestra per la verifica di coerenza."""
 
@@ -181,8 +185,9 @@ class EssayCoherenceMixin:
                 return
             label = f["problem"] + (" — " + f["check"] if f["check"] else "")
             if f["b"]:
-                label += " ↔ " + snap["parts"][f["b"]["part"]]["title"] \
-                    + ": «" + f["b"]["quote"] + "»"
+                # l'osservazione tiene 500 caratteri: il secondo passo va prima
+                label = snap["parts"][f["b"]["part"]]["title"] + ": «" \
+                    + _short(f["b"]["quote"]) + "» ↔ " + label
             try:
                 history.annotate(self.project, chapters[f["a"]["part"]], label, f["a"]["quote"])
             except ValueError as exc:
