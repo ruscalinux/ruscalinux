@@ -75,6 +75,20 @@ stampa quale sta usando.
   riscrittura, doppione);
 - **secondi_medi** per passo.
 
+## La coerenza del saggio
+
+`coerenza.py` misura «Coerenza del saggio» (`essay_coherence.py`) sui sei
+saggi brevi di `saggi.json`: quattro hanno un contrasto messo apposta fra
+parti lontane, due non ne hanno.
+
+```bash
+python3 coerenza.py controlla
+python3 coerenza.py esegui --giri 2
+```
+
+Conta i contrasti trovati, i rilievi fuori bersaglio, quelli sui saggi puliti
+e il tempo. Il rapporto va in `~/.local/share/ruscawriter/banco/`.
+
 ## Regole per chi modifica
 
 - Le note d'esempio della guida trattano **argomenti diversi** dai passi del

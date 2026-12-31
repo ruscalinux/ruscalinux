@@ -511,6 +511,17 @@ Il programma divide il Markdown in blocchi fino a 3600 caratteri, verifica le ci
 
 Il modello locale riceve il brano in esame, le istruzioni e, al secondo passaggio, le segnalazioni candidate. Con Saggistica riceve anche il titolo, la tesi, il lettore e lo scopo della parte. Il Markdown può contenere note a piè di pagina o commenti in linea. Le note del pannello laterale e le versioni precedenti non vengono inviate. Le osservazioni conservate sono incluse nel file .rwr e nei backup.
 
+### Coerenza del saggio
+
+Nei saggi, con un modello scelto in Preferenze → Editor, la pagina Editor ha anche **Coerenza del saggio**. Legge tutte le parti e le confronta fra loro e con la domanda e la tesi della Scheda. Cerca contraddizioni, conclusioni che vanno oltre le prove, termini che cambiano senso, ripetizioni, obiezioni senza vera risposta. Per un passo solo resta la Revisione guidata.
+
+1. Scrivi almeno due parti. Domanda e tesi nella Scheda non sono obbligatorie, ma senza non si possono confrontare.
+2. Premi Coerenza del saggio. L’avanzamento conta prima le letture, poi i confronti. Un saggio lungo richiede diversi minuti. Ferma interrompe.
+3. Ogni rilievo mostra i due passi. Vai al passo li seleziona nel testo, il segnalibro conserva il rilievo in Libro o Saggio → Osservazioni editoriali, Ignora lo toglie dalla pagina.
+4. Se cambi il testo, la Scheda o l’ordine delle parti, i rilievi restano leggibili ma i collegamenti si spengono. Ripeti la verifica: finché il programma resta aperto rilegge solo le parti cambiate.
+
+Il programma tiene solo i passi che ritrova nel testo e scarta i rilievi che non indicano due parti diverse, o una parte e la Scheda. I rilievi restano domande: il modello può sbagliare, e «nessun contrasto trovato» non dimostra che il saggio sia coerente. Le parti che non è riuscito a leggere sono elencate. Le note private, le versioni e le osservazioni non vengono lette. Il modello non controlla le fonti.
+
 ## Aggiornamento 0.14
 
 Dopo un punto e uno spazio, digitando «è» ottieni «È». Le frasi incollate restano invariate.

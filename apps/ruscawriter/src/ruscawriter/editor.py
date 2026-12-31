@@ -188,6 +188,7 @@ from .outline_ui import OutlineMixin
 from .sources_ui import SourcesMixin
 from .review_ui import ReviewMixin
 from .ai_editor_ui import AiEditorMixin
+from .essay_coherence_ui import EssayCoherenceMixin
 from .model import KIND_BOOK, KIND_ESSAY
 from .mdict import MdxError
 
@@ -829,7 +830,7 @@ def ensure_elision_dictionaries(locales):
 
 
 class RuscaWriterWindow(EssayMixin, OutlineMixin, SourcesMixin, ReviewMixin,
-                        AiEditorMixin, Adw.ApplicationWindow):
+                        AiEditorMixin, EssayCoherenceMixin, Adw.ApplicationWindow):
     def __init__(self, app):
         super().__init__(application=app, title=APP_NAME)
         self.add_css_class("rw-workspace")
@@ -1017,6 +1018,7 @@ class RuscaWriterWindow(EssayMixin, OutlineMixin, SourcesMixin, ReviewMixin,
 
     # ---- salvataggio sicuro -------------------------------------------------
     def _mark_dirty(self):
+        self._coh_changed()
         if not self._dirty:
             self._dirty = True
             self._update_window_title()

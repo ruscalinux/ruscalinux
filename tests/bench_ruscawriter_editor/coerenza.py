@@ -1,0 +1,117 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Banco di prova della coerenza del saggio (essay_coherence.py), con un
+modello vero, sui saggi di saggi.json: quattro con un contrasto messo apposta
+fra parti lontane, due senza.
+
+    python3 coerenza.py controlla
+    python3 coerenza.py esegui [--giri 2] [--gpu] [--modello FILE]
+"""
+import argparse
+import datetime
+import json
+import os
+import sys
+import threading
+import time
+
+import bench                       # il motore e la ricerca dell'app sono gli stessi
+from ruscawriter import ai_editor as ae, essay_coherence as c, model as m
+
+QUI = os.path.dirname(os.path.abspath(__file__))
+
+
+def carica():
+    with open(os.path.join(QUI, "saggi.json"), encoding="utf-8") as f:
+        return json.load(f)
+
+
+def copia(saggio):
+    return {"lang": "it", "title": saggio["id"], "scheme": saggio["scheme"], "reader": "general",
+            "question": saggio["question"], "thesis": saggio["thesis"],
+            "parts": [{"title": f"Parte {i}", "purpose": "", "text": t}
+                      for i, t in enumerate(saggio["parts"], 1)]}
+
+
+def posto(snap, frase):
+    for i, p in enumerate(snap["parts"]):
+        pos = ae.find_quote(p["text"], frase)
+        if pos:
+            return i, pos[0], pos[1]
+    return None
+
+
+def tocca(voce, luogo):
+    """La voce sta nella stessa frase o accanto (60 caratteri) all'ancora."""
+    return (voce is not None and voce["part"] == luogo[0]
+            and voce["start"] < luogo[2] + 60 and voce["end"] > luogo[1] - 60)
+
+
+def preso(rilievo, atteso, snap):
+    voci = [rilievo["a"], rilievo["b"]]
+    luoghi = [posto(snap, atteso[k]) for k in ("a", "b") if atteso[k]]
+    return rilievo["kind"] in atteso["kinds"] and all(
+        any(tocca(v, x) for v in voci) for x in luoghi)
+
+
+def controlla():
+    errori = []
+    for s in carica():
+        snap = copia(s)
+        if len(s["parts"]) != len(m.ESSAY_SCHEMES[s["scheme"]]):
+            errori.append(f"{s['id']}: parti diverse dallo schema")
+        for x in s["expected"]:
+            errori += [f"{s['id']}: ancora non trovata: {x[k]}" for k in ("a", "b")
+                       if x[k] and posto(snap, x[k]) is None]
+            errori += [f"{s['id']}: categoria {k}" for k in x["kinds"] if k not in c.KINDS]
+    print("\n".join(errori) or f"ok: {len(carica())} saggi")
+    return not errori
+
+
+def esegui(a):
+    modello = a.modello or bench.scegli_modello()
+    if not modello:
+        raise SystemExit("Nessun modello trovato: installane uno con RuscaModels.")
+    sys.path.insert(0, os.path.join(bench.APP, "src", "ruscawriter"))
+    motore = bench.MotoreVero(modello, a.gpu, a.thread)
+    righe = []
+    try:
+        for giro in range(1, a.giri + 1):
+            for s in carica():
+                snap, t0 = copia(s), time.monotonic()
+                r = c.analyse(motore, snap, threading.Event(), lambda *_x: None)
+                presi = sum(any(preso(f, x, snap) for f in r["findings"]) for x in s["expected"])
+                fuori = sum(not any(preso(f, x, snap) for x in s["expected"])
+                            for f in r["findings"])
+                righe.append({"giro": giro, "id": s["id"], "attesi": len(s["expected"]),
+                              "presi": presi, "fuori": fuori, "scartati": r["dropped"],
+                              "non_valutate": r["failed"],
+                              "secondi": round(time.monotonic() - t0, 1),
+                              "rilievi": r["findings"]})
+                print("{giro} {id:14} presi {presi}/{attesi}  fuori {fuori}  scartati {scartati}  "
+                      "{secondi}s".format(**righe[-1]), flush=True)
+    finally:
+        motore.chiudi()
+    data = datetime.datetime.now().strftime("%Y%m%d-%H%M")
+    cartella = os.path.expanduser("~/.local/share/ruscawriter/banco")
+    os.makedirs(cartella, exist_ok=True)
+    uscita = os.path.join(cartella, f"{data}-coerenza.json")
+    with open(uscita, "w", encoding="utf-8") as f:
+        json.dump({"modello": os.path.basename(modello), "righe": righe}, f,
+                  ensure_ascii=False, indent=1)
+    print("\nContrasti trovati: {}/{}. Rilievi fuori bersaglio: {}, di cui {} sui saggi puliti."
+          .format(sum(r["presi"] for r in righe), sum(r["attesi"] for r in righe),
+                  sum(r["fuori"] for r in righe),
+                  sum(r["fuori"] for r in righe if not r["attesi"])))
+    print(uscita)
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    p.add_argument("comando", choices=("controlla", "esegui"))
+    p.add_argument("--giri", type=int, default=1)
+    p.add_argument("--gpu", action="store_true")
+    p.add_argument("--thread", type=int, default=max(1, (os.cpu_count() or 2) // 2))
+    p.add_argument("--modello")
+    args = p.parse_args()
+    raise SystemExit(0 if (controlla() if args.comando == "controlla" else esegui(args) or True) else 1)

@@ -7,6 +7,9 @@ One line per change.
 
 ## [Unreleased]
 
+- **Added** — *Essay coherence* in the Editor page: with a local model, compares
+  the parts of the whole essay with each other and with the Sheet, and shows
+  each conflict with its two passages
 - **Changed** — Amethyst, with the common RuscaLinux colours, is the default
   theme in light and dark; a theme already chosen stays
 - **Changed** — in Classic, Ivory, Sage and Midnight the bars and panels take

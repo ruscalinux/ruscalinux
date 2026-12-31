@@ -158,6 +158,7 @@ class AiEditorMixin:
         self._ed_engine = None
         self._ed_stop_event = None
         self._ed_busy = False
+        self._coh_reset()
         page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12,
                        margin_start=12, margin_end=12, margin_top=12,
                        margin_bottom=12)
@@ -181,7 +182,8 @@ class AiEditorMixin:
         page.append(run)
         self.ed_buttons["agent"] = run
         page.append(Gtk.Separator())
-        for kind, label, sub in ACTIONS:
+
+        def action_button(kind, label, sub, action):
             b = Gtk.Button()
             box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
             t = Gtk.Label(label=self.t(label), xalign=0, wrap=True)
@@ -193,9 +195,13 @@ class AiEditorMixin:
             box.append(s)
             b.set_child(box)
             b.update_property([Gtk.AccessibleProperty.LABEL], [self.t(label)])
-            b.connect("clicked", lambda _b, k=kind: self._ed_ask(k))
+            b.connect("clicked", lambda _b: action())
             page.append(b)
             self.ed_buttons[kind] = b
+        # tutto il saggio; le altre domande guardano una parte alla volta
+        action_button("coherence", "coh_title", "coh_sub", self._ed_coherence)
+        for kind, label, sub in ACTIONS:
+            action_button(kind, label, sub, lambda k=kind: self._ed_ask(k))
         status = Gtk.Box(spacing=8)
         self.ed_spinner = Gtk.Spinner()
         status.append(self.ed_spinner)
@@ -225,6 +231,11 @@ class AiEditorMixin:
         if not on and self.right_stack.get_visible_child_name() == "editor_ai":
             self.right_stack.set_visible_child_name("notes")
         self.ed_buttons["objection"].set_visible(self.project.is_essay())
+        self.ed_buttons["coherence"].set_visible(self.project.is_essay())
+        if self._coh_signature is not None:
+            # altro progetto (o altra lingua): i rilievi di prima non valgono
+            self._ed_clear()
+            self._ed_show_status("", False)
 
     # ---- motore -----------------------------------------------------------------
     def _ed_engine_new(self):
@@ -464,6 +475,7 @@ class AiEditorMixin:
 
     # ---- risultati ---------------------------------------------------------------
     def _ed_clear(self):
+        self._coh_reset()
         child = self.ed_results.get_first_child()
         while child is not None:
             nxt = child.get_next_sibling()

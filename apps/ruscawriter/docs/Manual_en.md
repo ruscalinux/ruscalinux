@@ -456,7 +456,15 @@ Private drafts and comments travel inside .rwr and backups. Optional revisions.j
 
 ## Update 0.11
 
-With ruscallama-engine and a local GGUF model imported via RuscaModels, select the model in Preferences → Editor. Choose a proofreading, fiction or non-fiction profile. Guided review checks the chapter or, with Selection only, the selected Markdown. These controls apply only to Guided review. The same model filters candidate findings in a second pass. Blocks of up to 3600 characters are read independently. A maximum of four findings per block and 60 per run are shown. Invalid replies are reported. This cannot verify facts or guarantee correct advice. The bookmark saves a comment to the project. Save with Ctrl+S. The manuscript is unchanged.
+With ruscallama-engine and a local GGUF model imported via RuscaModels, select the model in Preferences → Editor. Choose a proofreading, fiction or non-fiction profile. Guided review checks the chapter or, with Selection only, the selected Markdown. These controls apply only to Guided review. Blocks of up to 3600 characters are read independently. With Non-fiction, the first profile, each block is read with the editor's rules and examples and there is no second pass. With Proofreading and Fiction the same model filters its own findings, up to four per block. At most 60 are shown per run. Invalid replies are reported. This cannot verify facts or guarantee correct advice. The bookmark saves a comment to the project. Save with Ctrl+S. The manuscript is unchanged.
+
+### Essay coherence
+
+In essays, the Editor page also has **Essay coherence**. It reads every part and compares the parts with each other and with the question and thesis in the Sheet: contradictions, conclusions that go beyond the evidence, terms that change meaning, repetitions, objections without a real answer. For a single passage use Guided review.
+
+At least two parts with text are needed. Progress counts the readings, then the comparisons; a long essay takes several minutes and Stop interrupts it. Each finding shows its two passages: Go to passage selects them, the bookmark saves the finding among the editorial comments, Ignore removes it from the page. If the text, the Sheet or the order of the parts changes, the findings stay readable but their links switch off. Run the check again: while the program stays open, only the changed parts are read again.
+
+The program keeps only passages it can find in the text, and drops findings that do not point at two different parts, or at a part and the Sheet. Findings are questions: the model can be wrong, and "no conflict found" does not prove that the essay is coherent. Parts it could not read are listed. Private notes, versions and comments are never read. The model does not check sources.
 
 ## Update 0.14
 
