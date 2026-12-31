@@ -57,9 +57,10 @@
   Markdown file come into the project with it, and the PDF prints
   Greek, Cyrillic and every other script the chosen font contains.
 - **A folder for the in-house tools.** All RuscaLinux OS Apps are gathered
-  in the **RuscaLinux Apps** folder of the GNOME app grid. The folder is
+  in the **RuscaTools** folder of the GNOME app grid. The folder is
   created at the first login of each user; you can rename, empty or delete
-  it like any other folder.
+  it like any other folder. If you update from 1.99.3, the **RuscaLinux
+  Apps** folder takes the new name and keeps its place and your changes.
 - **New applications.** darktable (raw photo development), gImageReader
   (text recognition from images and scanned PDFs, with Tesseract in all its
   languages), Sigil (EPUB book editor), MediaInfo (technical details of audio

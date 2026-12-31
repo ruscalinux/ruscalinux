@@ -1333,7 +1333,7 @@ Comment[it]=Breve descrizione in italiano
 Exec=ruscafoo %U
 Icon=org.ruscalinux.RuscaFoo
 Terminal=false
-Categories=GNOME;GTK;Utility;X-RuscaLinux-Apps;
+Categories=GNOME;GTK;Utility;X-RuscaTools;
 Keywords=keyword;another;
 Keywords[it]=parola;altra;
 StartupNotify=true
@@ -1342,7 +1342,7 @@ StartupWMClass=org.ruscalinux.RuscaFoo
 
 `Comment` e `Keywords` vanno tradotti in tutte le lingue della sezione 9 (`Comment[xx]=`), presi dai file di `lang/`. Il file va validato con `desktop-file-validate`.
 
-Fra le `Categories` di ogni tool c’è sempre **`X-RuscaLinux-Apps`**: è la categoria della cartella **RuscaLinux Apps** della griglia delle applicazioni di GNOME, che raccoglie tutti i tool. La cartella la crea, una volta per utente e dopo le cartelle di GNOME, lo script `/usr/lib/ruscalinux/ruscalinux-apps-folder` della ISO (scritto da `steps/30-custom.sh`, avviato da `/etc/xdg/autostart/`): un elenco di cartelle predefinito con dconf impedirebbe a GNOME Shell 48 di creare le sue (Sistema, Utilità). Un tool nuovo entra nella cartella da solo, grazie alla categoria. GNOME Shell salva la posizione di ogni icona (`org.gnome.shell app-picker-layout`) e non la ricompatta: quando un aggiornamento toglie, rinomina o sposta in una cartella delle applicazioni restano dei buchi, e quelle nuove finiscono in una pagina in più. Succede anche al primo accesso, quando i tool entrano nella cartella: azzerare la disposizione non basta, perché GNOME ha già le icone in memoria e non le ridispone. Per questo `/usr/lib/ruscalinux/ruscalinux-app-grid` (sempre da `steps/30-custom.sh`, avviato a ogni accesso, 25 e 90 secondi dopo) scrive una disposizione completa e compatta: le voci salvate nel loro ordine, senza quelle che non esistono più, che stanno in una cartella o nel dash, poi le altre in ordine alfabetico, a pagine da 24 (tutte le griglie di GNOME Shell 48 ne tengono 24). Scrive solo se cambia qualcosa. I componenti senza interfaccia (ruscallama-engine, ruscawhisper-engine, ruscadiffusion-engine, ruscavosk-engine, ruscapiper-engine) non hanno file `.desktop`. L’identificativo della cartella per dconf è `RuscaLinux-Apps` (con il trattino: dconf non ammette spazi). Durante lo sviluppo della 1.99.3 la cartella si chiamava «RuscaLinux-Tools», con la categoria `X-RuscaLinux-Tools`.
+Fra le `Categories` di ogni tool c’è sempre **`X-RuscaTools`**: è la categoria della cartella **RuscaTools** della griglia delle applicazioni di GNOME, che raccoglie tutti i tool. È la stessa di Paperjet, che ha anche **RuscaLabs** (`X-RuscaLabs`) per le app di studio, ricerca e sperimentazione: nella stabile non ce ne sono, e la cartella nasce da sola il giorno in cui se ne installa una. La cartella la crea, una volta per utente e dopo le cartelle di GNOME, lo script `/usr/lib/ruscalinux/ruscalinux-apps-folder` della ISO (scritto da `steps/30-custom.sh`, avviato da `/etc/xdg/autostart/`): un elenco di cartelle predefinito con dconf impedirebbe a GNOME Shell 48 di creare le sue (Sistema, Utilità). Un tool nuovo entra nella cartella da solo, grazie alla categoria. GNOME Shell salva la posizione di ogni icona (`org.gnome.shell app-picker-layout`) e non la ricompatta: quando un aggiornamento toglie, rinomina o sposta in una cartella delle applicazioni restano dei buchi, e quelle nuove finiscono in una pagina in più. Succede anche al primo accesso, quando i tool entrano nella cartella: azzerare la disposizione non basta, perché GNOME ha già le icone in memoria e non le ridispone. Per questo `/usr/lib/ruscalinux/ruscalinux-app-grid` (sempre da `steps/30-custom.sh`, avviato a ogni accesso, 25 e 90 secondi dopo) scrive una disposizione completa e compatta: le voci salvate nel loro ordine, senza quelle che non esistono più, che stanno in una cartella o nel dash, poi le altre in ordine alfabetico, a pagine da 24 (tutte le griglie di GNOME Shell 48 ne tengono 24). Scrive solo se cambia qualcosa. I componenti senza interfaccia (ruscallama-engine, ruscawhisper-engine, ruscadiffusion-engine, ruscavosk-engine, ruscapiper-engine) non hanno file `.desktop`. L’identificativo della cartella per dconf è uguale al nome, `RuscaTools`. Fino alla 1.99.3 la cartella era «RuscaLinux Apps» (ID `RuscaLinux-Apps`, categoria `X-RuscaLinux-Apps`): a chi aggiorna, lo stesso script la rinomina al primo accesso, una volta sola, e conserva il posto nella griglia, le app aggiunte o tolte e il nome scelto dall’utente; se l’utente l’aveva eliminata, non torna. **Test:** `tests/test_cartelle_gnome.py`.
 
 ### 5.4 Metainfo AppStream
 
@@ -1434,7 +1434,7 @@ Nomi:
 
 Il suffisso `ruscalinux` nel nome del file indica che il pacchetto appartiene alla distribuzione RuscaLinux. L’architettura è `all` perché i tool sono in Python puro e non contengono codice compilato.
 
-**Eccezione: ruscapinball.** È un gioco: `Section: games`, il comando è `/usr/games/ruscapinball` (Debian Policy, 11.11) e la pagina di manuale sta nella sezione 6. Dipende da `python3 (>= 3.10)` e `python3-pygame (>= 2.1)`, raccomanda `fonts-dejavu-core`, `fonts-noto-core`, `fonts-noto-cjk`, `python3-arabic-reshaper` e `python3-bidi` (sezione 1.5). Le `Categories` del `.desktop` sono `Game;ArcadeGame;X-RuscaLinux-Apps;`: il gioco sta sia fra i giochi sia nella cartella RuscaLinux Apps.
+**Eccezione: ruscapinball.** È un gioco: `Section: games`, il comando è `/usr/games/ruscapinball` (Debian Policy, 11.11) e la pagina di manuale sta nella sezione 6. Dipende da `python3 (>= 3.10)` e `python3-pygame (>= 2.1)`, raccomanda `fonts-dejavu-core`, `fonts-noto-core`, `fonts-noto-cjk`, `python3-arabic-reshaper` e `python3-bidi` (sezione 1.5). Le `Categories` del `.desktop` sono `Game;ArcadeGame;X-RuscaTools;`: il gioco sta sia fra i giochi sia nella cartella RuscaTools.
 
 **Eccezione: ruscallama-engine.** È codice compilato, quindi:
 
@@ -1461,7 +1461,7 @@ Il suffisso `ruscalinux` nel nome del file indica che il pacchetto appartiene al
 3. le librerie di altri autori stanno in `thirdparty/`: la build si ferma se compare un file che non è in `TERZI_DICHIARATI`;
 4. il sorgente non ha un modello di prova: la build controlla che `sd-cli` dica la sua versione, elenchi le schede nel formato `nome<TAB>descrizione`, accetti le opzioni usate da RuscaLLama (`OPZIONI_USATE`, anche quelle dei video) e abbia il modo `vid_gen` con l’uscita `.avi`.
 
-**Il pacchetto `ruscavision`** (`Section: video`) raccomanda anche `dvb-tools` e `dtv-scan-tables` (digitale terrestre), anch’essi nella ISO; aggiunge a `Depends` `gir1.2-gdkpixbuf-2.0` (i loghi), `libgtk-4-media-gstreamer`, `gstreamer1.0-plugins-good`, `ca-certificates` e `ffmpeg`, e raccomanda `gstreamer1.0-plugins-bad`, `gstreamer1.0-libav` (senza, la maggior parte dei canali HLS non si vede) e `iso-codes` (nomi dei paesi tradotti). Sono tutti nell’elenco dei pacchetti della ISO. Le `Categories` del `.desktop` sono `GNOME;GTK;AudioVideo;Video;TV;Player;X-RuscaLinux-Apps;`.
+**Il pacchetto `ruscavision`** (`Section: video`) raccomanda anche `dvb-tools` e `dtv-scan-tables` (digitale terrestre), anch’essi nella ISO; aggiunge a `Depends` `gir1.2-gdkpixbuf-2.0` (i loghi), `libgtk-4-media-gstreamer`, `gstreamer1.0-plugins-good`, `ca-certificates` e `ffmpeg`, e raccomanda `gstreamer1.0-plugins-bad`, `gstreamer1.0-libav` (senza, la maggior parte dei canali HLS non si vede) e `iso-codes` (nomi dei paesi tradotti). Sono tutti nell’elenco dei pacchetti della ISO. Le `Categories` del `.desktop` sono `GNOME;GTK;AudioVideo;Video;TV;Player;X-RuscaTools;`.
 
 **Il pacchetto `ruscallisse`** aggiunge a `Depends`, oltre alle dipendenze comuni:
 
@@ -1843,7 +1843,7 @@ Un tool è pronto quando:
 9. Ha la finestra “Informazioni” comune (sezione 3.10), con la riga “Nota di sviluppo” che apre la nota IA; la nota compare solo nei tre posti della sezione 12.2.
 10. Ha le traduzioni della sezione 9, con i ripieghi della sezione 9.2, fallback inglese e senza crash su chiavi mancanti; funziona in arabo (RTL).
 11. Ha identificatori coerenti tra loro (sezioni 1 e 5.2).
-12. Ha file `.desktop` e metainfo validi, con `StartupWMClass` uguale all’App ID e la categoria `X-RuscaLinux-Apps` (sezione 5.3).
+12. Ha file `.desktop` e metainfo validi, con `StartupWMClass` uguale all’App ID e la categoria `X-RuscaTools` (sezione 5.3).
 13. Ha icona SVG e icona simbolica.
 14. Ha `make-deb.sh` che produce un solo `ruscafoo-ruscalinux_<versione>_all.deb` (o `_amd64.deb` per ruscallama-engine, ruscawhisper-engine, ruscadiffusion-engine, ruscavosk-engine e ruscapiper-engine) e `SHA256SUMS` in `build-deb/`.
 15. Ha la versione uguale a `VERSION` di `release.conf`.
@@ -2031,7 +2031,7 @@ RuscaLLisse usa **ruscavosk-engine** (Vosk, licenza Apache 2.0), **ruscallama-en
 
 Il pannello unico in cui si importano i modelli di intelligenza artificiale di tutte le app: modelli linguistici, Whisper, Vosk, voci Piper, sintesi vocale, immagini e video.
 
-1. Aprire RuscaModels dalla cartella RuscaLinux Apps, o da un’app con “Gestisci i modelli…”.
+1. Aprire RuscaModels dalla cartella RuscaTools, o da un’app con “Gestisci i modelli…”.
 2. Scegliere a sinistra il tipo di modello; “Quali file scaricare?” apre nel browser le pagine dei file.
 3. “Importa file…” (Ctrl+O) o trascinare i file sulla finestra; gli zip dei modelli Vosk si estraggono da soli. I modelli grandi su un altro disco si usano dove sono con “Collega una cartella…”.
 4. Tornare all’app: il modello compare da solo. Lì si sceglie quale usare e su quale scheda grafica.
@@ -2054,7 +2054,7 @@ I canali televisivi gratuiti di tutto il mondo, da guardare e registrare.
 
 Flipper con il tavolo «Amethyst», visto in prospettiva come nei flipper per home computer degli anni ’80.
 
-1. Aprire RuscaPinball dalla cartella RuscaLinux Apps o fra i giochi; Spazio fa partire la partita.
+1. Aprire RuscaPinball dalla cartella RuscaTools o fra i giochi; Spazio fa partire la partita.
 2. Tenere premuto Spazio (o ↓) e rilasciare per lanciare: più a lungo si tiene, più forte parte la pallina.
 3. Flipper con Z e M (o Maiusc sinistro e destro, ← e →); N scuote il tavolo, ma al terzo colpo ravvicinato c’è il tilt.
 4. Accendere le lampade dell’anello del bonus fino allo SPECIAL, poi mandare la pallina nella trappola in alto a sinistra: pallina extra.
@@ -2288,7 +2288,7 @@ RuscaLLisse uses **ruscavosk-engine** (Vosk, Apache 2.0 license), **ruscallama-e
 
 The single panel where the AI models of every app are imported: language models, Whisper, Vosk, Piper voices, speech synthesis, images and video.
 
-1. Open RuscaModels from the RuscaLinux Apps folder, or from an app with "Manage Models…".
+1. Open RuscaModels from the RuscaTools folder, or from an app with "Manage Models…".
 2. Choose the kind of model on the left; "Which Files to Download?" opens the pages of the files in the browser.
 3. "Import Files…" (Ctrl+O) or drag the files onto the window; Vosk model zips are unpacked on their own. Big models on another disk can be used where they are with "Link a Folder…".
 4. Go back to the app: the model appears on its own. There you choose which one to use and on which graphics card.
@@ -2311,7 +2311,7 @@ It is the only RuscaLinux app that connects to the internet: only for the channe
 
 Pinball with the “Amethyst” table, seen in perspective like the 1980s home computer pinball games.
 
-1. Open RuscaPinball from the RuscaLinux Apps folder or from the games; Space starts a game.
+1. Open RuscaPinball from the RuscaTools folder or from the games; Space starts a game.
 2. Hold Space (or ↓) and release to launch: the longer you hold, the harder the ball goes.
 3. Flippers with Z and M (or Left and Right Shift, ← and →); N nudges the table, but the third nudge in a row means tilt.
 4. Light the bonus ring up to the SPECIAL, then send the ball into the trap at the top left: extra ball.

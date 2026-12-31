@@ -116,7 +116,7 @@ GenericName=AI Models
 Exec=$PKG
 Icon=$APP_ID
 Terminal=false
-Categories=GNOME;GTK;Settings;Utility;X-RuscaLinux-Apps;
+Categories=GNOME;GTK;Settings;Utility;X-RuscaTools;
 StartupNotify=true
 StartupWMClass=$APP_ID
 DESKTOP
