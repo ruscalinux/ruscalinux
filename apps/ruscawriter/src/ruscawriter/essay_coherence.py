@@ -32,13 +32,15 @@ KINDS = ("answer", "contradiction", "support", "generalization", "definition",
          "repetition", "objection", "conclusion")
 PRIORITIES = ("high", "medium", "low")
 FIELDS = ("question", "thesis")
-# Con la Scheda si confrontano solo queste cose; tutto il resto vale fra due
-# passi di parti diverse. Una premessa «mai esposta» o un'obiezione senza
-# risposta non si possono dire da un passo solo: la mappa non è il testo intero.
-SHEET_KINDS = {"answer": FIELDS, "support": ("thesis",)}
-# e solo dove il saggio dice che cosa sostiene: un argomento nel mezzo non deve
-# rispondere da solo alla domanda
+# Con la Scheda si confronta solo la conclusione del saggio: tutto il resto
+# vale fra due passi di parti diverse. «Questo argomento non sostiene la tesi»,
+# detto da un passo solo, al banco era sempre un falso allarme: un argomento
+# nel mezzo non deve reggere la tesi da solo.
+SHEET_KINDS = {"answer": FIELDS}
 SHEET_ROLES = ("thesis", "claim", "conclusion")
+# Un'obiezione dice per forza il contrario della tesi: non è una contraddizione
+# né un salto dalle prove. Si può solo guardare se la risposta la affronta.
+OBJECTION_KINDS = ("objection",)
 
 MAX_ENTRIES = 6            # voci della mappa per blocco
 MAX_GIST = 160             # caratteri
@@ -104,16 +106,19 @@ ASK_COMPARE = {
            "- answer: la conclusione risponde a una domanda diversa da quella della "
            "Scheda, o sostiene altro rispetto alla tesi;\n"
            "- contradiction: due passi affermano cose incompatibili;\n"
-           "- support: un argomento non sostiene la tesi, o la contraddice;\n"
-           "- generalization: una conclusione va oltre le prove date in un'altra parte;\n"
+           "- support: la prova data in un passo non sostiene l'affermazione fatta "
+           "nell'altro;\n"
+           "- generalization: un'affermazione vale per tutti, sempre o dappertutto, "
+           "ma le prove date in un'altra parte riguardano un caso solo o pochi casi;\n"
            "- definition: lo stesso termine cambia significato;\n"
            "- repetition: due parti sostengono la stessa cosa senza aggiungere nulla;\n"
            "- objection: un'obiezione è riportata, ma la risposta non la affronta;\n"
            "- conclusion: la conclusione si regge su una premessa mai esposta prima.\n"
-           "\"first\" e \"second\" sono i numeri delle due voci. Solo per answer e "
-           "support il confronto può essere con la Scheda: allora metti second a 0 e "
-           "indica \"field\" (question o thesis). Un argomento che tratta un aspetto "
-           "della tesi la sostiene: non è un contrasto. \"problem\" spiega il contrasto; \"question\" è una domanda "
+           "\"first\" e \"second\" sono i numeri delle due voci. Solo per answer il "
+           "confronto è con la Scheda: allora metti second a 0 e indica \"field\" "
+           "(question o thesis). Per tutto il resto servono sempre due voci: per "
+           "generalization, quella delle prove e quella dell'affermazione troppo "
+           "larga. \"problem\" spiega il contrasto; \"question\" è una domanda "
            "all'autore; \"check\" dice che cosa controllare. Una frase breve "
            "ciascuno, senza scrivere testo al posto dell'autore. {scheme} Due passi "
            "che parlano di casi, tempi o punti di vista diversi non si "
@@ -126,16 +131,19 @@ ASK_COMPARE = {
            "- answer: the conclusion answers a different question from the one in the "
            "sheet, or argues something other than the thesis;\n"
            "- contradiction: two passages state incompatible things;\n"
-           "- support: an argument does not support the thesis, or contradicts it;\n"
-           "- generalization: a conclusion goes beyond the evidence given in another part;\n"
+           "- support: the evidence in one passage does not support the claim made "
+           "in the other;\n"
+           "- generalization: a statement holds for everyone, always or everywhere, "
+           "but the evidence given in another part concerns one case or a few;\n"
            "- definition: the same term changes meaning;\n"
            "- repetition: two parts make the same point and add nothing;\n"
            "- objection: an objection is mentioned but the answer does not address it;\n"
            "- conclusion: the conclusion rests on a premise never stated before.\n"
            "\"first\" and \"second\" are the numbers of the two entries. Only for answer "
-           "and support may the comparison be with the sheet: then set second to 0 and "
-           "give \"field\" (question or thesis). An argument that covers one aspect of "
-           "the thesis supports it: that is not a conflict. \"problem\" explains the conflict; \"question\" is a question for "
+           "is the comparison with the sheet: then set second to 0 and give \"field\" "
+           "(question or thesis). Everything else always needs two entries: for "
+           "generalization, the evidence and the statement that is too broad. "
+           "\"problem\" explains the conflict; \"question\" is a question for "
            "the author; \"check\" says what to verify. One short sentence each, never "
            "writing text for the author. {scheme} Two passages about different "
            "cases, times or points of view do not contradict each other. If the "
@@ -288,10 +296,9 @@ def comparisons(grouped):
 
 def read_findings(rows, entries, allowed, snap):
     """(rilievi, scartati). Un rilievo vale solo se indica due voci di parti
-    diverse, oppure una voce della prima o dell'ultima parte e un campo
-    compilato della Scheda."""
-    written = [i for i, p in enumerate(snap["parts"]) if p["text"].strip()]
-    ends = (written[0], written[-1])
+    diverse, oppure una voce dell'ultima parte scritta e un campo compilato
+    della Scheda."""
+    last = max(i for i, p in enumerate(snap["parts"]) if p["text"].strip())
     source = "\n".join(p["text"] for p in snap["parts"]) + "\n" + snap["thesis"] \
         + "\n" + snap["question"]
     out = []
@@ -312,13 +319,14 @@ def read_findings(rows, entries, allowed, snap):
             if second - 1 not in allowed:
                 continue
             b = entries[second - 1]
-            if b["part"] == a["part"]:
+            if b["part"] == a["part"] or (
+                    "objection" in (a["role"], b["role"]) and r["kind"] not in OBJECTION_KINDS):
                 continue
             field = ""
             if (b["part"], b["start"]) < (a["part"], a["start"]):
                 a, b = b, a
         elif (field not in SHEET_KINDS.get(r["kind"], ()) or not snap[field]
-                or a["role"] not in SHEET_ROLES or a["part"] not in ends):
+                or a["role"] not in SHEET_ROLES or a["part"] != last):
             continue
         out.append({"kind": r["kind"], "priority": r["priority"], "a": a, "b": b,
                     "field": field, "problem": texts[0], "question": texts[1],

@@ -1,12 +1,17 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Banco di prova della coerenza del saggio (essay_coherence.py), con un
-modello vero, sui saggi di saggi.json: sei con un contrasto messo apposta fra
-parti lontane, quattro senza. Il gruppo «nuovo» è stato scritto dopo le
-correzioni nate dalla prima prova: è quello che dice se valgono in generale.
+modello vero, sui saggi di saggi.json: nove con un contrasto messo apposta fra
+parti lontane, sette senza. Ogni gruppo («primo», «secondo», «terzo») è stato
+scritto dopo le correzioni nate dalla prova precedente: l'ultimo è quello che
+dice se valgono in generale.
 
     python3 coerenza.py controlla
-    python3 coerenza.py esegui [--giri 2] [--gpu] [--modello FILE]
+    python3 coerenza.py esegui [--giri 2] [--gruppo terzo] [--gpu] [--modello FILE]
+    python3 coerenza.py valuta RAPPORTO.json
+
+«valuta» ricalcola le misure dalle risposte salvate, senza modello: serve dopo
+aver cambiato i controlli di read_map o read_findings (non le istruzioni).
 """
 import argparse
 import datetime
@@ -19,6 +24,7 @@ import time
 import bench                       # il motore e la ricerca dell'app sono gli stessi
 from ruscawriter import ai_editor as ae, essay_coherence as c, model as m
 
+GRUPPI = ("primo", "secondo", "terzo")
 QUI = os.path.dirname(os.path.abspath(__file__))
 
 
@@ -69,6 +75,69 @@ def controlla():
     return not errori
 
 
+class Registro:
+    """Il motore vero, che ricorda le risposte: così si vede anche che cosa i
+    controlli hanno scartato."""
+    def __init__(self, motore):
+        self.motore, self.risposte = motore, []
+
+    def chat(self, body):
+        self.risposte.append(self.motore.chat(body))
+        return self.risposte[-1]
+
+
+class Replica:
+    """Ridà nell'ordine le risposte salvate."""
+    def __init__(self, risposte):
+        self.risposte = iter(risposte)
+
+    def chat(self, _body):
+        return next(self.risposte)
+
+
+def misura(motore, giro, s):
+    """Una riga del rapporto: l'analisi di un saggio e i suoi conti."""
+    snap, t0 = copia(s), time.monotonic()
+    r = c.analyse(motore, snap, threading.Event(), lambda *_x: None)
+    presi = sum(any(preso(f, x, snap) for f in r["findings"]) for x in s["expected"])
+    fuori = sum(not any(preso(f, x, snap) for x in s["expected"]) for f in r["findings"])
+    return {"giro": giro, "id": s["id"], "gruppo": s["gruppo"], "attesi": len(s["expected"]),
+            "presi": presi, "fuori": fuori, "scartati": r["dropped"],
+            "non_valutate": r["failed"], "parti": len(s["parts"]),
+            "secondi": round(time.monotonic() - t0, 1), "rilievi": r["findings"]}
+
+
+def stampa(riga):
+    print("{giro} {id:14} presi {presi}/{attesi}  fuori {fuori}  scartati {scartati}  "
+          "non lette {n}/{parti}  {secondi}s".format(n=len(riga["non_valutate"]), **riga),
+          flush=True)
+
+
+def totali(righe):
+    print()
+    for gruppo in GRUPPI:
+        g = [r for r in righe if r["gruppo"] == gruppo]
+        if g:
+            print("{}: contrasti {}/{}, fuori bersaglio {} (sui saggi puliti {}), parti non lette {}/{}"
+                  .format(gruppo, sum(r["presi"] for r in g), sum(r["attesi"] for r in g),
+                          sum(r["fuori"] for r in g),
+                          sum(r["fuori"] for r in g if not r["attesi"]),
+                          sum(len(r["non_valutate"]) for r in g), sum(r["parti"] for r in g)))
+
+
+def valuta(a):
+    with open(a.rapporto, encoding="utf-8") as f:
+        vecchie = json.load(f)["righe"]
+    if any("risposte" not in r for r in vecchie):
+        raise SystemExit("Rapporto di una versione precedente: non contiene le risposte.")
+    saggi, righe = {s["id"]: s for s in carica()}, []
+    for r in vecchie:
+        righe.append(dict(misura(Replica(r["risposte"]), r["giro"], saggi[r["id"]]),
+                          secondi=r["secondi"]))
+        stampa(righe[-1])
+    totali(righe)
+
+
 def esegui(a):
     # rusca_engine si importa da qui, sia per cercare il modello sia per usarlo
     sys.path.insert(0, os.path.join(bench.APP, "src", "ruscawriter"))
@@ -80,19 +149,12 @@ def esegui(a):
     try:
         for giro in range(1, a.giri + 1):
             for s in carica():
-                snap, t0 = copia(s), time.monotonic()
-                r = c.analyse(motore, snap, threading.Event(), lambda *_x: None)
-                presi = sum(any(preso(f, x, snap) for f in r["findings"]) for x in s["expected"])
-                fuori = sum(not any(preso(f, x, snap) for x in s["expected"])
-                            for f in r["findings"])
-                righe.append({"giro": giro, "id": s["id"], "gruppo": s["gruppo"], "attesi": len(s["expected"]),
-                              "presi": presi, "fuori": fuori, "scartati": r["dropped"],
-                              "non_valutate": r["failed"], "parti": len(s["parts"]),
-                              "secondi": round(time.monotonic() - t0, 1),
-                              "rilievi": r["findings"]})
-                print("{giro} {id:14} presi {presi}/{attesi}  fuori {fuori}  scartati {scartati}  "
-                      "non lette {n}/{parti}  {secondi}s".format(
-                          n=len(r["failed"]), **righe[-1]), flush=True)
+                if a.gruppo and s["gruppo"] != a.gruppo:
+                    continue
+                registro = Registro(motore)
+                riga = misura(registro, giro, s)
+                stampa(riga)
+                righe.append(dict(riga, risposte=registro.risposte))
     finally:
         motore.chiudi()
     data = datetime.datetime.now().strftime("%Y%m%d-%H%M")
@@ -102,23 +164,25 @@ def esegui(a):
     with open(uscita, "w", encoding="utf-8") as f:
         json.dump({"modello": os.path.basename(modello), "righe": righe}, f,
                   ensure_ascii=False, indent=1)
-    print()
-    for gruppo in ("primo", "nuovo"):
-        g = [r for r in righe if r["gruppo"] == gruppo]
-        print("{}: contrasti {}/{}, fuori bersaglio {} (sui saggi puliti {}), parti non lette {}/{}"
-              .format(gruppo, sum(r["presi"] for r in g), sum(r["attesi"] for r in g),
-                      sum(r["fuori"] for r in g),
-                      sum(r["fuori"] for r in g if not r["attesi"]),
-                      sum(len(r["non_valutate"]) for r in g), sum(r["parti"] for r in g)))
+    totali(righe)
     print(uscita)
 
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    p.add_argument("comando", choices=("controlla", "esegui"))
+    p.add_argument("comando", choices=("controlla", "esegui", "valuta"))
+    p.add_argument("rapporto", nargs="?", help="il .json di una prova, per «valuta»")
     p.add_argument("--giri", type=int, default=1)
+    p.add_argument("--gruppo", choices=GRUPPI)
     p.add_argument("--gpu", action="store_true")
     p.add_argument("--thread", type=int, default=max(1, (os.cpu_count() or 2) // 2))
     p.add_argument("--modello")
     args = p.parse_args()
-    raise SystemExit(0 if (controlla() if args.comando == "controlla" else esegui(args) or True) else 1)
+    if args.comando == "controlla":
+        raise SystemExit(0 if controlla() else 1)
+    if args.comando == "valuta":
+        if not args.rapporto:
+            p.error("indica il file .json da rivalutare")
+        valuta(args)
+    else:
+        esegui(args)

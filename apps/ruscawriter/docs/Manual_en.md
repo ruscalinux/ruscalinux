@@ -464,7 +464,7 @@ In essays, the Editor page also has **Essay coherence**. It reads every part and
 
 At least two parts with text are needed. Progress counts the readings, then the comparisons; a long essay takes several minutes and Stop interrupts it. Each finding shows its two passages: Go to passage selects them, the bookmark saves the finding among the editorial comments, Ignore removes it from the page. If the text, the Sheet or the order of the parts changes, the findings stay readable but their links switch off. Run the check again: while the program stays open, only the changed parts are read again.
 
-The program keeps only passages it can find in the text, and drops findings that do not point at two different parts. Only the first and last written parts, where the essay says what it argues, are compared with the Sheet. Findings are questions: the model can be wrong, and "no conflict found" does not prove that the essay is coherent. Parts it could not read are listed. Private notes, versions and comments are never read. The model does not check sources.
+The program keeps only passages it can find in the text, and drops findings that do not point at two different parts. Only the last written part, where the essay gives its answer, is compared with the Sheet. Findings are questions: the model can be wrong, and "no conflict found" does not prove that the essay is coherent. Parts it could not read are listed. Private notes, versions and comments are never read. The model does not check sources.
 
 ## Update 0.14
 

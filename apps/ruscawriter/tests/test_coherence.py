@@ -143,7 +143,7 @@ class Coherence(unittest.TestCase):
         r = run(e, snap(p))
         self.assertEqual((r["findings"], r["missing"], r["dropped"]), ([], ["question"], 1))
 
-    def test_sheet_only_at_the_ends(self):
+    def test_sheet_only_with_the_ending(self):
         # un argomento nel mezzo non deve rispondere da solo alla domanda
         s = snap(essay([SAMPLE, "La spesa si recupera presto.", ALL]))
         quotes = (SAMPLE, "La spesa si recupera presto", ALL)
@@ -151,7 +151,17 @@ class Coherence(unittest.TestCase):
             [{"quote": q, "role": "claim", "gist": q}], s["parts"][i]["text"], i, 0)]
         kept = [n for n in (1, 2, 3) if c.read_findings(
             [finding(n, kind="answer", field="thesis")], entries, {0, 1, 2}, s)[0]]
-        self.assertEqual(kept, [1, 3])
+        self.assertEqual(kept, [3])
+
+    def test_an_objection_is_not_a_contradiction(self):
+        s = snap(essay([SAMPLE, ALL]))
+        entries = c.read_map([{"quote": SAMPLE, "role": "objection", "gist": "a"}],
+                             s["parts"][0]["text"], 0, 0) \
+            + c.read_map([{"quote": ALL, "role": "conclusion", "gist": "b"}],
+                         s["parts"][1]["text"], 1, 0)
+        kept = [k for k in c.KINDS
+                if c.read_findings([finding(1, 2, kind=k)], entries, {0, 1}, s)[0]]
+        self.assertEqual(kept, ["objection"])
 
     def test_map_never_empty(self):
         self.assertEqual(c.SCHEMA_MAP["properties"]["entries"]["minItems"], 1)
@@ -171,7 +181,7 @@ class Coherence(unittest.TestCase):
                finding(1, 2),                                  # stessa parte
                finding(1), finding(1, kind="support"),         # manca il secondo passo
                finding(3, kind="conclusion", field="thesis"),  # non si giudica da solo
-               finding(3, kind="support", field="question"),
+               finding(3, kind="support", field="thesis"),
                finding(1, kind="answer", field="thesis"),      # una prova non è la tesi
                finding(1, 3, kind="voto"), finding(1, 3, priority="somma"),
                finding(1, 3, problem=""), finding(1, 3, problem=None),

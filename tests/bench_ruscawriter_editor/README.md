@@ -77,18 +77,23 @@ stampa quale sta usando.
 
 ## La coerenza del saggio
 
-`coerenza.py` misura «Coerenza del saggio» (`essay_coherence.py`) sui dieci
-saggi brevi di `saggi.json`: sei hanno un contrasto messo apposta fra parti
-lontane, quattro non ne hanno. Il gruppo «nuovo» (quattro saggi) è stato
-scritto dopo le correzioni nate dalla prima prova: guarda soprattutto quello.
+`coerenza.py` misura «Coerenza del saggio» (`essay_coherence.py`) sui sedici
+saggi brevi di `saggi.json`: nove hanno un contrasto messo apposta fra parti
+lontane, sette non ne hanno. I gruppi sono tre, «primo», «secondo» e «terzo»:
+ognuno è stato scritto dopo le correzioni nate dalla prova precedente, quindi
+guarda soprattutto l'ultimo.
 
 ```bash
 python3 coerenza.py controlla
-python3 coerenza.py esegui --giri 2
+python3 coerenza.py esegui --giri 2                  # --gruppo terzo per un gruppo solo
+python3 coerenza.py valuta RAPPORTO.json             # ricalcola, senza modello
 ```
 
 Conta i contrasti trovati, i rilievi fuori bersaglio, quelli sui saggi
-puliti, le parti da cui il modello non ha ricavato niente e il tempo. Il rapporto va in `~/.local/share/ruscawriter/banco/`.
+puliti, le parti da cui il modello non ha ricavato niente e il tempo. Il rapporto va in
+`~/.local/share/ruscawriter/banco/` e contiene anche le risposte grezze del
+modello: `valuta` le ripassa nei controlli del programma, utile quando si
+cambiano i controlli e non le istruzioni.
 
 ## Regole per chi modifica
 
